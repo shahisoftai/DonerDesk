@@ -22,7 +22,7 @@ writeFileSync(join(out, "index.html"), '<!doctype html><html><head><meta charset
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".pbf": "application/x-protobuf" };
 const requests = [];
 // What the share-link endpoint answers: this project's results at whatever level and period were asked (the page only needs the level echoed).
-const SHARED_RESULTS = (level) => ({ level, levelsAvailable: [2], periods: [{ id: "p1", label: "January" }, { id: "p2", label: "February" }], noPlaces: false, withoutLocation: [], indicators: [{ id: "i1", code: "IND-1", name: "People reached", unit: "people", type: "NUMBER", isRate: false, rollup: { level, additive: true, rows: [], unplaced: [] } }] });
+const SHARED_RESULTS = (level) => ({ level, levelsAvailable: [2], periods: [{ id: "p1", label: "January" }, { id: "p2", label: "February" }], noPlaces: false, withoutLocation: [], indicators: [{ id: "i1", code: "IND-1", name: "People reached", unit: "people", type: "NUMBER", isRate: false, rollup: { level, additive: true, rows: [{ placeId: "gulu", name: "Gulu", path: "Uganda › Gulu", adminLevel: 2, value: "1200", verified: true, unverified: 0, contributors: 1, listedBelow: 1, partly: false }], unplaced: [] } }] });
 // An uploaded admin 4 layer for Uganda: a grid of wards over the whole country, so wherever the map is opened there are some.
 const WARDS = { type: "FeatureCollection", features: Array.from({ length: 144 }, (_, i) => { const x = 29.5 + (i % 12) * 0.5, y = -1.5 + Math.floor(i / 12) * 0.5; return { type: "Feature", properties: { name: `Ward ${i + 1}`, id: `UW${String(i + 1).padStart(3, "0")}`, parentId: "" }, geometry: { type: "Polygon", coordinates: [[[x, y], [x + 0.5, y], [x + 0.5, y + 0.5], [x, y + 0.5], [x, y]]] } }; }) };
 // Serves the harness page, /geo and /tiles (with byte ranges, which PMTiles needs).
@@ -48,19 +48,25 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const page = await (await browser.newContext({ viewport: { width: 1300, height: 900 } })).newPage();
 const errors = [];
-page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+page.on("pageerror", (e) => errors.push(String(e.stack ?? e).slice(0, 900)));
 page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|404/.test(m.text())) errors.push(m.text().slice(0, 200)); });
 const results = [];
-const check = async (name, fn) => { const only = (process.env.MAPS_ONLY ?? "").split("|").filter(Boolean); if (only.length > 0 && !only.some((o) => name.includes(o))) return; let line; try { await fn(); line = `ok   ${name}`; } catch (e) { line = `FAIL ${name} :: ${String(e.message).split("\n").slice(0, 6).join(" ")}`; } results.push(line); console.log(line); };
+const errorSources = [];
+const badHeaders = [];
+const notServed = [];
+const tileReads = new Map();
+page.on("response", (r) => { if (!/\.pmtiles/.test(r.url())) return; const path = new URL(r.url()).pathname; tileReads.set(path, `${r.status()} ${r.headers()["content-range"] ?? "no range"}`);
+  if (r.status() < 400 && (r.headers()["content-range"] ?? "").startsWith("bytes 0-")) void r.body().then((b) => { if (b.length < 2 || b[0] !== 0x50 || b[1] !== 0x4d) badHeaders.push(`${path} starts ${[...b.subarray(0, 4)].join(",")} (${b.length} bytes) range ${r.headers()["content-range"]}`); }).catch(() => undefined); if (r.status() >= 400) notServed.push(`${r.status()} ${path}`); });
+const check = async (name, fn) => { const only = (process.env.MAPS_ONLY ?? "").split("|").filter(Boolean); if (only.length > 0 && !only.some((o) => name.includes(o))) return; let line; const errorsBefore = errors.length; try { await fn(); line = `ok   ${name}`; } catch (e) { line = `FAIL ${name} :: ${String(e.message).split("\n").slice(0, 6).join(" ")}`; } results.push(line); console.log(line); if (errors.length > errorsBefore) { errorSources.push(name); console.log(`   (new errors during this check: ${errors.length - errorsBefore})`); } };
 const text = (loc) => loc.innerText().then((t) => t.replace(/\s+/g, " ").trim());
-const crumbs = () => page.locator('nav[aria-label="Map location"]').innerText().then((t) => t.replace(/\s+/g, " ").replace(/ › /g, ">").trim());
+const crumbs = () => page.locator('nav[aria-label="Map location"]').innerText().then((t) => t.replace(/\s+/g, " ").replace(/\s*›\s*/g, ">").trim());
 const shot = async (name) => { if (shots) await page.screenshot({ path: join(shots, `${name}.png`) }); };
 const canvas = page.locator(".maplibregl-canvas");
 const settle = (ms = 1500) => page.waitForTimeout(ms);
 const clickMap = async (fx = 0.5, fy = 0.5) => { const b = await canvas.boundingBox(); await page.mouse.click(b.x + b.width * fx, b.y + b.height * fy); };
 
 await page.goto(base);
-await page.waitForSelector(".maplibregl-canvas", { timeout: 30000 });
+await page.waitForSelector(".maplibregl-canvas", { timeout: 30000 }).catch(async (e) => { console.error("The harness page drew no map. Errors:", errors, "\nPage text:", (await page.locator("body").innerText().catch(() => "")).slice(0, 400)); throw e; });
 await settle(2500);
 
 await check("the map opens on the project's country, with a canvas, controls and a scale bar", async () => {
@@ -149,11 +155,15 @@ await check("a breadcrumb goes back to that level, and World goes back to the wh
   await shot("04-world");
 });
 
-await check("choosing Plain ground stops reading street tiles; the world view says streets are not available", async () => {
-  assert.match(await text(page.locator("body")), /Streets and terrain are not available for this area yet/);
-  await page.getByLabel("Ground").selectOption("plain");
+await check("choosing the None ground (boundaries only) stops reading street tiles", async () => {
   await settle(800);
-  assert.doesNotMatch(await text(page.locator("body")), /Streets and terrain are not available/);
+  const tileRequests = () => requests.filter((r) => r.path.startsWith("/tiles/") && r.path.endsWith(".pmtiles")).length;
+  await page.getByTestId("map-more-options").evaluate((d) => { d.open = true; });
+  await page.getByLabel("Ground").selectOption("NONE");
+  await settle(1500);
+  const before = tileRequests();
+  await clickMap(0.5, 0.5); await settle(1200);
+  assert.equal(tileRequests(), before, "no street tiles are read on a plain ground");
 });
 
 await check("the page survives a reload on a bookmarked address", async () => {
@@ -485,6 +495,7 @@ const sharedReads = () => requests.filter((r) => /map-results$/.test(r.path) && 
 await check("share link: the map moves through the periods and opens places by asking the link, naming only its own widget (never a project)", async () => {
   const before = sharedReads().length;
   const p = await sharedPage();
+  if (process.env.MAPS_DEBUG) console.log("SHARED PAGE TEXT:", (await p.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 700));
   assert.equal(await p.getByText("Opening a place and moving the time slider read the recorded figures as they stand now.").count(), 1);
   await p.getByLabel("Reporting period").fill("1");
   await p.waitForFunction(() => document.querySelector("output")?.textContent === "January");
@@ -557,6 +568,7 @@ await check("explorer: comparing the latest periods draws a small map for each p
   await p.waitForSelector(".maplibregl-canvas", { timeout: 30000 });
   await p.waitForTimeout(2500);
   const before = await p.locator(".maplibregl-canvas").count();
+  await p.getByTestId("map-more-options").evaluate((d) => { d.open = true; });
   await p.getByLabel("Compare the latest periods side by side").check();
   await p.waitForFunction((n) => document.querySelectorAll(".maplibregl-canvas").length >= n + 2, before, { timeout: 20000 });
   const captions = await p.locator('[aria-label="Periods side by side"] figcaption').allInnerTexts();
@@ -728,7 +740,7 @@ await check("indicator page: the map and the target chart sit side by side, the 
   await page.waitForFunction(() => document.querySelector('[data-testid="indicator-results"] figure')?.getAttribute("data-marked-period") === "March", null, { timeout: 8000 });
 });
 
-await check("no script or console errors", async () => { assert.deepEqual(errors, []); });
+await check("no script or console errors", async () => { assert.deepEqual(errors, [], `tile files not served: ${[...new Set(notServed)].join(", ") || "none"}; tile files read: ${JSON.stringify([...tileReads])}; headers that are not PMTiles: ${JSON.stringify(badHeaders)}`); });
 
 if (process.env.MAPS_ONLY) console.log("errors seen:", JSON.stringify(errors));
 await browser.close();

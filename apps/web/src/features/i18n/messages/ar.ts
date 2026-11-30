@@ -720,6 +720,8 @@ export const ar: Record<MessageKey, string> & Record<string, string> = {
   "maps.steps.later": "لاحقًا",
   "facility.details.noneForKind": "لا تنطبق تفاصيل على هذا النوع من المرافق. اختر نوعًا آخر أو اطلب من المسؤول إضافة تفاصيل له.",
   "maps.draw.preparing": "جارٍ تجهيز أدوات الرسم…",
+  "maps.projectGone": "هذا المشروع مؤرشف، أو لم يعد لديك صلاحية الوصول إليه، لذلك لا توجد خريطة لعرضها.",
+  "maps.shared.nothing": "لا توجد أرقام لعرضها على هذه الخريطة بعد.",
   "maps.finest": "أدق الحدود المتاحة لـ {country}: {level}.",
   "maps.byNameOnly": "رُبطت بالخريطة بالاسم فقط: {count}. للحصول على تطابق دقيق، أضف رموزها الرسمية ضمن «إدارة الأماكن».",
   "maps.unmappedList": "خارج الخريطة (بلا دبوس): {names}",

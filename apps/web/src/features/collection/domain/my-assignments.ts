@@ -1,15 +1,15 @@
-import type { AssignmentView } from "@/lib/server/schemas-assessments";
+/** The parts of an assignment this file reads. The screens pass the validated server shape, which fits; nothing here imports server code. */
+export type AssignmentStatus = "TO_DO" | "IN_PROGRESS" | "DONE" | "NOT_VISITED";
+export interface AssignmentView { projectId: string; formId: string; placeId: string; placeName: string; dueOn?: string | undefined; status: AssignmentStatus }
 
 /**
  * What a field worker still has to do from the facilities given to them (Phase 63). Pure: the home screen asks for the queue and the
  * summary line, and nothing here knows which sector or form it is. Started visits come first (they are half done), then the earliest
  * due day, then the name, so the order is the same on every device.
  */
-type Open = AssignmentView & { status: "TO_DO" | "IN_PROGRESS" };
+const isOpen = <A extends AssignmentView>(a: A): a is A & { status: "TO_DO" | "IN_PROGRESS" } => a.status === "TO_DO" || a.status === "IN_PROGRESS";
 
-const isOpen = (a: AssignmentView): a is Open => a.status === "TO_DO" || a.status === "IN_PROGRESS";
-
-export function openAssignments(all: readonly AssignmentView[]): Open[] {
+export function openAssignments<A extends AssignmentView>(all: readonly A[]): Array<A & { status: "TO_DO" | "IN_PROGRESS" }> {
   return all.filter(isOpen).sort((a, b) => {
     if (a.status !== b.status) return a.status === "IN_PROGRESS" ? -1 : 1;
     if (a.dueOn !== b.dueOn) return a.dueOn === undefined ? 1 : b.dueOn === undefined ? -1 : a.dueOn < b.dueOn ? -1 : 1;

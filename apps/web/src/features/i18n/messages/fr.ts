@@ -704,6 +704,8 @@ export const fr: Record<MessageKey, string> = {
   "maps.steps.later": "Ensuite",
   "facility.details.noneForKind": "Aucune information ne s’applique à ce type d’établissement. Choisissez un autre type ou demandez à un administrateur d’en ajouter.",
   "maps.draw.preparing": "Préparation des outils de dessin…",
+  "maps.projectGone": "Ce projet est archivé, ou vous n’y avez plus accès : il n’y a pas de carte à afficher.",
+  "maps.shared.nothing": "Il n’y a pas encore de chiffres à afficher sur cette carte.",
   "maps.finest": "Limites les plus fines disponibles pour {country} : {level}.",
   "maps.byNameOnly": "Rattachés à la carte par le nom seulement : {count}. Pour une correspondance exacte, ajoutez leurs codes officiels dans Gérer les lieux.",
   "maps.unmappedList": "Hors carte (sans repère) : {names}",

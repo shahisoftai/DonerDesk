@@ -93,6 +93,7 @@ export function ResultsMap({ projectId, places, initial, initialIndicatorId, per
   const [showTable, setShowTable] = useState(false);
   const [manifest, setManifest] = useState<BoundaryManifest | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [gone, setGone] = useState(false); // archived or no longer visible: a sentence, not a red error over an empty map (Phase 67)
   /** Set when the drawn level is the organisation's own upload: its credit replaces the shipped files'. */
   const [credit, setCredit] = useState<BoundaryOrigin | null>(null);
   const steps = useMemo(() => periodSteps(periods), [periods]);
@@ -109,7 +110,8 @@ export function ResultsMap({ projectId, places, initial, initialIndicatorId, per
     let live = true;
     void read(projectId, level, periodId ?? undefined).then((out) => {
       if (!live) return;
-      if (!out.ok) { setError(out.error.message); return; }
+      if (!out.ok) { if (out.error.kind === "not_found") { setGone(true); setError(null); } else setError(out.error.message); return; }
+      setGone(false);
       setError(null);
       setResults(out.value);
       setIndicatorId((current) => (out.value.indicators.some((i) => i.id === current) ? current : firstIndicator(out.value, initialIndicatorId)));
@@ -211,6 +213,9 @@ export function ResultsMap({ projectId, places, initial, initialIndicatorId, per
     unconfirmedLocations: 0,
   };
   const readiness = results === null && places.length > 0 ? null : mapReadiness(readinessInput);
+  if (gone) return <p role="status" className="card text-sm" data-testid="map-project-gone">{t("maps.projectGone")}</p>;
+  // A visitor on a share link cannot act on set-up guidance (its buttons open screens that need a sign-in): they get a plain sentence (Phase 67).
+  if (readiness && readiness.code !== "PLACES_TO_CONFIRM" && !services.signedIn) return <p role="status" className="card text-sm" data-testid="map-shared-empty">{t("maps.shared.nothing")}</p>;
   if (readiness && readiness.code !== "PLACES_TO_CONFIRM") return <MapReadinessCard projectId={projectId} readiness={readiness} steps={mapSetupSteps(readinessInput)} />;
 
   const country = path[0] && manifest ? findCountry(manifest, path[0].name) : null;

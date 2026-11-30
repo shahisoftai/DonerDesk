@@ -58,7 +58,7 @@ export function canvasToWidgets(canvas: Canvas, fallbackProjectId?: string): Can
       if (!projectId) { withoutProject.push(block.id); continue; }
       const made = fields(block.props as never);
       // The block's "Labels" formatting reaches its chart (Phase 61.10); the chart's own label settings, where it has them, win.
-      if (made.kind === "CHART" && made.spec && isSpecV2(made.spec) && block.format?.labels) made.spec = specWithFormatLabels(made.spec, block.format.labels);
+      if (made.spec && isSpecV2(made.spec) && block.format?.labels) made.spec = specWithFormatLabels(made.spec, block.format.labels);
       widgets.push({ id: block.id, projectId, ...made, ...(pageIndex > 0 ? { tab: page.title } : {}), x: block.bounds.x, y: block.bounds.y, w: block.bounds.w, h: block.bounds.h });
     }
   });

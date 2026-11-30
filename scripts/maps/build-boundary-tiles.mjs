@@ -6,7 +6,7 @@
 // A level is tiled only when it has at least --min-units units (default 300): a small file is faster as one GeoJSON request.
 // Needs `tippecanoe` (2.x, which writes .pmtiles directly) on PATH. Resumable: a level whose .pmtiles is newer than its .json is skipped.
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, statSync, writeFileSync, unlinkSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, readSync, statSync, writeFileSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,6 +18,8 @@ const onlyCountries = args.get("countries")?.split(",").map((s) => s.trim().toUp
 const levels = (args.get("levels") ?? "2,3,4").split(",").map(Number);
 const minUnits = Number(args.get("min-units") ?? 300);
 
+/** True when the file starts with the PMTiles magic bytes. */
+function isPmtiles(file) { const fd = openSync(file, "r"); try { const b = Buffer.alloc(7); readSync(fd, b, 0, 7, 0); return b.toString("latin1") === "PMTiles"; } finally { closeSync(fd); } }
 try { execFileSync("tippecanoe", ["--version"], { stdio: "ignore" }); } catch { console.error("tippecanoe not found: install it first (https://github.com/felt/tippecanoe)."); process.exit(1); }
 const { unitFromFeature } = await import(join(here, "../../apps/web/src/features/maps/domain/boundaries/join.ts"));
 const { geometryBounds } = await import(join(here, "../../apps/web/src/features/maps/domain/model/bounds.ts"));
@@ -47,9 +49,13 @@ for (const country of manifest.countries) {
     const sourceLayer = `adm${entry.level}`;
     const ndjson = join(geo, `${base}.tmp.ndjson`);
     writeFileSync(ndjson, lines.join("\n"));
-    execFileSync("tippecanoe", ["-o", join(geo, `${tiles}.tmp`), "-l", sourceLayer, "-zg", "--maximum-zoom=12", "--minimum-zoom=3", "--detect-shared-borders", "--coalesce-densest-as-needed", "--extend-zooms-if-still-dropping", "--no-tile-size-limit", "-y", "ref", "--force", "-P", ndjson], { stdio: "inherit" });
+    // The output name must END in .pmtiles: tippecanoe picks the format from it, and a ".pmtiles.tmp" name made SQLite (mbtiles) files that
+    // the map's reader rejects ("Wrong magic number for PMTiles archive").
+    const tmpTiles = join(geo, `${base}.tmp.pmtiles`);
+    execFileSync("tippecanoe", ["-o", tmpTiles, "-l", sourceLayer, "-zg", "--maximum-zoom=12", "--minimum-zoom=3", "--detect-shared-borders", "--coalesce-densest-as-needed", "--extend-zooms-if-still-dropping", "--no-tile-size-limit", "-y", "ref", "--force", "-P", ndjson], { stdio: "inherit" });
     unlinkSync(ndjson);
-    execFileSync("mv", [join(geo, `${tiles}.tmp`), join(geo, tiles)]);
+    if (!isPmtiles(tmpTiles)) { console.error(`${tmpTiles} is not a PMTiles archive (is tippecanoe 2.x?); not kept.`); process.exit(1); }
+    execFileSync("mv", [tmpTiles, join(geo, tiles)]);
     writeFileSync(join(geo, index), JSON.stringify({ sourceLayer, units: rows }));
     entry.index = index;
     entry.tiles = { file: tiles, sourceLayer };

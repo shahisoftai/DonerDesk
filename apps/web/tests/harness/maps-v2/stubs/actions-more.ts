@@ -3,7 +3,7 @@
 const empty = { ok: true as const, value: undefined as unknown };
 export async function addPlaceFlowAction() { return empty; }
 export async function removePlaceFlowAction() { return empty; }
-export async function getMapContextAction() { return { ok: true as const, value: { available: [], enabled: [], imagery: null, canEdit: false } as unknown }; }
+export async function getMapContextAction() { return { ok: true as const, value: { layers: [], imageryUrl: null, imageryCredit: null, canEdit: false } }; }
 export async function saveMapContextAction() { return empty; }
 export async function createCanvasAction() { return empty; }
 export async function populationWithinAction() { return empty; }
