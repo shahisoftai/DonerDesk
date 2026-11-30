@@ -2,8 +2,11 @@ import Link from "next/link";
 import { requireSession } from "@/lib/server/auth-context";
 import { gatewayRequest } from "@/lib/server/api-gateway";
 import { InlineError } from "@/components/feedback/PageState";
+import { PortfolioOverviewSchema } from "@/lib/server/schemas";
+import { loadPortfolioMap } from "@/features/dashboard/application/portfolio-map-read-model";
+import { PortfolioMapPanel } from "@/features/dashboard/presentation/PortfolioMapPanel";
 import { WhereWeWorkSchema } from "@/lib/server/schemas-place-tree";
-import { WHERE_LEVELS, levelOf } from "@/features/places/domain/where-levels";
+import { WHERE_LEVELS, levelOf, whereSummary } from "@/features/places/domain/where-levels";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +20,9 @@ export default async function OrganisationWhereWeWorkPage({ searchParams }: { se
   const r = await gatewayRequest(`/v1/where-we-work?level=${level}`, WhereWeWorkSchema, ctx.token);
   if (!r.ok) return <InlineError title={r.error.message} referenceId={r.error.referenceId} />;
   const v = r.value;
+  // The map is the Home panel, reused. A project list that cannot be read hides only the map.
+  const overview = await gatewayRequest("/v1/portfolio/overview", PortfolioOverviewSchema, ctx.token);
+  const map = overview.ok ? await loadPortfolioMap(ctx.token, overview.value.rows.map((x) => ({ projectId: x.projectId, title: x.title, country: x.country, band: x.delivery.band }))) : null;
   return (
     <div data-tour-id="where-we-work" className="page-stack animate-fade-in">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -29,9 +35,8 @@ export default async function OrganisationWhereWeWorkPage({ searchParams }: { se
       <nav aria-label="Level" className="flex gap-2 text-sm">
         {WHERE_LEVELS.map((l) => <Link key={l.level} href={`/where-we-work?level=${l.level}`} aria-current={l.level === level ? "page" : undefined} className={l.level === level ? "btn-primary btn-sm" : "btn-ghost btn-sm"}>{l.label}</Link>)}
       </nav>
-      <p className="text-sm text-slate-600 dark:text-slate-300">
-        {v.areas.length} {v.areas.length === 1 ? "area" : "areas"}{v.overlaps > 0 ? ` · ${v.overlaps} with more than one project` : ""}{v.notPlacedAtLevel > 0 ? ` · ${v.notPlacedAtLevel} records at a place above this level` : ""}
-      </p>
+      {map && <section aria-label="Map of where projects work" data-testid="org-where-map"><PortfolioMapPanel data={map.data} total={map.total} /></section>}
+      <p data-testid="where-summary" className="text-sm text-slate-600 dark:text-slate-300">{whereSummary(v.areas.length, v.overlaps, v.notPlacedAtLevel)}</p>
       {v.areas.length === 0 ? <p className="text-sm">No project has chosen areas at this level yet.</p> : (
         <table className="w-full text-sm">
           <thead><tr className="text-xs text-slate-500"><th className="py-1 text-start">Area</th><th className="py-1 text-start">Projects</th><th className="py-1 text-end">Planned</th><th className="py-1 text-end">Done</th></tr></thead>

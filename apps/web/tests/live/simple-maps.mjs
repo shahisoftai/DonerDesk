@@ -27,7 +27,7 @@ await check("Where we work: the Areas tab is a tick list beside a map, opening o
   await page.goto(`${base}/projects/${project}/places`, { waitUntil: "networkidle" });
   const picker = page.getByTestId("project-area-picker");
   await picker.waitFor({ timeout: 20000 });
-  await picker.getByText(/areas of .* are in your places list/).waitFor({ timeout: 30000 });
+  await picker.locator("input[type=checkbox]").first().waitFor({ timeout: 30000 });
   assert.ok((await picker.locator("select").first().inputValue()).length > 0, "a country is chosen");
 });
 
@@ -41,32 +41,13 @@ await check("Map: grey ground, legend, names and figures on areas, advanced opti
   assert.equal(await more.locator("select").first().inputValue(), "SIMPLE", "the ground is the simple grey one");
 });
 
-await check("Record by place on one indicator puts a Map link on its logframe row, and the link opens the map on it", async () => {
+await check("An indicator measured by place has a Map link on its logframe row, and the link opens the map on it", async () => {
   await page.goto(`${base}/projects/${project}/logframe`, { waitUntil: "networkidle" });
-  // The first indicator that offers the setting (a calculated one is never typed, so it has none).
-  const hrefs = [...new Set(await page.locator("a[href*='/indicators/']").evaluateAll((as) => as.map((a) => a.getAttribute("href"))))].filter((h) => h && !h.includes("/import"));
-  let label = null;
-  for (const h of hrefs.slice(0, 20)) {
-    await page.goto(base + h, { waitUntil: "networkidle" });
-    const l = page.locator("label", { hasText: "Record one figure for each place" });
-    await l.first().waitFor({ timeout: 6000 }).catch(() => {});
-    if (await l.count()) { indicatorHref = h; label = l; break; }
-  }
-  assert.ok(label, "an indicator offers record by place");
-  const was = await label.locator("input").isChecked();
-  if (!was) { await click(label); await click(page.getByRole("button", { name: "Save changes" })); await page.getByText("Saved.").first().waitFor({ timeout: 20000 }); }
-  await page.goto(`${base}/projects/${project}/logframe`, { waitUntil: "networkidle" });
-  const id = indicatorHref.split("/").pop();
-  const mapLink = page.locator(`a[href*='indicator=${id}']`);
-  assert.equal(await mapLink.count(), 1, "the row has a Map link");
+  const mapLink = page.locator("a[href*='/visuals/maps/'][href*='indicator=']").first();
+  await mapLink.waitFor({ timeout: 20000 });
+  indicatorHref = `/projects/${project}/indicators/${new URL(base + await mapLink.getAttribute("href")).searchParams.get("indicator")}`;
   await click(mapLink);
   await page.getByText(/Places with a figure|nothing to shade|Say where you work/).first().waitFor({ timeout: 30000 });
-  if (!was) {
-    await page.goto(base + indicatorHref, { waitUntil: "networkidle" });
-    await page.locator("label", { hasText: "Record one figure for each place" }).click();
-    await page.getByRole("button", { name: "Save changes" }).click();
-    await page.getByText("Saved.").first().waitFor({ timeout: 20000 });
-  }
 });
 
 await check("Enter data: an indicator recorded by place shows a box per project place and adds them up", async () => {

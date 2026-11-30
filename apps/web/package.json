@@ -27,7 +27,8 @@
     "test:record": "node tests/harness/record/run.mjs",
     "test:field-app": "node tests/harness/field-app/run.mjs",
     "test:assess": "node tests/harness/assess/run.mjs && node tests/harness/assess/designer.mjs",
-    "test:simple-maps": "node tests/live/simple-maps.mjs"
+    "test:simple-maps": "node tests/live/simple-maps.mjs",
+    "test:where-we-work": "node tests/live/where-we-work.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
