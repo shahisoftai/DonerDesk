@@ -14,7 +14,7 @@ const page = (path: string, match: AnalyticsRoute["match"] = "exact"): Analytics
 
 export const ANALYTICS_ROUTES: readonly AnalyticsRoute[] = [
   page("/"), page("/platform"), page("/features"), page("/solutions", "prefix"), page("/pricing"), page("/compare"), page("/tour"),
-  page("/security"), page("/contact-sales"), page("/support", "prefix"), page("/signup"),
+  page("/security"), page("/contact-sales"), page("/support", "prefix"), page("/articles", "prefix"), page("/signup"),
   page("/privacy"), page("/terms"), page("/cookies"), page("/subprocessors"), page("/dpa"), page("/refunds"), page("/acceptable-use"),
   /** The relay after sign-up sends the sign-up event and asks nothing. */
   { path: "/welcome", match: "exact", asksConsent: false },

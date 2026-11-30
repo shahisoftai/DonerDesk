@@ -29,6 +29,7 @@ export function SiteFooter() {
         </div>
         <div>
           <h4>Company</h4>
+          <Link href="/articles">Articles</Link>
           <Link href="/support">Support centre</Link>
           <Link href="/contact-sales">Talk to us</Link>
           <Link href="/privacy">Privacy</Link>

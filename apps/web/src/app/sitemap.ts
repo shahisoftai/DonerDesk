@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL, supportPaths } from "@/lib/seo";
+import { ARTICLES } from "@/features/articles/domain/articles";
 import { SECTOR_PAGES } from "@/components/site/site-data";
 
 const STATIC: Array<{ path: string; priority: number; changeFrequency: "weekly" | "monthly" | "yearly" }> = [
@@ -13,6 +14,7 @@ const STATIC: Array<{ path: string; priority: number; changeFrequency: "weekly" 
   { path: "/tour", priority: 0.8, changeFrequency: "monthly" },
   { path: "/security", priority: 0.7, changeFrequency: "monthly" },
   { path: "/signup", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/articles", priority: 0.7, changeFrequency: "weekly" },
   { path: "/contact-sales", priority: 0.6, changeFrequency: "monthly" },
   { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
   { path: "/terms", priority: 0.3, changeFrequency: "yearly" },
@@ -32,6 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
   return [
     ...STATIC.map((s) => ({ url: s.path === "/" ? SITE_URL : `${SITE_URL}${s.path}`, changeFrequency: s.changeFrequency, priority: s.priority })),
+    ...ARTICLES.map((a) => ({ url: `${SITE_URL}/articles/${a.slug}`, changeFrequency: "monthly" as const, priority: 0.6, lastModified: a.published })),
     ...support,
   ];
 }

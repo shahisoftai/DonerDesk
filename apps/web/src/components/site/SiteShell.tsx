@@ -16,7 +16,7 @@ const MENU: Array<{ key: string; href: string; match: (p: string) => boolean }> 
   { key: "site.nav.solutions", href: "/solutions", match: (p) => p.startsWith("/solutions") },
   { key: "site.nav.pricing", href: "/pricing", match: (p) => p === "/pricing" },
   { key: "site.nav.security", href: "/security", match: (p) => p === "/security" },
-  { key: "site.nav.resources", href: "/support", match: (p) => p.startsWith("/support") },
+  { key: "site.nav.resources", href: "/support", match: (p) => p.startsWith("/support") || p.startsWith("/articles") },
 ];
 
 function Logo() {
