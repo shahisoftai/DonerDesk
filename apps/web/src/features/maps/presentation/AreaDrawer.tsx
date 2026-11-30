@@ -17,7 +17,7 @@ interface Scene { focus: Bounds | null; outline: unknown | null }
  * Draw one outline or route on a real map, then move its corners. It reports the shape and the domain's verdict on it (the same check
  * the server runs); it saves nothing. A shape that strays outside its parent is a warning, never a refusal.
  */
-export function AreaDrawer({ value, onChange, country, parent, onFailed, height = "h-72" }: {
+export function AreaDrawer({ value, onChange, country, parent, onFailed, height = "h-72 sm:h-[26rem]" }: {
   value: DrawnShape | null;
   onChange: (shape: DrawnShape | null, verdict: ShapeVerdict | null) => void;
   /** Opens the map on this country and outlines its provinces. */
@@ -35,6 +35,8 @@ export function AreaDrawer({ value, onChange, country, parent, onFailed, height 
   const [scene, setScene] = useState<Scene | null>(null);
   const [mode, setMode] = useState<Mode>("IDLE");
   const emitted = useRef<DrawnShape | null>(value);
+  // The mode a person already chose. The drawing layer loads after the map; a click made before it is ready is applied the moment it is (Phase 67).
+  const wanted = useRef<Mode>("IDLE");
   const latest = useRef({ value, parent, onChange });
   latest.current = { value, parent, onChange };
   const verdict = judgeShape(value, parent ?? null);
@@ -68,10 +70,12 @@ export function AreaDrawer({ value, onChange, country, parent, onFailed, height 
         tool.current = t;
         t.onChange((shape) => {
           emitted.current = shape;
-          if (shape) setMode((m) => (m === "OUTLINE" || m === "ROUTE" ? "IDLE" : m));
+          if (shape) { if (wanted.current === "OUTLINE" || wanted.current === "ROUTE") wanted.current = "IDLE"; setMode((m) => (m === "OUTLINE" || m === "ROUTE" ? "IDLE" : m)); }
           latest.current.onChange(shape, judgeShape(shape, latest.current.parent ?? null));
         });
         t.load(latest.current.value);
+        const want = wanted.current;
+        if (want === "OUTLINE" || want === "ROUTE") t.start(want); else if (want === "EDIT") t.edit();
       })
       .catch(() => { if (!disposed) onFailed(); });
     return () => { disposed = true; tool.current?.dispose(); tool.current = null; };
@@ -84,13 +88,14 @@ export function AreaDrawer({ value, onChange, country, parent, onFailed, height 
     if (value !== emitted.current) { emitted.current = value; tool.current?.load(value); }
   }, [value]);
 
-  function begin(kind: "OUTLINE" | "ROUTE") { setMode(kind); tool.current?.start(kind); }
+  function begin(kind: "OUTLINE" | "ROUTE") { wanted.current = kind; setMode(kind); tool.current?.start(kind); }
   function toggleEdit() {
-    if (mode === "EDIT") { tool.current?.stop(); setMode("IDLE"); return; }
+    if (mode === "EDIT") { wanted.current = "IDLE"; tool.current?.stop(); setMode("IDLE"); return; }
+    wanted.current = "EDIT";
     tool.current?.edit();
     setMode("EDIT");
   }
-  function removeShape() { tool.current?.remove(); setMode("IDLE"); }
+  function removeShape() { wanted.current = "IDLE"; tool.current?.remove(); setMode("IDLE"); }
 
   const help = mode === "OUTLINE" ? t("maps.draw.help.outline") : mode === "ROUTE" ? t("maps.draw.help.route") : mode === "EDIT" ? t("maps.draw.help.edit") : t("maps.draw.help.idle");
   return (

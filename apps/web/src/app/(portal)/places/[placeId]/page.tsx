@@ -32,7 +32,7 @@ export default async function PlacePage({ params }: { params: Promise<{ placeId:
         <h1 className="page-title">{v.place.name}</h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{v.place.path}{v.place.facility ? " · facility" : ""}{v.place.latitude !== undefined ? ` · ${v.place.latitude.toFixed(4)}, ${v.place.longitude?.toFixed(4)}` : ""}</p>
       </div>
-      {registry?.ok && facility && <FacilityDetailsForm row={facility} fields={registry.value.fields} canEdit={registry.value.canEdit} />}
+      {registry?.ok && facility && <FacilityDetailsForm row={facility} fields={registry.value.fields} types={registry.value.types} canEdit={registry.value.canEdit} />}
       <section className="space-y-2">
         <h2 className="section-title">Projects here</h2>
         {v.projects.length === 0 ? <p className="text-sm">No project you can see works here.</p> : (

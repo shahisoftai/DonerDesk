@@ -702,6 +702,7 @@ export const es: Record<MessageKey, string> = {
   "maps.steps.done": "Hecho",
   "maps.steps.next": "Siguiente",
   "maps.steps.later": "Después",
+  "facility.details.noneForKind": "Ningún dato se aplica a este tipo de establecimiento. Elija otro tipo o pida a un administrador que añada datos.",
   "maps.finest": "Límites más detallados disponibles para {country}: {level}.",
   "maps.byNameOnly": "Unidos al mapa solo por el nombre: {count}. Para una coincidencia exacta, añada sus códigos oficiales en Gestionar lugares.",
   "maps.unmappedList": "Fuera del mapa (sin marcador): {names}",

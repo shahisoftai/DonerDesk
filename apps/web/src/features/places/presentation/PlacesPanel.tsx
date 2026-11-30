@@ -26,6 +26,7 @@ import { PlaceShapeEditor } from "./PlaceShapeEditor";
 import { BulkPlaceWalk } from "./BulkPlaceWalk";
 import { BoundaryChangesCard } from "./BoundaryChangesCard";
 import { FacilityTypesCard } from "./FacilityTypesCard";
+import { getFacilityTypesAction } from "@/lib/actions/facility-types";
 import { PlacePinEditor } from "./PlacePinEditor";
 
 interface Draft {
@@ -35,10 +36,11 @@ interface Draft {
   aliases: string;
   code: string;
   facility: boolean;
+  facilityType: string;
   latitude: string;
   longitude: string;
 }
-const EMPTY: Draft = { name: "", adminLevel: "2", parentId: "", aliases: "", code: "", facility: false, latitude: "", longitude: "" };
+const EMPTY: Draft = { name: "", adminLevel: "2", parentId: "", aliases: "", code: "", facility: false, facilityType: "", latitude: "", longitude: "" };
 
 const depthOf = (place: PlaceItem) => Math.max(0, place.path.split(" › ").length - 1);
 
@@ -94,6 +96,9 @@ export function PlacesPanel({ places, canEdit, unconfirmed }: { places: PlaceIte
     return () => { live = false; };
   }, [draft.latitude, draft.longitude, draft.parentId, places]);
 
+  const [facilityTypes, setFacilityTypes] = useState<Array<{ key: string; label: string }>>([]);
+  useEffect(() => { void getFacilityTypesAction().then((r) => { if (r.ok) setFacilityTypes(r.value.types); }); }, []);
+
   const busy = add.busy || retire.busy || imp.busy;
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
@@ -110,6 +115,7 @@ export function PlacesPanel({ places, canEdit, unconfirmed }: { places: PlaceIte
         aliases: draft.aliases.split(",").map((a) => a.trim()).filter(Boolean),
         ...(draft.code.trim() ? { code: draft.code.trim() } : {}),
         ...(draft.facility ? { facility: true } : {}),
+        ...(draft.facility && draft.facilityType ? { facilityType: draft.facilityType } : {}),
         ...(draft.latitude.trim() !== "" ? { latitude: Number(draft.latitude) } : {}),
         ...(draft.longitude.trim() !== "" ? { longitude: Number(draft.longitude) } : {}),
       }),
@@ -212,6 +218,9 @@ export function PlacesPanel({ places, canEdit, unconfirmed }: { places: PlaceIte
               <Input value={draft.code} onChange={(e) => set("code", e.target.value)} disabled={busy} />
             </Field>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.facility} onChange={(e) => set("facility", e.target.checked)} disabled={busy} />A facility: a clinic, school, water point or other service site</label>
+            {draft.facility && facilityTypes.length > 0 && (
+              <Field label="Kind of facility"><Select value={draft.facilityType} onChange={(e) => set("facilityType", e.target.value)} disabled={busy}><option value="">Not set</option>{facilityTypes.map((ty) => <option key={ty.key} value={ty.key}>{ty.label}</option>)}</Select></Field>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <Field label={`${C.pin}: ${C.latitude}`} error={add.fields?.latitude?.[0]}>
                 <Input inputMode="decimal" value={draft.latitude} onChange={(e) => set("latitude", e.target.value)} disabled={busy} />

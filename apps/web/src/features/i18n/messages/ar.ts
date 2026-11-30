@@ -718,6 +718,7 @@ export const ar: Record<MessageKey, string> & Record<string, string> = {
   "maps.steps.done": "تم",
   "maps.steps.next": "التالي",
   "maps.steps.later": "لاحقًا",
+  "facility.details.noneForKind": "لا تنطبق تفاصيل على هذا النوع من المرافق. اختر نوعًا آخر أو اطلب من المسؤول إضافة تفاصيل له.",
   "maps.finest": "أدق الحدود المتاحة لـ {country}: {level}.",
   "maps.byNameOnly": "رُبطت بالخريطة بالاسم فقط: {count}. للحصول على تطابق دقيق، أضف رموزها الرسمية ضمن «إدارة الأماكن».",
   "maps.unmappedList": "خارج الخريطة (بلا دبوس): {names}",
