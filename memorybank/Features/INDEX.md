@@ -277,3 +277,9 @@ Left in Phase 34: Maps Studio proper, linked forms, finance (34.6), project work
 | # | Feature | Doc |
 |---|---|---|
 | 68 | Suggested indicator settings (type, direction, owner) with reasons, indicator sheet Type / Break down by columns, delete a draft form, Setup explains "reportable of" | [`Features/68-Simpler-Setup-Phase-58.md`](68-Simpler-Setup-Phase-58.md); plan `memorybank/imp/phase58-simpler-for-everyone.md` |
+
+## Phase 67 — Maps and Places made simpler; the facility registry (2026-11-30)
+
+| # | Feature | Doc |
+|---|---|---|
+| 74 | Organisation Where we work map and plain wording, typed facility registry (details, Facilities list, spreadsheet), guided empty map, reliable drawing, archived/share-link/drill fixes, real PMTiles boundary tiles | [`Features/74-Maps-And-Places-Simple-Phase-67.md`](74-Maps-And-Places-Simple-Phase-67.md); plan `memorybank/imp/phase67-maps-places-simple.md` |

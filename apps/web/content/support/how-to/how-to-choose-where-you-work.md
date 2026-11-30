@@ -27,7 +27,9 @@ On a planned activity, a completed activity or a file, **Places** shows where it
 
 ## The organisation's view
 
-**Home → Where we work** shows, for each province, district or site, which projects work there and how many activities were planned and done. Click a place for its own page. People with the Admin role use **Manage places** there to merge duplicate places, retire places, import a list and set map layers.
+**Home → Where we work** opens with a **map** of every place your projects work, one dot per place, coloured by how the work there is going. Under it is a table: for each area, which projects work there and how many activities were planned and done. Choose **Provinces / states**, **Districts / counties**, **Sub-districts** or **Sites** to read it at that level. The line above the table counts the areas, says how many are shared by more than one project, and tells you when records are kept at a broader place (such as a whole country) and which level to choose to see them. Click a place for its own page.
+
+Two buttons sit at the top. **Facilities** lists every clinic, school or water point with the details your organisation keeps about each: see [How to keep details about your facilities](/support/how-to/keep-details-about-your-facilities). People with the Admin role also see **Manage places**, to merge duplicate places, retire places, import a list, choose the details kept about facilities and set map layers.
 
 ## Who can do this
 

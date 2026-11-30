@@ -4,6 +4,12 @@
 
 Outstanding and in-progress items for DonorDesk. Last updated: 2026-11-17 (Phase 59 section added) (Version 4.000 section added at the top; the priority board below was audited 2026-10-22).
 
+## Maps and Places (Phase 67) — deployed 2026-11-30; what is left
+- Built and deployed: see `Features/74-Maps-And-Places-Simple-Phase-67.md`.
+- **Owed:** native review of the French, Spanish and Arabic strings (drafts); a read of a district / sub-district **tile** file in production (the files are valid and served; the harness reads them locally; the live drill-down was checked to district level, which uses JSON); first-map load still about 3.1 s (target 2.5 s: the rest is page scripts and server rendering).
+- Not built: facility details in reports, charts, dashboards or the offline pack; .xlsx for the facility sheet; a fix for two architecture checks that fail on the owner's uncommitted data-table work (`to-infographic.ts`, `render-canvas-file.ts`); the `/articles` pages (the owner's work in progress) have no row in the route map yet.
+- **Security note for the owner:** a test account's password appears in three tracked files from October (`apps/web/.demo-browser.mjs`, `.demo30-browser.mjs`, `.probe-picker.mjs`) and is in the history of branches already on GitHub. Change that password; consider removing the files and purging history.
+
 ## Simpler wizard lists and workspace (Phase 59) — deployed 2026-11-17; what is left
 - Built and deployed (`20261117052426`, web only): see `Features/69-Simpler-Wizard-Lists-And-Workspace-Phase-59.md`.
 - **Owed:** a check in a signed-in browser on production (wizard steps 4 and 6, Start with a document, the Overview "Next:" line, a field officer's tabs, a remembered filter, an empty page); native review of the French, Spanish and Arabic text.

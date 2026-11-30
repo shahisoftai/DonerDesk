@@ -13,7 +13,7 @@
 
 | Group | Entry | What is inside | Who sees it |
 |---|---|---|---|
-| Work | **Home** | Tabs **Home**, **Portfolio** and **Where we work** (Phase 56: who does what where; **Manage places** for administrators, formerly Settings → Places) | everyone except outside partners (they get **Your projects**) |
+| Work | **Home** | Tabs **Home**, **Portfolio** and **Where we work** (Phase 56: who does what where, with a map above the table since Phase 67; buttons **Facilities** (Phase 67: the facility registry) and, for administrators, **Manage places**, formerly Settings → Places, which also holds **Facility details to keep**) | everyone except outside partners (they get **Your projects**) |
 | Work | **Inbox** | Tabs **To do**, **Team** (managers), **Updates**; button **Waiting to send** | everyone |
 | Work | **Projects** | the project list | everyone |
 | Work | **Dashboards and infographics** | Designs, Templates, Datasets, **Tools ▾** | Admin, Project Manager, M&E, Grants, Viewer |

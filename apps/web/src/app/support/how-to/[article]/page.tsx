@@ -93,6 +93,7 @@ const FILE_MAP: Record<string, string> = {
   "find-your-way-around": "how-to/how-to-find-your-way-around.md",
   "use-datasets": "how-to/how-to-use-datasets.md",
   "choose-where-you-work": "how-to/how-to-choose-where-you-work.md",
+  "keep-details-about-your-facilities": "how-to/how-to-keep-details-about-your-facilities.md",
   "record-figures-by-place": "how-to/how-to-record-figures-by-place.md",
   "run-a-facility-assessment": "how-to/how-to-run-a-facility-assessment.md",
   "do-your-field-work-on-your-phone": "how-to/how-to-do-your-field-work-on-your-phone.md",

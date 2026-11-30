@@ -504,3 +504,7 @@ Recorded as they were left on the host after each release. The operator runbook 
 - **Leftover env**: `REPORT_EDITOR_V2=1` is still in the api systemd drop-in; the flag no longer exists in the code (harmless).
 - **Production test data from this phase** (the Global Care Initiative demo tenant): the seven role-screenshot users (`mnpiracha+zz-<role>@gmail.com`) were deleted with the new Team button; `ZZ Test Field`, `ZZ Test Partner` and `ZZ Test PM` (`@example.invalid`) from earlier sessions remain; one pending invitation to `mnpiracha+zz-pm@gmail.com` (viewer) remains until it expires (no cancel button yet). Earlier test data (DEMO-13/14 `ZZ TEST` rows) is unchanged.
 
+## 2026-11-30 (Phase 67)
+- Migration `20261201090000_facility_registry` applied (additive) after a fresh backup; releases `20261130150111` (api and web) then web-only fixes up to `20261130220110`.
+- **Boundary tile files** under `/opt/donordesk/shared/geo` were all SQLite named `.pmtiles`; replaced by real PMTiles and the manifest stamp bumped (`generatedAt` 2026-11-30T16:33:49Z). Runbook: `docs/runbooks/boundary-tiles.md`. The manifest step of `scripts/sync-geo.sh` can fail silently: verify it.
+

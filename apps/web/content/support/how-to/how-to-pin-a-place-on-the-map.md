@@ -20,10 +20,10 @@ Places in **Where we work → Manage places** can be pinned too, which they need
 1. Find the place in **Your places** (use **Search places**, or the filters **With a pin** and **Facilities only**) and choose **Pin** (or **Change pin**). The pin editor opens below the list, headed *Pin for <place>*.
 2. Check **Inside** (the place it belongs to) and add **Other spellings** if people write the name differently.
 3. Click the map where the place is, drag the marker to move it, or type **Latitude** and **Longitude** and choose **Set**, or choose **Use my location**. **Undo** and **Remove the pin** are beside them.
-4. Tick **This place is a facility (a health centre, a school…)** if it is a clinic, school, water point or other service site.
+4. Tick **This place is a facility (a health centre, a school…)** if it is a clinic, school, water point or other service site, then choose its **Kind of facility**. The kind decides which details your organisation keeps about it: see [How to keep details about your facilities](/support/how-to/keep-details-about-your-facilities).
 5. Choose **Save** (or **Cancel**).
 
-Areas (a district, a province) also have **Draw outline** in the same list, to draw their shape yourself when no official boundary exists.
+Areas (a district, a province) also have **Draw outline** in the same list, to draw their shape yourself when no official boundary exists. The drawing map is a little taller on a large screen, and its buttons (**Draw an outline**, **Draw a route**, **Edit corners**, **Remove the shape**) stay greyed out with the note *Getting the drawing tools ready…* until the drawing layer has loaded, so a click is never lost. Then click each corner and click the last corner again (or double-click) to finish; the line under the map reads *Outline · corners: 4*. Choose **Save the outline**. To remove a saved outline, open **Edit outline**, choose **Remove the shape**, then **Remove the outline from this place**.
 
 To add a new place with a pin in one go, use **Add a place** at the top of **Where we work → Manage places**: fill **Name**, **What is it?**, **Inside**, then **Pin on the map (optional)**: **Latitude** and **Longitude** or **Place on map**.
 

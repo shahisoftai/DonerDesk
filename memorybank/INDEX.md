@@ -447,3 +447,8 @@ Collapsible rows on the wizard's Indicators and Work plan slides, reused facts w
 ## 2026-11-23: Phase 64 — the field app (Version 4.01)
 - Feature: [`Features/73-Field-App-Phase-64.md`](Features/73-Field-App-Phase-64.md). Plan and status: [`imp/phase64-field-app.md`](imp/phase64-field-app.md). Rules: AGENTS.md (Phase 64).
 - A field officer on a phone lands in `/field` (greeting, **Do this next**, visits, planned work, My week, Waiting, Me); installable as **DonorDesk Field**; one **Get my jobs** download; form sections are a pull-down on phones; photos shrunk before upload. Releases `20261123182235` and `20261123184952` (web only). Checked live as the field officer. Commits `2e43c46c`, `5f425b46`, `0774947b`.
+
+## 2026-11-30: Phase 67 — Maps and Places made simpler; the facility registry (Version 4.01)
+- Feature: [`Features/74-Maps-And-Places-Simple-Phase-67.md`](Features/74-Maps-And-Places-Simple-Phase-67.md). Plan, findings and results: [`imp/phase67-maps-places-simple.md`](imp/phase67-maps-places-simple.md). Rules: AGENTS.md (Phase 67). Runbook: [`docs/runbooks/boundary-tiles.md`](docs/runbooks/boundary-tiles.md).
+- Built and deployed (`20261130150111` with the migration, then fixes to `20261130220110`): the typed facility registry, the organisation Where we work map, plain wording, a guided empty map, reliable outline drawing, and fixes found by driving production (archived project, share link, drill-down trap). Found by repairing the maps harness: every district / sub-district tile file was an SQLite file, now fixed and synced.
+- Support: new how-to `keep-details-about-your-facilities`; four articles updated.

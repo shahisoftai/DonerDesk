@@ -140,6 +140,7 @@ export const HELP_ARTICLES: ReadonlyArray<{ href: string; file: string }> = [
   { href: "/support/how-to/find-your-way-around", file: "how-to/how-to-find-your-way-around.md" },
   { href: "/support/how-to/use-datasets", file: "how-to/how-to-use-datasets.md" },
   { href: "/support/how-to/choose-where-you-work", file: "how-to/how-to-choose-where-you-work.md" },
+  { href: "/support/how-to/keep-details-about-your-facilities", file: "how-to/how-to-keep-details-about-your-facilities.md" },
   { href: "/support/how-to/record-figures-by-place", file: "how-to/how-to-record-figures-by-place.md" },
   { href: "/support/how-to/run-a-facility-assessment", file: "how-to/how-to-run-a-facility-assessment.md" },
   { href: "/support/how-to/do-your-field-work-on-your-phone", file: "how-to/how-to-do-your-field-work-on-your-phone.md" },

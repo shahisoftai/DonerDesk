@@ -1625,3 +1625,14 @@ Found by looking at the baseline pictures, by the browser harnesses, and by driv
 ## 2026-11-23: field app
 - A form's section contents was always open on a phone and pushed the questions down: it is now a pull-down (`SectionNav`).
 - A phone sign-in opened the online Home with no way to the field app: field officers on a phone now land in `/field`.
+
+## 2026-11-30: Phase 67 — defects found by driving production and repairing the maps harness
+- **Boundary tile files were unreadable.** `build-boundary-tiles.mjs` wrote tippecanoe's output to `<file>.pmtiles.tmp`; tippecanoe picks the format from the file ending, so every file was SQLite (mbtiles) named `.pmtiles`, and the map's reader threw "Wrong magic number for PMTiles archive". All 88 files (local and production) converted with `pmtiles convert`; the script now names its output `*.tmp.pmtiles` and refuses a file whose first bytes are not `PMTiles`; the catalogue stamp (`manifest.generatedAt`) was bumped so browsers re-fetch.
+- **Drawing was dead if clicked early.** "Draw an outline" showed as pressed before the drawing layer existed (`tool.current` empty), so corners did nothing. The buttons are now disabled with a note until ready; a chosen mode is applied when the layer arrives.
+- **Drilling into a place with no figures below it replaced the whole map** (breadcrumb included) with the set-up card, leaving no way back. Set-up guidance is now shown only at the top level.
+- **A share link with no figures showed the owner's set-up steps** (with buttons that need a sign-in); it now says there are no figures to show. The "add codes under Manage places" hint is hidden from visitors.
+- **An archived project's map showed a raw red "Project not found"** over an empty map; it now says the project is archived or no longer visible.
+- **The `maps-v2` harness (`test:maps`) had drifted** (new server actions unstubbed, "More options" collapsed, new labels, a fixture with no figures, a breadcrumb separator): repaired, 46/46, and it now reports why a map did not draw and which tile file is not PMTiles.
+- **Process:** `git add apps/web` swept 7 of the owner's uncommitted canvas files into a commit and two releases. Reverted without rewriting history (`d946bf3b`); from then on explicit paths only, and a file with someone else's edits is staged from the committed version plus only my hunk. A harness that looks broken is worth reading: this one found the tile defect.
+- A test place cannot be deleted, only retired: live checks use a unique name each run (`ZZ TEST camp <n>`).
+
