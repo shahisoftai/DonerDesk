@@ -6,4 +6,6 @@ import type { Bounds } from "../domain/model/scene.ts";
  */
 export interface MapPrefetch {
   warm(view: Bounds | null): void;
+  /** The part that needs no view: the map library and the boundary catalogue. Called as soon as a map screen opens, before its figures arrive (Phase 67). */
+  warmEarly(): void;
 }

@@ -43,6 +43,8 @@ export interface PlaceRecord {
   facility?: boolean;
   /** What kind of facility it is (OTP, SC, a school…), one of the organisation's own facility types (Phase 50.3b); only on a facility. */
   facilityType?: string;
+  /** The facility's details, one value per field of the organisation's facility registry (Phase 67); only on a facility. Checked against the fields by `checkFacilityAttributes`. */
+  attributes?: Record<string, string | number | boolean>;
   /** Set when an outline (a polygon) or a route (a line) is stored for this place; the shape itself is in storage, never in the row. */
   geometryKind?: GeometryKind;
   /** Where the shape's file is kept. Never sent to a browser. */
@@ -92,6 +94,7 @@ export function validatePlace(place: PlaceRecord, existing: readonly PlaceRecord
     return err(DomainError.validation("That pin is outside the map (latitude -90 to 90, longitude -180 to 180)", { field: "latitude" }));
   }
   if (place.geometryKind && place.kind === "POINT") return err(DomainError.validation("A point has a pin, not an outline; use an area for a boundary or a route", { field: "kind" }));
+  if (place.attributes && Object.keys(place.attributes).length && !place.facility) return err(DomainError.validation("Only a place marked as a facility has facility details", { field: "attributes" }));
   const ft = facilityTypeProblem(place);
   if (ft) return err(DomainError.validation(ft, { field: "facilityType" }));
   if (place.placedBy !== undefined && !isPlacedBy(place.placedBy)) return err(DomainError.validation("That is not a way a place can be located", { field: "placedBy" }));

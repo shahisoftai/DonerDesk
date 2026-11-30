@@ -9,6 +9,8 @@ export default async function VisualMapStudioPage({ params, searchParams }: { pa
   const { indicator } = await searchParams;
   return (
     <div className="page-stack animate-fade-in">
+      {/* The boundary catalogue is asked for with the page, not after its scripts have run (Phase 67). */}
+      <link rel="preload" as="fetch" href="/geo/manifest.json" crossOrigin="anonymous" />
       <h1 className="page-title">Visual Studio</h1>
       <ShellTabs active="maps" />
       <MapStudioPanel indicatorId={indicator} projectId={projectId} studioHref={`/visuals/charts/${projectId}`} />

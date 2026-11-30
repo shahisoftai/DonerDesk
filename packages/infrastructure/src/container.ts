@@ -111,6 +111,8 @@ import { PrismaBudgetRepository } from "./repositories/work-plan/budget.js";
 import { PrismaMyWeekReader } from "./repositories/work-plan/my-week.js";
 import { PrismaDashboardRepository, PrismaDashboardLinkRepository, PrismaSavedChartRepository, PrismaBookmarkRepository, PrismaDataAlertRepository, PrismaHomePinRepository, PrismaHomeLayoutRepository, PrismaMapContextRepository, PrismaMapOverlayRepository, PrismaFeaturedDashboardRepository, PrismaSavedReportRepository, PrismaDashboardTemplateRepository } from "./repositories/dashboards.js";
 import { PrismaFacilityTypeRepository } from "./repositories/facility-types.js";
+import { PrismaFacilityFieldRepository } from "./repositories/facility-fields.js";
+import { GetFacilityRegistryHandler, SaveFacilityFieldsHandler, SetFacilityDetailsHandler, ImportFacilitySheetHandler } from "@donordesk/application";
 import { EnvConnectorSecrets, PrismaDataConnectorRepository, SafeConnectorHttp } from "./integrations/connector-adapters.js";
 import { PrismaApiKeyRepository, PrismaWebhookRepository } from "./repositories/integrations.js";
 import { WebhookDeliveryRunner } from "./integrations/webhook-runner.js";
@@ -541,6 +543,10 @@ export interface Container {
     updateMapContext: UpdateMapContextHandler;
     getFacilityTypes: GetFacilityTypesHandler;
     saveFacilityTypes: SaveFacilityTypesHandler;
+    getFacilityRegistry: GetFacilityRegistryHandler;
+    saveFacilityFields: SaveFacilityFieldsHandler;
+    setFacilityDetails: SetFacilityDetailsHandler;
+    importFacilitySheet: ImportFacilitySheetHandler;
     analysePopulation: AnalysePopulationHandler;
     submitPeriodIndicatorUpdates: SubmitPeriodIndicatorUpdatesHandler;
     returnPeriodIndicatorUpdates: ReturnPeriodIndicatorUpdatesHandler;
@@ -1040,6 +1046,7 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
   const notifications = new PrismaNotificationRepository(prisma);
   // Verifying a value, verifying evidence, accepting an activity and sealing a submission are announced to subscribed webhooks.
   const audits = withDataVersioning(withWebhookEmission(new PrismaAuditRepository(prisma), webhookDispatcher), processDataVersions);
+  const facilityDetails = new SetFacilityDetailsHandler(places, new PrismaFacilityFieldRepository(prisma), audits);
 
   const billingSubscriptions = new PrismaBillingSubscriptionRepository(prisma);
   const entitlementGrants = new PrismaEntitlementGrantRepository(prisma);
@@ -1899,6 +1906,10 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
     updateMapContext: new UpdateMapContextHandler(new PrismaMapContextRepository(prisma), audits),
     getFacilityTypes: new GetFacilityTypesHandler(new PrismaFacilityTypeRepository(prisma)),
     saveFacilityTypes: new SaveFacilityTypesHandler(new PrismaFacilityTypeRepository(prisma), audits),
+    getFacilityRegistry: new GetFacilityRegistryHandler(places, new PrismaFacilityFieldRepository(prisma), new PrismaFacilityTypeRepository(prisma)),
+    saveFacilityFields: new SaveFacilityFieldsHandler(new PrismaFacilityFieldRepository(prisma), new PrismaFacilityTypeRepository(prisma), audits),
+    setFacilityDetails: facilityDetails,
+    importFacilitySheet: new ImportFacilitySheetHandler(places, new PrismaFacilityFieldRepository(prisma), facilityDetails),
     analysePopulation: new AnalysePopulationHandler(populationGrids),
     createApiKey: new CreateApiKeyHandler(ids, apiKeys, audits, clock, nodeRandomBytes),
     listApiKeys: new ListApiKeysHandler(apiKeys, clock),

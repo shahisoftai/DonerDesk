@@ -164,6 +164,35 @@ export async function registerPlaceRoutes(app: FastifyInstance) {
     return { types: r.value };
   });
 
+  // The typed facility registry (Phase 67): the organisation's fields (administrator), one facility's details, the list, and a sheet in and out.
+  app.get("/v1/organization/facility-registry", async (req) => {
+    const r = await req.container.handlers.getFacilityRegistry.handle(ctx(req));
+    if (!r.ok) throw r.error;
+    return r.value;
+  });
+  app.put("/v1/organization/facility-fields", async (req) => {
+    const body = z.object({ fields: z.array(z.object({
+      key: z.string().trim().max(40).optional(), label: z.string().trim().min(1).max(60), kind: z.enum(["TEXT", "NUMBER", "YES_NO", "CHOICE", "DATE"]),
+      options: z.array(z.string().trim().min(1).max(60)).max(20).optional(), types: z.array(z.string().trim().min(1).max(40)).max(40).optional(), unit: z.string().trim().max(20).optional(),
+    })).max(40) }).parse(req.body);
+    const r = await req.container.handlers.saveFacilityFields.handle(ctx(req), body);
+    if (!r.ok) throw r.error;
+    return { fields: r.value };
+  });
+  app.put("/v1/places/:id/facility-details", async (req) => {
+    const { id } = z.object({ id: z.string().min(1).max(64) }).parse(req.params);
+    const body = z.object({ values: z.record(z.string().max(40), z.union([z.string().max(300), z.number(), z.boolean(), z.null()])) }).parse(req.body);
+    const r = await req.container.handlers.setFacilityDetails.handle(ctx(req), id, body.values);
+    if (!r.ok) throw r.error;
+    return r.value;
+  });
+  app.post("/v1/organization/facility-registry/import", async (req) => {
+    const body = z.object({ text: z.string().min(1).max(2_000_000), apply: z.boolean().default(false) }).parse(req.body);
+    const r = await req.container.handlers.importFacilitySheet.handle(ctx(req), body);
+    if (!r.ok) throw r.error;
+    return r.value;
+  });
+
   // People living within rings around chosen points, from the population grid (Phase 49.7). Public population data only; nothing stored.
   app.post("/v1/projects/:projectId/analysis/population", async (req) => {
     const body = z.object({ rings: z.array(z.object({ lng: z.number().min(-180).max(180), lat: z.number().min(-90).max(90), km: z.number().min(0.1).max(100) })).min(1).max(50) }).parse(req.body);

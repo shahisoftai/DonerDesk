@@ -29,3 +29,12 @@ export function mapReadiness(input: MapReadinessInput): MapReadiness | null {
   for (const rule of MAP_READINESS_RULES) { const out = rule(input); if (out) return out; }
   return null;
 }
+
+/** The steps that make a map worth drawing, in order, with which are done and which is next (Phase 67). The three set-up reasons; "places to confirm" is housekeeping, not a step. */
+export const MAP_SETUP_STEP_CODES: readonly MapReadinessCode[] = ["NO_PLACES", "NO_INDICATOR_BY_PLACE", "NO_VALUES_YET"];
+export interface MapSetupStep { code: MapReadinessCode; done: boolean; current: boolean }
+export function mapSetupSteps(input: MapReadinessInput): MapSetupStep[] {
+  const done = MAP_SETUP_STEP_CODES.map((code) => MAP_READINESS_RULES[MAP_READINESS_CODES.indexOf(code)]!(input) === null);
+  const first = done.indexOf(false);
+  return MAP_SETUP_STEP_CODES.map((code, i) => ({ code, done: done[i]!, current: i === first }));
+}

@@ -498,3 +498,5 @@ export * from "./use-cases/collection/list-form-kits.js";
 export * from "./use-cases/collection/propose-form-from-file.js";
 export * from "./use-cases/collection/export-assessment.js";
 export * from "./use-cases/collection/get-record-score.js";
+export * from "./use-cases/places/facility-registry.js";
+export * from "./ports/facility-fields.js";

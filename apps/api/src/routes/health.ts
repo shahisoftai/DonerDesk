@@ -39,6 +39,8 @@ const REQUIRED_PRISMA_FIELDS = [
   { model: "DatasetIndicatorLink", field: "figureRef" },
   { model: "Place", field: "facilityType" },
   { model: "Organization", field: "facilityTypesJson" },
+  { model: "Organization", field: "facilityFieldsJson" },
+  { model: "Place", field: "attributesJson" },
   { model: "Canvas", field: "docJson" },
   { model: "SetupDefaultPack", field: "packJson" },
   { model: "MapOverlay", field: "storageKey" },

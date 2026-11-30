@@ -1,6 +1,6 @@
 import { DomainError, TenantId, err, ok, type Result } from "@donordesk/domain";
 import type { IPlaceRepository, IPlaceUsageReader, LocationUsage, StoredPlace } from "@donordesk/application";
-import type { PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
 
 type Row = NonNullable<Awaited<ReturnType<PrismaClient["place"]["findFirst"]>>>;
 
@@ -10,6 +10,7 @@ function placeFrom(row: Row): StoredPlace {
     adminLevel: row.adminLevel as StoredPlace["adminLevel"], ...(row.parentId ? { parentId: row.parentId } : {}),
     ...(row.country ? { country: row.country } : {}), ...(row.latitude !== null && row.longitude !== null ? { latitude: row.latitude, longitude: row.longitude } : {}),
     aliases: row.aliases, ...(row.code ? { code: row.code } : {}), ...(row.facility ? { facility: true } : {}), ...(row.facility && row.facilityType ? { facilityType: row.facilityType } : {}),
+    ...(row.facility && row.attributesJson && typeof row.attributesJson === "object" && !Array.isArray(row.attributesJson) ? { attributes: row.attributesJson as Record<string, string | number | boolean> } : {}),
     ...(row.geometryKind === "POLYGON" || row.geometryKind === "LINE" ? { geometryKind: row.geometryKind } : {}),
     ...(row.geometryKey ? { geometryKey: row.geometryKey } : {}), ...(row.geometryBytes !== null ? { geometryBytes: row.geometryBytes } : {}),
     ...(row.placedBy ? { placedBy: row.placedBy as StoredPlace["placedBy"] & string } : {}), ...(row.mergedIntoId ? { mergedIntoId: row.mergedIntoId } : {}), archived: row.archivedAt !== null,
@@ -37,7 +38,7 @@ export class PrismaPlaceRepository implements IPlaceRepository {
     await this.prisma.place.createMany({
       data: places.map((p) => ({
         id: p.id, tenantId: p.tenantId.toString(), name: p.name, kind: p.kind, adminLevel: p.adminLevel, parentId: p.parentId ?? null,
-        country: p.country ?? null, latitude: p.latitude ?? null, longitude: p.longitude ?? null, aliases: p.aliases, code: p.code ?? null, facility: p.facility ?? false, facilityType: p.facility ? p.facilityType ?? null : null, createdById: p.createdById,
+        country: p.country ?? null, latitude: p.latitude ?? null, longitude: p.longitude ?? null, aliases: p.aliases, code: p.code ?? null, facility: p.facility ?? false, facilityType: p.facility ? p.facilityType ?? null : null, attributesJson: p.facility && p.attributes && Object.keys(p.attributes).length ? p.attributes : Prisma.DbNull, createdById: p.createdById,
         geometryKind: p.geometryKind ?? null, geometryKey: p.geometryKey ?? null, geometryBytes: p.geometryBytes ?? null, placedBy: p.placedBy ?? null, mergedIntoId: p.mergedIntoId ?? null,
       })),
     });
@@ -50,7 +51,7 @@ export class PrismaPlaceRepository implements IPlaceRepository {
       where: { id: place.id, tenantId: place.tenantId.toString() },
       data: {
         name: place.name, kind: place.kind, adminLevel: place.adminLevel, parentId: place.parentId ?? null, country: place.country ?? null,
-        latitude: place.latitude ?? null, longitude: place.longitude ?? null, aliases: place.aliases, code: place.code ?? null, facility: place.facility ?? false, facilityType: place.facility ? place.facilityType ?? null : null,
+        latitude: place.latitude ?? null, longitude: place.longitude ?? null, aliases: place.aliases, code: place.code ?? null, facility: place.facility ?? false, facilityType: place.facility ? place.facilityType ?? null : null, attributesJson: place.facility && place.attributes && Object.keys(place.attributes).length ? place.attributes : Prisma.DbNull,
         geometryKind: place.geometryKind ?? null, geometryKey: place.geometryKey ?? null, geometryBytes: place.geometryBytes ?? null, placedBy: place.placedBy ?? null, mergedIntoId: place.mergedIntoId ?? null,
         archivedAt: place.archived ? place.archivedAt ?? new Date() : null,
       },

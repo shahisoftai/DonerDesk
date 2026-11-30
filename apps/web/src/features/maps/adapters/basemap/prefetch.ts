@@ -18,6 +18,10 @@ export class PmtilesPrefetch implements MapPrefetch {
     this.extra = extra;
   }
 
+  warmEarly(): void {
+    try { void loadMapLibre().catch(() => undefined); this.extra(); } catch { /* a prefetch never breaks a screen */ }
+  }
+
   warm(view: Bounds | null): void {
     try {
       void loadMapLibre().catch(() => undefined);

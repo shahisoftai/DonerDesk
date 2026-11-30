@@ -41,7 +41,7 @@ import { contextLayers, offeredContext, type ContextToggle } from "../domain/sce
 import { useMapText } from "./useMapText";
 import type { ExplorerProps } from "./results-loader";
 import { firstIndicator } from "./results-loader";
-import { mapReadiness } from "@donordesk/domain/contexts/places/map-readiness.js";
+import { mapReadiness, mapSetupSteps } from "@donordesk/domain/contexts/places/map-readiness.js";
 import { MarkerLayer } from "./MarkerLayer";
 import { MarkerControls } from "./MarkerControls";
 import { useOpeningPath } from "./useOpeningPath";
@@ -202,15 +202,16 @@ export function ResultsMap({ projectId, places, initial, initialIndicatorId, per
   }, []);
 
   // Nothing to draw: say the first thing missing and offer one button (Phase 53.2), instead of an empty ground.
-  const readiness = results === null && places.length > 0 ? null : mapReadiness({
+  const readinessInput = {
     placeCount: places.filter((p) => !p.archived).length,
     indicators: [
       ...(results?.indicators ?? []).map((i) => ({ id: i.id, code: i.code, name: i.name, recordByPlace: true, hasFigureByPlace: i.rollup.rows.length > 0 })),
       ...(results?.withoutLocation ?? []).map((i) => ({ id: i.id, code: i.code, name: i.name, recordByPlace: false, hasFigureByPlace: false })),
     ],
     unconfirmedLocations: 0,
-  });
-  if (readiness && readiness.code !== "PLACES_TO_CONFIRM") return <MapReadinessCard projectId={projectId} readiness={readiness} />;
+  };
+  const readiness = results === null && places.length > 0 ? null : mapReadiness(readinessInput);
+  if (readiness && readiness.code !== "PLACES_TO_CONFIRM") return <MapReadinessCard projectId={projectId} readiness={readiness} steps={mapSetupSteps(readinessInput)} />;
 
   const country = path[0] && manifest ? findCountry(manifest, path[0].name) : null;
   const fileEntry = country && view.shown >= 2 ? fileFor(country, view.shown as 2 | 3 | 4) : null;

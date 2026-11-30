@@ -30,7 +30,7 @@ export default async function OrganisationWhereWeWorkPage({ searchParams }: { se
           <h1 className="page-title">Where we work</h1>
           <p className="mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-300">Which projects work in each area and what they did there, from every project&apos;s areas and records. Each project chooses its own areas under Plan › Where we work.</p>
         </div>
-        {v.canManage && <Link className="btn-secondary btn-sm" href="/where-we-work/manage">Manage places</Link>}
+        <div className="flex gap-2"><Link className="btn-secondary btn-sm" href="/where-we-work/facilities">Facilities</Link>{v.canManage && <Link className="btn-secondary btn-sm" href="/where-we-work/manage">Manage places</Link>}</div>
       </div>
       <nav aria-label="Level" className="flex gap-2 text-sm">
         {WHERE_LEVELS.map((l) => <Link key={l.level} href={`/where-we-work?level=${l.level}`} aria-current={l.level === level ? "page" : undefined} className={l.level === level ? "btn-primary btn-sm" : "btn-ghost btn-sm"}>{l.label}</Link>)}

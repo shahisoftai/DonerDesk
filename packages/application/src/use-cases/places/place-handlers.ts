@@ -98,7 +98,7 @@ export class UpdatePlaceHandler {
     if (input.kind !== undefined) merged.kind = input.kind;
     if (input.adminLevel !== undefined) merged.adminLevel = input.adminLevel as PlaceRecord["adminLevel"];
     if (input.aliases !== undefined) merged.aliases = input.aliases;
-    if (input.facility !== undefined) { if (input.facility) merged.facility = true; else { delete merged.facility; delete merged.facilityType; } }
+    if (input.facility !== undefined) { if (input.facility) merged.facility = true; else { delete merged.facility; delete merged.facilityType; delete merged.attributes; } }
     if (input.facilityType !== undefined) { if (input.facilityType === null) delete merged.facilityType; else merged.facilityType = normalizeFacilityTypeKey(input.facilityType); }
     for (const key of ["parentId", "country", "latitude", "longitude", "code"] as const) {
       const v = input[key];

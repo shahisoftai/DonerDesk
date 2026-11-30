@@ -4,6 +4,8 @@ import { requireSession } from "@/lib/server/auth-context";
 import { gatewayRequest } from "@/lib/server/api-gateway";
 import { InlineError } from "@/components/feedback/PageState";
 import { PlaceProfileSchema } from "@/lib/server/schemas-place-tree";
+import { FacilityRegistrySchema } from "@/lib/server/schemas-facility-registry";
+import { FacilityDetailsForm } from "@/features/places/presentation/FacilityDetailsForm";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +19,9 @@ export default async function PlacePage({ params }: { params: Promise<{ placeId:
     return <InlineError title={r.error.message} referenceId={r.error.referenceId} />;
   }
   const v = r.value;
+  // A facility also shows the details the organisation keeps about each one (Phase 67).
+  const registry = v.place.facility ? await gatewayRequest("/v1/organization/facility-registry", FacilityRegistrySchema, ctx.token) : null;
+  const facility = registry?.ok ? registry.value.rows.find((x) => x.id === placeId) : undefined;
   return (
     <div className="page-stack animate-fade-in">
       <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
@@ -27,6 +32,7 @@ export default async function PlacePage({ params }: { params: Promise<{ placeId:
         <h1 className="page-title">{v.place.name}</h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{v.place.path}{v.place.facility ? " · facility" : ""}{v.place.latitude !== undefined ? ` · ${v.place.latitude.toFixed(4)}, ${v.place.longitude?.toFixed(4)}` : ""}</p>
       </div>
+      {registry?.ok && facility && <FacilityDetailsForm row={facility} fields={registry.value.fields} canEdit={registry.value.canEdit} />}
       <section className="space-y-2">
         <h2 className="section-title">Projects here</h2>
         {v.projects.length === 0 ? <p className="text-sm">No project you can see works here.</p> : (
