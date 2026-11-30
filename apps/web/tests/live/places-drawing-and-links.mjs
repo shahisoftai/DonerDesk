@@ -1,5 +1,5 @@
 // Live coverage (Phase 67) in a real browser: the project's Sites and To confirm tabs, drawing an outline on a place, and a share link opened
-// in a fresh SIGNED-OUT browser context. It makes one place "ZZ TEST camp" and one share link, and removes/revokes both at the end.
+// in a fresh SIGNED-OUT browser context. It makes one place NAME and one share link, and removes/revokes both at the end.
 // Usage: DD_BASE=… DD_EMAIL=… DD_PASS=… DD_PROJECT=<id> [DD_CANVAS=<canvas id with a map>] [DD_CDP=http://127.0.0.1:9333] node tests/live/places-drawing-and-links.mjs
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
@@ -10,7 +10,9 @@ const browser = process.env.DD_CDP ? await chromium.connectOverCDP(process.env.D
 const context = browser.contexts()[0] ?? await browser.newContext({ viewport: { width: 1400, height: 950 } });
 const page = context.pages()[0] ?? await context.newPage();
 const results = [];
-async function check(name, fn) { try { await fn(); results.push(`ok   ${name}`); } catch (e) { results.push(`FAIL ${name} :: ${String(e.message ?? e).split("\n")[0]}`); } }
+let stage = "";
+const NAME = `ZZ TEST camp ${Date.now() % 1000000}`;
+async function check(name, fn) { try { await fn(); results.push(`ok   ${name}`); } catch (e) { if (process.env.DD_SHOTS) await page.screenshot({ path: `${process.env.DD_SHOTS}/fail-${results.length}.png` }).catch(() => {}); results.push(`FAIL ${name} [at: ${stage}] :: ${String(e.message ?? e).split("\n")[0]}`); } }
 await page.goto(`${base}/projects/${project}`, { waitUntil: "networkidle" });
 if (page.url().includes("/login")) {
   await page.getByLabel(/email/i).first().fill(process.env.DD_EMAIL);
@@ -28,43 +30,70 @@ await check("To confirm tab: this project's own words, or the all-clear sentence
   await page.getByText(/no place answers to yet|Every place typed on this project is matched/).first().waitFor({ timeout: 30000 });
 });
 await check("Drawing: add a place, draw a four-corner outline, save it, see it counted, remove it", async () => {
+  stage = 'await page.goto(${base}/where-we-work/manage, { waitUntil: n';
   await page.goto(`${base}/where-we-work/manage`, { waitUntil: "networkidle" });
   const form = page.locator("form", { has: page.getByRole("button", { name: "Add place" }) });
-  const already = await page.locator("li", { hasText: "ZZ TEST camp" }).count();
-  if (!already) await form.getByLabel("Name").fill("ZZ TEST camp");
+  stage = 'await form.getByLabel(Name).fill(NAME);';
+  await form.getByLabel("Name").fill(NAME);
+  stage = 'await form.getByLabel(What is it?).selectOption(4);';
   await form.getByLabel("What is it?").selectOption("4");
   const inside = form.getByLabel("Inside");
+  stage = 'const opts = await inside.locator(option).allInnerTexts();';
   const opts = await inside.locator("option").allInnerTexts();
   const pick = opts.findIndex((o) => /› Kenya$/.test(o));
   assert.ok(pick > 0, "a parent to put it in");
+  stage = 'await inside.selectOption({ index: pick });';
   await inside.selectOption({ index: pick });
-  if (!(await page.locator("li", { hasText: "ZZ TEST camp" }).count())) await form.getByRole("button", { name: "Add place" }).click();
-  await page.getByLabel("Search places").fill("ZZ TEST camp");
-  const row = page.locator("li", { hasText: "ZZ TEST camp" }).first();
+  stage = 'await form.getByRole(button, { name: Add place }).click();';
+  await form.getByRole("button", { name: "Add place" }).click();
+  stage = 'await page.getByLabel(Search places).fill(NAME);';
+  await page.getByLabel("Search places").fill(NAME);
+  const row = page.locator("li", { hasText: NAME }).first();
+  stage = 'await row.waitFor({ timeout: 30000 });';
   await row.waitFor({ timeout: 30000 });
+  stage = 'await row.getByRole(button, { name: Draw outline }).click();';
   await row.getByRole("button", { name: "Draw outline" }).click();
-  const editor = page.getByRole("region", { name: "Outline of ZZ TEST camp" });
+  const editor = page.getByRole("region", { name: `Outline of ${NAME}` });
+  stage = 'await editor.waitFor({ timeout: 30000 });';
   await editor.waitFor({ timeout: 30000 });
+  stage = 'await editor.getByRole(button, { name: Draw an outline }).an';
   await editor.getByRole("button", { name: "Draw an outline" }).and(page.locator(":enabled")).waitFor({ timeout: 60000 });
+  stage = 'await editor.getByRole(button, { name: Draw an outline }).cl';
   await editor.getByRole("button", { name: "Draw an outline" }).click();
   const map = editor.locator("canvas").first();
+  stage = 'await map.waitFor({ timeout: 30000 });';
   await map.waitFor({ timeout: 30000 });
+  stage = 'await map.evaluate((e) => e.scrollIntoView({ block: center }';
   await map.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  stage = 'await page.waitForTimeout(500);';
   await page.waitForTimeout(500);
+  stage = 'const box = await map.boundingBox();';
   const box = await map.boundingBox();
   const pts = [[0.42, 0.42], [0.58, 0.42], [0.58, 0.58], [0.42, 0.58]].map(([x, y]) => ({ x: box.x + box.width * x, y: box.y + box.height * y }));
+  stage = 'for (const p of pts) { await page.mouse.click(p.x, p.y); awa';
   for (const p of pts) { await page.mouse.click(p.x, p.y); await page.waitForTimeout(250); }
+  stage = 'await page.mouse.dblclick(pts[3].x, pts[3].y);';
   await page.mouse.dblclick(pts[3].x, pts[3].y);
+  stage = 'await editor.getByText(/Outline · corners: d+/).waitFor({ ti';
   await editor.getByText(/Outline · corners: \d+/).waitFor({ timeout: 20000 });
+  stage = 'await editor.getByRole(button, { name: Save the outline }).c';
   await editor.getByRole("button", { name: "Save the outline" }).click();
+  stage = 'await page.getByRole(button, { name: Edit outline }).first()';
   await page.getByRole("button", { name: "Edit outline" }).first().waitFor({ timeout: 30000 });
   // put it back: remove the outline, then retire the test place
-  await page.locator("li", { hasText: "ZZ TEST camp" }).first().getByRole("button", { name: "Edit outline" }).click();
-  const ed2 = page.getByRole("region", { name: "Outline of ZZ TEST camp" });
+  stage = 'await page.locator(li, { hasText: NAME }).first().getByRole(';
+  await page.locator("li", { hasText: NAME }).first().getByRole("button", { name: "Edit outline" }).click();
+  const ed2 = page.getByRole("region", { name: `Outline of ${NAME}` });
+  stage = 'await ed2.getByRole(button, { name: Remove the shape }).and(';
+  await ed2.getByRole("button", { name: "Remove the shape" }).and(page.locator(":enabled")).click({ timeout: 60000 });
+  stage = 'await ed2.getByRole(button, { name: Remove the outline from ';
   await ed2.getByRole("button", { name: "Remove the outline from this place" }).click();
-  await page.locator("li", { hasText: "ZZ TEST camp" }).first().getByRole("button", { name: "Draw outline" }).waitFor({ timeout: 30000 });
-  await page.locator("li", { hasText: "ZZ TEST camp" }).first().getByRole("button", { name: "Retire" }).click();
-  await page.locator("li", { hasText: "ZZ TEST camp" }).first().getByText("Retired").waitFor({ timeout: 30000 });
+  stage = 'await page.locator(li, { hasText: NAME }).first().getByRole(';
+  await page.locator("li", { hasText: NAME }).first().getByRole("button", { name: "Draw outline" }).waitFor({ timeout: 30000 });
+  stage = 'await page.locator(li, { hasText: NAME }).first().getByRole(';
+  await page.locator("li", { hasText: NAME }).first().getByRole("button", { name: "Retire" }).click();
+  stage = 'await page.locator(li, { hasText: NAME }).first().getByText(';
+  await page.locator("li", { hasText: NAME }).first().waitFor({ state: "detached", timeout: 30000 });
 });
 if (canvas) {
   let link = null;

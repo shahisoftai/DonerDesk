@@ -20,3 +20,12 @@ Source: the 2026-11-30 audit (code + DevResults/ActivityInfo comparison) and a l
 
 ## Rules kept
 Reads only; a missing figure is never 0; nothing guessed; one component reused, not copied; copy in the catalogue where it already lives.
+
+## Built and verified (2026-11-30; releases 20261130135946, 20261130150111, 20261130190801, 20261130194351)
+- **Typed facility registry** (migration `20261201090000_facility_registry`, additive; `/ready` requires `Place.attributesJson`, `Organization.facilityFieldsJson`): `contexts/places/facility-registry.ts` (one table of field kinds: text, number, yes/no, one-of-a-list, date; a number must be unambiguous; empty removes; a field applies to every facility or chosen kinds); handlers `GetFacilityRegistry`, `SaveFacilityFields` (org.manage), `SetFacilityDetails` (project.edit), `ImportFacilitySheet` (check, then all-or-nothing apply); pages `/where-we-work/facilities`, the details card on Manage places, the details and kind of facility on a place's page, kind of facility on the Add-place form. Spreadsheet out and back uses the same columns.
+- **Map**: library and boundary catalogue start when the explorer opens (not after figures arrive); manifest preload. Measured cold cache, median time to the map canvas 3.5 s -> 3.1 s; settle time unchanged (~5.3 s). The 2.5 s target is **not** met; the rest is page JS and server rendering.
+- **Guided setup**: an empty map shows three steps (done / next / later) with the one action.
+- **Fixes found by the live walk**: drawing buttons were pressed but dead when clicked before the drawing layer was ready (now disabled with a note until ready; the pressed mode is applied when ready); the drawing map was 288 px (now 416 px on larger screens); share links showed visitors "add codes under Manage places".
+- **Translations**: fr/es/ar for the three rewritten map lines and every new string (drafts, no native reviewer).
+- **Live checks** (visible browser, test tenant): `test:places-registry` 7/7, `test:places-drawing` 6/6 (Sites, To confirm, drawing, share link made, opened signed-out, withdrawn), `test:where-we-work` 4/4, `test:simple-maps` 4/4.
+- **Known, not fixed**: an archived project's map shows a raw red "Project not found"; `tests/harness/maps-v2` (`test:maps`) no longer builds a map in its fixture (stale since Phase 49; stubs for the newer actions were added, the fixture still needs repair); two architecture-boundary checks about canvas files and `my-assignments.ts` fail on files outside this phase.
