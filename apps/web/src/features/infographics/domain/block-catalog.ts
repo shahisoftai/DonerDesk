@@ -66,7 +66,6 @@ export const BLOCK_CATALOG: Readonly<Record<InfographicSectionKind, BlockInfo>> 
   })),
   SMALL_MULTIPLES: info("Trends", "A small chart for each indicator, side by side.", "RESULTS", 6, true, () => ({ kind: "SMALL_MULTIPLES", span: 12 })),
   SECTOR_GRID: info("Results by sector", "A card per sector with its headline indicators.", "RESULTS", 6, true, () => ({ kind: "SECTOR_GRID", span: 12, sectors: [{ label: "New sector", indicatorIds: [] }] })),
-  DATA_TABLE: info("Dataset figures", "The figures of a dataset block, as they were when the file was made. Made from a canvas; not added by hand.", "RESULTS", 4, true, () => ({ kind: "DATA_TABLE", span: 12 })),
   TABLE: info("Indicator table", "Baseline, target, latest value and percent of target.", "RESULTS", 8, true, () => ({ kind: "TABLE", span: 12 })),
   RESULTS_CHAIN: info("Results chain", "Outputs, outcomes and impact with their latest values.", "RESULTS", 8, true, () => ({ kind: "RESULTS_CHAIN", span: 12 })),
   FUNDING: info("Funding", "Budget against spending, period by period. Verified finance only.", "MONEY", 8, true, () => ({ kind: "FUNDING", span: 12 })),
@@ -88,7 +87,7 @@ export type DesignScopeName = "PROJECT" | "PORTFOLIO";
 
 /** The blocks a design of this scope may use: a portfolio page has only portfolio blocks, a map and what is typed; a project page has everything else. */
 export function blocksForScope(scope: DesignScopeName): InfographicSectionKind[] {
-  return BLOCK_ORDER.filter((kind) => kind !== "DATA_TABLE").filter((kind) => (scope === "PORTFOLIO" ? PORTFOLIO_KINDS.has(kind) : !kind.startsWith("PORTFOLIO_")));
+  return BLOCK_ORDER.filter((kind) => (scope === "PORTFOLIO" ? PORTFOLIO_KINDS.has(kind) : !kind.startsWith("PORTFOLIO_")));
 }
 
 /** The widths this block may take: from its narrowest up to the full page. */
