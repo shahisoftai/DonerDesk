@@ -9,7 +9,7 @@ import { minutesFor } from "@/features/articles/server/load-article";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/articles" },
-  title: "Articles on MEAL, reporting and programme management — DonorDesk",
+  title: "Articles on MEAL, reporting and programme management",
   description: "Practical articles for MEAL teams, programme managers and grants staff: data quality, donor reporting, field data and programme management.",
   openGraph: { title: "DonorDesk articles", description: "Practical writing on MEAL, donor reporting and programme management.", url: "/articles", type: "website" },
 };

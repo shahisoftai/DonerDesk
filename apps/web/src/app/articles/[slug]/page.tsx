@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!a) return {};
   const path = `/articles/${a.slug}`;
   return {
-    title: `${a.title} — DonorDesk`,
+    title: a.title,
     description: a.description,
     alternates: { canonical: path },
     openGraph: {
