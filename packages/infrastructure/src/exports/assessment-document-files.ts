@@ -12,13 +12,24 @@ import { renderDocxBlocks, renderPdfBlocks, type MdBlock } from "./markdown-rend
  */
 const run = (text: string, bold = false) => ({ text, ...(bold ? { bold: true } : {}) });
 
+/** A table wider than this is written as one line per row: a page cannot hold more than a few readable columns. */
+const WIDE_TABLE = 6;
+/** One paragraph per row: the first cell in bold, then each filled cell as "heading: value" (an empty cell is left out, never written as 0). */
+function rowsAsLines(headers: string[], rows: string[][]): MdBlock[] {
+  if (rows.length === 0) return [{ type: "paragraph", inline: [run("No rows")] }];
+  return rows.map((r, i) => {
+    const rest = headers.slice(1).map((h, k) => ({ h, v: (r[k + 1] ?? "").trim() })).filter((x) => x.v);
+    return { type: "paragraph" as const, inline: [run(`${i + 1}. ${(r[0] ?? "").trim() || "(no name)"}`, true), run(rest.length ? ` — ${rest.map((x) => `${x.h}: ${x.v}`).join("; ")}` : "")] };
+  });
+}
+
 function blocks(doc: AssessmentDocument): MdBlock[] {
   const out: MdBlock[] = [{ type: "heading", level: 1, inline: [run(doc.title)] }];
   const meta = [doc.facility ? `Facility: ${doc.facility}` : "", doc.visitedOn ? `Visited on: ${doc.visitedOn}` : ""].filter(Boolean).join("   ·   ");
   if (meta) out.push({ type: "paragraph", inline: [run(meta)] });
   if (doc.score) {
     out.push({ type: "heading", level: 2, inline: [run("Score")] });
-    out.push({ type: "paragraph", inline: [run(`Overall: ${doc.score.overall === null ? "not enough answered" : `${doc.score.overall}%`}${doc.score.band ? ` (${doc.score.band})` : ""}${doc.score.illustrative ? " — illustrative weights and bands" : ""}`)] });
+    if (doc.score.overallShown !== false) out.push({ type: "paragraph", inline: [run(`Overall: ${doc.score.overall === null ? "not enough answered" : `${doc.score.overall}%`}${doc.score.band ? ` (${doc.score.band})` : ""}${doc.score.illustrative ? " — illustrative weights and bands" : ""}`)] });
     out.push({ type: "table", header: ["Section", "Score (%)"], rows: doc.score.sections.map((s) => [s.title, s.skipped ? "Not applicable" : s.percent === null ? "Not answered" : String(s.percent)]) });
   }
   for (const section of doc.sections) {
@@ -27,7 +38,8 @@ function blocks(doc: AssessmentDocument): MdBlock[] {
     if (section.rows.length > 0) out.push({ type: "table", header: ["Question", "Answer", "Checked by"], rows: section.rows.map((r) => [r.label, r.answer, r.how ?? ""]) });
     for (const t of section.tables) {
       out.push({ type: "heading", level: 3, inline: [run(t.title)] });
-      out.push({ type: "table", header: t.headers, rows: t.rows.length > 0 ? t.rows : [["No rows"]] });
+      if (t.headers.length > WIDE_TABLE) out.push(...rowsAsLines(t.headers, t.rows));
+      else out.push({ type: "table", header: t.headers, rows: t.rows.length > 0 ? t.rows : [["No rows"]] });
     }
   }
   if (doc.signatures.length > 0) {
@@ -63,7 +75,7 @@ export class AssessmentDocumentFiles implements IAssessmentFiles {
     if (doc.visitedOn) summary.addRow(["Visited on", doc.visitedOn]);
     if (doc.score) {
       summary.addRow([]);
-      summary.addRow(["Overall score (%)", doc.score.overall === null ? "Not enough answered" : doc.score.overall, doc.score.band ?? ""]);
+      if (doc.score.overallShown !== false) summary.addRow(["Overall score (%)", doc.score.overall === null ? "Not enough answered" : doc.score.overall, doc.score.band ?? ""]);
       for (const s of doc.score.sections) summary.addRow([s.title, s.skipped ? "Not applicable" : s.percent === null ? "Not answered" : s.percent]);
       if (doc.score.illustrative) summary.addRow(["Weights and bands are illustrative."]);
     }

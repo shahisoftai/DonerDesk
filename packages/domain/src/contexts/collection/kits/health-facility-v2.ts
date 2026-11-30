@@ -37,7 +37,8 @@ function moduleFields(): { fields: FormField[]; scored: ScoreSection[] } {
   for (const m of HFA_V2_MODULES) {
     const service = SERVICE_MODULES.includes(m.code);
     const gate = service ? asked(m.code) : undefined;
-    if (service) fields.push(...gateFields(m.code, m.title));
+    // The gate is in its own section so a service that is switched off never hides the next module's question.
+    if (service) fields.push(section(`gate_${lower(m.code)}`, `Module ${m.code}: is the service provided?`, ""), ...gateFields(m.code, m.title));
     fields.push(section(`sec_${lower(m.code)}`, `Module ${m.code}: ${m.title}`, m.purpose.replace(/^Purpose:\s*/, ""), gate));
     if (m.code === "A") fields.push(...moduleA());
     else if (m.code === "B") fields.push(...moduleB());
@@ -66,7 +67,7 @@ function build(): FormDefinition {
     subject: "FACILITY",
     fields: [...lead, ...fields],
     constraints: [{ kind: "LTE", fields: ["h_tracer_available", "h_tracer_required"] }, { kind: "LTE", fields: ["k_spent", "k_allocated"] }, { kind: "LTE", fields: ["p_days_delivered", "p_days_planned"] }, { kind: "LTE", fields: ["p_reports_in", "p_reports_due"] }],
-    score: { illustrative: true, minAnsweredShare: 0.6, bands: [{ min: 0, label: "Read the module results; there is no overall rating", tone: "FAIR" }], sections: scored },
+    score: { illustrative: true, noOverall: true, minAnsweredShare: 0.6, bands: [{ min: 0, label: "Read the module results; there is no overall rating", tone: "FAIR" }], sections: scored },
   };
 }
 
@@ -80,9 +81,12 @@ export const HEALTH_FACILITY_V2_KIT: FormKit = {
   build,
   suggestedIndicators: [
     { code: "HFA2-1", name: "Facilities with a completed assessment", unit: "facilities", method: "COUNT", plain: "How many facilities have a reviewed assessment in the period." },
+    { code: "HFA2-2", name: "Facilities providing emergency and inpatient care", unit: "facilities", method: "COUNT_WHERE", plain: "Of facilities assessed, how many answered that emergency and inpatient care is mandated and provided (Module V gate)." },
+    { code: "HFA2-3", name: "Share of facilities fully operational", unit: "%", method: "PERCENT_WHERE", plain: "Of facilities assessed, the share whose operational status is \"Fully operational\" (B-status)." },
+    { code: "HFA2-4", name: "Share of facilities open 24 hours, 7 days", unit: "%", method: "PERCENT_WHERE", plain: "Of facilities assessed, the share that answered yes to being open 24 hours a day, 7 days a week (B-24x7)." },
   ],
   notes: [
-    "The tool says not to average every question into one facility score. Each module is scored on its own (0-3 items, illustrative), no band is shown, and critical findings are listed separately; ignore the overall figure.",
+    "The tool says not to average every question into one facility score. Each module is scored on its own (0-3 items, illustrative); there is no overall figure or band, and critical findings are listed separately.",
     "Module A, B, AD and AE are records. Equipment, staff and medicine tables are repeatable rows, not fixed lists: the facility's own approved lists must be mapped before rollout.",
     "Which modules a facility type should have is not hard-coded (the tool says an administrator must configure it): the assessor answers each service gate.",
     "Not built here: the technical-review workflow (Draft to Approved), document uploads per question (use the evidence reference), a facility-type default for the gates.",

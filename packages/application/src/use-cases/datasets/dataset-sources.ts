@@ -5,11 +5,12 @@ import {
 import type { AuthenticatedContext } from "../../context.js";
 import type { IDatasetRowStore, StoredDataset, StoredDatasetVersion } from "../../ports/datasets.js";
 import type { MapPlace } from "@donordesk/domain";
-import { canSeeDataset, formColumns, formDatasetId, formIdOf, formRows } from "@donordesk/domain";
-import type { ICollectionFormRepository, ICollectionRecordRepository } from "../../ports/collection.js";
+import { COVERAGE_KEY, canSeeDataset, coverageRows, formColumns, formDatasetId, formDatasetParts, formRepeats, formRows } from "@donordesk/domain";
+import type { IPlaceRepository } from "../../ports/places.js";
+import type { ICollectionAssignmentRepository, ICollectionFormRepository, ICollectionRecordRepository } from "../../ports/collection.js";
 
 /** Collection forms whose accepted records are offered as datasets (J6); optional so the module works without them. */
-export interface FormRecordsReader { forms: Pick<ICollectionFormRepository, "listByProject" | "findById">; records: Pick<ICollectionRecordRepository, "listByForm"> }
+export interface FormRecordsReader { forms: Pick<ICollectionFormRepository, "listByProject" | "findById">; records: Pick<ICollectionRecordRepository, "listByForm">; /** Place names for the facility column. */ places?: Pick<IPlaceRepository, "list">; /** Facilities given to assessors, for the coverage source. */ assignments?: Pick<ICollectionAssignmentRepository, "listByForm"> }
 import { visibleIds, viewerOf, type DatasetDeps } from "./dataset-shared.js";
 
 /**
@@ -40,7 +41,13 @@ export class DatasetSources {
     if (this.formsReader) {
       for (const pid of projectId ? [projectId] : [...ids.value]) {
         const forms = await this.formsReader.forms.listByProject(pid, ctx.tenant.tenantId);
-        for (const f of forms.ok ? forms.value.filter((x) => x.status !== "DRAFT") : []) out.push(datasetToSource({ id: formDatasetId(f.id), name: `Form: ${f.name}`, description: "Accepted records of a collection form.", scope: "PROJECT", projectId: f.projectId, restricted: false }, formColumns(f.definition)));
+        for (const f of forms.ok ? forms.value.filter((x) => x.status !== "DRAFT") : []) {
+          const base = { scope: "PROJECT" as const, projectId: f.projectId, restricted: false };
+          out.push(datasetToSource({ id: formDatasetId(f.id), name: `Form: ${f.name}`, description: "Accepted records of a collection form.", ...base }, formColumns(f.definition)));
+          if (f.definition.subject) out.push(datasetToSource({ id: formDatasetId(f.id, COVERAGE_KEY), name: `Form: ${f.name} - Facility coverage`, description: "One row for each facility given to an assessor or assessed: how many of the facilities have been assessed.", ...base }, formColumns(f.definition, COVERAGE_KEY)));
+          // Each repeating table (equipment, staff, medicines, findings) is its own source with a row per item.
+          for (const repeat of formRepeats(f.definition)) out.push(datasetToSource({ id: formDatasetId(f.id, repeat.key), name: `Form: ${f.name} - ${repeat.label}`, description: "One row for each item of a repeating table, from accepted records.", ...base }, formColumns(f.definition, repeat.key)));
+        }
       }
     }
     return out;
@@ -50,8 +57,8 @@ export class DatasetSources {
   async blockData(ctx: AuthenticatedContext, sourceId: string, filters: readonly DatasetFilter[], options: { guest?: boolean } = {}): Promise<DatasetBlockData | undefined> {
     const id = datasetIdOf(sourceId);
     if (!id) return undefined;
-    const formId = formIdOf(id);
-    if (formId) return this.formData(ctx, sourceId, formId, filters, options);
+    const form = formDatasetParts(id);
+    if (form) return this.formData(ctx, sourceId, form.formId, form.repeatKey, filters, options);
     const found = await this.deps.catalog.findById(id, ctx.tenant.tenantId);
     if (!found.ok || !found.value) return undefined;
     const d = found.value;
@@ -88,19 +95,44 @@ export class DatasetSources {
   }
 
   /** A form's accepted records, read now (nothing is copied); a link reads them as a guest only when the canvas names the project. */
-  private async formData(ctx: AuthenticatedContext, sourceId: string, formId: string, filters: readonly DatasetFilter[], options: { guest?: boolean }): Promise<DatasetBlockData | undefined> {
+  private async formData(ctx: AuthenticatedContext, sourceId: string, formId: string, repeatKey: string | undefined, filters: readonly DatasetFilter[], options: { guest?: boolean }): Promise<DatasetBlockData | undefined> {
     if (!this.formsReader) return undefined;
     const f = await this.formsReader.forms.findById(formId, ctx.tenant.tenantId);
     if (!f.ok || !f.value) return undefined;
     if (!options.guest) { const ids = await visibleIds(this.deps, ctx); if (!ids.ok || !ids.value.has(f.value.projectId)) return undefined; }
     const recs = await this.formsReader.records.listByForm(formId, ctx.tenant.tenantId, "ACCEPTED");
     if (!recs.ok) return undefined;
-    const columns = formColumns(f.value.definition);
-    const source = datasetToSource({ id: formDatasetId(formId), name: `Form: ${f.value.name}`, description: "", scope: "PROJECT", projectId: f.value.projectId, restricted: false }, columns);
-    let rows = datasetRowsToVisual(formRows(recs.value, columns));
+    const columns = formColumns(f.value.definition, repeatKey);
+    const source = datasetToSource({ id: formDatasetId(formId, repeatKey), name: `Form: ${f.value.name}${repeatKey === COVERAGE_KEY ? " - Facility coverage" : ""}`, description: "", scope: "PROJECT", projectId: f.value.projectId, restricted: false }, columns);
+    const named = f.value.definition.subject && this.formsReader.places ? await this.formsReader.places.list(ctx.tenant.tenantId, { includeArchived: true }) : undefined;
+    const tree = new Map((named?.ok ? named.value : []).map((p) => [p.id, p]));
+    /** The name of a place and of the areas above it (region, district, sub-district), found by admin level. */
+    const where = (id: string | undefined): { name: string | undefined; areas: Array<string | null> } => {
+      const areas: Array<string | null> = [null, null, null];
+      let at = id ? tree.get(id) : undefined;
+      const name = at?.name;
+      for (let hops = 0; at && hops < 8; hops += 1) { if (at.adminLevel >= 1 && at.adminLevel <= 3 && areas[at.adminLevel - 1] === null) areas[at.adminLevel - 1] = at.name; at = at.parentId ? tree.get(at.parentId) : undefined; }
+      return { name, areas };
+    };
+    let rows: ReturnType<typeof datasetRowsToVisual>;
+    let raw: ReturnType<typeof formRows>;
+    if (repeatKey === COVERAGE_KEY) {
+      const given = this.formsReader.assignments ? await this.formsReader.assignments.listByForm(formId, ctx.tenant.tenantId) : undefined;
+      const done = new Map<string, number>();
+      for (const r of recs.value) if (r.placeId) done.set(r.placeId, (done.get(r.placeId) ?? 0) + 1);
+      const status = new Map((given?.ok ? given.value : []).map((a) => [a.placeId, a.status === "DONE" ? "Done" : a.status === "IN_PROGRESS" ? "In progress" : a.status === "NOT_VISITED" ? "Not visited" : "To do"]));
+      const ids = new Set<string>([...status.keys(), ...done.keys()]);
+      raw = coverageRows([...ids].map((id) => ({ placeId: id, facility: where(id).name ?? "Unknown place", areas: where(id).areas, status: status.get(id) ?? null, assessments: done.get(id) ?? 0 })), columns);
+      rows = datasetRowsToVisual(raw);
+    } else {
+      const withNames = recs.value.map((r) => { const w = where(r.placeId); return r.placeId && w.name ? { ...r, placeName: w.name, areas: w.areas } : r; });
+      raw = formRows(withNames, columns, repeatKey, f.value.definition);
+      rows = datasetRowsToVisual(raw);
+    }
     const mine = filters.filter((x) => x.source === sourceId && x.values.length);
     for (const x of mine) { const want = new Set(x.values.map((v) => v.toLowerCase())); rows = rows.filter((r) => want.has(String(r.values[x.column] ?? "").toLowerCase())); }
-    return { source, rows, totalRows: recs.value.length, notedRows: 0, filtered: mine.map((x) => `${x.column}: ${x.values.join(", ")}`) };
+    const places = f.value.definition.subject ? await this.mapPlaces(ctx, raw) : [];
+    return { source, rows, totalRows: recs.value.length, notedRows: 0, ...(places.length ? { places } : {}), filtered: mine.map((x) => `${x.column}: ${x.values.join(", ")}`) };
   }
 
   async catalogueFor(ctx: AuthenticatedContext, projectId?: string) { return catalogueWith(await this.sourcesFor(ctx, projectId)); }

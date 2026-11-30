@@ -315,6 +315,7 @@ export const DEFAULT_SECTION_LABEL: Readonly<Record<InfographicSectionConfig["ki
   PORTFOLIO_HEALTH: "Delivery health",
   PORTFOLIO_COUNTRIES: "Projects by country",
   THREE_W: "Who does what, where",
+  DATA_TABLE: "Figures",
 };
 
 /** The label key a kind's default heading uses (null: the block draws no heading). */
@@ -323,7 +324,7 @@ export const SECTION_LABEL_KEY: Readonly<Record<InfographicSectionConfig["kind"]
   ACTIVITIES_BY_LOCATION: "activitiesByLocation", MAP: "whereWeWork", TEXT: "notes", HERO: null, BIG_NUMBERS: "keyFigures", FUNNEL: "reachAgainstNeed",
   PROGRESS_RINGS: "progressAgainstTargets", DEMOGRAPHICS: "whoWeReached", SECTOR_GRID: "resultsBySector", TIMELINE: "timeline", KEY_MESSAGES: "keyMessages",
   QUOTE: "inTheirWords", IMAGE: null, LEGEND_NOTES: "notesAndSources", BANNER: null, FUNDING: "funding", SMALL_MULTIPLES: "trends", TABLE: "indicatorsTable",
-  RESULTS_CHAIN: "resultsChain", DIVIDER: null, SHAPE: null, ICON: null,
+  RESULTS_CHAIN: "resultsChain", DIVIDER: null, SHAPE: null, ICON: null, DATA_TABLE: null,
   PORTFOLIO_SUMMARY: "portfolioSummary", PORTFOLIO_TABLE: "portfolioTable", PORTFOLIO_HEALTH: "portfolioHealth", PORTFOLIO_COUNTRIES: "portfolioCountries", THREE_W: "threeW",
 };
 

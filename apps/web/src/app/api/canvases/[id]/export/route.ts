@@ -12,9 +12,10 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
   const query = new URL(request.url).searchParams;
   const format = query.get("format") ?? "PDF";
   const scale = query.get("scale");
+  const dataAs = query.get("dataAs") === "TABLES" ? "TABLES" : query.get("dataAs") === "CHARTS" ? "CHARTS" : null;
   let upstream: Response;
   try {
-    upstream = await fetch(`${apiBaseUrl()}/v1/canvases/${encodeURIComponent(id)}/export?format=${encodeURIComponent(format)}${scale ? `&scale=${encodeURIComponent(scale)}` : ""}`, { headers: { authorization: `Bearer ${token}` }, cache: "no-store" });
+    upstream = await fetch(`${apiBaseUrl()}/v1/canvases/${encodeURIComponent(id)}/export?format=${encodeURIComponent(format)}${scale ? `&scale=${encodeURIComponent(scale)}` : ""}${dataAs ? `&dataAs=${dataAs}` : ""}`, { headers: { authorization: `Bearer ${token}` }, cache: "no-store" });
   } catch {
     return new Response("Service unavailable", { status: 502 });
   }

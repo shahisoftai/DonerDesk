@@ -1,4 +1,5 @@
 import type { FormDefinition, FormField, FormFieldType, GridColumnType } from "../collection/form-rules.js";
+import { computeScore } from "../collection/scoring.js";
 import type { ColumnDef, DatasetRowValues, CellValue } from "./model.js";
 
 /**
@@ -23,6 +24,18 @@ export const formIdOf = (datasetId: string): string | undefined => formDatasetPa
 export const SENT_MONTH_KEY = "sent_month";
 export const SCORE_KEY = "score_percent";
 export const BAND_KEY = "score_band";
+/** One column per scored section: its percentage (a section nobody answered, or that does not apply, is empty, never 0). */
+export const SECTION_SCORE_PREFIX = "score_sec_";
+/** The facility or place a record is about (a form with a subject): its name, so a chart can compare facilities. */
+export const FACILITY_KEY = "facility";
+/** The areas above the facility (its region, district, sub-district), so "districts covered" and results by district can be counted. */
+export const AREA_KEYS = ["area_l1", "area_l2", "area_l3"] as const;
+const AREA_LABELS = ["Region (level 1)", "District (level 2)", "Sub-district (level 3)"] as const;
+export const TREND_KEY = "trend";
+export const LATEST_KEY = "latest_visit";
+export const VISIT_KEY = "visit_no";
+/** The facility coverage source of a form: one row for each facility given to an assessor (or assessed), so "assessed of total" can be counted. */
+export const COVERAGE_KEY = "_coverage";
 export const RECORD_KEY = "record_no";
 export const ROW_KEY = "row_no";
 
@@ -47,7 +60,7 @@ const FLATTEN: Readonly<Record<FormFieldType, (f: FormField) => Piece[]>> = {
     const shape = PLAIN[c.type];
     return shape ? [{ key: `${f.key}__${r.key}__${c.key}`, label: `${f.label} — ${r.label} — ${c.label}`, header: `${f.key}.${r.key}.${c.key}`, shape }] : [];
   })),
-  TEXT: () => [], GPS: () => [], FILE: () => [], SIGNATURE: () => [], SECTION: () => [], NOTE: () => [], REPEAT: () => [],
+  TEXT: (f) => (f.asGroup ? [{ key: f.key, label: f.label, header: f.key, shape: PLAIN.SELECT! }] : []), GPS: () => [], FILE: () => [], SIGNATURE: () => [], SECTION: () => [], NOTE: () => [], REPEAT: () => [],
 };
 
 const columnOf = (p: Piece): ColumnDef => ({ key: /^[a-z]/.test(p.key) ? p.key : `f_${p.key}`, label: p.label, sourceHeader: p.header, ...p.shape, hideOnShareLinks: false });
@@ -56,16 +69,25 @@ const lead = (key: string, label: string, shape: Shape): ColumnDef => ({ key, la
 /** The repeats of a form, for listing one dataset each. */
 export const formRepeats = (def: FormDefinition): FormField[] => def.fields.filter((f) => f.type === "REPEAT");
 
-/** The columns of the form's dataset, or of one of its repeats. */
+const aboutAPlace = (def: FormDefinition): boolean => def.subject === "FACILITY" || def.subject === "PLACE";
+const placeColumns = (def: FormDefinition): ColumnDef[] => (aboutAPlace(def)
+  ? [lead(FACILITY_KEY, def.subject === "FACILITY" ? "Facility" : "Place", { kind: "TEXT", semantic: "PLACE" }), ...AREA_KEYS.map((k, i) => lead(k, AREA_LABELS[i]!, { kind: "TEXT", semantic: "NONE" }))]
+  : []);
+
+/** The columns of the form's dataset, or of one of its repeats (or of its facility coverage). */
 export function formColumns(def: FormDefinition, repeatKey?: string): ColumnDef[] {
+  if (repeatKey === COVERAGE_KEY) return aboutAPlace(def) ? [...placeColumns(def), lead("assignment_status", "Status", { kind: "TEXT", semantic: "NONE" }), lead("assessed", "Assessed", { kind: "TEXT", semantic: "NONE" }), lead("assessments", "Assessments done", { kind: "NUMBER", semantic: "NONE" })] : [];
   if (repeatKey) {
     const repeat = formRepeats(def).find((f) => f.key === repeatKey);
     if (!repeat) return [];
-    const cols = [lead(SENT_MONTH_KEY, "Month sent", { kind: "MONTH", semantic: "PERIOD" }), lead(RECORD_KEY, "Record", { kind: "TEXT", semantic: "NONE" }), lead(ROW_KEY, "Row", { kind: "NUMBER", semantic: "NONE" })];
+    const cols = [lead(SENT_MONTH_KEY, "Month sent", { kind: "MONTH", semantic: "PERIOD" }), lead(RECORD_KEY, "Record", { kind: "TEXT", semantic: "NONE" }), lead(ROW_KEY, "Row", { kind: "NUMBER", semantic: "NONE" }),
+      ...placeColumns(def)];
     return [...cols, ...(repeat.fields ?? []).flatMap((f) => FLATTEN[f.type](f)).map(columnOf)];
   }
   const cols = [lead(SENT_MONTH_KEY, "Month sent", { kind: "MONTH", semantic: "PERIOD" })];
-  if (def.score) cols.push(lead(SCORE_KEY, "Score (%)", { kind: "NUMBER", semantic: "NONE" }), lead(BAND_KEY, "Score band", { kind: "TEXT", semantic: "NONE" }));
+  cols.push(lead(RECORD_KEY, "Assessment", { kind: "TEXT", semantic: "NONE" }), ...placeColumns(def));
+  if (aboutAPlace(def)) cols.push(lead(VISIT_KEY, "Visit number", { kind: "NUMBER", semantic: "NONE" }), lead(TREND_KEY, "Change since the previous visit", { kind: "TEXT", semantic: "NONE" }), lead(LATEST_KEY, "Latest visit of the facility", { kind: "TEXT", semantic: "NONE" }));
+  if (def.score) cols.push(...(def.score.noOverall ? [] : [lead(SCORE_KEY, "Score (%)", { kind: "NUMBER", semantic: "NONE" }), lead(BAND_KEY, "Score band", { kind: "TEXT", semantic: "NONE" })]), ...def.score.sections.map((x) => lead(`${SECTION_SCORE_PREFIX}${x.key}`, `Score (%): ${x.title}`, { kind: "NUMBER", semantic: "NONE" })));
   const seen = new Set(cols.map((c) => c.key));
   for (const f of def.fields) for (const piece of FLATTEN[f.type](f)) { const c = columnOf(piece); if (!seen.has(c.key)) { seen.add(c.key); cols.push(c); } }
   return cols;
@@ -77,6 +99,12 @@ export interface FormRecordForDataset {
   answers: Record<string, unknown>;
   submittedOn: string;
   placeId?: string | undefined;
+  /** The name of that place, for the facility column. */
+  placeName?: string | undefined;
+  /** Which visit this is for the place (the record's own count); orders a facility's visits when two share a day. */
+  visitNo?: number | undefined;
+  /** The names of the areas above the place: region, district, sub-district (null where the tree has none). */
+  areas?: ReadonlyArray<string | null> | undefined;
   score?: { overall: number | null; band?: string | null } | undefined;
 }
 
@@ -95,14 +123,55 @@ function cell(c: ColumnDef, v: unknown): CellValue {
   return typeof v === "string" && v.trim() ? v.trim() : null;
 }
 
+/** How a facility moved between two visits: more modules up than down is "Improved", the reverse "Deteriorated". A module with no score in either visit is not compared; nothing is averaged into one figure. */
+export function visitTrend(before: ReadonlyMap<string, number | null>, now: ReadonlyMap<string, number | null>): "Improved" | "Deteriorated" | "No change" | "Not comparable" {
+  let up = 0, down = 0, compared = 0;
+  for (const [k, v] of now) { const w = before.get(k); if (v === null || w === null || w === undefined) continue; compared += 1; if (v > w) up += 1; else if (v < w) down += 1; }
+  return compared === 0 ? "Not comparable" : up > down ? "Improved" : down > up ? "Deteriorated" : "No change";
+}
+
+/** One row for each facility given to an assessor (or assessed), with how many accepted assessments it has. */
+export interface CoverageItem { placeId: string; facility: string; areas: ReadonlyArray<string | null>; status: string | null; assessments: number }
+export function coverageRows(items: ReadonlyArray<CoverageItem>, columns: readonly ColumnDef[]): DatasetRowValues[] {
+  return items.map((it, i) => {
+    const values: DatasetRowValues["values"] = {};
+    for (const c of columns) {
+      if (c.key === FACILITY_KEY) values[c.key] = it.facility;
+      else if ((AREA_KEYS as readonly string[]).includes(c.key)) values[c.key] = it.areas[(AREA_KEYS as readonly string[]).indexOf(c.key)] ?? null;
+      else if (c.key === "assignment_status") values[c.key] = it.status;
+      else if (c.key === "assessed") values[c.key] = it.assessments > 0 || it.status === "Done" ? "Yes" : "No";
+      else if (c.key === "assessments") values[c.key] = it.assessments;
+      else values[c.key] = null;
+    }
+    return { rowNo: i + 1, values, placeId: it.placeId };
+  });
+}
+
 /** Records as rows (or, for a repeat, one row per repeated item). A figure that is not a number is not reported (null), never 0. */
-export function formRows(records: ReadonlyArray<FormRecordForDataset>, columns: readonly ColumnDef[], repeatKey?: string): DatasetRowValues[] {
+export function formRows(records: ReadonlyArray<FormRecordForDataset>, columns: readonly ColumnDef[], repeatKey?: string, def?: FormDefinition): DatasetRowValues[] {
   const out: DatasetRowValues[] = [];
+  // Each facility's visits in order, to say whether it improved and which visit is its latest (never for a repeat's items: they carry the record's own place).
+  const order = new Map<string, FormRecordForDataset[]>();
+  if (!repeatKey && def?.score) for (const r of [...records].sort((a, b) => a.submittedOn.localeCompare(b.submittedOn) || (a.visitNo ?? 0) - (b.visitNo ?? 0))) if (r.placeId) order.set(r.placeId, [...(order.get(r.placeId) ?? []), r]);
+  const sectionMap = (r: FormRecordForDataset): Map<string, number | null> => new Map(computeScore(def!.score!, r.answers).sections.map((x) => [x.key, x.percent]));
   const fill = (record: FormRecordForDataset, answers: unknown, extra: Record<string, CellValue>): void => {
     const values: DatasetRowValues["values"] = { [SENT_MONTH_KEY]: record.submittedOn.slice(0, 7), ...extra };
+    const sections = !repeatKey && def?.score ? new Map(computeScore(def.score, record.answers).sections.map((x) => [x.key, x.percent])) : undefined;
     for (const c of columns) {
       if (c.key in values) continue;
       if (c.key === SCORE_KEY) values[c.key] = record.score?.overall ?? null;
+      else if (c.key === FACILITY_KEY) values[c.key] = record.placeName ?? null;
+      else if ((AREA_KEYS as readonly string[]).includes(c.key)) values[c.key] = record.areas?.[(AREA_KEYS as readonly string[]).indexOf(c.key)] ?? null;
+      else if (c.key === RECORD_KEY && !repeatKey) values[c.key] = record.id ?? null;
+      else if (c.key === VISIT_KEY || c.key === TREND_KEY || c.key === LATEST_KEY) {
+        const visits = record.placeId ? order.get(record.placeId) : undefined;
+        const at = visits ? visits.indexOf(record) : -1;
+        if (at < 0) values[c.key] = null;
+        else if (c.key === VISIT_KEY) values[c.key] = at + 1;
+        else if (c.key === LATEST_KEY) values[c.key] = at === visits!.length - 1 ? "Yes" : "No";
+        else values[c.key] = at === 0 ? "First assessment" : visitTrend(sectionMap(visits![at - 1]!), sectionMap(record));
+      }
+      else if (c.key.startsWith(SECTION_SCORE_PREFIX)) values[c.key] = sections?.get(c.key.slice(SECTION_SCORE_PREFIX.length)) ?? null;
       else if (c.key === BAND_KEY) values[c.key] = record.score?.band ?? null;
       else values[c.key] = cell(c, read(answers, c.sourceHeader));
     }

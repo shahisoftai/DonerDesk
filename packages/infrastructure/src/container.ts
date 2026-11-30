@@ -120,7 +120,7 @@ import { randomBytes as nodeRandomBytes } from "node:crypto";
 import { PrismaInfographicRepository, PrismaInfographicAssetRepository, PrismaBrandKitRepository, PrismaInfographicUserTemplateRepository, PrismaInfographicShareRepository } from "./repositories/infographics.js";
 import { SharpImageNormalizer } from "./infographics/image-normalizer.js";
 import { InfographicComposerRenderer, PrismaOrganizationBrandReader } from "./infographics/renderer.js";
-import { ListCanvasesHandler, GetCanvasHandler, CreateCanvasHandler, SaveCanvasHandler, DeleteCanvasHandler, DuplicateCanvasHandler, ConvertDashboardHandler, ConvertInfographicHandler, ResolveCanvasHandler, ExportCanvasHandler } from "@donordesk/application";
+import { ListCanvasesHandler, GetCanvasHandler, CreateCanvasHandler, SaveCanvasHandler, DeleteCanvasHandler, DuplicateCanvasHandler, ConvertDashboardHandler, ConvertInfographicHandler, ResolveCanvasHandler, ExportCanvasHandler, dataTablesFrom } from "@donordesk/application";
 import { PrismaCanvasRepository } from "./repositories/canvas.js";
 import { PrismaCanvasAiSetting, PrismaCanvasExportRepository, PrismaCanvasShareLinkRepository, PrismaCanvasVersionRepository } from "./repositories/canvas-publishing.js";
 import { CreateCanvasShareHandler, DraftCanvasTextHandler, GetCanvasExportFileHandler, GetCanvasShareFileHandler, GetPublicCanvasAssetHandler, ListCanvasExportsHandler, ListCanvasSharesHandler, ListCanvasVersionsHandler, PublicCanvasHandler, PublishCanvasHandler, ResolveCanvasShareHandler, ReviewCanvasHandler, RevokeCanvasShareHandler, RunCanvasSnapshotsHandler, SetCanvasSnapshotsHandler } from "@donordesk/application";
@@ -781,6 +781,7 @@ import { createWorkplanModule, type WorkplanHandlers } from "./container/workpla
 import { createFinanceModule, type FinanceHandlers } from "./container/finance-module.js";
 import { createAssessmentModule, type AssessmentHandlers } from "./container/assessment-module.js";
 import { createPlaceEntryHandlers, createPlaceTreeModule, type PlaceEntryHandlers, type PlaceTreeHandlers } from "./container/place-tree-module.js";
+import { PrismaCollectionAssignmentRepository } from "./repositories/collection-assessments.js";
 import { createDatasetsModule, type DatasetsHandlers } from "./datasets/module.js";
 import { createSectorLibraryModule, type SectorLibraryHandlers } from "./container/sector-library-module.js";
 import { IndicatorLibraryLinkWriter } from "./project-setup/library-link-writer.js";
@@ -1544,7 +1545,7 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
   const dataAlerts = new PrismaDataAlertRepository(prisma);
   // Phase 54 datasets. The bulk indicator save and the canvas create are defined further down; the closures read them at request time.
   const datasets = createDatasetsModule({
-    prisma, visible: visibleProjects, audit: audits, clock, ids, storage, places, indicators, updates: indicatorUpdates, periods, forms: { forms: collectionForms, records: collectionRecords },
+    prisma, visible: visibleProjects, audit: audits, clock, ids, storage, places, indicators, updates: indicatorUpdates, periods, forms: { forms: collectionForms, records: collectionRecords, places, assignments: new PrismaCollectionAssignmentRepository(prisma) },
     bulkSave: { handle: (ctx, input) => bulkUpsertIndicatorUpdates.handle(ctx, input) },
     createCanvas: { handle: (ctx, input) => createCanvasForDatasets.handle(ctx, input) },
   });
@@ -1574,7 +1575,10 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
   const canvasLinks = new PrismaCanvasShareLinkRepository(prisma);
   const canvasVersions = new PrismaCanvasVersionRepository(prisma);
   const canvasAi = new PrismaCanvasAiSetting(prisma);
-  const canvasRender = { render: infographicRender, renderer: infographicRenderer };
+  // A file holds a dataset block as the table the screen showed: it is read through the resolver, which is built further down.
+  let resolveCanvasHandler: ResolveCanvasHandler | undefined;
+  const canvasDataTables = dataTablesFrom({ handle: (ctx, id, options) => resolveCanvasHandler!.handle(ctx, id, options) });
+  const canvasRender = { render: infographicRender, renderer: infographicRenderer, dataTables: canvasDataTables };
   const publishCanvas = new PublishCanvasHandler(canvases, canvasExports, canvasRender, storage, ids, audits, clock);
   const canvasAskProject = new AskProjectHandler(organizations, projects, visibleProjects, getProjectDataSheet, activities, evidence, llmUsage, audits, clock, (tenantId) => resolveAskLlm(tenantId), entitlements);
   const canvasAiText = new GetInfographicAiTextHandler(getProjectInfographicData, getProjectDataSheet, (tenantId) => resolveInfographicLlm(tenantId));
@@ -1831,8 +1835,8 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
     duplicateCanvas: new DuplicateCanvasHandler(ids, canvases, audits, clock),
     convertDashboard: new ConvertDashboardHandler(dashboards, canvases, ids, audits, clock),
     convertInfographic: new ConvertInfographicHandler(infographicRepository, canvases, visibleProjects, ids, audits, clock),
-    resolveCanvas: new ResolveCanvasHandler(canvases, new PreviewDashboardChartsHandler(getProjectDataSheet, visibleProjects, datasetExtras), getProjectDataSheet, getProjectInfographicData, visibleProjects, datasetExtras, getPortfolioInfographicData, countFacts, datasets.sources),
-    exportCanvas: new ExportCanvasHandler(canvases, infographicRender, infographicRenderer),
+    resolveCanvas: (resolveCanvasHandler = new ResolveCanvasHandler(canvases, new PreviewDashboardChartsHandler(getProjectDataSheet, visibleProjects, datasetExtras), getProjectDataSheet, getProjectInfographicData, visibleProjects, datasetExtras, getPortfolioInfographicData, countFacts, datasets.sources)),
+    exportCanvas: new ExportCanvasHandler(canvases, infographicRender, infographicRenderer, canvasDataTables),
     buildDataWorkbook: new BuildDataWorkbookHandler(new ExcelTablesWorkbookWriter(), audits),
     publishCanvas,
     listCanvasExports: new ListCanvasExportsHandler(canvases, canvasExports),

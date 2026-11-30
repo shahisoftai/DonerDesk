@@ -68,6 +68,8 @@ export interface FormField {
   allowNotApplicable?: boolean;
   /** The last visit's answer is offered again (static facts such as year established). */
   carryForward?: boolean;
+  /** TEXT only: the answer names a kind of thing (a cadre, a medicine, an equipment item), never a person, so a dataset may group by it. */
+  asGroup?: boolean;
   /** Ask how this answer was established, and (optionally) require a file when it was checked in records. */
   verify?: { evidenceField?: string; evidenceWhen?: ReadonlyArray<HowVerified> };
   /** REPEAT: the questions asked once for each row, and how many rows are allowed. */

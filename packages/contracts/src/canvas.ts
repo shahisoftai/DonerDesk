@@ -77,7 +77,7 @@ export const placeKeysOf = (places: string | undefined): string[] => (places ?? 
 export const PreviewCanvasSchema = SaveCanvasSchema.omit({ expectedRevision: true }).extend({ projectId: z.string().max(80).optional(), periodId: z.string().max(80).optional(), placeKeys: z.array(z.string().max(80)).max(20).optional(), donors: z.array(z.string().max(120)).max(20).optional(), partners: z.array(z.string().max(120)).max(20).optional(), group: z.string().max(80).optional(), status: z.string().max(80).optional(), level: z.string().max(80).optional(), indicator: z.string().max(80).optional(), datasetFilters: z.array(z.object({ source: z.string().max(100), column: z.string().max(64), values: z.array(z.string().max(200)).max(50) })).max(20).optional() });
 export type PreviewCanvasInput = z.infer<typeof PreviewCanvasSchema>;
 
-export const CanvasExportQuerySchema = z.object({ format: z.enum(["PNG", "PDF", "SVG", "PPTX", "PACK"]), scale: z.coerce.number().int().min(1).max(3).optional() });
+export const CanvasExportQuerySchema = z.object({ format: z.enum(["PNG", "PDF", "SVG", "PPTX", "PACK"]), scale: z.coerce.number().int().min(1).max(3).optional(), dataAs: z.enum(["CHARTS", "TABLES"]).optional() });
 
 export const PublishCanvasSchema = z.object({ format: z.enum(["PNG", "PDF", "SVG", "PPTX"]), scale: z.coerce.number().int().min(1).max(3).optional() });
 export const CreateCanvasShareSchema = z.object({ kind: z.enum(["LIVE", "FROZEN"]), label: z.string().trim().max(80).default("Link"), expiresInDays: z.number().int().min(1).max(180).default(30), exportId: z.string().max(80).optional() });

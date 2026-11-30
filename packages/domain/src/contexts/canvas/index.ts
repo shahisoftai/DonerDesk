@@ -40,6 +40,7 @@ export * from "./datasets/dataset-data.js";
 export * from "./blocks/data-visual.js";
 export * from "./datasets/data-visual-option.js";
 export * from "./datasets/data-visual-map.js";
+export * from "./datasets/data-table-snapshot.js";
 export * from "./blocks/data-slicer.js";
 export * from "./blocks/data-completeness.js";
 export * from "./blocks/data-drivers.js";

@@ -54,7 +54,9 @@ export type InfographicSectionKind =
   | "PORTFOLIO_HEALTH"
   | "PORTFOLIO_COUNTRIES"
   // Authored operational-presence matrix: who does what, where
-  | "THREE_W";
+  | "THREE_W"
+  // A dataset block as a file holds it: the figures read when the file was made (never authored, never edited)
+  | "DATA_TABLE";
 
 export const INFOGRAPHIC_SECTION_KINDS: readonly InfographicSectionKind[] = [
   "KPIS",
@@ -89,6 +91,7 @@ export const INFOGRAPHIC_SECTION_KINDS: readonly InfographicSectionKind[] = [
   "PORTFOLIO_HEALTH",
   "PORTFOLIO_COUNTRIES",
   "THREE_W",
+  "DATA_TABLE",
 ];
 
 /** What a design is for. The profile chooses which Design-check rules apply (never what is drawn). */
@@ -182,7 +185,23 @@ export type ShapeName = (typeof SHAPE_NAMES)[number];
 export const TONE_NAMES = ["ACCENT", "ACCENT2", "MUTED", "WARN", "INK", "NONE"] as const;
 export type ToneName = (typeof TONE_NAMES)[number];
 
+/** What a dataset block says in a file: the table it showed when the file was made. A gap is `null` ("Not reported"), never 0. */
+export interface DataTableSnapshot {
+  columns: Array<{ label: string; numeric: boolean }>;
+  rows: Array<Array<string | number | null>>;
+  notes: string[];
+  /** Draw a bar under the first figure column (a comparison of groups). */
+  bars?: boolean;
+  /** The picture of this table (a chart option); a file draws it when it asks for charts, else the table. */
+  option?: Record<string, unknown>;
+  /** A single figure (a card): drawn as a big number. `value` is null when nothing was reported. */
+  figure?: { value: number | null; label: string };
+}
+export const DATA_TABLE_LIMITS = { columns: 9, rows: 40, text: 120, notes: 6 } as const;
+
 export interface InfographicSectionConfig {
+  /** DATA_TABLE only. */
+  dataTable?: DataTableSnapshot;
   /** SHAPE only. */
   shape?: ShapeName;
   /** SHAPE and ICON: which theme colour. */
@@ -432,6 +451,21 @@ function cleanSection(section: InfographicSectionConfig): { ok: true; value: Inf
       if (t) notes.push(t);
     }
   }
+  let dataTable: DataTableSnapshot | undefined;
+  if (section.kind === "DATA_TABLE") {
+    const t = section.dataTable;
+    const L = DATA_TABLE_LIMITS;
+    if (!t || t.columns.length === 0 || t.columns.length > L.columns || t.rows.length > L.rows || t.notes.length > L.notes) return fail("A data table has 1 to 9 columns and at most 40 rows");
+    const cell = (v: unknown): string | number | null => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() ? v.trim().slice(0, L.text) : null);
+    dataTable = {
+      columns: t.columns.map((c) => ({ label: String(c.label).slice(0, L.text), numeric: Boolean(c.numeric) })),
+      rows: t.rows.map((r) => t.columns.map((_, i) => cell(r[i]))),
+      notes: t.notes.map((n) => String(n).slice(0, 200)),
+      ...(t.bars ? { bars: true } : {}),
+      ...(t.figure && typeof t.figure.label === "string" ? { figure: { value: typeof t.figure.value === "number" && Number.isFinite(t.figure.value) ? t.figure.value : null, label: t.figure.label.slice(0, 120) } } : {}),
+      ...(t.option && typeof t.option === "object" && JSON.stringify(t.option).length <= 80_000 ? { option: t.option } : {}),
+    };
+  }
   if (tooLong(section.attribution, 80) || tooLong(section.caption, 160) || tooLong(section.credit, 80) || tooLong(section.altText, 200)) return fail("An image or quote text is too long");
 
   return {
@@ -462,6 +496,7 @@ function cleanSection(section: InfographicSectionConfig): { ok: true; value: Inf
       ...(section.fit ? { fit: section.fit } : {}),
       ...(notes?.length ? { notes } : {}),
       ...(presence?.length ? { presence } : {}),
+      ...(dataTable ? { dataTable } : {}),
       ...(section.rounding && section.rounding !== "NONE" ? { rounding: section.rounding } : {}),
       ...(section.mapMetric && section.mapMetric !== "NONE" ? { mapMetric: section.mapMetric } : {}),
       ...(section.shape ? { shape: section.shape } : {}),

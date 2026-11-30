@@ -200,6 +200,7 @@ test("section kinds: every one is composed by some template or by the rich desig
   used.add("DIVIDER");
   used.add("SHAPE");
   used.add("ICON");
+  used.add("DATA_TABLE"); // made only from a canvas file (a dataset block as the table it showed); drawn in data-table-section.test.mjs
   for (const kind of INFOGRAPHIC_SECTION_KINDS) assert.ok(used.has(kind), kind);
 });
 

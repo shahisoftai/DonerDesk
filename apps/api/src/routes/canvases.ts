@@ -46,7 +46,7 @@ export async function registerCanvasRoutes(app: FastifyInstance) {
   });
   app.get("/v1/canvases/:id/export", async (req, reply) => {
     const q = CanvasExportQuerySchema.parse(req.query);
-    const r = await req.container.handlers.exportCanvas.handle(ctx(req), idOf(req), { format: q.format, ...(q.scale ? { scale: q.scale as 1 | 2 | 3 } : {}) });
+    const r = await req.container.handlers.exportCanvas.handle(ctx(req), idOf(req), { format: q.format, ...(q.scale ? { scale: q.scale as 1 | 2 | 3 } : {}), ...(q.dataAs ? { dataAs: q.dataAs } : {}) });
     if (!r.ok) throw r.error;
     reply.header("content-type", r.value.contentType);
     reply.header("content-disposition", `attachment; filename="${r.value.fileName}"`);

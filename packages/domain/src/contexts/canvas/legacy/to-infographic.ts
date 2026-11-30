@@ -3,7 +3,7 @@
  * knows; every other block is named in `skipped` with the reason, never left out silently. Order is reading order: page by page, top to
  * bottom, left to right. Pure.
  */
-import type { InfographicConfig, InfographicSectionConfig, InfographicSectionKind } from "../../infographics/composition.js";
+import type { DataTableSnapshot, InfographicConfig, InfographicSectionConfig, InfographicSectionKind } from "../../infographics/composition.js";
 import { GRID_SPANS, formatById } from "../../infographics/formats.js";
 import { themeById } from "../../infographics/theme.js";
 import { PORTFOLIO_KINDS } from "../../infographics/composition.js";
@@ -59,6 +59,8 @@ const multiCardFigures = (p: Props): Mapped => {
   if (items.some((i) => i.source?.kind !== "INDICATOR" || !str(i.source.indicatorId))) return "Counts of places, donors, partners and facilities are shown on screen only.";
   return { kind: "BIG_NUMBERS", ...(str(p.header) ? { title: str(p.header) } : {}), numbers: items.map((i) => ({ label: str(i.label) ?? "", source: "INDICATOR", indicatorId: i.source!.indicatorId as string })) } as Mapped;
 };
+/** The dataset blocks a file holds as a table of what they showed. */
+export const DATASET_KINDS: ReadonlySet<string> = new Set(["DATA_VISUAL", "DATA_COMPLETENESS", "DATA_DRIVERS"]);
 const SCREEN_ONLY: Readonly<Record<string, string>> = {
   GROUP: "A group has no picture of its own.",
   TABS: "Tabs are shown on screen only.", REPEATER: "A repeater is shown on screen only.", FILTER_BAR: "Filters are shown on screen only.",
@@ -77,7 +79,8 @@ const MAP_TO_SECTION: Readonly<Record<string, string>> = { KPI: "BIG_NUMBERS", M
 /** The project a file reads: the canvas's own, else the first project a block names. */
 export const fileProjectOf = (canvas: Canvas, own: string | undefined): string | undefined => own ?? canvas.pages.flatMap((p) => p.blocks).map((b) => projectOf(b.bindings)).find((p): p is string => Boolean(p));
 
-export function canvasAsDesign(canvas: Canvas, projectId?: string): CanvasAsDesign {
+/** `tables` are the dataset blocks as read when the file is made (by block id); a dataset block without one is named as left out. */
+export function canvasAsDesign(canvas: Canvas, projectId?: string, tables?: ReadonlyMap<string, DataTableSnapshot>): CanvasAsDesign {
   const skipped: SkippedBlock[] = [];
   const sections: InfographicSectionConfig[] = [];
   canvas.pages.forEach((page, pageIndex) => {
@@ -107,6 +110,13 @@ export function canvasAsDesign(canvas: Canvas, projectId?: string): CanvasAsDesi
       const portfolioBlock = block.kind.startsWith("PORTFOLIO_");
       if (portfolioBlock && canvas.scope !== "PORTFOLIO") { skipped.push({ blockId: block.id, kind: block.kind, reason: "Portfolio blocks go in a file only from a portfolio canvas." }); continue; }
       if (canvas.scope === "PORTFOLIO" && !PORTFOLIO_KINDS.has(MAP_TO_SECTION[block.kind] ?? block.kind)) { skipped.push({ blockId: block.id, kind: block.kind, reason: "A portfolio canvas puts only portfolio blocks, a map, text and pictures in a file." }); continue; }
+      if (block.kind === "DATA_SLICER") { skipped.push({ blockId: block.id, kind: block.kind, reason: "A slicer is for the screen; a file holds what it showed." }); continue; }
+      if (DATASET_KINDS.has(block.kind)) {
+        const table = tables?.get(block.id);
+        if (!table) { skipped.push({ blockId: block.id, kind: block.kind, reason: "The figures for this block could not be read for the file." }); continue; }
+        sections.push({ kind: "DATA_TABLE", dataTable: table, span: snapSpan(block.bounds.w), ...(str(props.title) ? { title: str(props.title) } : {}), ...(block.alt ? { altText: block.alt } : {}), ...(first && pageIndex > 0 ? { pageBreakBefore: true } : {}) } as InfographicSectionConfig);
+        first = false; continue;
+      }
       const mapper = MAPPERS[block.kind];
       const mapped: Mapped = mapper ? mapper(block, props) : FILE_KINDS.has(block.kind) ? ({ ...props, kind: block.kind } as Mapped) : SCREEN_ONLY[block.kind] ?? "This kind of block cannot be put in a file.";
       if (mapped === "PROJECT_LIST_FILE") { if (canvas.scope === "PORTFOLIO") sections.push({ kind: "PORTFOLIO_TABLE", span: snapSpan(block.bounds.w), ...(str(props.title) ? { title: str(props.title) } : {}) } as InfographicSectionConfig); else skipped.push({ blockId: block.id, kind: block.kind, reason: "A list of projects goes in a file only from a portfolio canvas." }); first = false; continue; }

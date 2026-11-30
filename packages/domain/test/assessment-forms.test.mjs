@@ -335,3 +335,73 @@ test("the Master Version 2.0 kit is a valid form and a service module opens only
   assert.ok(shown({ svc_w: "suspended" }).includes("w_items"));
   assert.ok(shown({}).includes("c_items"), "core modules are always asked");
 });
+
+test("health facility v2: a service gate is never inside another service's section", async () => {
+  const { HEALTH_FACILITY_V2_KIT } = await import("../dist/contexts/collection/kits/health-facility-v2.js");
+  const def = HEALTH_FACILITY_V2_KIT.build();
+  let gated = false;
+  for (const f of def.fields) {
+    if (f.type === "SECTION") gated = Boolean(f.relevantWhen);
+    else if (/^svc_[a-z]+$/.test(f.key)) assert.equal(gated, false, `${f.key} sits inside a section that can be hidden`);
+  }
+});
+
+test("a scored form's dataset has one score column per section and reads each from the answers", async () => {
+  const { formColumns, formRows } = await import("../dist/index.js");
+  const def = { fields: [{ key: "q", label: "Q", type: "GRID", rows: [{ key: "r1", label: "R1" }], columns: [{ key: "rating", label: "Rating", type: "SELECT", options: [{ value: "s3", label: "3" }, { value: "s0", label: "0" }] }] }],
+    score: { illustrative: true, minAnsweredShare: 0, bands: [{ min: 0, label: "x", tone: "FAIR" }], sections: [{ key: "a", title: "A thing", items: [{ path: "q.*.rating", label: "q", points: { s3: 3, s0: 0 } }] }, { key: "b", title: "Nothing asked", items: [{ path: "zz", label: "zz", points: { yes: 1 } }] }] } };
+  const cols = formColumns(def);
+  assert.ok(cols.some((c) => c.key === "score_sec_a") && cols.some((c) => c.key === "score_sec_b"));
+  const [row] = formRows([{ answers: { q: { r1: { rating: "s3" } } }, submittedOn: "2026-11-26" }], cols, undefined, def);
+  assert.equal(row.values.score_sec_a, 100);
+  assert.equal(row.values.score_sec_b, null);
+});
+
+test("a dataset block goes into a file as the table it showed; one that was not read is named, not dropped", async () => {
+  const { canvasAsDesign, dataVisualTable } = await import("../dist/index.js");
+  const canvas = { id: "c", scope: "PROJECT", mode: "LIVE", title: "T", revision: 1, profile: "INTERNAL", language: "en", themeId: "DEFAULT",
+    pages: [{ id: "p", title: "P", format: "A4_PORTRAIT", blocks: [
+      { id: "v1", kind: "DATA_VISUAL", bounds: { x: 0, y: 0, w: 12, h: 4 }, props: { title: "Scores" }, bindings: [] },
+      { id: "v2", kind: "DATA_VISUAL", bounds: { x: 0, y: 4, w: 12, h: 4 }, props: {}, bindings: [] },
+      { id: "s1", kind: "DATA_SLICER", bounds: { x: 0, y: 8, w: 4, h: 2 }, props: {}, bindings: [] }] }] };
+  const table = dataVisualTable({ source: "s", family: "BAR", title: "Scores", references: [], drawn: ["m"], table: { columns: [{ id: "g", label: "Group", role: "DIMENSION", type: "TEXT" }, { id: "m", label: "Score", role: "MEASURE", type: "COUNT" }], rows: [{ g: "A", m: 80 }, { g: "B", m: null }], notes: [] } });
+  assert.equal(table.rows[1][1], null);
+  const design = canvasAsDesign(canvas, "p1", new Map([["v1", table]]));
+  assert.equal(design.config.sections.length, 1);
+  assert.equal(design.config.sections[0].kind, "DATA_TABLE");
+  assert.deepEqual(design.skipped.map((s) => s.blockId).sort(), ["s1", "v2"]);
+});
+
+test("a form that is about a facility has a facility column; a repeat table is its own source; no overall figure when the tool makes none", async () => {
+  const { formColumns, formRows, formRepeats, computeScore } = await import("../dist/index.js");
+  const def = { subject: "FACILITY", fields: [
+    { key: "staff", label: "Staff", type: "REPEAT", fields: [{ key: "cadre", label: "Cadre", type: "TEXT", asGroup: true }, { key: "name", label: "Name", type: "TEXT" }, { key: "n", label: "Number", type: "NUMBER" }] }],
+    score: { illustrative: true, noOverall: true, bands: [{ min: 0, label: "x", tone: "FAIR" }], sections: [{ key: "a", title: "A", items: [{ path: "q", label: "q", points: { yes: 1 } }] }] } };
+  assert.ok(formColumns(def).some((c) => c.key === "facility"));
+  assert.ok(!formColumns(def).some((c) => c.key === "score_percent"), "no overall column");
+  assert.equal(formRepeats(def).length, 1);
+  const cols = formColumns(def, "staff");
+  assert.ok(cols.some((c) => c.key === "cadre") && !cols.some((c) => c.key === "name"), "a person's name is never a column");
+  const rows = formRows([{ id: "r1", answers: { staff: [{ cadre: "Nurses", name: "X", n: 3 }] }, submittedOn: "2026-11-26", placeName: "Besham" }], cols, "staff", def);
+  assert.equal(rows[0].values.facility, "Besham");
+  assert.equal(rows[0].values.cadre, "Nurses");
+  assert.equal(computeScore(def.score, { q: "yes" }).overall, null);
+});
+
+test("facility datasets: areas above the facility, visit number, change since the last visit, latest visit, and coverage", async () => {
+  const { formColumns, formRows, coverageRows, visitTrend, COVERAGE_KEY } = await import("../dist/index.js");
+  const sec = (key, items) => ({ key, title: key.toUpperCase(), items });
+  const def = { subject: "FACILITY", fields: [{ key: "g", label: "G", type: "GRID", rows: [{ key: "r1", label: "R1" }, { key: "r2", label: "R2" }], columns: [{ key: "rating", label: "Rating", type: "SELECT", options: [{ value: "s3", label: "3" }, { value: "s0", label: "0" }] }] }],
+    score: { illustrative: true, noOverall: true, bands: [{ min: 0, label: "x", tone: "FAIR" }], sections: [sec("a", [{ path: "g.r1.rating", label: "a", points: { s3: 3, s0: 0 } }]), sec("b", [{ path: "g.r2.rating", label: "b", points: { s3: 3, s0: 0 } }])] } };
+  const cols = formColumns(def);
+  for (const k of ["facility", "area_l1", "area_l2", "area_l3", "visit_no", "trend", "latest_visit", "record_no"]) assert.ok(cols.some((c) => c.key === k), k);
+  const rec = (id, day, a, b) => ({ id, answers: { g: { r1: { rating: a }, r2: { rating: b } } }, submittedOn: day, placeId: "p1", placeName: "Besham", areas: ["K.P.", "Shangla", null] });
+  const rows = formRows([rec("v2", "2026-12-01", "s3", "s3"), rec("v1", "2026-11-01", "s0", "s3")], cols, undefined, def);
+  const by = Object.fromEntries(rows.map((r) => [r.values.record_no, r.values]));
+  assert.equal(by.v1.trend, "First assessment"); assert.equal(by.v1.latest_visit, "No"); assert.equal(by.v1.visit_no, 1);
+  assert.equal(by.v2.trend, "Improved"); assert.equal(by.v2.latest_visit, "Yes"); assert.equal(by.v2.area_l2, "Shangla"); assert.equal(by.v2.area_l3, null);
+  assert.equal(visitTrend(new Map([["a", 80], ["b", 90]]), new Map([["a", 70], ["b", 60]])), "Deteriorated");
+  assert.equal(visitTrend(new Map([["a", null]]), new Map([["a", 70]])), "Not comparable");
+  const cov = coverageRows([{ placeId: "p1", facility: "Besham", areas: ["K.P.", "Shangla", null], status: "Done", assessments: 2 }, { placeId: "p2", facility: "Madyan", areas: ["K.P.", "Swat", null], status: "To do", assessments: 0 }], formColumns(def, COVERAGE_KEY));
+  assert.deepEqual(cov.map((r) => r.values.assessed), ["Yes", "No"]);
+});

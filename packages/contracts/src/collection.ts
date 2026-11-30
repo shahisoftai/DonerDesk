@@ -35,6 +35,7 @@ const FieldBase = z.object({
   helpLabels: Wording.optional(),
   allowNotApplicable: z.boolean().optional(),
   carryForward: z.boolean().optional(),
+  asGroup: z.boolean().optional(),
   verify: z.object({ evidenceField: z.string().max(40).optional(), evidenceWhen: z.array(z.enum(["OBSERVED", "RECORD_CHECKED", "REPORTED"])).max(3).optional() }).optional(),
   minRows: z.number().int().min(0).max(100).optional(),
   maxRows: z.number().int().min(1).max(100).optional(),
@@ -59,6 +60,7 @@ export const ScoreRulesSchema = z.object({
   bands: z.array(z.object({ min: z.number().min(0).max(100), label: z.string().min(1).max(60), tone: z.enum(["GOOD", "FAIR", "POOR"]) })).min(1).max(8),
   minAnsweredShare: z.number().min(0).max(1).optional(),
   illustrative: z.boolean().optional(),
+  noOverall: z.boolean().optional(),
 });
 
 export const RecordMappingSchema = z.object({

@@ -9,6 +9,7 @@
  * 12-column grid in order; a row that does not fit starts a new page (print formats) or the whole
  * design is scaled to fit one canvas (screen formats).
  */
+import { dataTableBlock } from "./blocks-data-table.js";
 import {
   gridFor,
   iconSvg,
@@ -119,6 +120,7 @@ async function blockFor(c: RenderCtx, section: InfographicSectionConfig, width: 
     case "FUNDING": return fundingBlock(c, section, width);
     case "SMALL_MULTIPLES": return smallMultiplesBlock(c, section, width);
     case "TABLE": return tableBlock(c, section, width);
+    case "DATA_TABLE": return dataTableBlock(c, section, width);
     case "RESULTS_CHAIN": return resultsChainBlock(c, section, width);
     case "DIVIDER": return dividerBlock(c, width);
     case "PORTFOLIO_SUMMARY": return portfolioSummaryBlock(c, section, width);

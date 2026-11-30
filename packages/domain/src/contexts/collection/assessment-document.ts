@@ -16,7 +16,7 @@ export interface AssessmentDocument {
   facility?: string;
   visitedOn?: string;
   sections: DocSection[];
-  score?: { overall: number | null; band?: string; illustrative: boolean; sections: Array<{ title: string; percent: number | null; skipped?: boolean }> };
+  score?: { overall: number | null; overallShown?: boolean; band?: string; illustrative: boolean; sections: Array<{ title: string; percent: number | null; skipped?: boolean }> };
   signatures: Array<{ signer: string; signed: boolean }>;
 }
 
@@ -66,6 +66,6 @@ export function buildAssessmentDocument(
   flush();
   return {
     title, ...(facts.facility ? { facility: facts.facility } : {}), ...(facts.visitedOn ? { visitedOn: facts.visitedOn } : {}), sections, signatures,
-    ...(score ? { score: { overall: score.overall, ...(score.band ? { band: score.band.label } : {}), illustrative: score.illustrative, sections: score.sections.map((s) => ({ title: s.title, percent: s.percent, ...(s.skipped ? { skipped: true } : {}) })) } } : {}),
+    ...(score ? { score: { overall: score.overall, ...(score.noOverall ? { overallShown: false } : {}), ...(score.band ? { band: score.band.label } : {}), illustrative: score.illustrative, sections: score.sections.map((s) => ({ title: s.title, percent: s.percent, ...(s.skipped ? { skipped: true } : {}) })) } } : {}),
   };
 }

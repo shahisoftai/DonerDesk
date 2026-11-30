@@ -35,6 +35,8 @@ export interface ScoreRules {
   minAnsweredShare?: number;
   /** The weights and bands are a starting point, not the ministry's own: the screen says so. */
   illustrative?: boolean;
+  /** The tool says not to average its sections into one rating: every section is scored on its own and no overall figure or band is made. */
+  noOverall?: boolean;
 }
 
 export interface SectionScore {
@@ -60,6 +62,8 @@ export interface ScoreResult {
   total: number;
   answeredShare: number;
   illustrative: boolean;
+  /** The tool makes no overall rating: only the sections carry a score. */
+  noOverall?: boolean;
   /** The items worth the least, worst first, for the person who has to act. */
   lowest: Array<{ section: string; path: string; label: string; points: number; possible: number }>;
 }
@@ -116,12 +120,13 @@ export function computeScore(rules: ScoreRules, answers: Readonly<Record<string,
     sections.push({ key: s.key, title: s.title, percent: possible > 0 ? round1((earned / possible) * 100) : null, earned, possible, answered: ans, unanswered: un, notApplicable: na });
   }
   const weighted = rules.sections.map((s, i) => ({ w: s.weight ?? 1, p: sections[i]!.percent })).filter((x): x is { w: number; p: number } => x.p !== null);
-  const overall = weighted.length > 0 ? round1(weighted.reduce((sum, x) => sum + x.w * x.p, 0) / weighted.reduce((sum, x) => sum + x.w, 0)) : null;
+  const overall = rules.noOverall ? null : weighted.length > 0 ? round1(weighted.reduce((sum, x) => sum + x.w * x.p, 0) / weighted.reduce((sum, x) => sum + x.w, 0)) : null;
   const share = total > 0 ? answered / total : 0;
   const need = rules.minAnsweredShare ?? 0.8;
   let band: ScoreResult["band"] = null;
   let bandWithheld: ScoreResult["bandWithheld"];
-  if (overall === null) bandWithheld = "NOTHING_ANSWERED";
+  if (rules.noOverall) bandWithheld = "NO_BANDS";
+  else if (overall === null) bandWithheld = "NOTHING_ANSWERED";
   else if (rules.bands.length === 0) bandWithheld = "NO_BANDS";
   else if (share < need) bandWithheld = "NOT_ENOUGH_ANSWERED";
   else {
@@ -129,5 +134,5 @@ export function computeScore(rules: ScoreRules, answers: Readonly<Record<string,
     band = reached ? { label: reached.label, tone: reached.tone } : null;
   }
   lowest.sort((a, b) => a.points / (a.possible || 1) - b.points / (b.possible || 1));
-  return { overall, sections, band, ...(bandWithheld ? { bandWithheld } : {}), answered, total, answeredShare: round1(share * 100) / 100, illustrative: rules.illustrative === true, lowest: lowest.slice(0, 20) };
+  return { overall, sections, band, ...(bandWithheld ? { bandWithheld } : {}), answered, total, answeredShare: round1(share * 100) / 100, illustrative: rules.illustrative === true, ...(rules.noOverall ? { noOverall: true } : {}), lowest: lowest.slice(0, 20) };
 }
