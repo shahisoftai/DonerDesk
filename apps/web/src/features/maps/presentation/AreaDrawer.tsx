@@ -34,6 +34,8 @@ export function AreaDrawer({ value, onChange, country, parent, onFailed, height 
   const tool = useRef<DrawingTool | null>(null);
   const [scene, setScene] = useState<Scene | null>(null);
   const [mode, setMode] = useState<Mode>("IDLE");
+  // The drawing layer loads after the map; its buttons wait for it, so a click is never silently lost (Phase 67).
+  const [ready, setReady] = useState(false);
   const emitted = useRef<DrawnShape | null>(value);
   // The mode a person already chose. The drawing layer loads after the map; a click made before it is ready is applied the moment it is (Phase 67).
   const wanted = useRef<Mode>("IDLE");
@@ -68,6 +70,7 @@ export function AreaDrawer({ value, onChange, country, parent, onFailed, height 
       .then((t) => {
         if (disposed) { t.dispose(); return; }
         tool.current = t;
+        setReady(true);
         t.onChange((shape) => {
           emitted.current = shape;
           if (shape) { if (wanted.current === "OUTLINE" || wanted.current === "ROUTE") wanted.current = "IDLE"; setMode((m) => (m === "OUTLINE" || m === "ROUTE" ? "IDLE" : m)); }
@@ -78,7 +81,7 @@ export function AreaDrawer({ value, onChange, country, parent, onFailed, height 
         if (want === "OUTLINE" || want === "ROUTE") t.start(want); else if (want === "EDIT") t.edit();
       })
       .catch(() => { if (!disposed) onFailed(); });
-    return () => { disposed = true; tool.current?.dispose(); tool.current = null; };
+    return () => { disposed = true; setReady(false); tool.current?.dispose(); tool.current = null; };
     // The tool lives as long as the scene and the colour mode; the shape is shown by the effect below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene, dark, lang, services]);
@@ -97,16 +100,16 @@ export function AreaDrawer({ value, onChange, country, parent, onFailed, height 
   }
   function removeShape() { wanted.current = "IDLE"; tool.current?.remove(); setMode("IDLE"); }
 
-  const help = mode === "OUTLINE" ? t("maps.draw.help.outline") : mode === "ROUTE" ? t("maps.draw.help.route") : mode === "EDIT" ? t("maps.draw.help.edit") : t("maps.draw.help.idle");
+  const help = !ready ? t("maps.draw.preparing") : mode === "OUTLINE" ? t("maps.draw.help.outline") : mode === "ROUTE" ? t("maps.draw.help.route") : mode === "EDIT" ? t("maps.draw.help.edit") : t("maps.draw.help.idle");
   return (
     <div className="space-y-2 rounded-lg border border-slate-200 p-2 dark:border-white/10">
       <div ref={box} className={`${height} w-full overflow-hidden rounded-md`} role="application" aria-label={t("maps.draw.mapLabel")} />
       <p className="text-xs text-slate-500 dark:text-slate-400" data-testid="draw-help">{help}</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn-secondary" aria-pressed={mode === "OUTLINE"} onClick={() => begin("OUTLINE")}>{t("maps.draw.outline")}</button>
-        <button type="button" className="btn-secondary" aria-pressed={mode === "ROUTE"} onClick={() => begin("ROUTE")}>{t("maps.draw.route")}</button>
-        <button type="button" className="btn-secondary" aria-pressed={mode === "EDIT"} disabled={!value} onClick={toggleEdit}>{mode === "EDIT" ? t("maps.draw.doneEditing") : t("maps.draw.edit")}</button>
-        <button type="button" className="btn-secondary" disabled={!value} onClick={removeShape}>{t("maps.draw.remove")}</button>
+        <button type="button" className="btn-secondary" aria-pressed={mode === "OUTLINE"} disabled={!ready} onClick={() => begin("OUTLINE")}>{t("maps.draw.outline")}</button>
+        <button type="button" className="btn-secondary" aria-pressed={mode === "ROUTE"} disabled={!ready} onClick={() => begin("ROUTE")}>{t("maps.draw.route")}</button>
+        <button type="button" className="btn-secondary" aria-pressed={mode === "EDIT"} disabled={!value || !ready} onClick={toggleEdit}>{mode === "EDIT" ? t("maps.draw.doneEditing") : t("maps.draw.edit")}</button>
+        <button type="button" className="btn-secondary" disabled={!value || !ready} onClick={removeShape}>{t("maps.draw.remove")}</button>
       </div>
       {verdict && !verdict.ok && <p role="alert" className="text-sm text-danger-600" data-testid="shape-problem">{shapeProblem(verdict.code, verdict.params, verdict.message)}</p>}
       {verdict && verdict.ok && <p className="text-xs text-slate-600 dark:text-slate-300" data-testid="shape-summary">{t(verdict.kind === "POLYGON" ? "maps.draw.summary.outline" : "maps.draw.summary.route", { count: verdict.vertices })}</p>}

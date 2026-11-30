@@ -703,6 +703,7 @@ export const fr: Record<MessageKey, string> = {
   "maps.steps.next": "Suivant",
   "maps.steps.later": "Ensuite",
   "facility.details.noneForKind": "Aucune information ne s’applique à ce type d’établissement. Choisissez un autre type ou demandez à un administrateur d’en ajouter.",
+  "maps.draw.preparing": "Préparation des outils de dessin…",
   "maps.finest": "Limites les plus fines disponibles pour {country} : {level}.",
   "maps.byNameOnly": "Rattachés à la carte par le nom seulement : {count}. Pour une correspondance exacte, ajoutez leurs codes officiels dans Gérer les lieux.",
   "maps.unmappedList": "Hors carte (sans repère) : {names}",

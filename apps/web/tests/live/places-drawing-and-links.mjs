@@ -39,15 +39,17 @@ await check("Drawing: add a place, draw a four-corner outline, save it, see it c
   assert.ok(pick > 0, "a parent to put it in");
   await inside.selectOption({ index: pick });
   if (!(await page.locator("li", { hasText: "ZZ TEST camp" }).count())) await form.getByRole("button", { name: "Add place" }).click();
+  await page.getByLabel("Search places").fill("ZZ TEST camp");
   const row = page.locator("li", { hasText: "ZZ TEST camp" }).first();
   await row.waitFor({ timeout: 30000 });
   await row.getByRole("button", { name: "Draw outline" }).click();
   const editor = page.getByRole("region", { name: "Outline of ZZ TEST camp" });
   await editor.waitFor({ timeout: 30000 });
+  await editor.getByRole("button", { name: "Draw an outline" }).and(page.locator(":enabled")).waitFor({ timeout: 60000 });
   await editor.getByRole("button", { name: "Draw an outline" }).click();
   const map = editor.locator("canvas").first();
   await map.waitFor({ timeout: 30000 });
-  await map.evaluate((e) => e.scrollIntoView({ block: "start" }));
+  await map.evaluate((e) => e.scrollIntoView({ block: "center" }));
   await page.waitForTimeout(500);
   const box = await map.boundingBox();
   const pts = [[0.42, 0.42], [0.58, 0.42], [0.58, 0.58], [0.42, 0.58]].map(([x, y]) => ({ x: box.x + box.width * x, y: box.y + box.height * y }));
@@ -97,7 +99,7 @@ if (canvas) {
     await page.waitForTimeout(4000);
     const revoke = page.getByTestId("publish-panel").getByRole("button", { name: /Withdraw/ }).first();
     await revoke.waitFor({ timeout: 40000 });
-    await revoke.click();
+    await revoke.evaluate((b) => b.click());
   });
 }
 console.log(results.join("\n"));

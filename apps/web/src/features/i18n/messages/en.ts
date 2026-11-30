@@ -705,6 +705,7 @@ export const en = {
   "maps.steps.next": "Next",
   "maps.steps.later": "Later",
   "facility.details.noneForKind": "No details apply to this kind of facility. Choose another kind, or ask an administrator to add details for it.",
+  "maps.draw.preparing": "Getting the drawing tools ready…",
   "maps.finest": "Finest boundaries available for {country}: {level}.",
   "maps.byNameOnly": "Matched to the map by name only: {count}. For an exact match, add their official codes under Manage places.",
   "maps.unmappedList": "Not on the map (no pin): {names}",
