@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { LegalLayout } from "@/components/legal/LegalLayout";
 import { Section, A } from "@/components/legal/LegalBits";
 import { LEGAL } from "@/lib/legal-entity";
@@ -8,11 +9,7 @@ import { CONTEXT_LAYERS, CONTEXT_LAYER_KEYS } from "@donordesk/domain/contexts/p
 
 const built = (stamp: string): string => `${stamp.slice(0, 4)}-${stamp.slice(4, 6)}-${stamp.slice(6, 8)}`;
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/maps/sources" },
-  title: "Map sources and licences",
-  description: "Where the DonorDesk maps get their streets, place names and boundaries from, who made them, and under which licence you may reuse them.",
-};
+export const metadata: Metadata = pageMetadata({ path: "/maps/sources", title: "Map sources and licences", description: "Where the DonorDesk maps get their streets, place names and boundaries from, who made them, and under which licence you may reuse them." });
 
 const TOC = [
   { id: "basemap", title: "Streets and place names" },

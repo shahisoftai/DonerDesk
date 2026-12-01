@@ -59,10 +59,12 @@ export interface SectorPage {
   problems: Array<{ title: string; text: string }>;
   note?: string;
   metaDescription: string;
+  /** The search title (the layout adds the site name). */
+  seoTitle: string;
 }
 
 export const SECTOR_PAGES: SectorPage[] = [
-  { slug: "wash", name: "Water, sanitation and hygiene", indicatorExample: "people with safe water, water points working, latrines built, hygiene sessions held",
+  { slug: "wash", seoTitle: "WASH programme software: indicators and donor reports", name: "Water, sanitation and hygiene", indicatorExample: "people with safe water, water points working, latrines built, hygiene sessions held",
     headline: "Run a WASH programme across several donors without rebuilding the numbers each quarter.",
     lede: "People with safe access, water points working, latrines built and hygiene sessions held, in one record that every donor report is drawn from.",
     problems: [
@@ -71,7 +73,7 @@ export const SECTOR_PAGES: SectorPage[] = [
       { title: "Hygiene sessions are easy to hold and hard to prove", text: "Attach attendance sheets and photos to the activity they prove, and open the evidence from any number in the report." },
     ],
     metaDescription: "Manage a water, sanitation and hygiene programme in one record: indicators, field data, evidence, maps and donor reports. Start free." },
-  { slug: "health", name: "Health", indicatorExample: "antenatal visits, skilled births, immunisation, stock-outs",
+  { slug: "health", seoTitle: "Health programme software: indicators and donor reports", name: "Health", indicatorExample: "antenatal visits, skilled births, immunisation, stock-outs",
     headline: "Run a health programme across districts and donors without rebuilding the numbers each quarter.",
     lede: "Antenatal visits, skilled births, immunisation and stock-outs by district, with the evidence behind each figure and the report your funder asked for.",
     problems: [
@@ -80,7 +82,7 @@ export const SECTOR_PAGES: SectorPage[] = [
       { title: "Funders want the same facts in different formats", text: "Load each donor's template once and draft each report from the same record, with every statement tied to its source." },
     ],
     metaDescription: "Manage a health programme in one record: indicators by district, field data, evidence and donor reports drawn from the same numbers." },
-  { slug: "nutrition", name: "Nutrition", indicatorExample: "admissions, cure rate, defaulter rate, sites reporting",
+  { slug: "nutrition", seoTitle: "Nutrition programme software: sites, rates and reports", name: "Nutrition", indicatorExample: "admissions, cure rate, defaulter rate, sites reporting",
     headline: "Run a nutrition programme across sites without chasing every report by hand.",
     lede: "Admissions, cure rates and defaulters by site, with the report your donor asked for drawn from the same record.",
     problems: [
@@ -89,7 +91,7 @@ export const SECTOR_PAGES: SectorPage[] = [
       { title: "Donor reports ask for the same admissions in new tables", text: "Ask for results by site, by sex or by age group in one sentence with the data-table builder, then keep the report." },
     ],
     metaDescription: "Manage a nutrition programme in one record: admissions, cure rates and sites by period, with donor reports drawn from the same data." },
-  { slug: "education", name: "Education", indicatorExample: "enrolment, attendance, teachers trained, learning results",
+  { slug: "education", seoTitle: "Education programme software: enrolment and results", name: "Education", indicatorExample: "enrolment, attendance, teachers trained, learning results",
     headline: "Run an education programme across schools and terms without losing the record between them.",
     lede: "Enrolment, attendance and learning results by school and term, with the evidence of training and activities kept beside them.",
     problems: [
@@ -98,7 +100,7 @@ export const SECTOR_PAGES: SectorPage[] = [
       { title: "Teacher training is easy to count and hard to prove", text: "Link attendance lists and photos to the training they prove, and open them from any figure." },
     ],
     metaDescription: "Manage an education programme in one record: enrolment, attendance and results by school and term, with evidence and donor reports." },
-  { slug: "food-security", name: "Food security and livelihoods", indicatorExample: "households reached, food consumption, cash distributed",
+  { slug: "food-security", seoTitle: "Food security programme software: reach and reports", name: "Food security and livelihoods", indicatorExample: "households reached, food consumption, cash distributed",
     headline: "Run a food security programme across distributions and donors with one set of figures.",
     lede: "Households reached, what they received and how their food security changed, with distributions recorded where they happen.",
     problems: [
@@ -107,7 +109,7 @@ export const SECTOR_PAGES: SectorPage[] = [
       { title: "Reports must show change, not only activity", text: "Indicators carry a baseline and a target, and the report draws on measured results with the activity records that support them." },
     ],
     metaDescription: "Manage a food security and livelihoods programme in one record: households reached by place, field data, evidence and donor reports." },
-  { slug: "protection", name: "Protection", indicatorExample: "cases referred, sessions held, safe spaces open",
+  { slug: "protection", seoTitle: "Protection programme software: confidential evidence", name: "Protection", indicatorExample: "cases referred, sessions held, safe spaces open",
     headline: "Run a protection programme with the care sensitive work needs and the record funders expect.",
     lede: "Cases referred, sessions held and risks reviewed, with confidential files kept confidential and every change logged.",
     problems: [

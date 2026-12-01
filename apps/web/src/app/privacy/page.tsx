@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { LegalLayout } from "@/components/legal/LegalLayout";
 import { PolicySection as Section, PolicyLink as A, P, B, Ul, Li } from "@/components/legal/LegalBits";
 import { LEGAL } from "@/lib/legal-entity";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/privacy" },
-  title: "Privacy Policy",
-  description:
-    "The DonorDesk Privacy Policy explains what data the platform collects, how it is used and protected, and the rights users have under data protection laws worldwide.",
-};
+export const metadata: Metadata = pageMetadata({ path: "/privacy", title: "Privacy Policy", description: "The DonorDesk Privacy Policy explains what data the platform collects, how it is used and protected, and the rights users have under data protection laws worldwide." });
 
 const TOC = [
   { id: "who-we-are", title: "Who we are" },

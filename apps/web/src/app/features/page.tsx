@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbList } from "@/lib/structured-data";
 import Link from "next/link";
 import { SiteShell } from "@/components/site/SiteShell";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { FEATURE_GROUPS } from "@/components/landing/platform-content";
 
-export const metadata: Metadata = {
-  title: "Every feature",
-  description:
-    "Every DonorDesk feature in one place: logframe and indicators, work plan, field data collection and offline app, entry sheet, maps, evidence, Data Center, Chart Studio, dashboards, infographics, data-table builder, donor reporting, integrations and security. Each says who uses it and what to know before you rely on it.",
-  alternates: { canonical: "/features" },
-};
+export const metadata: Metadata = pageMetadata({ path: "/features", title: "Features: logframe, field data, dashboards, reports", description: "Every DonorDesk feature in one place: logframe and indicators, work plan, offline field data, charts and maps, evidence, and source-linked donor reports." });
 
 export default function FeaturesPage() {
   const all = FEATURE_GROUPS.flatMap((g) => g.features);
   return (
     <SiteShell footer={<SiteFooter />}>
+      <JsonLd data={breadcrumbList([{ name: "Features", path: "/features" }])} />
       <section className="sx-hero" style={{ paddingBottom: 24 }}>
         <div className="sx-wrap">
           <p className="sx-crumbs"><Link href="/platform">Platform</Link> › <b>Every feature</b></p>

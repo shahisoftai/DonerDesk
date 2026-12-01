@@ -20,6 +20,8 @@ export interface ArticleMeta {
   topic: ArticleTopic;
   /** The day it was published, YYYY-MM-DD. */
   published: string;
+  /** The day it was last changed in substance, YYYY-MM-DD; absent means the published day. */
+  updated?: string;
   /** Markdown file under content/articles. */
   file: string;
   /** A picture under public/ with its own size and a plain description. */
@@ -39,6 +41,62 @@ export const ARTICLES: readonly ArticleMeta[] = [
       width: 1080,
       height: 1350,
       alt: "Infographic: why data quality matters, seven habits to manage it, and how DonorDesk helps.",
+    },
+  },
+  {
+    slug: "how-to-write-a-logframe",
+    title: "How to Write a Logframe: A Step-by-Step Guide for NGOs",
+    description: "Eight steps from the problem to the assumptions, with a worked example, a results table and the mistakes that send a logframe back for revision.",
+    topic: "programme-management",
+    published: "2026-12-01",
+    file: "how-to-write-a-logframe.md",
+    cover: {
+      src: "/articles/how-to-write-a-logframe.png",
+      width: 1080,
+      height: 1350,
+      alt: "Cover: how to write a logframe, with five key steps from the problem to the assumptions.",
+    },
+  },
+  {
+    slug: "smart-indicators-examples",
+    title: "SMART Indicators: Examples, a Checklist and Common Mistakes",
+    description: "Weak and strong indicators side by side, the parts every indicator needs, how counts and rates differ, and a checklist to run before you submit.",
+    topic: "data-quality",
+    published: "2026-12-01",
+    file: "smart-indicators-examples.md",
+    cover: {
+      src: "/articles/smart-indicators-examples.png",
+      width: 1080,
+      height: 1350,
+      alt: "Cover: SMART indicators, weak and strong examples, with a five-point checklist.",
+    },
+  },
+  {
+    slug: "donor-reporting-structure",
+    title: "How to Structure a Donor Report That Gets Approved the First Time",
+    description: "Ten sections for a quarterly or annual narrative report, and the habits that stop a donor sending it back: one source for each number, and every gap explained.",
+    topic: "reporting",
+    published: "2026-12-01",
+    file: "donor-reporting-structure.md",
+    cover: {
+      src: "/articles/donor-reporting-structure.png",
+      width: 1080,
+      height: 1350,
+      alt: "Cover: how to structure a donor report, with five habits that stop a report coming back.",
+    },
+  },
+  {
+    slug: "offline-data-collection-checklist",
+    title: "Offline Data Collection for NGOs: A Field Checklist",
+    description: "What to do before, during and after a field visit with no signal: form design, testing, consent, sending once, review and protecting data on the phone.",
+    topic: "field-data",
+    published: "2026-12-01",
+    file: "offline-data-collection-checklist.md",
+    cover: {
+      src: "/articles/offline-data-collection-checklist.png",
+      width: 1080,
+      height: 1350,
+      alt: "Cover: offline data collection, a field checklist with five points for before, during and after a visit.",
     },
   },
 ];

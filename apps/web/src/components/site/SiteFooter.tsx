@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { SECTOR_PAGES } from "./site-data";
+import { USE_CASES } from "./use-cases-data";
+import { COMPARE_PAGES } from "./compare-pages";
 import { CookieSettingsLink } from "@/features/analytics/presentation/CookieSettingsLink";
 
 export function SiteFooter() {
@@ -26,6 +28,12 @@ export function SiteFooter() {
         <div>
           <h4>Solutions</h4>
           {SECTOR_PAGES.map((s) => <Link key={s.slug} href={`/solutions/${s.slug}`}>{s.name}</Link>)}
+        </div>
+        <div>
+          <h4>Use cases</h4>
+          {USE_CASES.map((u) => <Link key={u.slug} href={`/use-cases/${u.slug}`}>{u.eyebrow}</Link>)}
+          <h4 style={{ marginTop: 14 }}>Compare</h4>
+          {COMPARE_PAGES.map((c) => <Link key={c.slug} href={`/compare/${c.slug}`}>vs {c.slug === "spreadsheets" ? "spreadsheets" : c.seoTitle.split(" ")[0]}</Link>)}
         </div>
         <div>
           <h4>Company</h4>

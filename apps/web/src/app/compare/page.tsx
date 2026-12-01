@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbList } from "@/lib/structured-data";
 import Link from "next/link";
 import { SiteShell } from "@/components/site/SiteShell";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { CompareMatrix } from "@/components/site/CompareMatrix";
-import { CHECKED } from "@/components/site/compare-data";
+import { CHECKED, VENDORS } from "@/components/site/compare-data";
+import { COMPARE_PAGES } from "@/components/site/compare-pages";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/compare" },
-  title: "DonorDesk compared: ActivityInfo, DevResults, TolaData and KoboToolbox",
-  description: "A feature-by-feature comparison of DonorDesk with ActivityInfo, DevResults, TolaData, KoboToolbox and spreadsheets, using only what each vendor states on its own site.",
-};
+export const metadata: Metadata = pageMetadata({ path: "/compare", title: "Compare DonorDesk: ActivityInfo, DevResults, TolaData", description: "A feature-by-feature comparison of DonorDesk with ActivityInfo, DevResults, TolaData, KoboToolbox and spreadsheets, using what each vendor states on its own site." });
 
 export default function ComparePage() {
   return (
     <SiteShell footer={<SiteFooter />}>
+      <JsonLd data={breadcrumbList([{ name: "Compare", path: "/compare" }])} />
       <section className="sx-hero" style={{ paddingBottom: 20 }}>
         <div className="sx-wrap">
           <p className="sx-eyebrow">Compare</p>
@@ -27,6 +28,15 @@ export default function ComparePage() {
         <div className="sx-wrap sx-wrap-wide">
           <CompareMatrix />
           <p className="sx-fine" style={{ maxWidth: "120ch" }}>A grey dash means we did not find the feature on the pages we read, not that the tool lacks it. A red cross is used only where a vendor says it does not offer something. Prices and features change; check the vendor before you decide. Product names belong to their owners.</p>
+        </div>
+      </section>
+
+      <section>
+        <div className="sx-wrap">
+          <div className="sx-sec-head"><p className="sx-eyebrow">One by one</p><h2>Looking for an alternative to a specific tool?</h2><p className="sx-lede">Each page sets DonorDesk beside one tool, with the same sources and the same date.</p></div>
+          <div className="sx-grid sx-g3">
+            {COMPARE_PAGES.map((c) => <Link key={c.slug} href={`/compare/${c.slug}`} className="sx-card"><h3>{VENDORS.find((v) => v.id === c.vendor)!.name}</h3><p>{c.lede}</p></Link>)}
+          </div>
         </div>
       </section>
 

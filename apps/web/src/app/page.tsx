@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { faqPage } from "@/lib/structured-data";
 import Script from "next/script";
 import { SiteShell } from "@/components/site/SiteShell";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -6,6 +10,7 @@ import { FieldFlow } from "@/components/site/FieldFlow";
 import { Hero, SectorProvider, StudioDemo } from "@/components/site/SectorStage";
 import { SECTOR_PAGES, SOUND_FAMILIAR } from "@/components/site/site-data";
 import { homePlans } from "@/components/site/plans";
+import { USE_CASES } from "@/components/site/use-cases-data";
 
 const JOBS = [
   { key: "Plan", title: "Plan what matters", points: ["Logframe, indicators and targets, set once", "Work plan with timeline, calendar and map", "Risks and changes of plan on record"], wide: false },
@@ -24,9 +29,17 @@ const FAQ = [
   { q: "What happens to our data if we stop?", a: "You keep it. Export everything, including files, whenever you like." },
 ];
 
+export const metadata: Metadata = pageMetadata({
+  path: "/",
+  absoluteTitle: true,
+  title: "DonorDesk: NGO project management and donor reporting software",
+  description: "Plan, collect field data, track indicators, prove evidence and draft donor reports from one record. Offline field app, dashboards and maps. Start free.",
+});
+
 export default function HomePage() {
   return (
     <SiteShell footer={<SiteFooter />}>
+      <JsonLd data={faqPage(FAQ)} />
       <SectorProvider>
         <Hero />
 
@@ -145,6 +158,22 @@ export default function HomePage() {
           </div>
         </section>
 
+
+        <section>
+          <div className="sx-wrap">
+            <div className="sx-sec-head"><p className="sx-eyebrow">Guides</p><h2>Start from the job you need done.</h2></div>
+            <div className="sx-grid sx-g3">
+              {USE_CASES.slice(0, 6).map((u) => (
+                <Link key={u.slug} href={`/use-cases/${u.slug}`} className="sx-card">
+                  <p className="sx-eyebrow" style={{ fontSize: 11 }}>{u.eyebrow}</p>
+                  <h3 style={{ marginTop: 8 }}>{u.seoTitle}</h3>
+                  <p>{u.description}</p>
+                </Link>
+              ))}
+            </div>
+            <p className="sx-notice">Choosing a tool? <Link href="/compare">Compare DonorDesk with ActivityInfo, DevResults, TolaData and KoboToolbox</Link>, or read our <Link href="/articles">articles on MEAL and donor reporting</Link>.</p>
+          </div>
+        </section>
 
         <section className="sx-band" id="faq">
           <div className="sx-wrap" style={{ maxWidth: 860 }}>

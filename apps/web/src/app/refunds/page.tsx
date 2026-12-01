@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { LegalLayout } from "@/components/legal/LegalLayout";
 import { Section, A, Table, P, B, Ul, Li } from "@/components/legal/LegalBits";
 import { LEGAL } from "@/lib/legal-entity";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/refunds" },
-  title: "Refund & Cancellation Policy",
-  description:
-    "How to cancel a DonorDesk subscription, when a payment is refunded, how to ask for a refund, and what happens to your data and AI credits.",
-};
+export const metadata: Metadata = pageMetadata({ path: "/refunds", title: "Refund & Cancellation Policy", description: "How to cancel a DonorDesk subscription, when a payment is refunded, how to ask for a refund, and what happens to your data and AI credits." });
 
 const TOC = [
   { id: "scope", title: "Scope" },

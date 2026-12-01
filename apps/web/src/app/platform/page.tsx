@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbList } from "@/lib/structured-data";
 import Link from "next/link";
 import { SiteShell } from "@/components/site/SiteShell";
 import { SiteFooter } from "@/components/site/SiteFooter";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/platform" },
-  title: "The platform",
-  description: "How DonorDesk fits together: plan, collect, track, see, prove and report from one record, with the people, partners and tools around it.",
-};
+export const metadata: Metadata = pageMetadata({ path: "/platform", title: "Platform: plan, collect, track and report for NGOs", description: "How DonorDesk fits together: plan, collect, track, see, prove and report from one record, with the people, partners and tools around it." });
 
 const JOBS: Array<{ key: string; title: string; promise: string; points: string[]; links: Array<{ label: string; href: string }> }> = [
   { key: "Plan", title: "Plan what matters", promise: "Set the targets and the work once, and every period starts from them.",
@@ -33,6 +32,7 @@ const JOBS: Array<{ key: string; title: string; promise: string; points: string[
 export default function PlatformPage() {
   return (
     <SiteShell footer={<SiteFooter />}>
+      <JsonLd data={breadcrumbList([{ name: "Platform", path: "/platform" }])} />
       <section className="sx-hero" style={{ paddingBottom: 24 }}>
         <div className="sx-wrap">
           <p className="sx-eyebrow">The platform</p>

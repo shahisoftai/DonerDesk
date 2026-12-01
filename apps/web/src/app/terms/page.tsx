@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { LegalLayout } from "@/components/legal/LegalLayout";
 import { PolicySection as Section, PolicyLink as A, P, B, Ul, Li } from "@/components/legal/LegalBits";
 import { LEGAL } from "@/lib/legal-entity";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/terms" },
-  title: "Terms of Service",
-  description:
-    "The DonorDesk Terms of Service govern the use of the donordesk.online platform by organizations and their teams, including acceptable use, content ownership, AI-assisted features, liability, and dispute resolution.",
-};
+export const metadata: Metadata = pageMetadata({ path: "/terms", title: "Terms of Service", description: "The DonorDesk Terms of Service govern the use of the donordesk.online platform by organizations and their teams, including acceptable use, content ownership, AI-assisted features, liability, and dispute resolution." });
 
 const TOC = [
   { id: "agreement", title: "Agreement and scope" },

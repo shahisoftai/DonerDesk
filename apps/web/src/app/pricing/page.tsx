@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
+import { PLAN_CATALOG } from "@donordesk/domain";
+import { pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbList, faqPage, softwareWithOffers } from "@/lib/structured-data";
 import Link from "next/link";
 import Image from "next/image";
 import { CookieSettingsLink } from "@/features/analytics/presentation/CookieSettingsLink";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/pricing" },
-  title: "Plans & Pricing",
-  description:
-    "DonorDesk plans and pricing: start free, upgrade when the programme grows. Project and programme management in one record: logframe, work plan, field data collection, maps, dashboards, evidence and compliance, with donor reports drafted from it, for NGOs.",
-};
+const { TEAM: TEAM_PLAN, GROWTH: GROWTH_PLAN, STARTER: STARTER_PLAN } = PLAN_CATALOG;
+
+export const metadata: Metadata = pageMetadata({
+  path: "/pricing",
+  title: "Pricing: free plan, Team and Growth for NGOs",
+  description: `Start free with one project, then move to Team ($${TEAM_PLAN.monthlyPriceUsd} a month) or Growth ($${GROWTH_PLAN.monthlyPriceUsd} a month) as your grants grow. Verified NGOs get 25% off the first year.`,
+});
 
 type Cell = string | { text: string; muted?: boolean };
 
@@ -175,6 +180,20 @@ function renderCell(cell: Cell) {
 export default function PricingPage() {
   return (
     <main className="landing-tech min-h-screen overflow-x-hidden bg-slate-950 text-slate-100">
+      <JsonLd
+        data={[
+          breadcrumbList([{ name: "Pricing", path: "/pricing" }]),
+          faqPage(FAQS),
+          softwareWithOffers(
+            [
+              { name: "Free", priceUsd: STARTER_PLAN.monthlyPriceUsd ?? 0, description: "One active project, one owner seat and two viewers." },
+              { name: "Team", priceUsd: TEAM_PLAN.monthlyPriceUsd ?? 0, description: "Several grants for one team." },
+              { name: "Growth", priceUsd: GROWTH_PLAN.monthlyPriceUsd ?? 0, description: "Several donors and heavy reporting." },
+            ],
+            "Project and programme management with source-linked donor reporting. Free plan, monthly Team and Growth plans, and Enterprise by contract.",
+          ),
+        ]}
+      />
       {/* Nav */}
       <header className="sticky top-0 z-50 border-b border-white/10 bg-slate-950/85 shadow-[0_10px_40px_rgba(2,6,23,0.35)] backdrop-blur-2xl supports-[backdrop-filter]:bg-slate-950/70">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">

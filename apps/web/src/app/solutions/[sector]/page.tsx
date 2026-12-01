@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbList } from "@/lib/structured-data";
 import { SiteShell } from "@/components/site/SiteShell";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SectorDashboard } from "@/components/site/charts";
@@ -20,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ sector: s
   const { sector } = await params;
   const page = SECTOR_PAGES.find((s) => s.slug === sector);
   if (!page) return {};
-  return { alternates: { canonical: `/solutions/${page.slug}` }, title: `${page.name} programmes`, description: page.metaDescription };
+  return pageMetadata({ path: `/solutions/${page.slug}`, title: page.seoTitle, description: page.metaDescription });
 }
 
 export default async function SectorPage({ params }: { params: Promise<{ sector: string }> }) {
@@ -33,6 +36,7 @@ export default async function SectorPage({ params }: { params: Promise<{ sector:
   const headline = library ? headlineIndicators(library).slice(0, 9) : [];
   return (
     <SiteShell footer={<SiteFooter />}>
+      <JsonLd data={breadcrumbList([{ name: "Solutions", path: "/solutions" }, { name: page.name, path: `/solutions/${page.slug}` }])} />
       <section className="sx-hero" style={{ paddingBottom: 24 }}>
         <div className="sx-wrap">
           <p className="sx-crumbs"><Link href="/solutions">Solutions</Link> › <b>{page.name}</b></p>

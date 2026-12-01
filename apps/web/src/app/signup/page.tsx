@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import SignupForm from "./SignupForm";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Create your DonorDesk account",
-  description: "Start using DonorDesk to turn programme data and evidence into donor-ready reports.",
-  alternates: { canonical: "/signup" },
-};
+export const metadata: Metadata = pageMetadata({ path: "/signup", title: "Create a free workspace", description: "Start free with DonorDesk: set up a project, collect field data and draft donor reports from one record. No card needed for the free plan." });
 
 /** Validated plans a visitor may request at signup (Starter/Team/Growth). */
 const VALID_PLANS = ["starter", "team", "growth"] as const;

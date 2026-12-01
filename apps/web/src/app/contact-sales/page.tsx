@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ContactSalesForm } from "./ContactSalesForm";
 import { SiteShell } from "@/components/site/SiteShell";
 import { SiteFooter } from "@/components/site/SiteFooter";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/contact-sales" },
-  title: "Talk to Sales",
-  description: "Tell us about your organization and reporting needs — DonorDesk's Enterprise team will follow up.",
-};
+export const metadata: Metadata = pageMetadata({ path: "/contact-sales", title: "Talk to sales about Enterprise", description: "Tell us about your organisation and reporting needs. DonorDesk Enterprise covers consortia and multi-country programmes with SSO, SCIM and a service agreement." });
 
 export default function ContactSalesPage() {
   return (

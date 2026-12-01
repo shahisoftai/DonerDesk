@@ -12,6 +12,11 @@ redirect to the target and must never be linked from the app. (Removed 2026-11-1
 | `/checkout` | Marketing site | KEPT |  |
 | `/collect/[token]` | Public link / field | KEPT |  |
 | `/compare` | Marketing site | KEPT |  |
+| `/articles` | Marketing site | KEPT |  |
+| `/articles/[slug]` | Marketing site | KEPT |  |
+| `/compare/[vendor]` | Marketing site | KEPT |  |
+| `/use-cases` | Marketing site | KEPT |  |
+| `/use-cases/[slug]` | Marketing site | KEPT |  |
 | `/contact-sales` | Marketing site | KEPT |  |
 | `/cookies` | Marketing site | KEPT |  |
 | `/dpa` | Marketing site | KEPT |  |

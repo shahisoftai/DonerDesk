@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { LegalLayout } from "@/components/legal/LegalLayout";
 import { Section, A } from "@/components/legal/LegalBits";
 import { LEGAL } from "@/lib/legal-entity";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/dpa" },
-  title: "Data Processing Addendum",
-  description: "The DonorDesk Data Processing Addendum for customers whose workspaces contain personal data.",
-};
+export const metadata: Metadata = pageMetadata({ path: "/dpa", title: "Data Processing Addendum", description: "The DonorDesk Data Processing Addendum for customers whose workspaces contain personal data." });
 
 const TOC = [
   { id: "scope", title: "Scope and roles" },

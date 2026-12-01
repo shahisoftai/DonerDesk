@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbList } from "@/lib/structured-data";
 import Link from "next/link";
 import { SiteShell } from "@/components/site/SiteShell";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -7,12 +10,7 @@ import {
 } from "@/features/articles/domain/articles";
 import { minutesFor } from "@/features/articles/server/load-article";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/articles" },
-  title: "Articles on MEAL, reporting and programme management",
-  description: "Practical articles for MEAL teams, programme managers and grants staff: data quality, donor reporting, field data and programme management.",
-  openGraph: { title: "DonorDesk articles", description: "Practical writing on MEAL, donor reporting and programme management.", url: "/articles", type: "website" },
-};
+export const metadata: Metadata = pageMetadata({ path: "/articles", title: "MEAL, donor reporting and programme management articles", description: "Practical articles for MEAL teams, programme managers and grants staff: logframes, indicators, data quality, donor reporting and field data." });
 
 function Cover({ a, className }: { a: ArticleMeta; className?: string }) {
   return (
@@ -41,6 +39,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
 
   return (
     <SiteShell footer={<SiteFooter />}>
+      <JsonLd data={breadcrumbList([{ name: "Articles", path: "/articles" }])} />
       <section className="sx-hero" style={{ paddingBottom: 24 }}>
         <div className="sx-wrap">
           <p className="sx-eyebrow">Articles</p>

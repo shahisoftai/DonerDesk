@@ -73,6 +73,7 @@ const structuredData = {
       "@id": "https://donordesk.online/#organization",
       name: "DonorDesk",
       url: "https://donordesk.online",
+      sameAs: ["https://www.linkedin.com/company/donordesk-online/"],
       logo: {
         "@type": "ImageObject",
         url: "https://donordesk.online/brand/donordesk-logo.png",

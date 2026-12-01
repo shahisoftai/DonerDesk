@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import Image from "next/image";
 import { SupportSearch, type SearchEntry } from "@/components/support/SupportSearch";
@@ -154,12 +155,7 @@ const REPORT_SKILL_SUBCATS = [
   },
 ];
 
-export const metadata: Metadata = {
-  title: "Support Center — Guides, How-tos and Donor Reporting Help",
-  description:
-    "Learn DonorDesk step by step: getting started, how-to guides, troubleshooting, and donor reporting guidance for UNHCR, USAID, DG ECHO, Global Fund, EU and more.",
-  alternates: { canonical: "/support" },
-};
+export const metadata: Metadata = pageMetadata({ path: "/support", title: "Support centre: guides, how-tos and donor reporting help", description: "Learn DonorDesk step by step: getting started, how-to guides, troubleshooting, and donor reporting guidance for UNHCR, USAID, DG ECHO, Global Fund and the EU." });
 
 export default function SupportPage() {
   return (

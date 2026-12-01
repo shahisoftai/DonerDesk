@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { WIKI_CATEGORIES } from "@/components/support/wikiCategories";
 
-export const SITE_URL = "https://donordesk.online";
-export const SITE_NAME = "DonorDesk";
+import { pageMetadata } from "./page-metadata";
+
+export { SITE_URL, SITE_NAME, SITE_TITLE_SUFFIX, DEFAULT_OG_IMAGE, pageMetadata, type PageMetaInput } from "./page-metadata";
 
 /** Routes that must never be indexed (auth, checkout, invites, session endpoints). */
 export const NOINDEX_METADATA: Metadata = {
@@ -16,25 +17,14 @@ export function supportCategory(slug: string) {
 export function supportCategoryMetadata(slug: string): Metadata {
   const cat = supportCategory(slug);
   if (!cat) return {};
-  const path = `/support/${slug}`;
-  return {
-    title: `${cat.name} — Support Center`,
-    description: cat.description,
-    alternates: { canonical: path },
-    openGraph: { title: `${cat.name} — DonorDesk Support Center`, description: cat.description, url: path, type: "website" },
-  };
+  return pageMetadata({ path: `/support/${slug}`, title: `${cat.name}: DonorDesk support`, description: cat.description });
 }
 
 export function supportArticleMetadata(slug: string, article: string): Metadata {
   const cat = supportCategory(slug);
   const entry = cat?.articles.find((a) => a.href === `/support/${slug}/${article}`);
   if (!cat || !entry) return {};
-  return {
-    title: `${entry.title} — ${cat.name}`,
-    description: entry.description,
-    alternates: { canonical: entry.href },
-    openGraph: { title: `${entry.title} — DonorDesk Support`, description: entry.description, url: entry.href, type: "article", section: cat.name },
-  };
+  return pageMetadata({ path: entry.href, title: `${entry.title} (${cat.name})`, description: entry.description, type: "article", section: cat.name });
 }
 
 /** Every indexable support URL, derived from the same catalogue that drives the navigation. */

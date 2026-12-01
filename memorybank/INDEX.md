@@ -457,3 +457,5 @@ Collapsible rows on the wizard's Indicators and Work plan slides, reused facts w
 - Feature: [`Features/75-Articles-Section.md`](Features/75-Articles-Section.md). Playbook (website article + LinkedIn post, infographic source): [`docs/marketing/08-articles-and-linkedin.md`](docs/marketing/08-articles-and-linkedin.md). Rules: AGENTS.md (Phase 68).
 - Built and deployed (`releaseId=20261130172525`, `SCOPE=both`): public `/articles` and `/articles/<slug>` on the marketing frame, a registry plus markdown files (a new article is a file and a row), sitemap, analytics allow-list, footer link; first article "Can You Prove Your Numbers? Data Quality in MEAL". Commits `423e6d84`, `200418e6`; the same release also shipped the uncommitted work swept into `9764b88e` (see `pending.md`).
 
+## 2026-12-01: Phase 69 — search optimisation (Version 4.01)
+- Audit + plan: [`imp/phase69-seo.md`](imp/phase69-seo.md). Feature: [`Features/76-Search-Optimisation-Phase-69.md`](Features/76-Search-Optimisation-Phase-69.md). Rules: AGENTS.md (Phase 69). Check: `apps/web/scripts/seo-audit.mjs`.

@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import type { ReactNode } from "react";
 import { LegalLayout } from "@/components/legal/LegalLayout";
 import { LEGAL } from "@/lib/legal-entity";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/cookies" },
-  title: "Cookie Policy",
-  description:
-    "How DonorDesk uses cookies and similar browser storage to run, secure, and personalize the donordesk.online service.",
-};
+export const metadata: Metadata = pageMetadata({ path: "/cookies", title: "Cookie Policy", description: "How DonorDesk uses cookies and similar browser storage to run, secure, and personalize the donordesk.online service." });
 
 const TOC = [
   { id: "what", title: "What are cookies" },

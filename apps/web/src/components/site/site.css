@@ -185,7 +185,7 @@
 .sx .sx-final .sx-btn.sx-ghost{background:transparent;color:var(--brand-ink);border-color:color-mix(in srgb,var(--brand-ink) 40%,transparent)}
 .sx .sx-final p{opacity:.9}
 .sx footer{border-top:1px solid var(--line);padding-block:40px;color:var(--muted);font-size:14px}
-.sx .sx-fgrid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:24px}
+.sx .sx-fgrid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:24px}
 @media (max-width:760px){.sx .sx-fgrid{grid-template-columns:1fr 1fr}}
 .sx footer h4{font:600 13px var(--body);color:var(--ink);letter-spacing:0;margin-bottom:8px}
 .sx footer a{display:block;text-decoration:none;padding:3px 0}
@@ -232,7 +232,7 @@
 .sx .sx-stack{display:grid;gap:12px}
 .sx .sx-mapbox{background:var(--wash);border-radius:12px}
 .sx .sx-mobile-menu a{padding:10px 4px;font-weight:500;text-decoration:none}
-.sx .sx-fgrid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:24px}
+.sx .sx-fgrid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:24px}
 @media (max-width:760px){.sx .sx-fgrid{grid-template-columns:1fr 1fr}}
 .sx .sx-hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--accent) 70%,transparent) 62%)}
 .sx .sx-job.sx-full{grid-column:span 6}

@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { LegalLayout } from "@/components/legal/LegalLayout";
 import { Section, A, Table } from "@/components/legal/LegalBits";
 import { LEGAL } from "@/lib/legal-entity";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/subprocessors" },
-  title: "Sub-processors",
-  description: "The third parties DonorDesk uses to process customer data, what each does, and when it is used.",
-};
+export const metadata: Metadata = pageMetadata({ path: "/subprocessors", title: "Sub-processors", description: "The third parties DonorDesk uses to process customer data, what each does, and when it is used." });
 
 const TOC = [
   { id: "core", title: "Always used" },

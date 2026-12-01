@@ -5,7 +5,9 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { SiteShell } from "@/components/site/SiteShell";
 import { SiteFooter } from "@/components/site/SiteFooter";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbList } from "@/lib/structured-data";
 import {
   ARTICLES, ARTICLE_TOPICS, articleBySlug, formatPublished, relatedArticles,
 } from "@/features/articles/domain/articles";
@@ -19,16 +21,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const a = articleBySlug((await params).slug);
   if (!a) return {};
   const path = `/articles/${a.slug}`;
-  return {
-    title: a.title,
-    description: a.description,
-    alternates: { canonical: path },
-    openGraph: {
-      title: a.title, description: a.description, url: path, type: "article", publishedTime: a.published,
-      section: ARTICLE_TOPICS[a.topic].label, images: [{ url: a.cover.src, width: a.cover.width, height: a.cover.height, alt: a.cover.alt }],
-    },
-    twitter: { card: "summary_large_image", title: a.title, description: a.description, images: [a.cover.src] },
-  };
+  return pageMetadata({
+    path, title: a.title, description: a.description, type: "article", publishedTime: a.published, modifiedTime: a.updated ?? a.published,
+    section: ARTICLE_TOPICS[a.topic].label, image: { url: a.cover.src, width: a.cover.width, height: a.cover.height, alt: a.cover.alt },
+  });
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -46,6 +42,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     url,
     mainEntityOfPage: url,
     datePublished: a.published,
+    dateModified: a.updated ?? a.published,
     articleSection: ARTICLE_TOPICS[a.topic].label,
     image: `${SITE_URL}${a.cover.src}`,
     inLanguage: "en",
@@ -55,7 +52,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   return (
     <SiteShell footer={<SiteFooter />}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd data={[jsonLd, breadcrumbList([{ name: "Articles", path: "/articles" }, { name: a.title, path: `/articles/${a.slug}` }])]} />
       <article className="sx-wrap sx-art">
         <p className="sx-art-crumbs"><Link href="/articles" className="sx-link">Articles</Link> › {ARTICLE_TOPICS[a.topic].label}</p>
         <h1>{a.title}</h1>

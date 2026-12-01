@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbList } from "@/lib/structured-data";
 import Link from "next/link";
 import { LEGAL } from "@/lib/legal-entity";
 import { SiteShell } from "@/components/site/SiteShell";
 import { SiteFooter } from "@/components/site/SiteFooter";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/security" },
-  title: "Security & Trust",
-  description: "How DonorDesk isolates tenant data, protects it, keeps an audit trail, backs it up, and who processes it on our behalf.",
-};
+export const metadata: Metadata = pageMetadata({ path: "/security", title: "Security and trust: tenant isolation and audit log", description: "How DonorDesk isolates each organisation's data, protects it, keeps a tamper-evident audit trail, backs it up, and who processes data on our behalf." });
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -22,6 +21,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export default function SecurityPage() {
   return (
     <SiteShell footer={<SiteFooter />}>
+      <JsonLd data={breadcrumbList([{ name: "Security", path: "/security" }])} />
     <div className="sx-wrap sx-prose">
       <h1>Security &amp; trust</h1>
       <p className="sx-lede" style={{ marginTop: 10 }}>

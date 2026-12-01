@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -34,10 +35,11 @@ export async function generateMetadata({
   const { article } = await params;
   const entry = FILE_MAP[article];
   if (!entry) return {};
-  return {
-    title: `${entry.title} — Support Center`,
-    alternates: { canonical: `/support/${article}` },
-  };
+  return pageMetadata({
+    path: `/support/${article}`,
+    title: `${entry.title}: DonorDesk support`,
+    description: `${entry.title}. Reference help from the DonorDesk support centre, written for programme, MEAL and finance teams.`,
+  });
 }
 
 export default async function SupportReferencePage({

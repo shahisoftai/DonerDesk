@@ -1,24 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { SECTIONS, VENDORS, type Cell, type Level, type VendorId } from "./compare-data";
-
-const MARK: Record<Level, { symbol: string; label: string; className: string }> = {
-  yes: { symbol: "✓", label: "Stated", className: "sx-lv-yes" },
-  partial: { symbol: "~", label: "Partly", className: "sx-lv-partial" },
-  no: { symbol: "✕", label: "Not offered", className: "sx-lv-no" },
-  unknown: { symbol: "—", label: "Not found", className: "sx-lv-unknown" },
-};
-
-function CellView({ cell }: { cell: Cell }) {
-  const m = MARK[cell.level];
-  return (
-    <>
-      <span className={`sx-lv ${m.className}`} title={m.label}><span aria-hidden="true">{m.symbol}</span><span className="sx-sr"> {m.label}: </span></span>
-      <span>{cell.text}</span>
-    </>
-  );
-}
+import { SECTIONS, VENDORS, type Level, type VendorId } from "./compare-data";
+import { CellView, MARK } from "./compare-cells";
 
 /** The feature-by-feature matrix. The visitor picks which tools to set beside DonorDesk; DonorDesk is always shown. */
 export function CompareMatrix() {

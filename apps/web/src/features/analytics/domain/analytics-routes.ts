@@ -13,7 +13,7 @@ export interface AnalyticsRoute {
 const page = (path: string, match: AnalyticsRoute["match"] = "exact"): AnalyticsRoute => ({ path, match, asksConsent: true });
 
 export const ANALYTICS_ROUTES: readonly AnalyticsRoute[] = [
-  page("/"), page("/platform"), page("/features"), page("/solutions", "prefix"), page("/pricing"), page("/compare"), page("/tour"),
+  page("/"), page("/platform"), page("/features"), page("/solutions", "prefix"), page("/pricing"), page("/compare", "prefix"), page("/use-cases", "prefix"), page("/tour"),
   page("/security"), page("/contact-sales"), page("/support", "prefix"), page("/articles", "prefix"), page("/signup"),
   page("/privacy"), page("/terms"), page("/cookies"), page("/subprocessors"), page("/dpa"), page("/refunds"), page("/acceptable-use"),
   /** The relay after sign-up sends the sign-up event and asks nothing. */
