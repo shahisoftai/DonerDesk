@@ -9,7 +9,7 @@ import { breadcrumbList, itemList } from "@/lib/structured-data";
 
 export const metadata: Metadata = pageMetadata({
   path: "/use-cases",
-  title: "Use cases: logframes, donor reports, field data, indicators",
+  title: "Use cases: logframes, reports, field data, indicators",
   description: "What DonorDesk does for each job: logframe software, donor reporting, offline data collection, indicator tracking, KoboToolbox integration and audit evidence.",
 });
 

@@ -4,7 +4,7 @@ import { LegalLayout } from "@/components/legal/LegalLayout";
 import { Section, A } from "@/components/legal/LegalBits";
 import { LEGAL } from "@/lib/legal-entity";
 
-export const metadata: Metadata = pageMetadata({ path: "/acceptable-use", title: "Acceptable Use Policy", description: "What you may and may not do with DonorDesk." });
+export const metadata: Metadata = pageMetadata({ path: "/acceptable-use", title: "Acceptable Use Policy", description: "What you may and may not do with DonorDesk: the rules for uploads, sharing, access and automated use, and what happens if they are broken." });
 
 const TOC = [
   { id: "rules", title: "Prohibited use" },

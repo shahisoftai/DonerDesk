@@ -6,7 +6,7 @@ import { PublicTour } from "@/features/tour/presentation/PublicTour";
 import { SiteShell } from "@/components/site/SiteShell";
 import { SiteFooter } from "@/components/site/SiteFooter";
 
-export const metadata: Metadata = pageMetadata({ path: "/tour", title: "Product tour: see DonorDesk in six steps", description: "Tour DonorDesk by chapter or by role: plan from your documents, collect offline in the field, track results by place, build dashboards, prove every figure and report to donors." });
+export const metadata: Metadata = pageMetadata({ path: "/tour", title: "Product tour: see DonorDesk in six steps", description: "Tour DonorDesk by chapter or by role: plan from your documents, collect offline, track results by place, build dashboards, prove every figure and report to donors." });
 
 export default function TourPage() {
   return (

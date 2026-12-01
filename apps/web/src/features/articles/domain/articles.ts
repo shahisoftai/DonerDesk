@@ -59,7 +59,7 @@ export const ARTICLES: readonly ArticleMeta[] = [
   },
   {
     slug: "smart-indicators-examples",
-    title: "SMART Indicators: Examples, a Checklist and Common Mistakes",
+    title: "SMART Indicators: Examples and a Checklist",
     description: "Weak and strong indicators side by side, the parts every indicator needs, how counts and rates differ, and a checklist to run before you submit.",
     topic: "data-quality",
     published: "2026-12-01",
@@ -73,7 +73,7 @@ export const ARTICLES: readonly ArticleMeta[] = [
   },
   {
     slug: "donor-reporting-structure",
-    title: "How to Structure a Donor Report That Gets Approved the First Time",
+    title: "How to Structure a Donor Report That Gets Approved",
     description: "Ten sections for a quarterly or annual narrative report, and the habits that stop a donor sending it back: one source for each number, and every gap explained.",
     topic: "reporting",
     published: "2026-12-01",
