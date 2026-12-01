@@ -129,6 +129,7 @@ export async function registerSuperAdminRoutes(app: FastifyInstance) {
     secured.get("/superadmin/tenants", () => service().listTenants());
     secured.post("/superadmin/tenants", req => service().createTenant(actor(req), TenantCreate.parse(req.body), meta(req)));
     secured.patch("/superadmin/tenants/:id", req => service().updateTenant(actor(req), (req.params as { id: string }).id, TenantUpdate.parse(req.body), meta(req)));
+    secured.get("/superadmin/tenants/:id/details", req => service().tenantDetails((req.params as { id: string }).id));
     secured.get("/superadmin/tenants/:id/deletion-preview", req => service().previewTenantDeletion((req.params as { id: string }).id));
     secured.delete("/superadmin/tenants/:id", async (req, reply) => {
       const body = z.object({ confirmation: z.string(), force: z.boolean().optional(), categories: z.array(z.string()).optional() }).parse(req.body);

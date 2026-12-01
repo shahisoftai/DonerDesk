@@ -57,7 +57,8 @@ export function Dashboard({ enterprisePriceFloorAnnualUsd = 12000 }: { enterpris
   const [data, setData] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ type: "ok" | "error"; text: string } | null>(null);
-  const [modal, setModal] = useState<null | { kind: "tenant" | "user" | "provider" | "tier" | "tierTenant" | "resetPassword" | "resetAdminPassword" | "creditPacks" | "tenantDelete"; row?: AnyRow }>(null);
+  const [modal, setModal] = useState<null | { kind: "tenant" | "user" | "provider" | "tier" | "tierTenant" | "resetPassword" | "resetAdminPassword" | "creditPacks" | "tenantDelete"; row?: AnyRow; prefillTenant?: string }>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
   const [tenants, setTenants] = useState<AnyRow[]>([]);
   const [byoStatus, setByoStatus] = useState<AnyRow[]>([]);
 
@@ -65,6 +66,7 @@ export function Dashboard({ enterprisePriceFloorAnnualUsd = 12000 }: { enterpris
   async function load() {
     if (tab === "website-stats") return; // the report loads itself, by the period chosen
     try {
+      if (tab === "tenants" && detailId) { setData(await api(`tenants/${detailId}/details`)); setTenants(await api("tenants")); return; }
       const result = await api(endpoint);
       setData(tab === "nonprofit" ? result.items : result);
       if (tab === "users" || tab === "overview") setTenants(await api("tenants"));
@@ -74,10 +76,10 @@ export function Dashboard({ enterprisePriceFloorAnnualUsd = 12000 }: { enterpris
       if (tab === "ai") setByoStatus(await api("billing/byo-llm-status"));
     } catch (error) { flash("error", String(error)); }
   }
-  useEffect(() => { void load(); }, [tab]);
+  useEffect(() => { void load(); }, [tab, detailId]);
   function flash(type: "ok" | "error", text: string) { setNotice({ type, text }); window.setTimeout(() => setNotice(null), 5000); }
   async function action(task: () => Promise<any>, message: string) { setBusy(true); try { await task(); flash("ok", message); setModal(null); await load(); } catch (e) { flash("error", e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } }
-  function changeTab(next: Tab) { setData(null); setModal(null); setTab(next); }
+  function changeTab(next: Tab) { setDetailId(null); setData(null); setModal(null); setTab(next); }
 
   const navigation: Array<[Tab, string, string]> = [
     ["overview", "Overview", "⌂"], ["tenants", "Tenants", "▦"], ["users", "Users", "♙"], ["admins", "Platform admins", "♔"],
@@ -98,7 +100,8 @@ export function Dashboard({ enterprisePriceFloorAnnualUsd = 12000 }: { enterpris
       <header className="topbar"><div><h1>{navigation.find(x => x[0] === tab)?.[1]}</h1><p>DonorDesk global platform control plane</p></div><div className="top-actions"><div className="secure">● SECURE SESSION</div><button onClick={async()=>{await api("auth/logout",{method:"POST"});location.reload()}}>Sign out</button></div></header>
       {notice && <div className={`toast ${notice.type}`}>{notice.text}</div>}
       {tab === "overview" && <Overview data={data} onNavigate={changeTab} />}
-      {tab === "tenants" && <Tenants rows={Array.isArray(data) ? data : []} onAdd={() => setModal({ kind: "tenant" })} onEdit={(row: AnyRow) => setModal({ kind: "tenant", row })} onDelete={(row: AnyRow) => setModal({ kind: "tenantDelete", row })} />}
+      {tab === "tenants" && detailId && data?.organization && <TenantDetails d={data} busy={busy} floor={enterprisePriceFloorAnnualUsd} onBack={() => { setData(null); setDetailId(null); }} onEdit={() => setModal({ kind: "tenant", row: data.organization })} onDelete={() => setModal({ kind: "tenantDelete", row: data.organization })} onTier={() => setModal({ kind: "tierTenant", row: data.tier })} onPacks={() => setModal({ kind: "creditPacks", row: data.tier })} onAddUser={() => setModal({ kind: "user", prefillTenant: data.organization.tenantId })} onEditUser={(u: AnyRow) => setModal({ kind: "user", row: { ...u, tenantId: data.organization.tenantId } })} onResetUser={(u: AnyRow) => setModal({ kind: "resetPassword", row: u })} onDeleteUser={(u: AnyRow) => confirm(`Delete ${u.email}? This cannot be undone.`) && void action(() => api(`users/${u.id}`, { method: "DELETE" }), "User deleted")} onRun={(task: () => Promise<any>, message: string) => void action(task, message)} flash={flash} />}
+      {tab === "tenants" && !detailId && <Tenants onOpen={(row: AnyRow) => { setData(null); setDetailId(row.id); }} rows={Array.isArray(data) ? data : []} onAdd={() => setModal({ kind: "tenant" })} onEdit={(row: AnyRow) => setModal({ kind: "tenant", row })} onDelete={(row: AnyRow) => setModal({ kind: "tenantDelete", row })} />}
       {tab === "tiers" && <Tiers data={data || {}} onEditTier={(tier: AnyRow) => setModal({ kind: "tier", row: tier })} onResetTier={(tier: AnyRow) => confirm(`Revert ${tier.name} (${tier.planCode}) to the static catalog? Any global overrides are removed.`) && void action(() => api(`tiers/${tier.planCode}/reset`, { method: "POST" }), "Tier reset to catalog")} onManageTenant={(row: AnyRow) => setModal({ kind: "tierTenant", row })}       onProvisionEnterprise={(row: AnyRow) => {
         // Server-provided floor (from ENTERPRISE_PRICE_FLOOR_ANNUAL_USD via
         // the server page) so the client bundle never imports the domain pkg.
@@ -129,7 +132,7 @@ export function Dashboard({ enterprisePriceFloorAnnualUsd = 12000 }: { enterpris
     </main>
     {modal?.kind === "tenant" && <TenantModal row={modal.row} busy={busy} onClose={() => setModal(null)} onSave={(value: AnyRow) => action(async () => { const { canvasAiEnabled, ...tenant } = value; await api(modal.row ? `tenants/${modal.row.id}` : "tenants", { method: modal.row ? "PATCH" : "POST", body: JSON.stringify(tenant) }); if (modal.row && Boolean(canvasAiEnabled) !== Boolean(modal.row.canvasAiEnabled)) await api(`tenants/${modal.row.tenantId}/canvas-ai`, { method: "PUT", body: JSON.stringify({ enabled: Boolean(canvasAiEnabled) }) }); }, modal.row ? "Tenant updated" : "Tenant created")} />}
     {modal?.kind === "tenantDelete" && modal.row && <TenantDeleteModal row={modal.row} busy={busy} onClose={() => setModal(null)} onDelete={(body: AnyRow) => action(() => api(`tenants/${modal.row!.id}`, { method: "DELETE", body: JSON.stringify(body) }), "Tenant deleted")} />}
-    {modal?.kind === "user" && <UserModal row={modal.row} tenants={tenants} busy={busy} onClose={() => setModal(null)} onSave={(value: AnyRow) => action(() => api(modal.row ? `users/${modal.row.id}` : "users", { method: modal.row ? "PATCH" : "POST", body: JSON.stringify(value) }), modal.row ? "User updated" : "User created")} />}
+    {modal?.kind === "user" && <UserModal row={modal.row} prefillTenant={modal.prefillTenant} tenants={tenants} busy={busy} onClose={() => setModal(null)} onSave={(value: AnyRow) => action(() => api(modal.row ? `users/${modal.row.id}` : "users", { method: modal.row ? "PATCH" : "POST", body: JSON.stringify(value) }), modal.row ? "User updated" : "User created")} />}
     {modal?.kind === "resetAdminPassword" && modal.row && <UserResetPasswordModal row={modal.row} busy={busy} admin onClose={() => setModal(null)} />}
     {modal?.kind === "resetPassword" && modal.row && <UserResetPasswordModal row={modal.row} busy={busy} onClose={() => setModal(null)} />}
     {modal?.kind === "provider" && <ProviderModal group={providerGroups[tab as keyof typeof providerGroups]} row={modal.row} tenants={tenants} busy={busy} onClose={() => setModal(null)} onSave={(value: AnyRow) => action(() => api("configurations", { method: "PUT", body: JSON.stringify(value) }), modal.row ? "Configuration updated and secrets rotated" : "Credentials encrypted and saved")} />}
@@ -144,7 +147,71 @@ function Overview({ data, onNavigate }: { data: any; onNavigate: (tab: Tab) => v
   return <><section className="hero"><div><span className="eyebrow">PLATFORM OPERATIONS</span><h2>Everything that runs DonorDesk,<br />under your control.</h2><p>Manage tenants, identities, AI, communications, storage, backups and data ingestion from one secured console.</p></div><span className="health-orb">✓<small>All systems<br />operational</small></span></section><div className="stat-grid">{cards.map(([label, value, target, sub]) => <button className="stat-card" onClick={() => onNavigate(target)} key={label}><small>{label}</small><strong>{value}</strong><span>{sub} →</span></button>)}</div><section className="panel"><div className="panel-title"><div><h3>Quick actions</h3><p>Common platform administration tasks</p></div></div><div className="quick-grid">{[["Add tenant", "tenants"], ["Create user", "users"], ["Configure an LLM", "ai"], ["Set up backup", "backups"], ["Connect data source", "connectors"]].map(([label, target]) => <button key={label} onClick={() => onNavigate(target as Tab)}>＋ {label}</button>)}</div></section></>;
 }
 
-function Tenants({ rows, onAdd, onEdit, onDelete }: any) { return <Resource title="Tenant organizations" description="Create and manage every organization using DonorDesk." add="Add tenant" onAdd={onAdd}><table><thead><tr><th>Organization</th><th>Tenant ID</th><th>Country</th><th>Contact</th><th>Users</th><th>Projects</th><th>AI</th><th /></tr></thead><tbody>{rows.map((r: AnyRow) => <tr key={r.id}><td><strong>{r.name}</strong><small>{r.organizationType}</small></td><td><code>{r.tenantId}</code></td><td>{r.country}</td><td>{r.contactEmail}</td><td>{r._count?.users ?? 0}</td><td>{r._count?.projects ?? 0}{r.archivedProjects ? ` (${r.archivedProjects} archived)` : ""}</td><td><Badge ok={r.aiEnabled}>{r.aiEnabled ? "Enabled" : "Disabled"}</Badge></td><td><Actions edit={() => onEdit(r)} remove={() => onDelete(r)} /></td></tr>)}</tbody></table></Resource>; }
+function TenantDetails({ d, busy, floor, onBack, onEdit, onDelete, onTier, onPacks, onAddUser, onEditUser, onResetUser, onDeleteUser, onRun, flash }: any) {
+  const o: AnyRow = d.organization, t: AnyRow = d.tier, u: AnyRow = t.usage ?? {}, a: AnyRow = d.activity ?? {};
+  const id = o.tenantId;
+  const post = (path: string, body?: AnyRow) => () => api(path, { method: "POST", ...(body ? { body: JSON.stringify(body) } : {}) });
+  const credits = (mode: "SET" | "INCREASE" | "DECREASE") => {
+    const value = prompt(mode === "SET" ? `Set monthly AI draft credits for ${o.name} (current: ${t.monthlyAiDraftCredits})` : `${mode === "INCREASE" ? "Increase" : "Reduce"} AI draft credits by:`, mode === "SET" ? String(t.monthlyAiDraftCredits ?? "") : "");
+    if (value === null || value.trim() === "") return;
+    const n = Number(value);
+    if (!Number.isInteger(n) || n < 0) { flash("error", "Credit value must be a non-negative integer"); return; }
+    onRun(post(`tenants/${id}/credits`, { mode, value: n, reason: "superadmin" }), "Credits updated");
+  };
+  const grantTrial = () => { const planCode = prompt("Grant a trial of which plan? (TEAM or GROWTH)", "TEAM"); if (!planCode || (planCode !== "TEAM" && planCode !== "GROWTH")) return; const days = prompt("Trial length in days:", "14"); if (days === null) return; onRun(post(`tenants/${id}/trial`, { planCode, days: Number(days) || 14 }), "Trial granted"); };
+  const extendTrial = () => { const days = prompt(`Extend ${o.name}'s trial by how many days?`, "14"); if (days === null) return; onRun(post(`tenants/${id}/trial/extend`, { days: Number(days) || 14 }), "Trial extended"); };
+  const endTrial = () => confirm(`End ${o.name}'s trial now? The tenant falls back to Starter (or its subscription) immediately.`) && onRun(post(`tenants/${id}/trial/end`), "Trial ended");
+  const enterprise = () => {
+    const price = Number(prompt(`Annual contract price (USD, floor $${floor.toLocaleString("en-US")}):`, String(floor)));
+    if (!price || price < floor) { flash("error", `Annual price must be at least $${floor.toLocaleString("en-US")}`); return; }
+    const contractStart = prompt("Contract start date (YYYY-MM-DD):", new Date().toISOString().slice(0, 10)); if (!contractStart) return;
+    const contractEnd = prompt("Contract end date (YYYY-MM-DD):"); if (!contractEnd) return;
+    onRun(post(`tenants/${id}/enterprise-contract`, { annualPriceUsd: price, contractStart, contractEnd }), "Enterprise contract provisioned");
+  };
+  const flag = (label: string, on: any) => <span key={label}>{label} <strong>{on ? "On" : "Off"}</strong></span>;
+  const facts: Array<[string, any]> = [["Tenant ID", <code key="t">{id}</code>], ["Type", o.organizationType], ["Country", o.country], ["Sectors", (o.sectors ?? []).join(", ") || "—"], ["Contact", `${o.contactName} · ${o.contactEmail}`], ["Website", o.website || "—"], ["Main office", o.mainOfficeLocation || "—"], ["Language", o.defaultLanguage], ["Time zone", o.timeZone], ["Reporting currency", o.primaryCurrency], ["Data residency", o.dataResidency], ["Storage", pretty(o.storageProvider)], ["Created", date(o.createdAt)], ["Updated", date(o.updatedAt)], ["Nonprofit verified", o.nonprofitVerifiedAt ? date(o.nonprofitVerifiedAt) : "No"], ["Two-step sign-in required from", o.mfaRequiredFrom ? date(o.mfaRequiredFrom) : "Not required"]];
+  const limit = (v: any) => v == null ? "∞" : v;
+  return <div className="tiers-wrap">
+    <section className="panel resource">
+      <div className="panel-title"><div><button onClick={onBack}>← All tenants</button><h2>{o.name}</h2><p>{o.organizationType} · {o.country}</p></div><div className="row-actions"><button onClick={onEdit}>Edit tenant</button></div></div>
+      <div className="provider-meta">{flag("AI", o.aiEnabled)}{flag("Canvas AI", o.canvasAiEnabled)}{flag("Ask", o.askEnabled)}{flag("Setup assistant", o.setupAssistEnabled)}{flag("Agent memory", o.agentMemoryEnabled)}</div>
+      <div className="table-wrap"><table><tbody>{facts.map(([k, v]) => <tr key={k}><td>{k}</td><td>{v}</td></tr>)}</tbody></table></div>
+    </section>
+    <section className="panel resource">
+      <div className="panel-title"><div><h2>Plan and tier</h2><p>{t.planName} · source {pretty(t.source)}{t.overrideApplied ? " · manual override" : ""}{t.trialEndsAt ? ` · trial ends ${date(t.trialEndsAt)}` : ""}</p></div>
+        <div className="row-actions"><button onClick={onTier}>Manage tier</button>{t.source === "TRIAL" ? <><button onClick={extendTrial}>Extend trial</button><button className="danger-link" onClick={endTrial}>End trial</button></> : <button onClick={grantTrial}>Grant trial</button>}{t.planCode === "ENTERPRISE" && <button onClick={enterprise}>Provision contract</button>}</div></div>
+      <div className="table-wrap"><table><thead><tr><th>Subscription</th><th>Status</th><th>Interval</th></tr></thead><tbody><tr><td>{t.subscription?.planCode ?? "None"}</td><td>{t.subscription?.status ? pretty(t.subscription.status) : "—"}</td><td>{t.subscription?.interval ? pretty(t.subscription.interval) : "—"}</td></tr></tbody></table></div>
+      <div className="table-wrap"><table><thead><tr><th>Plan</th><th>Source</th><th>From</th><th>Until</th><th>Reason</th></tr></thead><tbody>{(t.history ?? []).map((g: AnyRow) => <tr key={g.id}><td>{g.planCode}</td><td>{pretty(g.source)}</td><td>{date(g.effectiveFrom)}</td><td>{g.effectiveUntil ? date(g.effectiveUntil) : "Open"}</td><td>{g.reason || "—"}</td></tr>)}{(t.history ?? []).length === 0 && <tr><td colSpan={5}>No grants: the tenant is on the default plan.</td></tr>}</tbody></table></div>
+    </section>
+    <section className="panel resource">
+      <div className="panel-title"><div><h2>Usage this month</h2><p>Against the tenant's effective limits.</p></div><div className="row-actions"><button onClick={() => credits("SET")}>Set credits</button><button onClick={() => credits("INCREASE")}>Add credits</button><button onClick={() => credits("DECREASE")}>Reduce credits</button><button onClick={() => confirm(`Reset this month's AI credit usage for ${o.name}? The allowance is unchanged.`) && onRun(post(`tenants/${id}/credits/reset`), "Usage counter reset")}>Reset usage</button><button onClick={onPacks}>Credit packs</button></div></div>
+      <div className="table-wrap"><table><thead><tr><th>Projects</th><th>Seats</th><th>Storage</th><th>AI drafts</th><th>AI tokens</th><th>Top-up packs</th></tr></thead><tbody><tr>
+        <td>{u.projects ?? 0} / {limit(t.limits?.maxActiveProjects)}{u.archivedProjects ? <small> ({u.archivedProjects} archived)</small> : null}</td>
+        <td>{u.seats ?? 0} / {limit(t.limits?.maxSeats)}</td>
+        <td>{bytes(u.managedStorageBytes)} / {bytes(t.limits?.maxManagedStorageBytes)}</td>
+        <td>{u.aiDraftCredits ?? 0} / {t.monthlyAiDraftCredits ?? "∞"}</td>
+        <td>{t.aiTokensThisMonth ?? 0}</td>
+        <td>{t.creditPacks?.active ?? 0} active · {t.creditPacks?.credits ?? 0} credits</td></tr></tbody></table></div>
+    </section>
+    <section className="panel resource">
+      <div className="panel-title"><div><h2>People ({d.users.length})</h2><p>Everyone with an account in this tenant.</p></div><button className="primary" onClick={onAddUser}>＋ Create user</button></div>
+      <div className="table-wrap"><table><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last login</th><th>Joined</th><th /></tr></thead><tbody>{d.users.map((r: AnyRow) => <tr key={r.id}><td><strong>{r.name}</strong><small>{r.email}</small></td><td>{pretty(r.role)}</td><td><Badge ok={r.status === "ACTIVE"}>{pretty(r.status)}</Badge></td><td>{date(r.lastLoginAt)}</td><td>{date(r.createdAt)}</td><td><div className="row-actions"><button onClick={() => onResetUser(r)}>Reset password</button><Actions edit={() => onEditUser(r)} remove={() => onDeleteUser(r)} /></div></td></tr>)}</tbody></table></div>
+    </section>
+    <section className="panel resource">
+      <div className="panel-title"><div><h2>Projects ({d.projects.length})</h2><p>Names and dates only. Contents stay private to the tenant.</p></div></div>
+      <div className="table-wrap"><table><thead><tr><th>Project</th><th>Status</th><th>Donor</th><th>Country</th><th>Sector</th><th>Dates</th></tr></thead><tbody>{d.projects.map((r: AnyRow) => <tr key={r.id}><td><strong>{r.title}</strong><small>{r.projectCode}{r.isDemo ? " · demo" : ""}{r.archivedAt ? " · archived" : ""}</small></td><td><Badge ok={r.status === "ACTIVE"}>{pretty(r.status)}</Badge></td><td>{r.donorName}</td><td>{r.country}</td><td>{r.sector}</td><td>{new Date(r.startDate).toLocaleDateString()} – {new Date(r.endDate).toLocaleDateString()}</td></tr>)}{d.projects.length === 0 && <tr><td colSpan={6}>No projects created yet.</td></tr>}</tbody></table></div>
+    </section>
+    <section className="panel resource">
+      <div className="panel-title"><div><h2>Work in this tenant</h2><p>Counts only. Last login {date(a.lastLogin)} · last indicator value {date(a.lastIndicatorValue)} · last AI run {date(a.lastAiRun)} · last audit event {date(a.lastAuditEvent)}</p></div></div>
+      <div className="table-wrap"><table><tbody>{d.counts.map((c: AnyRow) => <tr key={c.key}><td>{c.label}</td><td>{c.count ?? "—"}</td></tr>)}</tbody></table></div>
+    </section>
+    <section className="panel resource">
+      <div className="panel-title"><div><h2>Danger zone</h2><p>Deleting shows a preview of the records first and asks you to confirm by name.</p></div><button className="danger-link" disabled={busy} onClick={onDelete}>Delete tenant</button></div>
+    </section>
+  </div>;
+}
+
+function Tenants({ rows, onAdd, onEdit, onDelete, onOpen }: any) { return <Resource title="Tenant organizations" description="Create and manage every organization using DonorDesk." add="Add tenant" onAdd={onAdd}><table><thead><tr><th>Organization</th><th>Tenant ID</th><th>Country</th><th>Contact</th><th>Users</th><th>Projects</th><th>AI</th><th /></tr></thead><tbody>{rows.map((r: AnyRow) => <tr key={r.id}><td><strong>{r.name}</strong><small>{r.organizationType}</small></td><td><code>{r.tenantId}</code></td><td>{r.country}</td><td>{r.contactEmail}</td><td>{r._count?.users ?? 0}</td><td>{r._count?.projects ?? 0}{r.archivedProjects ? ` (${r.archivedProjects} archived)` : ""}</td><td><Badge ok={r.aiEnabled}>{r.aiEnabled ? "Enabled" : "Disabled"}</Badge></td><td><div className="row-actions"><button onClick={() => onOpen(r)}>Details</button><Actions edit={() => onEdit(r)} remove={() => onDelete(r)} /></div></td></tr>)}</tbody></table></Resource>; }
 
 function Users({ rows, tenants, onAdd, onEdit, onReset, onDelete }: any) { const names = Object.fromEntries(tenants.map((x: AnyRow) => [x.tenantId, x.name])); return <Resource title="Users and access" description="Control identities, tenant membership, roles, status and credentials." add="Create user" onAdd={onAdd}><table><thead><tr><th>User</th><th>Tenant</th><th>Role</th><th>Status</th><th>Last login</th><th /></tr></thead><tbody>{rows.map((r: AnyRow) => <tr key={r.id}><td><strong>{r.name}</strong><small>{r.email}</small></td><td>{names[r.tenantId] || r.tenantId}</td><td>{pretty(r.role)}</td><td><Badge ok={r.status === "ACTIVE"}>{pretty(r.status)}</Badge></td><td>{date(r.lastLoginAt)}</td><td><div className="row-actions"><button onClick={() => onReset(r)}>Reset password</button><Actions edit={() => onEdit(r)} remove={() => onDelete(r)} /></div></td></tr>)}</tbody></table></Resource>; }
 
@@ -451,8 +518,8 @@ function TenantDeleteModal({ row, busy, onClose, onDelete }: any) {
   </Modal>;
 }
 
-function UserModal({ row, tenants, busy, onClose, onSave }: any) {
-  const [form, setForm] = useState({ tenantId: row?.tenantId || tenants[0]?.tenantId || "", name: row?.name || "", email: row?.email || "", role: row?.role || "VIEWER", status: row?.status || "ACTIVE", password: "" });
+function UserModal({ row, prefillTenant, tenants, busy, onClose, onSave }: any) {
+  const [form, setForm] = useState({ tenantId: row?.tenantId || prefillTenant || tenants[0]?.tenantId || "", name: row?.name || "", email: row?.email || "", role: row?.role || "VIEWER", status: row?.status || "ACTIVE", password: "" });
   return <Modal title={row ? "Edit user" : "Create user"} subtitle="Tenant membership, role and account access" onClose={onClose}><FormGrid>{select("Tenant", "tenantId", tenants.map((x: AnyRow) => x.tenantId), form, setForm, row ? true : false, Object.fromEntries(tenants.map((x: AnyRow) => [x.tenantId, x.name])))}{input("Full name", "name", form, setForm)}{input("Email address", "email", form, setForm, { type: "email", disabled: Boolean(row) })}{select("Role", "role", roles, form, setForm)}{select("Account status", "status", ["ACTIVE", "INVITED", "SUSPENDED", "REMOVED"], form, setForm)}{!row && input("Temporary password", "password", form, setForm, { type: "password", placeholder: "Minimum 12 characters" })}</FormGrid><ModalActions busy={busy} onClose={onClose} onSave={() => onSave(row ? { name: form.name, role: form.role, status: form.status } : form)} label={row ? "Save user" : "Create user"} /></Modal>;
 }
 

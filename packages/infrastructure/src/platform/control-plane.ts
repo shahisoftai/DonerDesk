@@ -219,6 +219,50 @@ export class PlatformControlPlane {
     // shows `N projects (M archived)` without pulling the whole billing read.
     return orgs.map((o) => ({ ...o, archivedProjects: usage.get(o.tenantId)?.archivedProjects ?? 0 }));
   }
+  /**
+   * One-page read model for a tenant: organisation profile, plan and usage,
+   * people, project list (name, code, status, dates only) and counts of the
+   * other kinds of work. Counts only: no indicator values, reports or files.
+   */
+  async tenantDetails(id: string) {
+    const org = await this.prisma.organization.findUnique({ where: { id } });
+    if (!org) throw new Error("Tenant not found");
+    const tenantId = org.tenantId;
+    const COUNTED: Array<[string, string, string]> = [
+      ["dashboards", "Dashboards (older)", `"Dashboard"`], ["canvases", "Dashboards and infographics (canvases)", `"Canvas"`],
+      ["infographics", "Project infographics", `"ProjectInfographic"`], ["indicators", "Indicators", `"Indicator"`],
+      ["indicatorValues", "Indicator values entered", `"IndicatorUpdate"`], ["periods", "Reporting periods", `"ReportingPeriod"`],
+      ["reports", "Report drafts", `"ReportDraft"`], ["activities", "Completed activities", `"ActivityUpdate"`],
+      ["plannedActivities", "Planned activities", `"PlannedActivity"`], ["evidence", "Evidence files", `"EvidenceFile"`],
+      ["forms", "Collection forms", `"CollectionForm"`], ["records", "Collection records", `"CollectionRecord"`],
+      ["datasets", "Datasets", `"Dataset"`], ["places", "Places", `"Place"`], ["aiRuns", "AI runs (all time)", `"LlmRun"`],
+      ["invitations", "Invitations", `"Invitation"`],
+    ];
+    const counts = await Promise.all(COUNTED.map(async ([key, label, table]) => {
+      try { return { key, label, count: Number((await this.query<{ count: bigint }>(`SELECT COUNT(*)::bigint AS count FROM ${table} WHERE "tenantId"=$1`, tenantId))[0]?.count ?? 0) }; }
+      catch { return { key, label, count: null as number | null }; }
+    }));
+    const last = async (table: string, column: string) => {
+      try { return (await this.query<{ at: Date | null }>(`SELECT MAX("${column}") AS at FROM "${table}" WHERE "tenantId"=$1`, tenantId))[0]?.at?.toISOString() ?? null; } catch { return null; }
+    };
+    const [tier, projects, users, lastAudit, lastValue, lastAi] = await Promise.all([
+      this.getTenantTier(tenantId),
+      this.prisma.project.findMany({ where: { tenantId }, select: { id: true, title: true, projectCode: true, status: true, donorName: true, country: true, sector: true, startDate: true, endDate: true, archivedAt: true, isDemo: true, createdAt: true }, orderBy: { createdAt: "desc" } }),
+      this.prisma.user.findMany({ where: { tenantId, status: { not: "REMOVED" } }, select: { id: true, email: true, name: true, role: true, status: true, lastLoginAt: true, createdAt: true }, orderBy: { createdAt: "asc" } }),
+      last("AuditEvent", "createdAt"), last("IndicatorUpdate", "updatedAt"), last("LlmRun", "createdAt"),
+    ]);
+    const { sectors, ...profile } = org;
+    let sectorList: string[] = [];
+    try { sectorList = JSON.parse(sectors) as string[]; } catch { /* leave empty */ }
+    return {
+      organization: { ...profile, sectors: sectorList },
+      tier,
+      projects,
+      users,
+      counts,
+      activity: { lastAuditEvent: lastAudit, lastIndicatorValue: lastValue, lastAiRun: lastAi, lastLogin: users.reduce<string | null>((m, u) => { const t = u.lastLoginAt?.toISOString() ?? null; return t && (!m || t > m) ? t : m; }, null) },
+    };
+  }
   listUsers() { return this.prisma.user.findMany({ where: { status: { not: "REMOVED" } }, select: { id: true, tenantId: true, email: true, name: true, role: true, status: true, lastLoginAt: true, createdAt: true }, orderBy: { createdAt: "desc" } }); }
 
   /**
