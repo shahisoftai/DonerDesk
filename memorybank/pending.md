@@ -1336,3 +1336,11 @@ Verified in the signed-in test tenant on 2026-11-03 (`demo/verification-2026-11-
 - [ ] Archive the "ZZ Phone test" project (it still shows under Other forms for Pasha).
 - [ ] The invitation email still carries no link.
 - [ ] Pre-existing failing web unit test: "the words on this slide are plain language".
+
+## Phase 68 — Articles section (2026-11-30, DEPLOYED `20261130172525`)
+- [ ] **Review and test what `9764b88e` ("wip") shipped.** At the owner's request the whole uncommitted tree was committed and deployed with the articles: canvas data-table block (`DATA_TABLE`, `data-table-snapshot.ts`, `blocks-data-table.ts`), assessment scoring/document changes (`scoring.ts`, `assessment-document*.ts`, health-facility v2 kit), dataset form source, results map, boundary-tile script, canvas translations. Only the type check and the deploy's own health check ran on it; no tests, no browser check. Run the domain, application and infrastructure tests for those areas and look at a canvas and an assessment document in the signed-in app.
+- [ ] Look at `/articles` and the first article in a browser (desktop and phone); only the HTTP status and the page title were checked on the live site.
+- [ ] Publish the LinkedIn post (image `Temp/meal-data-quality.png`, caption and first comment in `docs/marketing/08-articles-and-linkedin.md`), link in the first comment.
+- [ ] Next articles (ideas in the playbook); optional: author byline, RSS feed, "last updated" date.
+- [ ] `Temp/` holds contact lists (`ngo_contacts.csv`, prospects, `outbox_preview.csv`, `send/`): deliberately not committed; decide whether to git-ignore the folder.
+

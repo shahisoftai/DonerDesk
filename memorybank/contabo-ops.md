@@ -507,4 +507,5 @@ Recorded as they were left on the host after each release. The operator runbook 
 ## 2026-11-30 (Phase 67)
 - Migration `20261201090000_facility_registry` applied (additive) after a fresh backup; releases `20261130150111` (api and web) then web-only fixes up to `20261130220110`.
 - **Boundary tile files** under `/opt/donordesk/shared/geo` were all SQLite named `.pmtiles`; replaced by real PMTiles and the manifest stamp bumped (`generatedAt` 2026-11-30T16:33:49Z). Runbook: `docs/runbooks/boundary-tiles.md`. The manifest step of `scripts/sync-geo.sh` can fail silently: verify it.
+- 2026-11-30: release `20261130172525` (`SCOPE=both`, `BUILD_ON=local` after the host build stopped at its 3 GB cap): the Articles section (web only change) plus the uncommitted work committed as `9764b88e`. No migration, no env. The first attempt (`BUILD_ON=host`) stopped at the local type check because the local built `domain` package was stale (the deploy type-checks before it builds): build contracts, domain, application, infrastructure first, then deploy with `SKIP_TYPECHECK=1`.
 

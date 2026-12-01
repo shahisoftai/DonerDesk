@@ -452,3 +452,8 @@ Collapsible rows on the wizard's Indicators and Work plan slides, reused facts w
 - Feature: [`Features/74-Maps-And-Places-Simple-Phase-67.md`](Features/74-Maps-And-Places-Simple-Phase-67.md). Plan, findings and results: [`imp/phase67-maps-places-simple.md`](imp/phase67-maps-places-simple.md). Rules: AGENTS.md (Phase 67). Runbook: [`docs/runbooks/boundary-tiles.md`](docs/runbooks/boundary-tiles.md).
 - Built and deployed (`20261130150111` with the migration, then fixes to `20261130220110`): the typed facility registry, the organisation Where we work map, plain wording, a guided empty map, reliable outline drawing, and fixes found by driving production (archived project, share link, drill-down trap). Found by repairing the maps harness: every district / sub-district tile file was an SQLite file, now fixed and synced.
 - Support: new how-to `keep-details-about-your-facilities`; four articles updated.
+
+## 2026-11-30: Phase 68 — the Articles section (Version 4.01)
+- Feature: [`Features/75-Articles-Section.md`](Features/75-Articles-Section.md). Playbook (website article + LinkedIn post, infographic source): [`docs/marketing/08-articles-and-linkedin.md`](docs/marketing/08-articles-and-linkedin.md). Rules: AGENTS.md (Phase 68).
+- Built and deployed (`releaseId=20261130172525`, `SCOPE=both`): public `/articles` and `/articles/<slug>` on the marketing frame, a registry plus markdown files (a new article is a file and a row), sitemap, analytics allow-list, footer link; first article "Can You Prove Your Numbers? Data Quality in MEAL". Commits `423e6d84`, `200418e6`; the same release also shipped the uncommitted work swept into `9764b88e` (see `pending.md`).
+
