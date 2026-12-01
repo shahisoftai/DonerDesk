@@ -172,8 +172,9 @@ export class StubReportDraftGenerator implements IReportDraftGenerator {
 
     // Paragraph 2 — performance. Values are quoted verbatim; percentages are
     // never computed in prose (they live only in the Annex A table).
-    const positives = findings.filter((f) => f.performanceEvaluation?.type === "POSITIVE");
-    const negatives = findings.filter((f) => f.performanceEvaluation?.type === "NEGATIVE");
+    // An indicator with no target is context, not performance: it is never called a strongest or weakest result.
+    const positives = findings.filter((f) => f.performanceEvaluation?.type === "POSITIVE" && f.target);
+    const negatives = findings.filter((f) => f.performanceEvaluation?.type === "NEGATIVE" && f.target);
     const notCalculable = findings.filter((f) => f.qualityFlags.includes("MISSING_DENOMINATOR"));
     const p2Parts: string[] = [];
     const highlight = (f: VerifiedFinding): string => {
@@ -253,8 +254,9 @@ export class StubReportDraftGenerator implements IReportDraftGenerator {
 
     // Narrative highlights instead of a second full table: the complete
     // indicator table lives once, in Annex A. Prose quotes values verbatim.
-    const positives = findings.filter((f) => f.performanceEvaluation?.type === "POSITIVE");
-    const negatives = findings.filter((f) => f.performanceEvaluation?.type === "NEGATIVE");
+    // An indicator with no target is context, not performance: it is never called a strongest or weakest result.
+    const positives = findings.filter((f) => f.performanceEvaluation?.type === "POSITIVE" && f.target);
+    const negatives = findings.filter((f) => f.performanceEvaluation?.type === "NEGATIVE" && f.target);
     const notCalculable = findings.filter((f) => f.qualityFlags.includes("MISSING_DENOMINATOR"));
 
     const lines: string[] = [
