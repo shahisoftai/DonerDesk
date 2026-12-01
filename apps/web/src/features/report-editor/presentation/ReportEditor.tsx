@@ -596,7 +596,7 @@ export function ReportEditor(props: ReportEditorProps) {
     menuItems.push({ label: "Regenerate whole draft", hint: "Creates a new version; this one stays in history", onSelect: () => setConfirm({ kind: "regenerate" }) });
   }
   if (draft && caps.canApproveSection && ["APPROVED", "EXPORTED", "SUBMITTED"].includes(draft.status)) {
-    menuItems.push({ label: "Reopen for changes", hint: "Back to draft to add a chart or edit; it must be approved again", onSelect: () => setReopenOpen(true) });
+    menuItems.push({ label: "Reopen for changes", hint: "Back to draft to add a chart or edit; you give a reason and it must be approved again", onSelect: () => setReopenOpen(true) });
   }
   menuItems.push({ label: "Edit data & story", hint: "Indicator values, story answers, imports", href: inputsHref });
   if (caps.canGenerate) {

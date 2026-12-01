@@ -165,7 +165,7 @@ export class StubReportDraftGenerator implements IReportDraftGenerator {
       p1Parts.push(`This report covers the current reporting period`);
     }
     if (project) {
-      p1Parts.push(`for the ${project.title} project (${project.sector}, ${project.country}), implemented by ${project.implementingOrganization}${project.donorName ? ` with funding from ${project.donorName}` : ""}`);
+      p1Parts.push(` for the ${project.title} project (${project.sector}, ${project.country}), implemented by ${project.implementingOrganization}${project.donorName ? ` with funding from ${project.donorName}` : ""}`);
     }
     p1Parts.push(`. During the period the project recorded ${inPeriodActivities.length} activity record(s), ${findings.length} verified indicator result(s), and ${input.evidencePackages.length} supporting evidence file(s).`);
     const p1 = p1Parts.join("");

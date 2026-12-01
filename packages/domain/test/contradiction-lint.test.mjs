@@ -446,3 +446,13 @@ test("a span of days inside one month is a date range, not a figure (demo 12)", 
   });
   assert.equal(result.blockers, 0, JSON.stringify(result.findings));
 });
+
+test("participant counts scoped to differently named activities are not one divergent metric (demo 16)", () => {
+  const result = lintReportContradictions({
+    sections: sections(
+      ["Glance", 'Recorded participation included 110 participant(s) in "Teacher training - May 2026", 150 participant(s) in "School management committee training - May 2026", 1200 participant(s) in "Community enrolment drive - May 2026".'],
+    ),
+    findings: [],
+  });
+  assert.equal(result.findings.filter((f) => f.kind === "SAME_METRIC_DIVERGENCE").length, 0, JSON.stringify(result.findings));
+});

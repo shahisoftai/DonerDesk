@@ -212,6 +212,14 @@ function hasSubPeriodQualifier(sentence: string, endIndex: number): boolean {
   return new RegExp(`\\b(?:in|during|for|between|on|by|of|from)\\s+(?:\\d{1,2}(?:\\s+(?:and|to)\\s+\\d{1,2})?\\s+)?(?:${MONTH_NAMES})[a-z]*\\b|\\b(?:each|every|per|a)\\s+month\\b|\\b(?:monthly|weekly)\\b`, "i").test(own);
 }
 
+/**
+ * A figure scoped to a named activity ('110 participants in "Teacher training"') describes that activity's own group, so its
+ * count differs from another activity's by design: it is not one metric quoted twice.
+ */
+function isScopedToNamedActivity(sentence: string, endIndex: number): boolean {
+  return /^[^"\u201c.;]{0,40}?\s(?:in|at|for)\s+["\u201c]/i.test(sentence.slice(endIndex, endIndex + 80));
+}
+
 function parseDecimalSafe(raw: string): number | null {
   const n = Number.parseFloat(raw.replace(/,/g, ""));
   return Number.isFinite(n) ? n : null;
@@ -474,7 +482,7 @@ export function lintReportContradictions(input: ContradictionLintInput): Contrad
       }
 
       // Same-metric divergence model.
-      if (!sentence.quoted && !DELTA_CONTEXT_RE.test(text) && p.value >= 5 && !hasSubPeriodQualifier(text, p.end)) {
+      if (!sentence.quoted && !DELTA_CONTEXT_RE.test(text) && p.value >= 5 && !hasSubPeriodQualifier(text, p.end) && !isScopedToNamedActivity(text, p.end)) {
         const basis = LIFE_BASIS_RE.test(text) ? "life of project" : "period";
         const noun = `${followingNounPhrase(text, p.end)}|${basis}`;
         const phrase = followingNounPhrase(text, p.end);
