@@ -1,0 +1,12 @@
+{
+"c5_open":"Collection forms let your team answer the same questions in the field, and the answers add up into indicator values. Open Collect, then Forms, and press New form.",
+"c5_name":"Give the form a name, and say what it is for.",
+"c5_questions":"Now add the questions. Choose a type for each one: a number, text, a date, a choice, yes or no, a place, a GPS point, a photo, a signature, a table, or a repeating group. A question can be required, have limits, or carry instructions.",
+"c5_maps":"Then say what the answers add up to. Choose the indicator, choose whether to count the records or add up a number, and choose the date that decides the reporting period.",
+"c5_save":"Save the draft and check it. When you publish, the questions are frozen, so every answer always matches what was asked.",
+"c5_after":"Once published, your team can fill the form, you can share a link, and the form can be downloaded for offline use. Accepted records are counted into the indicator as drafts for you to review.",
+"e2_open":"Next, tell the story. Five short questions give the report the context that numbers cannot: what went well, the challenges, why targets were over or under achieved, what changed, and an optional lesson.",
+"e2_type":"Type your answers, or press the microphone to dictate. Your answers are used as context for the draft, and the statements in the draft are checked against your records.",
+"e3_open":"When the inputs are ready, open the report and press Generate report. DonorDesk writes it section by section, and checks every figure against the evidence.",
+"e3_wait":"This can take a few minutes. You can keep working, and the report will be ready when you return. The outline shows each section as it is finished."
+}

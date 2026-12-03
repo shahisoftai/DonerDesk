@@ -1,0 +1,16 @@
+{
+ "c5b_open": "A published form is open for answers. Fill it in yourself, share a link with people who have no account, or bring in many answers from a sheet.",
+ "c5b_rec": "Records shows each answer as it arrives. A reviewer accepts or rejects each one, and a rejection needs a reason. Accepted records are counted into the indicator as drafts, for you to review.",
+ "c5b_import": "To import many answers, download the sheet made for this form, fill in one row for each record, and check it. Nothing is saved until every row is right.",
+ "c9_open": "If your team collects with KoboToolbox or SurveyCTO, DonorDesk can bring the submissions into a form. Open the form, then KoboToolbox or SurveyCTO, and enter the server address and your key. The key is stored encrypted, and is never shown again.",
+ "c9_check": "Match each field by its name, and check before you sync. Every submission is checked with the form's own rules, and arrives as a waiting record. Pulling a submission again never stores it twice.",
+ "c3_sheet": "Some figures are measured place by place. In the Entry Sheet, switch from By indicator to By place. The rows are places, and the columns are the indicators measured there. An indicator that is not measured at a place is marked as such.",
+ "c3_excel": "You can also work in Excel by place: one tab for each level, with places down the side and indicators across. Fill it in and import it back. An empty cell never clears a figure.",
+ "c3_first": "Or start from the place itself. Press Record, choose, Everything at a place, then choose the place and the day. Everything due there is listed, so one visit becomes one entry.",
+ "c6_kit": "A facility assessment is a form about one facility, with sections, tables, and a score. Start from a ready kit, such as the health facility assessment. It is marked as not yet checked by a sector reviewer, so check it before you rely on it.",
+ "c6_run": "Assign facilities to your team, and each assessor sees only the facilities given to them. They can save a draft and finish later, even offline. After each visit the form is scored, and visits can be compared. Until your reviewer sets the weights, the score is marked as illustrative.",
+ "b7_change": "When something changes, write it down: what changed, why, and what it did to the results. The report can then explain the change, and a statement about it can be checked.",
+ "b7_problem": "A problem or a risk is raised from the project's Home. Say what it is, how serious it is, and what you will do about it. Each one gets a review date, so it is not forgotten.",
+ "f8_open": "A dataset is a table you bring in from a survey or a register, as a CSV or an Excel file. Each column is given a meaning, and places are matched against your places list, never guessed.",
+ "f8_kits": "Kits are ready templates for a sector, such as nutrition or water and sanitation. Download the template, fill it in, and bring it in. A table that looks like it holds personal data is refused, unless it is marked restricted."
+}

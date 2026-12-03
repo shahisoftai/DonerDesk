@@ -1,0 +1,787 @@
+{
+ "/settings": {
+  "url": "/settings",
+  "h": [
+   "General",
+   "Take your data with you",
+   "Boundaries for a country and level",
+   "Custom map boundaries"
+  ],
+  "btn": [
+   "General",
+   "Workspace setup",
+   "Finance",
+   "Starting answers",
+   "Sector library",
+   "Donor requirements",
+   "AI features",
+   "AI usage",
+   "Sign-in and two-step",
+   "Audit log",
+   "Plan and billing",
+   "API keys and webhooks",
+   "?",
+   "Save settings",
+   "Download records",
+   "Download records and evidence files",
+   "Upload boundaries"
+  ],
+  "text": "Settings | ORGANISATION | General | Workspace setup | Finance | DATA DEFAULTS | Starting answers | Sector library | Donor requirements | AI | AI features | AI usage | SECURITY | Sign-in and two-step | Audit log | BILLING | Plan and billing | INTEGRATIONS | API keys and webhooks | General | Your organisation's name, country, language and the defaults every project starts from. | Plan and billing | Organization name | Organization type | Local NGO | National NGO | International NGO | UN implementi"
+ },
+ "/settings/general": {
+  "url": "/settings/general",
+  "h": [],
+  "btn": []
+ },
+ "/settings/setup": {
+  "url": "/settings/setup",
+  "h": [
+   "Get started"
+  ],
+  "btn": [
+   "General",
+   "Workspace setup",
+   "Finance",
+   "Starting answers",
+   "Sector library",
+   "Donor requirements",
+   "AI features",
+   "AI usage",
+   "Sign-in and two-step",
+   "Audit log",
+   "Plan and billing",
+   "API keys and webhooks",
+   "Create your first project",
+   "Edit",
+   "Continue"
+  ],
+  "text": "Settings | ORGANISATION | General | Workspace setup | Finance | DATA DEFAULTS | Starting answers | Sector library | Donor requirements | AI | AI features | AI usage | SECURITY | Sign-in and two-step | Audit log | BILLING | Plan and billing | INTEGRATIONS | API keys and webhooks | Get started | A few steps so your team can start. Each step is saved as you finish it; the optional ones can wait. | 4 of 5 done | 80% | Setup complete | You can start now. The optional steps below can be done any time "
+ },
+ "/settings/finance": {
+  "url": "/settings/finance",
+  "h": [
+   "Finance settings",
+   "Currencies",
+   "Who may approve",
+   "Funding sources",
+   "Exchange rates",
+   "Budget categories"
+  ],
+  "btn": [
+   "General",
+   "Workspace setup",
+   "Finance",
+   "Starting answers",
+   "Sector library",
+   "Donor requirements",
+   "AI features",
+   "AI usage",
+   "Sign-in and two-step",
+   "Audit log",
+   "Plan and billing",
+   "API keys and webhooks",
+   "Save currencies",
+   "Add funding source",
+   "Add rate",
+   "Add category"
+  ],
+  "text": "Settings | ORGANISATION | General | Workspace setup | Finance | DATA DEFAULTS | Starting answers | Sector library | Donor requirements | AI | AI features | AI usage | SECURITY | Sign-in and two-step | Audit log | BILLING | Plan and billing | INTEGRATIONS | API keys and webhooks | Finance settings | The lists and rates every project's finance uses. | Currencies | Reporting currency: USD | Currencies | Reporting currency | Local currency (optional) | Save currencies | Who may approve | By default "
+ },
+ "/settings/setup-packs": {
+  "url": "/settings/setup-packs",
+  "h": [
+   "Starting answers for new projects"
+  ],
+  "btn": [
+   "General",
+   "Workspace setup",
+   "Finance",
+   "Starting answers",
+   "Sector library",
+   "Donor requirements",
+   "AI features",
+   "AI usage",
+   "Sign-in and two-step",
+   "Audit log",
+   "Plan and billing",
+   "API keys and webhooks",
+   "Write our own"
+  ],
+  "text": "Settings | ORGANISATION | General | Workspace setup | Finance | DATA DEFAULTS | Starting answers | Sector library | Donor requirements | AI | AI features | AI usage | SECURITY | Sign-in and two-step | Audit log | BILLING | Plan and billing | INTEGRATIONS | API keys and webhooks | Starting answers for new projects | When someone creates a project and chooses a sector, the wizard can fill in the usual answers for it: how often reports are due, the review mode, the entry window, the usual risks and"
+ },
+ "/settings/sector-library": {
+  "url": "/settings/sector-library",
+  "h": [
+   "Sector library review"
+  ],
+  "btn": [
+   "General",
+   "Workspace setup",
+   "Finance",
+   "Starting answers",
+   "Sector library",
+   "Donor requirements",
+   "AI features",
+   "AI usage",
+   "Sign-in and two-step",
+   "Audit log",
+   "Plan and billing",
+   "API keys and webhooks",
+   "Download the reviewer sheet",
+   "Reviewed",
+   "Check the sheet",
+   "Save the review"
+  ],
+  "text": "Settings | ORGANISATION | General | Workspace setup | Finance | DATA DEFAULTS | Starting answers | Sector library | Donor requirements | AI | AI features | AI usage | SECURITY | Sign-in and two-step | Audit log | BILLING | Plan and billing | INTEGRATIONS | API keys and webhooks | Sector library review | Some of this content has not been reviewed yet. Check each indicator before you rely on it. Reviewed: 0 / 278 | Reviewer | Sectors\tNot yet reviewed\tBeing reviewed\tReviewed\t | Water, sanitation an"
+ },
+ "/settings/requirement-packs": {
+  "url": "/settings/requirement-packs",
+  "h": [
+   "Donor requirements",
+   "Your requirement packs",
+   "New requirement pack"
+  ],
+  "btn": [
+   "General",
+   "Workspace setup",
+   "Finance",
+   "Starting answers",
+   "Sector library",
+   "Donor requirements",
+   "AI features",
+   "AI usage",
+   "Sign-in and two-step",
+   "Audit log",
+   "Plan and billing",
+   "API keys and webhooks",
+   "Save as draft"
+  ],
+  "text": "Settings | ORGANISATION | General | Workspace setup | Finance | DATA DEFAULTS | Starting answers | Sector library | Donor requirements | AI | AI features | AI usage | SECURITY | Sign-in and two-step | Audit log | BILLING | Plan and billing | INTEGRATIONS | API keys and webhooks | Donor requirements | List what a donor requires of a report. Once a pack is active, a report that is missing a mandatory item cannot be approved, and the report says which one. | Your requirement packs | None yet. A pac"
+ },
+ "/settings/ai": {
+  "url": "/settings/ai",
+  "h": [
+   "AI features",
+   "Ask DonorDesk",
+   "Set up projects from a document"
+  ],
+  "btn": [
+   "General",
+   "Workspace setup",
+   "Finance",
+   "Starting answers",
+   "Sector library",
+   "Donor requirements",
+   "AI features",
+   "AI usage",
+   "Sign-in and two-step",
+   "Audit log",
+   "Plan and billing",
+   "API keys and webhooks",
+   "See AI usage"
+  ],
+  "text": "Settings | ORGANISATION | General | Workspace setup | Finance | DATA DEFAULTS | Starting answers | Sector library | Donor requirements | AI | AI features | AI usage | SECURITY | Sign-in and two-step | Audit log | BILLING | Plan and billing | INTEGRATIONS | API keys and webhooks | AI features | What the assistant may do for your organisation. Every AI-written sentence is checked against your records and approved by a person. | See AI usage | Ask DonorDesk | Lets people put a question to a project"
+ },
+ "/settings/ai-usage": {
+  "url": "/settings/ai-usage",
+  "h": [
+   "AI usage"
+  ],
+  "btn": [
+   "General",
+   "Workspace setup",
+   "Finance",
+   "Starting answers",
+   "Sector library",
+   "Donor requirements",
+   "AI features",
+   "AI usage",
+   "Sign-in and two-step",
+   "Audit log",
+   "Plan and billing",
+   "API keys and webhooks"
+  ],
+  "text": "Settings | ORGANISATION | General | Workspace setup | Finance | DATA DEFAULTS | Starting answers | Sector library | Donor requirements | AI | AI features | AI usage | SECURITY | Sign-in and two-step | Audit log | BILLING | Plan and billing | INTEGRATIONS | API keys and webhooks | The AI writer needs attention: The last 22 sections in a row were written with a basic version. Check the reasons below, then try the sections again. | AI usage | The last 22 sections the AI writer worked on: 0 written,"
+ },
+ "/settings/ai-style": {
+  "url": "/settings/ai-style",
+  "h": [
+   "AI Writing Style"
+  ],
+  "btn": [
+   "General",
+   "Workspace setup",
+   "Finance",
+   "Starting answers",
+   "Sector library",
+   "Donor requirements",
+   "AI features",
+   "AI usage",
+   "Sign-in and two-step",
+   "Audit log",
+   "Plan and billing",
+   "API keys and webhooks"
+  ],
+  "text": "Settings | ORGANISATION | General | Workspace setup | Finance | DATA DEFAULTS | Starting answers | Sector library | Donor requirements | AI | AI features | AI usage | SECURITY | Sign-in and two-step | Audit log | BILLING | Plan and billing | INTEGRATIONS | API keys and webhooks | AI Writing Style | This feature is not yet available for your account."
+ },
+ "/settings/security": {
+  "url": "/settings/security",
+  "h": [
+   "Security",
+   "Two-step sign-in",
+   "Require two-step sign-in for everyone",
+   "Forgot your current password?"
+  ],
+  "btn": [
+   "General",
+   "Workspace setup",
+   "Finance",
+   "Starting answers",
+   "Sector library",
+   "Donor requirements",
+   "AI features",
+   "AI usage",
+   "Sign-in and two-step",
+   "Audit log",
+   "Plan and billing",
+   "API keys and webhooks",
+   "Set up two-step sign-in",
+   "Require it",
+   "Change password",
+   "Email me a reset link"
+  ],
+  "text": "Settings | ORGANISATION | General | Workspace setup | Finance | DATA DEFAULTS | Starting answers | Sector library | Donor requirements | AI | AI features | AI usage | SECURITY | Sign-in and two-step | Audit log | BILLING | Plan and billing | INTEGRATIONS | API keys and webhooks | Security | Two-step sign-in | After your password, you also enter a 6-digit code from an authenticator app on your phone. Someone who learns your password still cannot sign in. | Set up two-step sign-in | Require two-st"
+ },
+ "/settings/audit": {
+  "url": "/settings/audit",
+  "h": [
+   "Audit log"
+  ],
+  "btn": [
+   "General",
+   "Workspace setup",
+   "Finance",
+   "Starting answers",
+   "Sector library",
+   "Donor requirements",
+   "AI features",
+   "AI usage",
+   "Sign-in and two-step",
+   "Audit log",
+   "Plan and billing",
+   "API keys and webhooks",
+   "Previous",
+   "Next"
+  ],
+  "text": "Settings | ORGANISATION | General | Workspace setup | Finance | DATA DEFAULTS | Starting answers | Sector library | Donor requirements | AI | AI features | AI usage | SECURITY | Sign-in and two-step | Audit log | BILLING | Plan and billing | INTEGRATIONS | API keys and webhooks | Audit log | Sensitive values are redacted in the change summaries below. | Event | All events | activity · accept | activity · submitted | canvas · created | canvas · published | canvas · saved | canvas · share · create"
+ },
+ "/settings/billing": {
+  "url": "/settings/billing",
+  "h": [
+   "Billing & plan",
+   "Growth",
+   "AI credit top-ups",
+   "Prepaid standing balance (Growth)",
+   "Nonprofit discount (25% welcome discount, first year)"
+  ],
+  "btn": [
+   "General",
+   "Workspace setup",
+   "Finance",
+   "Starting answers",
+   "Sector library",
+   "Donor requirements",
+   "AI features",
+   "AI usage",
+   "Sign-in and two-step",
+   "Audit log",
+   "Plan and billing",
+   "API keys and webhooks",
+   "?",
+   "Buy +50 credits",
+   "Buy +100 credits",
+   "Add +100 prepaid balance",
+   "Submit for review"
+  ],
+  "text": "Settings | ORGANISATION | General | Workspace setup | Finance | DATA DEFAULTS | Starting answers | Sector library | Donor requirements | AI | AI features | AI usage | SECURITY | Sign-in and two-step | Audit log | BILLING | Plan and billing | INTEGRATIONS | API keys and webhooks | Billing & plan | Current plan | Growth | Source: manual | Projects ? | 1 / 20 | Seats ? | 6 / 15 | Viewer seats ? | 1 / unlimited | Managed storage ? | 0.18220996856689453 MB / 102400 MB | AI report drafts ? | 0 / 500 |"
+ },
+ "/settings/integrations": {
+  "url": "/settings/integrations",
+  "h": [
+   "Integrations",
+   "Keys",
+   "Webhooks",
+   "Use with an AI assistant"
+  ],
+  "btn": [
+   "General",
+   "Workspace setup",
+   "Finance",
+   "Starting answers",
+   "Sector library",
+   "Donor requirements",
+   "AI features",
+   "AI usage",
+   "Sign-in and two-step",
+   "Audit log",
+   "Plan and billing",
+   "API keys and webhooks",
+   "Create key",
+   "Add webhook"
+  ],
+  "text": "Settings | ORGANISATION | General | Workspace setup | Finance | DATA DEFAULTS | Starting answers | Sector library | Donor requirements | AI | AI features | AI usage | SECURITY | Sign-in and two-step | Audit log | BILLING | Plan and billing | INTEGRATIONS | API keys and webhooks | Integrations | Let other systems read your results (a key) and be told when something happens (a webhook). Keys can only read; nothing here can change your data. | Keys | A key lets a dashboard, a spreadsheet or another"
+ },
+ "/programmes": {
+  "url": "/programmes",
+  "h": [
+   "Programmes and grants",
+   "Projects not under a grant or programme",
+   "New programme",
+   "New grant"
+  ],
+  "btn": [
+   "Add programme",
+   "Add grant"
+  ],
+  "text": "Programmes and grants | Group related awards and projects. Totals add up the projects you can see; budgets in different currencies are never added together. | No programmes or grants yet. Add a programme to group related awards and projects, or add a grant on its own. | Projects not under a grant or programme | Clean Water for Turkana Villages | New programme | Programme name | Add programme | New grant | Grant title | Donor | Programme (optional) | None | Amount (optional) | Currency | Add gran"
+ },
+ "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/data": {
+  "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/data",
+  "h": [
+   "Clean Water for Turkana Villages",
+   "Data Center"
+  ],
+  "btn": [
+   "Projects",
+   "Clean Water for Turkana Villages",
+   "Review",
+   "Record",
+   "Home",
+   "Plan",
+   "Collect",
+   "Report",
+   "Finance",
+   "Settings",
+   "To review",
+   "Data Center",
+   "Chart Studio",
+   "Map",
+   "Bring in data",
+   "Indicator data",
+   "By place",
+   "Quick chart",
+   "Import / export",
+   "By period",
+   "List",
+   "Download CSV",
+   "Download Excel",
+   "Download HXL CSV",
+   "1 JUL 2026 – 30 SEP 2026",
+   "1 OCT 2026 – 31 DEC 2026",
+   "1 JAN 2027 – 31 MAR 2027",
+   "1 APR 2027 – 30 JUN 2027"
+  ],
+  "text": "Projects | Clean Water for Turkana Villages | Review | Data Center | Clean Water for Turkana Villages | active | WASH-KE-01 | UNICEF | Kenya | WASH | Jul 1, 2026 – Dec 31, 2027 · quarterly reporting | Record | Home | Plan | Collect | Review | Report | Finance | Settings | To review | Data Center | Chart Studio | Map | Bring in data | Data Center | Every indicator value of this project, across all reporting periods, in one place. Chart any combination of them. | Indicator data | By place | Quick "
+ },
+ "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/finance": {
+  "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/finance",
+  "h": [
+   "Clean Water for Turkana Villages",
+   "Finance",
+   "Where the money stands",
+   "Funding sources",
+   "Budget against spending",
+   "Expenses and money received",
+   "Import from a spreadsheet",
+   "Advances",
+   "Payment milestones"
+  ],
+  "btn": [
+   "Projects",
+   "Clean Water for Turkana Villages",
+   "Record",
+   "Home",
+   "Plan",
+   "Collect",
+   "Review",
+   "Report",
+   "Finance",
+   "Settings",
+   "Add funding",
+   "Record money received",
+   "Download the template (.xlsx)",
+   "or as CSV",
+   "Check the sheet",
+   "Record an advance",
+   "Add a milestone"
+  ],
+  "text": "Projects | Clean Water for Turkana Villages | Finance | Clean Water for Turkana Villages | active | WASH-KE-01 | UNICEF | Kenya | WASH | Jul 1, 2026 – Dec 31, 2027 · quarterly reporting | Record | Home | Plan | Collect | Review | Report | Finance | Settings | Finance | Money in and out of this project: what funders committed, what was received, what was spent and what is still out on advance. Amounts are kept in the currency they were paid in; a total in your reporting currency appears only when"
+ },
+ "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/periods": {
+  "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/periods",
+  "h": [
+   "Clean Water for Turkana Villages",
+   "Reporting periods",
+   "Not started(3)",
+   "Draft generated(2)"
+  ],
+  "btn": [
+   "Projects",
+   "Clean Water for Turkana Villages",
+   "Plan",
+   "Record",
+   "Home",
+   "Collect",
+   "Review",
+   "Report",
+   "Finance",
+   "Settings",
+   "Results framework",
+   "Work plan",
+   "Places",
+   "Reporting periods",
+   "More",
+   "Donor templates",
+   "Plan changes",
+   "Management report",
+   "Create reporting period",
+   "Open workspace",
+   "Enter indicator data",
+   "Attach template",
+   "Cancel period",
+   "Make this the final report"
+  ],
+  "text": "Projects | Clean Water for Turkana Villages | Plan | Reporting periods | Clean Water for Turkana Villages | active | WASH-KE-01 | UNICEF | Kenya | WASH | Jul 1, 2026 – Dec 31, 2027 · quarterly reporting | Record | Home | Plan | Collect | Review | Report | Finance | Settings | Results framework | Work plan | Places | Reporting periods | More | Reporting periods | Donor templates | Plan changes | Management report | Create reporting period | Not started(3) | Quarterly report | Period Jul 1, 2027 –"
+ },
+ "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/changes": {
+  "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/changes",
+  "h": [],
+  "btn": []
+ },
+ "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/risks": {
+  "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/risks",
+  "h": [],
+  "btn": []
+ },
+ "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/beneficiaries": {
+  "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/beneficiaries",
+  "h": [
+   "Clean Water for Turkana Villages",
+   "People reached",
+   "Add a person",
+   "Import an export"
+  ],
+  "btn": [
+   "Projects",
+   "Clean Water for Turkana Villages",
+   "Collect",
+   "Record",
+   "Home",
+   "Plan",
+   "Review",
+   "Report",
+   "Finance",
+   "Settings",
+   "Add data",
+   "Activities done",
+   "Files and evidence",
+   "Forms",
+   "People reached",
+   "More",
+   "Save the person",
+   "Import the file"
+  ],
+  "text": "Projects | Clean Water for Turkana Villages | Collect | People reached | Clean Water for Turkana Villages | active | WASH-KE-01 | UNICEF | Kenya | WASH | Jul 1, 2026 – Dec 31, 2027 · quarterly reporting | Record | Home | Plan | Collect | Review | Report | Finance | Settings | Add data | Activities done | Files and evidence | Forms | People reached | More | People reached | 0 people, each counted once by case code. | Case code\tSex\tAge group\tLocation\tJoined\t | Actions | No one added yet. | Add a p"
+ },
+ "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/datasets": {
+  "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/datasets",
+  "h": [
+   "Clean Water for Turkana Villages",
+   "Datasets",
+   "Kits"
+  ],
+  "btn": [
+   "Projects",
+   "Clean Water for Turkana Villages",
+   "Collect",
+   "Record",
+   "Home",
+   "Plan",
+   "Review",
+   "Report",
+   "Finance",
+   "Settings",
+   "Add data",
+   "Activities done",
+   "Files and evidence",
+   "Forms",
+   "Data files",
+   "More",
+   "Bring in a table",
+   "Download the Nutrition kit template",
+   "Download the WASH kit template"
+  ],
+  "text": "Projects | Clean Water for Turkana Villages | Collect | Data files | Clean Water for Turkana Villages | active | WASH-KE-01 | UNICEF | Kenya | WASH | Jul 1, 2026 – Dec 31, 2027 · quarterly reporting | Record | Home | Plan | Collect | Review | Report | Finance | Settings | Add data | Activities done | Files and evidence | Forms | Data files | More | Datasets | A dataset is a table you bring in: a monthly export, a partner report, a ministry sheet. Use it for charts and dashboards, filter it with "
+ },
+ "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/closing-report": {
+  "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/closing-report",
+  "h": [],
+  "btn": []
+ },
+ "/visuals/charts": {
+  "url": "/visuals/charts",
+  "h": [
+   "Visual Studio"
+  ],
+  "btn": [
+   "Designs",
+   "Templates",
+   "Datasets",
+   "Show"
+  ],
+  "text": "Visual Studio | Designs | Templates | Datasets | Chart Studio | Project | All projects | Clean Water for Turkana Villages | Show | Choose a project to start a new chart. A chart is drawn from that project's records. | No saved charts yet."
+ },
+ "/visuals/maps/1ed22f68-23c3-47d9-b84b-71f1bebc7336": {
+  "url": "/visuals/maps/1ed22f68-23c3-47d9-b84b-71f1bebc7336",
+  "h": [
+   "Visual Studio",
+   "Places in this project",
+   "Add to a dashboard",
+   "Photos on the map",
+   "Lodwar · photos: 1",
+   "Movements between places",
+   "Map charts and saved views",
+   "Maps"
+  ],
+  "btn": [
+   "Designs",
+   "Templates",
+   "Datasets",
+   "Data Center",
+   "Chart Studio",
+   "World",
+   "Play",
+   "Protomaps",
+   "OpenStreetMap",
+   "Map sources and licences",
+   "View as a table",
+   "GeoJSON (for GIS tools)",
+   "CSV (spreadsheet)",
+   "▾",
+   "Add the map",
+   "Add to a dashboard",
+   "borehole-lodwar",
+   "Add movement",
+   "Undo",
+   "Redo",
+   "New chart",
+   "Save",
+   "Chart",
+   "Data table",
+   "Image (PNG)",
+   "Image (SVG)",
+   "Data (CSV)",
+   "Places (KML)"
+  ],
+  "text": "Visual Studio | Designs | Templates | Datasets | Maps | Data Center · Chart Studio | World | › | Kenya | Indicator | IND1 Boreholes working at the end of each month | Play | All periods | 200 km | Protomaps © OpenStreetMap contributors | 6 | Not measured | Places with a figure: 1 of 1 · pinned: 0 · not on the map (no pin): 0 | Finest boundaries available for Kenya: sub-districts. | Map sources and licences | View as a table | Download these results: GeoJSON (for GIS tools)CSV (spreadsheet) | Pla"
+ },
+ "/visuals/datasets": {
+  "url": "/visuals/datasets",
+  "h": [
+   "Visual Studio",
+   "Kits"
+  ],
+  "btn": [
+   "Designs",
+   "Templates",
+   "Datasets",
+   "Bring in a table",
+   "Download the Nutrition kit template",
+   "Download the WASH kit template"
+  ],
+  "text": "Visual Studio | Designs | Templates | Datasets | Tools | A dataset is a table you bring in: a monthly export, a partner report, a ministry sheet. Use it for charts and dashboards, filter it with slicers, and feed indicators from it when you choose. | Bring in a table | No datasets yet. | Upload an Excel or CSV table, or download a kit's template sheet to fill. | Kits | Nutrition kit (not reviewed yet) | Screening, SAM and MAM identification, CMAM admissions and outcomes, pregnant and lactating w"
+ },
+ "/visuals/assets": {
+  "url": "/visuals/assets",
+  "h": [
+   "Visual Studio"
+  ],
+  "btn": [
+   "Designs",
+   "Templates",
+   "Datasets",
+   "Show"
+  ],
+  "text": "Visual Studio | Designs | Templates | Datasets | Images and brand | Project | All projects | Whole portfolio | Clean Water for Turkana Villages | Show | Choose a project, or the whole portfolio, to see its images, brand kit and saved layouts."
+ },
+ "/visuals/alerts": {
+  "url": "/visuals/alerts",
+  "h": [
+   "Visual Studio"
+  ],
+  "btn": [
+   "Designs",
+   "Templates",
+   "Datasets",
+   "Show"
+  ],
+  "text": "Visual Studio | Designs | Templates | Datasets | Data alerts | An alert watches one figure. You are told once when it crosses your rule, and again only after it has recovered and crossed again. | Project | All projects | Clean Water for Turkana Villages | Show | You have no alerts. Choose a project above, then add one."
+ },
+ "/visuals/tv": {
+  "url": "/visuals/tv",
+  "h": [
+   "Visual Studio"
+  ],
+  "btn": [
+   "Designs",
+   "Templates",
+   "Datasets",
+   "Start the playlist"
+  ],
+  "text": "Visual Studio | Designs | Templates | Datasets | TV display | Show dashboards one after another on a wall screen. Choose up to 8. The screen refreshes its figures every five minutes and shows only what you can see. | Turkana results at a glance | Seconds on each | Start the playlist"
+ },
+ "/portfolio": {
+  "url": "/portfolio",
+  "h": [
+   "Portfolio"
+  ],
+  "btn": [
+   "Home",
+   "Portfolio",
+   "Where we work",
+   "Indicators across projects",
+   "Infographics",
+   "Programmes and grants",
+   "Clean Water for Turkana Villages",
+   "34 days overdue"
+  ],
+  "text": "Home | Portfolio | Where we work | Portfolio | Delivery, problems and risks, and reporting for every live project you can see, most pressing first. | Indicators across projects | Infographics | Programmes and grants | Projects | 1 | Behind | 0 | Need attention | 0 | Open problems and risks | 0 | Serious | 0 | Reports overdue | 1 | Projects with delivery, risks and the next report | Project\tDelivery\tProblems and risks\tNext report | Clean Water for Turkana Villages | UNICEF · Kenya | \tOn track | N"
+ },
+ "/where-we-work": {
+  "url": "/where-we-work",
+  "h": [
+   "Where we work"
+  ],
+  "btn": [
+   "Home",
+   "Portfolio",
+   "Where we work",
+   "Facilities",
+   "Manage places",
+   "Provinces / states",
+   "Districts / counties",
+   "Sub-districts",
+   "Sites",
+   "Turkana › Kenya",
+   "Clean Water for Turkana Villages"
+  ],
+  "text": "Home | Portfolio | Where we work | Where we work | Which projects work in each area and what they did there, from every project's areas and records. Each project chooses its own areas under Plan › Where we work. | Facilities | Manage places | Provinces / states | Districts / counties | Sub-districts | Sites | On track | Needs attention | Behind | No plan yet | No project has planned work with a known place yet. Add a place to a planned activity and it appears here. | 0 of 1 project is on the map"
+ },
+ "/inbox": {
+  "url": "/inbox",
+  "h": [
+   "Inbox",
+   "Late (1)",
+   "Later (2)"
+  ],
+  "btn": [
+   "Waiting to send",
+   "To do",
+   "Team",
+   "Updates",
+   "quarterly report is due",
+   "Rehabilitate 10 broken boreholes"
+  ],
+  "text": "Inbox | Everything that is yours to do, by when it is due, and what changed. | Waiting to send | To do | Team | Updates | Late (1) | quarterly report is due | Report · Clean Water for Turkana Villages · was due 30 Oct | Late | Later (2) | quarterly report is due | Report · Clean Water for Turkana Villages · due 30 Jan 2027 | Rehabilitate 10 broken boreholes | Planned activity · Clean Water for Turkana Villages · due 30 Sep 2027 | 3 items shown."
+ },
+ "/reports": {
+  "url": "/reports",
+  "h": [
+   "Reports",
+   "Clean Water for Turkana Villages (5)"
+  ],
+  "btn": [
+   "Reports",
+   "Evidence",
+   "Compliance",
+   "Download Center",
+   "All (5)",
+   "Due (5)",
+   "Overdue (1)",
+   "Completed (0)",
+   "Ready to download (0)"
+  ],
+  "text": "Reports | Evidence | Compliance | Download Center | CROSS-PROJECT PIPELINE | Reports | Deadlines and readiness for every accessible project. | All (5) | Due (5) | Overdue (1) | Completed (0) | Ready to download (0) | Sort by | Deadline: soonest first | Deadline: latest first | Readiness: lowest first | Readiness: highest first | Project name | Reporting period: newest first | Group by | Project | Due / completed | Report type | No grouping | Project | All projects | Clean Water for Turkana Villa"
+ },
+ "/evidence": {
+  "url": "/evidence",
+  "h": [
+   "Evidence"
+  ],
+  "btn": [
+   "Reports",
+   "Evidence",
+   "Compliance",
+   "Download Center",
+   "Apply",
+   "borehole-lodwar",
+   "hygiene-session",
+   "latrine-visit",
+   "water-point-users"
+  ],
+  "text": "Reports | Evidence | Compliance | Download Center | CROSS-PROJECT QUEUE | Evidence | Review evidence across the projects you are allowed to access. | Search | Verification | All | Uploaded | AI tagged | Pending review | Verified | Needs correction | Rejected | Archived | Confidentiality | All | Public | Internal | Sensitive | Highly sensitive | Type | All | Attendance sheet | Photo | Distribution list | Training record | Field visit report | Monitoring report | Kobo/ODK export | Procurement docu"
+ },
+ "/compliance": {
+  "url": "/compliance",
+  "h": [
+   "Compliance"
+  ],
+  "btn": [
+   "Reports",
+   "Evidence",
+   "Compliance",
+   "Download Center"
+  ],
+  "text": "Reports | Evidence | Compliance | Download Center | CROSS-PROJECT QUEUE | Compliance | Open requirements across accessible reporting periods. | Sort by | Risk (most severe first) | Due date (soonest first) | Project | Requirement (A–Z) | Status | Severity | All severities | High | Status | All statuses | Open | Project | All projects | Clean Water for Turkana Villages | 6 of 6 open requirements | Unsupported claim: An expenditure breakdown for this reporting period was not recorded in the syste "
+ },
+ "/projects": {
+  "url": "/projects",
+  "h": [
+   "Projects"
+  ],
+  "btn": [
+   "Programmes and grants",
+   "Portfolio dashboard",
+   "Indicators across projects",
+   "New project",
+   "Apply",
+   "Clean Water for Turkana Villages"
+  ],
+  "text": "Projects | Programmes and grants | Portfolio dashboard | Indicators across projects | New project | Search | Status | All | DRAFT | ACTIVE | PAUSED | COMPLETED | ARCHIVED | Sector | All | Water, sanitation & hygiene | Donor | All | UNICEF | Country | All | Kenya | Sort | Soonest deadline | Title | End date | Show archived | Apply | 1 project | Projects | Project\tDonor\tStatus\tDays left\t | Actions | Clean Water for Turkana Villages | Kenya · Water, sanitation & hygiene | \tUNICEF\tACTIVE\t392\t | 1–1 "
+ },
+ "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/collect": {
+  "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/collect",
+  "h": [
+   "Clean Water for Turkana Villages",
+   "Add data"
+  ],
+  "btn": [
+   "Projects",
+   "Clean Water for Turkana Villages",
+   "Record",
+   "Home",
+   "Plan",
+   "Collect",
+   "Review",
+   "Report",
+   "Finance",
+   "Settings",
+   "Add data",
+   "Activities done",
+   "Files and evidence",
+   "Forms",
+   "More"
+  ],
+  "text": "Projects | Clean Water for Turkana Villages | Add data | Clean Water for Turkana Villages | active | WASH-KE-01 | UNICEF | Kenya | WASH | Jul 1, 2026 – Dec 31, 2027 · quarterly reporting | Record | Home | Plan | Collect | Review | Report | Finance | Settings | Add data | Activities done | Files and evidence | Forms | More | Add data | Choose what you have. Each way opens the screen for that job, and everything you add is checked the same way. | Type numbers | Enter this period's indicator values"
+ }
+}

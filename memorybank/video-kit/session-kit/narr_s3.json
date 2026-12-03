@@ -1,0 +1,16 @@
+{
+"b1_open": "Now the results framework. Open the project, then Plan, then Results framework. This is the chain of results: the goal at the top, then outcomes, outputs, and activities.",
+"b1_lens": "There are two views of the same results. Results framework uses your donor's words. Logframe shows the matrix with its indicators. Both come from one set of results, so they never disagree.",
+"b1_edit": "To change a result, press Edit. Besides the title and description, you can write why this result leads to the one above it, and the assumptions that must hold for it to be reached.",
+"b1_history": "Every change to the framework is kept. Framework history shows what changed and when, so you can always explain how the plan evolved.",
+"b1_import": "You can also import a whole logframe from Excel. Download the template, fill it in, and import it. A row with a problem is named, and nothing is half imported.",
+"b1_child": "Add child adds a result underneath. Here we add an activity under the new output. The code is yours to type, so follow your donor's numbering, for example A one point one point two point one.",
+"b2_view": "Open any indicator from the results framework. You see its definition: the baseline, the target, the unit, how often it is measured, and where the evidence comes from.",
+"b2_calc": "Next, tell DonorDesk how this indicator should be read. Choose how its values combine across periods, whether higher or lower is better, and whether reports use each period's value or the running total. Then save. Reports never guess how to read an indicator.",
+"b2_schedule": "A target does not have to arrive only at the end. Under Edit indicator, add a target schedule, one line per date, such as a running total due by the end of March. Each report is then judged against what was due by that date.",
+"b2_where": "Further down, choose where this indicator is measured: for the whole project, in every area at a level, or at places you choose. This is what lets the map show results by place.",
+"b2_add": "To add another indicator, press Add indicator. Choose the result it measures, then give it a code, a name, a type, a baseline, a target, and a unit. Every counted indicator needs a baseline, a target, a unit, and a frequency before it can be reported.",
+"b2_library": "Or choose from the library. DonorDesk holds about two hundred and eighty standard indicators across thirty sectors. They arrive unreviewed, so check each one. A reference standard is shown beside your target, never in place of it.",
+"b4b_add": "To add one more, press Add planned activity. A title and a start date are enough. Leave the end date empty for a one-day activity, such as a handover. You can also set it to repeat weekly or monthly, choose a lead, and link it to a logframe activity.",
+"b4b_views": "The plan can be seen as a timeline, a list, a calendar, or a map. Late work is flagged in plain words, and Delivery on the project home uses the same rules."
+}

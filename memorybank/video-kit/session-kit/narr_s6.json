@@ -1,0 +1,6 @@
+{
+"d2_library": "The evidence library lists every file with its type, reporting period, what it is linked to, and its verification status. Use the filters to find the files that still wait for review.",
+"d2_open": "Open a file to see its details, the places it is tied to, and what it supports. You can also link it to an activity or an indicator here.",
+"d2_verify": "Then decide. Verify evidence confirms that it is real and usable, and you confirm once more. Ask for a correction sends it back with a reason. Reject refuses it.",
+"d2_bulk": "To verify several files at once, tick them in the library and press Verify."
+}

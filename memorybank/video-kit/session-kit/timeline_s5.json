@@ -1,0 +1,110 @@
+{
+ "chapters": [
+  {
+   "id": "d1",
+   "title": "Upload evidence",
+   "sub": "Photos and files that prove the work, linked to an indicator",
+   "start": 11.054,
+   "end": 96.5
+  },
+  {
+   "id": "c1",
+   "title": "Record anything with the Record button",
+   "sub": "A number, something you did, a photo or file, an expense",
+   "start": 96.5,
+   "end": 206.577
+  },
+  {
+   "id": "c4",
+   "title": "Log something you did",
+   "sub": "Record an activity, with photos and details",
+   "start": 206.577,
+   "end": 313.024
+  },
+  {
+   "id": "d2",
+   "title": "Verify evidence",
+   "sub": "Review a file, then verify, send back or reject",
+   "start": 313.024,
+   "end": 394.487
+  }
+ ],
+ "clips": [
+  {
+   "id": "d1_open",
+   "t": 13.877,
+   "chapter": "d1"
+  },
+  {
+   "id": "d1_details",
+   "t": 26.306,
+   "chapter": "d1"
+  },
+  {
+   "id": "d1_link",
+   "t": 55.417,
+   "chapter": "d1"
+  },
+  {
+   "id": "d1_upload",
+   "t": 73.756,
+   "chapter": "d1"
+  },
+  {
+   "id": "c1_open",
+   "t": 99.37,
+   "chapter": "c1"
+  },
+  {
+   "id": "c1_number",
+   "t": 146.269,
+   "chapter": "c1"
+  },
+  {
+   "id": "c1_save",
+   "t": 187.587,
+   "chapter": "c1"
+  },
+  {
+   "id": "c4_open",
+   "t": 209.383,
+   "chapter": "c4"
+  },
+  {
+   "id": "c4_words",
+   "t": 252.496,
+   "chapter": "c4"
+  },
+  {
+   "id": "c4_detail",
+   "t": 268.195,
+   "chapter": "c4"
+  },
+  {
+   "id": "c4_save",
+   "t": 297.497,
+   "chapter": "c4"
+  },
+  {
+   "id": "d2_library",
+   "t": 315.966,
+   "chapter": "d2"
+  },
+  {
+   "id": "d2_open",
+   "t": 335.969,
+   "chapter": "d2"
+  },
+  {
+   "id": "d2_verify",
+   "t": 354.151,
+   "chapter": "d2"
+  },
+  {
+   "id": "d2_bulk",
+   "t": 378.287,
+   "chapter": "d2"
+  }
+ ],
+ "total": 394.487
+}

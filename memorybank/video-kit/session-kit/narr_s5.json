@@ -1,0 +1,17 @@
+{
+"d1_open":"Evidence proves that the work happened. Open Collect, then Files and evidence, and press Upload evidence.",
+"d1_details":"Choose the type of evidence, such as a photo, and how confidential it is. Anyone on the project can open public and internal files. Sensitive files can be opened only by people who verify evidence or approve reports.",
+"d1_link":"Say what the file proves. Choose an indicator and the reporting period. Without a period, the file supports the indicator in general, but no period's value counts it as proof.",
+"d1_upload":"Drop the files, or click to browse, and give each one a title. On a phone, Take a photo uses the camera. Then press Upload. Each file is uploaded separately.",
+"c1_open":"The Record button, always at the top, is the fastest way to capture work. Press it, and choose what you are recording: everything at a place, a number, something we did, a photo or file, or an expense. You can also just press the letter R.",
+"c1_number":"Choose, A number. Pick the indicator, type the place, and choose the day. When you type a place, DonorDesk finds it in your places list and shows a box for the figure. It also works out which reporting period the day belongs to, and tells you.",
+"c1_save":"Save, and the figure is kept as a draft for review. If a file was already uploaded for this indicator and period, it attaches to the number by itself.",
+"c4_open":"Something we did records an activity that has happened: a session, a visit, or a delivery. Give it a title, the day, and where it took place.",
+"c4_words":"Or press, Tell it in your own words, and type or speak what happened. DonorDesk fills in the form for you, and you check it before saving.",
+"c4_detail":"Describe what happened, and add photos or files as proof. Under Add detail, say who came, link it to a planned activity, and add more notes.",
+"c4_save":"Save. A manager reviews the activity and accepts it before it counts in a report.",
+"d2_library":"The evidence library lists every file with its type, reporting period, what it is linked to, and its verification status. Use the filters to find the files that still wait for review.",
+"d2_open":"Open a file to see its details, the places it is tied to, and what it supports. You can also link it to an activity or an indicator here.",
+"d2_verify":"Then decide. Verify evidence confirms that it is real and usable. Ask for a correction sends it back with a reason. Reject refuses it.",
+"d2_bulk":"To verify several files at once, tick them in the library and press Verify."
+}

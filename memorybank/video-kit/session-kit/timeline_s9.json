@@ -1,0 +1,41 @@
+{
+ "chapters": [
+  {
+   "id": "e2",
+   "title": "Tell the story",
+   "sub": "The five story questions that give the report its context",
+   "start": 10.359,
+   "end": 100.51
+  },
+  {
+   "id": "e3",
+   "title": "Generate a report draft",
+   "sub": "Press Generate report and watch it being written",
+   "start": 100.51,
+   "end": 139.172
+  }
+ ],
+ "clips": [
+  {
+   "id": "e2_open",
+   "t": 13.71,
+   "chapter": "e2"
+  },
+  {
+   "id": "e2_type",
+   "t": 39.259,
+   "chapter": "e2"
+  },
+  {
+   "id": "e3_open",
+   "t": 104.092,
+   "chapter": "e3"
+  },
+  {
+   "id": "e3_wait",
+   "t": 125.18,
+   "chapter": "e3"
+  }
+ ],
+ "total": 139.18
+}

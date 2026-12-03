@@ -1,0 +1,16 @@
+import { startSession, BASE } from "./sess.mjs";
+const s=await startSession("ph"); const {p,click,hover,say,sleep,goto,step}=s;
+await s.login(); await goto("/field");
+await s.chapter("c7","The field app on a phone","Get your jobs, work offline, send when online");
+const soft=async(loc,ms=1200)=>{ if(await loc.count()) await hover(loc,ms); };
+await step("c7_get",async()=>{ await say("c7_get","Get my jobs","Do this once with signal.","Field app");
+  const g=p.getByRole("button",{name:"Get my jobs"}); if(await g.count()){ await click(g); await sleep(9000); } });
+await step("c7_today",async()=>{ await say("c7_today","Today","Visits and forms waiting for you.","Field app");
+  await soft(p.getByText("Today",{exact:true}).first(),1000); await soft(p.getByText("Record something").first(),1500); await soft(p.getByText("Other forms").first(),1500); });
+await step("c7_tabs",async()=>{ await say("c7_tabs","Today · My week · Waiting · Me","The bar at the bottom.","Field app");
+  for(const t of ["My week","Waiting","Me","Today"]){ const l=p.getByText(t,{exact:true}).last(); if(await l.count()){ await click(l); await sleep(1800);} } });
+await step("c7_form",async()=>{ await say("c7_form","Fill in a form","Same questions, same rules.","Field app");
+  const f=p.getByRole("button",{name:"Fill in"}).first(); if(await f.count()){ await click(f); await sleep(3500); await p.evaluate(()=>window.scrollBy(0,500)); await sleep(1500); await p.evaluate(()=>window.scrollTo(0,0)); await sleep(1000); const back=p.getByText("Today",{exact:true}).last(); if(await back.count()) await click(back); await sleep(1500);} });
+await step("c7_offline",async()=>{ await say("c7_offline","Works with no signal","Answers wait under Waiting and send by themselves.","Field app");
+  const w=p.getByText("Waiting",{exact:true}).last(); if(await w.count()){ await click(w); await sleep(2500);} });
+await s.finish();

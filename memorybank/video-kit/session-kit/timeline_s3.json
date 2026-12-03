@@ -1,0 +1,98 @@
+{
+ "chapters": [
+  {
+   "id": "b1",
+   "title": "Build your results framework",
+   "sub": "Goal, outcomes, outputs and activities, with assumptions and history",
+   "start": 10.04,
+   "end": 164.7
+  },
+  {
+   "id": "b2",
+   "title": "Indicators and targets",
+   "sub": "Definitions, how values are read, target schedules, and the library",
+   "start": 164.7,
+   "end": 350.717
+  },
+  {
+   "id": "b4b",
+   "title": "Plan your activities (part 2)",
+   "sub": "Add a planned activity and see the plan",
+   "start": 350.717,
+   "end": 425.586
+  }
+ ],
+ "clips": [
+  {
+   "id": "b1_open",
+   "t": 13.147,
+   "chapter": "b1"
+  },
+  {
+   "id": "b1_lens",
+   "t": 34.414,
+   "chapter": "b1"
+  },
+  {
+   "id": "b1_edit",
+   "t": 57.884,
+   "chapter": "b1"
+  },
+  {
+   "id": "b1_child",
+   "t": 89.962,
+   "chapter": "b1"
+  },
+  {
+   "id": "b1_history",
+   "t": 126.878,
+   "chapter": "b1"
+  },
+  {
+   "id": "b1_import",
+   "t": 144.761,
+   "chapter": "b1"
+  },
+  {
+   "id": "b2_view",
+   "t": 167.713,
+   "chapter": "b2"
+  },
+  {
+   "id": "b2_calc",
+   "t": 189.683,
+   "chapter": "b2"
+  },
+  {
+   "id": "b2_schedule",
+   "t": 227.672,
+   "chapter": "b2"
+  },
+  {
+   "id": "b2_where",
+   "t": 253.996,
+   "chapter": "b2"
+  },
+  {
+   "id": "b2_add",
+   "t": 275.292,
+   "chapter": "b2"
+  },
+  {
+   "id": "b2_library",
+   "t": 327.54,
+   "chapter": "b2"
+  },
+  {
+   "id": "b4b_add",
+   "t": 356.32,
+   "chapter": "b4b"
+  },
+  {
+   "id": "b4b_views",
+   "t": 397.31,
+   "chapter": "b4b"
+  }
+ ],
+ "total": 425.586
+}

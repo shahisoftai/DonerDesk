@@ -1,0 +1,904 @@
+[
+ {
+  "id": "g1",
+  "title": "Set up finance for your organisation",
+  "sub": "Currencies, approval, funding sources, rates and categories",
+  "steps": [
+   {
+    "id": "g1_open",
+    "title": "Settings \u2192 Finance",
+    "sub": "Set once for the whole organisation.",
+    "narr": "Finance settings are set once for the whole organisation. Open Settings, then Finance.",
+    "url": "/settings/finance",
+    "acts": [
+     [
+      "h",
+      "Finance settings"
+     ]
+    ]
+   },
+   {
+    "id": "g1_cur",
+    "title": "Currencies",
+    "sub": "Your currencies and your reporting currency.",
+    "narr": "Choose the currencies you work in, and your reporting currency. Money in different currencies is never added together without an exchange rate.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Currencies"
+     ],
+     [
+      "b",
+      "Save currencies"
+     ]
+    ]
+   },
+   {
+    "id": "g1_approve",
+    "title": "Who may approve",
+    "sub": "Separate the person who enters from the person who approves.",
+    "narr": "Under Who may approve, choose whether the person who enters an expense may also approve it. Separating the two is good practice.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Who may approve"
+     ]
+    ]
+   },
+   {
+    "id": "g1_fund",
+    "title": "Funding sources and exchange rates",
+    "sub": "Your funders; rates are added with a date.",
+    "narr": "Funding sources lists your donors and funders, and marks which one is your own funding. Exchange rates are added with their date, and never edited.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Funding sources"
+     ],
+     [
+      "b",
+      "Add funding source"
+     ],
+     [
+      "h",
+      "Exchange rates"
+     ],
+     [
+      "b",
+      "Add rate"
+     ]
+    ]
+   },
+   {
+    "id": "g1_cat",
+    "title": "Budget categories",
+    "sub": "So every project reports the same way.",
+    "narr": "Budget categories group budget lines, such as personnel, travel and supplies, so every project reports in the same way.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Budget categories"
+     ],
+     [
+      "b",
+      "Add category"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "g2",
+  "title": "The project Finance tab",
+  "sub": "Funding, budget against spending, expenses and imports",
+  "steps": [
+   {
+    "id": "g2_open",
+    "title": "Finance: where the money stands",
+    "sub": "Agreed, received and spent.",
+    "narr": "On the project's Finance tab you see where the money stands: what was agreed, what was received, and what was spent.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/finance",
+    "acts": [
+     [
+      "h",
+      "Where the money stands"
+     ]
+    ]
+   },
+   {
+    "id": "g2_fund",
+    "title": "Funding sources",
+    "sub": "Add funding: funder, amount, currency.",
+    "narr": "Funding sources records the funding agreed for this project. Add funding, with the funder, the amount, and the currency.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Funding sources"
+     ],
+     [
+      "b",
+      "Add funding"
+     ]
+    ]
+   },
+   {
+    "id": "g2_budget",
+    "title": "Budget against spending",
+    "sub": "Set beside the time that has passed.",
+    "narr": "Budget against spending compares each budget line with the approved expenses, set beside the time that has passed. It never projects the future.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Budget against spending"
+     ]
+    ]
+   },
+   {
+    "id": "g2_exp",
+    "title": "Expenses and money received",
+    "sub": "Entered as drafts; someone with finance approval decides.",
+    "narr": "Expenses and money received are entered as drafts, and someone with finance approval decides each one. Record money received when funds arrive.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Expenses and money received"
+     ],
+     [
+      "b",
+      "Record money received"
+     ]
+    ]
+   },
+   {
+    "id": "g2_import",
+    "title": "Import from a spreadsheet",
+    "sub": "Download the template, fill it in, check the sheet.",
+    "narr": "You can also import a spreadsheet. Download the template, fill it in, and check the sheet before anything is saved.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Import from a spreadsheet"
+     ],
+     [
+      "b",
+      "Download the template (.xlsx)"
+     ],
+     [
+      "b",
+      "Check the sheet"
+     ]
+    ]
+   },
+   {
+    "id": "g2_adv",
+    "title": "Advances and milestones",
+    "sub": "Money paid ahead, and payments tied to deliverables.",
+    "narr": "Advances and milestones track money paid ahead, and payments that depend on deliverables.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Advances"
+     ],
+     [
+      "b",
+      "Record an advance"
+     ],
+     [
+      "b",
+      "Add a milestone"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "g3",
+  "title": "Programmes, grants and your portfolio",
+  "sub": "Group projects under funding, compare them, see where you work",
+  "steps": [
+   {
+    "id": "g3_prog",
+    "title": "Programmes and grants",
+    "sub": "Group projects under the funding they belong to.",
+    "narr": "Programmes and grants group your projects under the funding they belong to. Add a programme, then add a grant under it. Projects that are not under any grant are listed separately.",
+    "url": "/programmes",
+    "acts": [
+     [
+      "h",
+      "Programmes and grants"
+     ],
+     [
+      "b",
+      "Add programme"
+     ],
+     [
+      "b",
+      "Add grant"
+     ],
+     [
+      "h",
+      "Projects not under a grant or programme"
+     ]
+    ]
+   },
+   {
+    "id": "g3_port",
+    "title": "Portfolio",
+    "sub": "All your projects side by side.",
+    "narr": "The Portfolio compares all your projects in one view, with indicators across projects, and infographics for the whole portfolio. An indicator that another project also counts is listed, but never added twice.",
+    "url": "/portfolio",
+    "acts": [
+     [
+      "h",
+      "Indicators across projects"
+     ],
+     [
+      "b",
+      "Infographics"
+     ]
+    ]
+   },
+   {
+    "id": "g3_www",
+    "title": "Where we work",
+    "sub": "Every project on one map.",
+    "narr": "Where we work shows every project on one map, by province, district, sub-district, or site. It reads the places each project has chosen.",
+    "url": "/where-we-work",
+    "acts": [
+     [
+      "b",
+      "Provinces / states"
+     ],
+     [
+      "b",
+      "Sites"
+     ],
+     [
+      "b",
+      "Facilities"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "a4",
+  "title": "Connect Google Drive",
+  "sub": "Where your evidence lives",
+  "steps": [
+   {
+    "id": "a4_drive",
+    "title": "Google Drive or DonorDesk storage",
+    "sub": "Recommended: your own Drive.",
+    "narr": "Evidence needs a home. Connect Google Drive, and your files stay in your own Drive, in a folder that DonorDesk makes for each project. Or use DonorDesk storage, which is a paid option. Connecting Drive asks you to sign in to Google and allow access.",
+    "url": "/onboarding/storage",
+    "acts": [
+     [
+      "h",
+      "Google Drive"
+     ],
+     [
+      "h",
+      "Use DonorDesk storage"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "a5",
+  "title": "Organisation settings that save time",
+  "sub": "General, starting answers, sector library, donor rules and AI features",
+  "steps": [
+   {
+    "id": "a5_general",
+    "title": "Settings \u2192 General",
+    "sub": "Your profile, and your data to take with you.",
+    "narr": "Settings holds everything for your organisation. General keeps your profile, and is where you can take your data with you: download your records, and your evidence files.",
+    "url": "/settings",
+    "acts": [
+     [
+      "h",
+      "Take your data with you"
+     ],
+     [
+      "b",
+      "Download records"
+     ]
+    ]
+   },
+   {
+    "id": "a5_packs",
+    "title": "Starting answers",
+    "sub": "Fill in new projects for you, by sector.",
+    "narr": "Starting answers fill in a new project for you, by sector. Write your own, and every new project in your organisation starts from your way of working.",
+    "url": "/settings/setup-packs",
+    "acts": [
+     [
+      "b",
+      "Write our own"
+     ]
+    ]
+   },
+   {
+    "id": "a5_lib",
+    "title": "Sector library review",
+    "sub": "Mark each indicator as reviewed.",
+    "narr": "The sector library holds standard indicators. They arrive unreviewed. Download the reviewer sheet, mark each indicator as reviewed, and save the review, so your team knows which ones to trust.",
+    "url": "/settings/sector-library",
+    "acts": [
+     [
+      "b",
+      "Download the reviewer sheet"
+     ],
+     [
+      "b",
+      "Save the review"
+     ]
+    ]
+   },
+   {
+    "id": "a5_donor",
+    "title": "Donor requirements",
+    "sub": "A pack of rules for each donor.",
+    "narr": "Donor requirements are packs of rules that a report must meet. Create a pack for each donor, and each report's checklist is built from it.",
+    "url": "/settings/requirement-packs",
+    "acts": [
+     [
+      "h",
+      "New requirement pack"
+     ]
+    ]
+   },
+   {
+    "id": "a5_ai",
+    "title": "AI features",
+    "sub": "Ask DonorDesk and project setup from a document.",
+    "narr": "AI features lets an administrator turn on Ask DonorDesk, and the option to set up projects from a document. Both are off until you switch them on.",
+    "url": "/settings/ai",
+    "acts": [
+     [
+      "h",
+      "Ask DonorDesk"
+     ],
+     [
+      "h",
+      "Set up projects from a document"
+     ]
+    ]
+   },
+   {
+    "id": "a5_style",
+    "title": "AI Writing Style",
+    "sub": "Tone and rules for the report writer.",
+    "narr": "The writing style sets the tone and the rules the report writer follows, such as formal or concise wording.",
+    "url": "/settings/ai-style",
+    "acts": []
+   }
+  ]
+ },
+ {
+  "id": "i1",
+  "title": "Plans, billing and AI usage",
+  "sub": "What you use, and what the AI has done",
+  "steps": [
+   {
+    "id": "i1_plan",
+    "title": "Plan and billing",
+    "sub": "Projects, seats, storage and AI drafts.",
+    "narr": "Plan and billing shows your plan and what you have used: projects, seats, storage, and AI drafts. You can buy extra AI credits, and verified nonprofits can ask for a welcome discount.",
+    "url": "/settings/billing",
+    "acts": [
+     [
+      "h",
+      "Current plan"
+     ],
+     [
+      "b",
+      "Buy +50 credits"
+     ],
+     [
+      "h",
+      "Nonprofit discount"
+     ]
+    ]
+   },
+   {
+    "id": "i1_usage",
+    "title": "AI usage",
+    "sub": "Every AI run, with its cost.",
+    "narr": "AI usage lists the AI work done for your organisation, so you can see what the writer and the assistant have used.",
+    "url": "/settings/ai-usage",
+    "acts": []
+   }
+  ]
+ },
+ {
+  "id": "i2",
+  "title": "Sign-in security and the audit log",
+  "sub": "Two-step sign-in, passwords, and who did what",
+  "steps": [
+   {
+    "id": "i2_two",
+    "title": "Two-step sign-in",
+    "sub": "A code from an authenticator app.",
+    "narr": "Two-step sign-in protects an account with a code from an authenticator app. Set it up for yourself, and an administrator can require it for everyone.",
+    "url": "/settings/security",
+    "acts": [
+     [
+      "b",
+      "Set up two-step sign-in"
+     ],
+     [
+      "h",
+      "Require two-step sign-in for everyone"
+     ]
+    ]
+   },
+   {
+    "id": "i2_pwd",
+    "title": "Passwords",
+    "sub": "Change it, or email yourself a reset link.",
+    "narr": "Here you can also change your password, or ask for a reset link by email. Passwords need at least twelve characters.",
+    "url": null,
+    "acts": [
+     [
+      "b",
+      "Change password"
+     ],
+     [
+      "b",
+      "Email me a reset link"
+     ]
+    ]
+   },
+   {
+    "id": "i2_audit",
+    "title": "Audit log",
+    "sub": "Who did what, and when.",
+    "narr": "The audit log records who did what, and when: every approval, change and export. Entries cannot be edited or deleted.",
+    "url": "/settings/audit",
+    "acts": [
+     [
+      "b",
+      "Next"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "i3",
+  "title": "Connect other tools",
+  "sub": "API keys, webhooks and AI assistants",
+  "steps": [
+   {
+    "id": "i3_keys",
+    "title": "API keys and webhooks",
+    "sub": "Read-only keys; events sent to other systems.",
+    "narr": "API keys give other tools read-only access to your data. Webhooks announce events, such as an approved report, to another system. And there is a way to use DonorDesk with an AI assistant.",
+    "url": "/settings/integrations",
+    "acts": [
+     [
+      "h",
+      "Keys"
+     ],
+     [
+      "b",
+      "Create key"
+     ],
+     [
+      "h",
+      "Webhooks"
+     ],
+     [
+      "b",
+      "Add webhook"
+     ],
+     [
+      "h",
+      "Use with an AI assistant"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "c10",
+  "title": "Explore your data in the Data Center",
+  "sub": "Tables, places, quick charts and downloads",
+  "steps": [
+   {
+    "id": "c10_open",
+    "title": "Data Center",
+    "sub": "All indicator values in one table.",
+    "narr": "The Data Center shows all your indicator values in one table. Choose Indicator data, or By place. Quick chart draws a picture from the table.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/data",
+    "acts": [
+     [
+      "b",
+      "Indicator data"
+     ],
+     [
+      "b",
+      "By place"
+     ],
+     [
+      "b",
+      "Quick chart"
+     ]
+    ]
+   },
+   {
+    "id": "c10_export",
+    "title": "Import and export",
+    "sub": "CSV, Excel or HXL CSV.",
+    "narr": "Import and export lets you download the table as a CSV, as an Excel file, or as an HXL CSV for other tools.",
+    "url": null,
+    "acts": [
+     [
+      "b",
+      "Import / export"
+     ],
+     [
+      "b",
+      "Download Excel"
+     ],
+     [
+      "b",
+      "Download CSV"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "f5",
+  "title": "The Maps explorer",
+  "sub": "Results, photos and movements on a map",
+  "steps": [
+   {
+    "id": "f5_open",
+    "title": "Maps",
+    "sub": "Places in this project.",
+    "narr": "The Maps explorer shows your results on a map. Places in this project lists where you work, and you can drill from the country down to a district.",
+    "url": "/visuals/maps/1ed22f68-23c3-47d9-b84b-71f1bebc7336",
+    "acts": [
+     [
+      "h",
+      "Places in this project"
+     ]
+    ]
+   },
+   {
+    "id": "f5_photo",
+    "title": "Photos and movements",
+    "sub": "Evidence photos placed where they were taken.",
+    "narr": "Photos on the map places your evidence photos where they were taken. Movements between places shows what moves from one place to another.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Photos on the map"
+     ],
+     [
+      "h",
+      "Movements between places"
+     ]
+    ]
+   },
+   {
+    "id": "f5_out",
+    "title": "Table and downloads",
+    "sub": "View as a table, GeoJSON or CSV.",
+    "narr": "Every map is also a table. You can download the places as GeoJSON for mapping tools, or as a CSV.",
+    "url": null,
+    "acts": [
+     [
+      "b",
+      "View as a table"
+     ],
+     [
+      "b",
+      "GeoJSON (for GIS tools)"
+     ],
+     [
+      "b",
+      "CSV (spreadsheet)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "e1",
+  "title": "Reporting periods",
+  "sub": "Create, track and close the periods of a project",
+  "steps": [
+   {
+    "id": "e1_list",
+    "title": "Reporting periods",
+    "sub": "Not started, draft generated, and more.",
+    "narr": "Reporting periods lists every report for this project, by status. Each period opens its workspace, or goes straight to entering its data.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/periods",
+    "acts": [
+     [
+      "h",
+      "Not started"
+     ],
+     [
+      "b",
+      "Open workspace"
+     ],
+     [
+      "b",
+      "Enter indicator data"
+     ]
+    ]
+   },
+   {
+    "id": "e1_create",
+    "title": "Create reporting period",
+    "sub": "Type, dates and donor deadline.",
+    "narr": "Create reporting period adds one. Choose the type, the dates, and the donor deadline. Periods of the same cadence may not overlap.",
+    "url": null,
+    "acts": [
+     [
+      "c",
+      "Create reporting period"
+     ],
+     [
+      "w",
+      2500
+     ],
+     [
+      "h",
+      "Report type"
+     ],
+     [
+      "h",
+      "Donor deadline"
+     ]
+    ]
+   },
+   {
+    "id": "e1_final",
+    "title": "Make this the final report",
+    "sub": "Closes the cadence.",
+    "narr": "The last period can be made the final report, which states progress since the project started and closes the cadence.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/periods",
+    "acts": [
+     [
+      "b",
+      "Make this the final report"
+     ],
+     [
+      "b",
+      "Cancel period"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "e7",
+  "title": "The management report",
+  "sub": "A one-page snapshot for managers",
+  "steps": [
+   {
+    "id": "e7_open",
+    "title": "Management report",
+    "sub": "Project facts, delivery and every indicator.",
+    "narr": "The management report is a one-page snapshot for managers: the project's facts, how delivery stands, and every indicator with its latest figure and its percent of target. Download it as a spreadsheet.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/management-report",
+    "acts": [
+     [
+      "h",
+      "Delivery"
+     ],
+     [
+      "h",
+      "Indicators"
+     ],
+     [
+      "b",
+      "Download as a spreadsheet (CSV)"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "c8",
+  "title": "Bring in data from files",
+  "sub": "Tell DonorDesk what you have",
+  "steps": [
+   {
+    "id": "c8_open",
+    "title": "Collect \u2192 Import",
+    "sub": "What are you bringing in?",
+    "narr": "Bring in data starts with a question: what do you have? Show DonorDesk the top of your file, or choose from the list: indicator values, indicator definitions, the logframe, completed or planned activities, evidence files, form records, and finance entries.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/import",
+    "acts": [
+     [
+      "h",
+      "Or choose what you are bringing in"
+     ],
+     [
+      "h",
+      "Indicator values"
+     ],
+     [
+      "h",
+      "Logframe structure"
+     ],
+     [
+      "h",
+      "Planned activities (work plan)"
+     ],
+     [
+      "h",
+      "Finance entries"
+     ]
+    ]
+   },
+   {
+    "id": "c8_check",
+    "title": "Every row is checked",
+    "sub": "Nothing is saved until every row is right.",
+    "narr": "Every import checks each row before anything is saved. A row with a problem is named, and nothing is half imported.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Every import checks each row"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "c11",
+  "title": "People reached",
+  "sub": "Register who took part, safely",
+  "steps": [
+   {
+    "id": "c11_open",
+    "title": "People reached",
+    "sub": "Counted once by a case code.",
+    "narr": "People reached registers who took part, counted once by a case code from your own register. Never enter names, phone numbers, or ID numbers here.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/beneficiaries",
+    "acts": [
+     [
+      "h",
+      "Use a case code from your own register"
+     ],
+     [
+      "b",
+      "Save the person"
+     ]
+    ]
+   },
+   {
+    "id": "c11_import",
+    "title": "Import an export",
+    "sub": "From KoboToolbox or ODK.",
+    "narr": "You can also import an export from KoboToolbox or ODK as a CSV, and choose which column holds each answer. Nothing is added unless every row is right.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Import an export"
+     ],
+     [
+      "b",
+      "Import the file"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "d5",
+  "title": "The compliance checklist",
+  "sub": "Built from the donor's requirements and your data",
+  "steps": [
+   {
+    "id": "d5_open",
+    "title": "Compliance",
+    "sub": "Filter by period, status and severity.",
+    "narr": "The compliance checklist is built from the donor's requirements and from your data. Filter it by reporting period, status, and severity.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/compliance",
+    "acts": [
+     [
+      "h",
+      "Status"
+     ],
+     [
+      "h",
+      "Severity"
+     ]
+    ]
+   },
+   {
+    "id": "d5_ready",
+    "title": "Report readiness",
+    "sub": "Sections, indicators, evidence, checklist, approval.",
+    "narr": "Report readiness gives one score for the period, made from sections, indicators, evidence, the checklist, and approval. Items that your data can settle close by themselves. The rest are decided by a person, with a note.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Report readiness"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "e4t",
+  "title": "Donor templates",
+  "sub": "Teach DonorDesk the donor's report structure",
+  "steps": [
+   {
+    "id": "e4t_open",
+    "title": "Donor templates",
+    "sub": "Sections and the donor's instructions.",
+    "narr": "A donor template defines the report's sections, and the donor's instructions for each one. Upload the donor's document, review what DonorDesk extracted, and mark it reviewed. Until then, reports use the built-in structure.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/templates",
+    "acts": [
+     [
+      "b",
+      "Add template"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "b3",
+  "title": "Start a project from your documents",
+  "sub": "Let the wizard read a proposal or logframe",
+  "steps": [
+   {
+    "id": "b3_open",
+    "title": "New project \u2192 Start",
+    "sub": "Up to five documents.",
+    "narr": "If you have a proposal, a logframe, a work plan or a budget, the project wizard can read them. On the first slide, choose up to five files and press Read my documents. This needs Google Drive connected, and AI features switched on.",
+    "url": "/projects/new/wizard?new=1",
+    "acts": [
+     [
+      "h",
+      "Have project documents?"
+     ],
+     [
+      "b",
+      "Choose files"
+     ]
+    ]
+   },
+   {
+    "id": "b3_check",
+    "title": "You confirm everything",
+    "sub": "Nothing is created until you launch.",
+    "narr": "The wizard proposes answers, with the passage each one came from. You accept, edit, or reject each item, and nothing is created until you start the project. Sections of your document that are blank stay blank.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Have project documents?"
+     ]
+    ]
+   }
+  ]
+ }
+]

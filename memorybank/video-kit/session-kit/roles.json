@@ -1,0 +1,363 @@
+[
+ {
+  "id": "h1",
+  "email": "amina.hassan.584313@example.org",
+  "title": "A day as an Admin",
+  "sub": "What an Admin can do",
+  "steps": [
+   {
+    "id": "h1_home",
+    "title": "Admin: Home",
+    "sub": "Everything in one place.",
+    "narr": "Admins can do everything. Your Home shows what needs you across all projects, and the menu on the left gives you every part of DonorDesk.",
+    "url": "/dashboard",
+    "acts": [
+     [
+      "h",
+      "Welcome back"
+     ],
+     [
+      "h",
+      "Needs you"
+     ]
+    ]
+   },
+   {
+    "id": "h1_team",
+    "title": "Team, settings and the audit log",
+    "sub": "Only Admins manage these.",
+    "narr": "Only admins manage the team, the organisation's settings, billing, and sign-in security, and only admins create projects. Admins and compliance officers can read the audit log.",
+    "url": "/team",
+    "acts": [
+     [
+      "b",
+      "Invite member"
+     ]
+    ]
+   },
+   {
+    "id": "h1_proj",
+    "title": "Projects",
+    "sub": "Create and run projects.",
+    "narr": "Admins create projects with the project wizard, and can edit, archive, and delete them.",
+    "url": "/projects",
+    "acts": [
+     [
+      "b",
+      "New project"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "h2",
+  "email": "hassan.warsame@example.org",
+  "title": "A day as a Project Manager",
+  "sub": "Plan, review, approve",
+  "steps": [
+   {
+    "id": "h2_home",
+    "title": "Project Manager: Home",
+    "sub": "What needs your decision.",
+    "narr": "As a project manager, your Home shows what needs your decision now: reports to approve, activities to accept, files to verify, and what is late.",
+    "url": "/dashboard",
+    "acts": [
+     [
+      "h",
+      "Welcome back"
+     ],
+     [
+      "h",
+      "Needs you"
+     ]
+    ]
+   },
+   {
+    "id": "h2_proj",
+    "title": "Run the whole cycle",
+    "sub": "Plan, collect, review, report.",
+    "narr": "In a project you run the whole cycle: plan the results and the work, collect and review data, and write, approve and export reports. Only project managers and admins approve reports, and decide on flagged statements.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336",
+    "acts": [
+     [
+      "b",
+      "Plan"
+     ],
+     [
+      "b",
+      "Collect"
+     ],
+     [
+      "b",
+      "Review"
+     ],
+     [
+      "b",
+      "Report"
+     ],
+     [
+      "b",
+      "Finance"
+     ]
+    ]
+   },
+   {
+    "id": "h2_review",
+    "title": "Review is your queue",
+    "sub": "Values, files, activities, reports.",
+    "narr": "Review is your queue: values to check, files to verify, activities to accept, and reports to approve.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/review",
+    "acts": [
+     [
+      "h",
+      "Waiting on your decision or review"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "h3",
+  "email": "joseph.ekiru@example.org",
+  "title": "A day as an M&E Officer",
+  "sub": "Logframe, indicators and data",
+  "steps": [
+   {
+    "id": "h3_home",
+    "title": "M&E Officer: Home",
+    "sub": "Your data work.",
+    "narr": "M and E officers look after the data. Your Home shows what is late and what is waiting for review.",
+    "url": "/dashboard",
+    "acts": [
+     [
+      "h",
+      "Welcome back"
+     ]
+    ]
+   },
+   {
+    "id": "h3_work",
+    "title": "Logframe and indicators",
+    "sub": "Manage the results and the figures.",
+    "narr": "You manage the logframe and the indicators, enter and verify values, verify evidence, log activities, and draft and edit reports. Approving reports is left to project managers.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/logframe",
+    "acts": [
+     [
+      "h",
+      "Results hierarchy"
+     ]
+    ]
+   },
+   {
+    "id": "h3_enter",
+    "title": "The Entry Sheet",
+    "sub": "Enter and verify values.",
+    "narr": "The Entry Sheet is where you enter and verify the values for each reporting period.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/reports/d1a18382-f4b5-45cc-9fd5-19441c0dab42/inputs",
+    "acts": [
+     [
+      "h",
+      "Record indicator values for this reporting period"
+     ],
+     [
+      "b",
+      "Verify all"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "h4",
+  "email": "grace.achieng@example.org",
+  "title": "A day as a Grants Officer",
+  "sub": "Donor reporting",
+  "steps": [
+   {
+    "id": "h4_home",
+    "title": "Grants Officer: Home",
+    "sub": "Donor reporting.",
+    "narr": "Grants officers handle donor reporting. Your menu adds Programmes and grants, where funding is organised.",
+    "url": "/dashboard",
+    "acts": [
+     [
+      "h",
+      "Welcome back"
+     ],
+     [
+      "h",
+      "Programmes and grants"
+     ]
+    ]
+   },
+   {
+    "id": "h4_templates",
+    "title": "Donor templates",
+    "sub": "Teach DonorDesk the donor's format.",
+    "narr": "You manage donor templates, upload evidence, and generate, edit and export reports.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/templates",
+    "acts": [
+     [
+      "b",
+      "Add template"
+     ]
+    ]
+   },
+   {
+    "id": "h4_reports",
+    "title": "Reports",
+    "sub": "Generate, edit and export.",
+    "narr": "Reports lists every period. You can generate and edit a report, export it, and override confidentiality on an export when you must.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/periods",
+    "acts": [
+     [
+      "h",
+      "Reporting periods"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "h5",
+  "email": "samuel.otieno@example.org",
+  "title": "A day as a Compliance Officer",
+  "sub": "Evidence and checklists",
+  "steps": [
+   {
+    "id": "h5_home",
+    "title": "Compliance Officer: Home",
+    "sub": "Blockers first.",
+    "narr": "Compliance officers see compliance blockers first. Your menu is short: Home, Inbox, Projects, and Reports.",
+    "url": "/dashboard",
+    "acts": [
+     [
+      "h",
+      "Welcome back"
+     ]
+    ]
+   },
+   {
+    "id": "h5_check",
+    "title": "The checklist",
+    "sub": "Manage it per period.",
+    "narr": "You manage the compliance checklist for each reporting period, and decide the items that only a person can decide.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/compliance",
+    "acts": [
+     [
+      "h",
+      "Report readiness"
+     ]
+    ]
+   },
+   {
+    "id": "h5_evid",
+    "title": "Verify evidence",
+    "sub": "Review each file.",
+    "narr": "You verify evidence: confirm it, ask for a correction, or reject it. You can also read the audit log.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/evidence",
+    "acts": [
+     [
+      "h",
+      "Evidence library"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "h6",
+  "email": "peter.lokiru@example.org",
+  "title": "A day as a Field Officer",
+  "sub": "Forms, activities and photos",
+  "steps": [
+   {
+    "id": "h6_home",
+    "title": "Field Officer: Home",
+    "sub": "Only your own work.",
+    "narr": "A field officer sees only what field work needs. Your menu is Home, Inbox, and Projects, and on a phone, Today, Waiting, and More.",
+    "url": "/dashboard",
+    "acts": [
+     [
+      "h",
+      "Welcome back"
+     ]
+    ]
+   },
+   {
+    "id": "h6_forms",
+    "title": "Forms given to you",
+    "sub": "Fill in and send.",
+    "narr": "Inside a project you fill in the forms you have been given, log the activities you did, and upload photos and files. Money, analysis, and other people's records are not shown to you.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/forms",
+    "acts": [
+     [
+      "h",
+      "Collection forms"
+     ]
+    ]
+   },
+   {
+    "id": "h6_photo",
+    "title": "Photos and files",
+    "sub": "Upload proof from the field.",
+    "narr": "Upload evidence with a photo or a file, say what it shows, and send it. On a phone, the camera opens directly.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/evidence/new",
+    "acts": [
+     [
+      "h",
+      "Upload evidence"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "h7",
+  "email": "mary.wanjiru@example.org",
+  "title": "A day as a Viewer",
+  "sub": "Read-only access",
+  "steps": [
+   {
+    "id": "h7_home",
+    "title": "Viewer: Home",
+    "sub": "Read-only.",
+    "narr": "Viewers have read-only access: board members, donor liaison, and auditors. Your Home and your menu let you browse, and nothing can be changed.",
+    "url": "/dashboard",
+    "acts": [
+     [
+      "h",
+      "Welcome back"
+     ]
+    ]
+   },
+   {
+    "id": "h7_proj",
+    "title": "Browse projects and dashboards",
+    "sub": "See, never change.",
+    "narr": "You can open projects, read their results and finances, and look at dashboards.",
+    "url": "/projects",
+    "acts": [
+     [
+      "h",
+      "Projects"
+     ]
+    ]
+   },
+   {
+    "id": "h7_rep",
+    "title": "Export reports",
+    "sub": "Download what is approved.",
+    "narr": "You can export reports. You cannot approve them, and you cannot see sensitive evidence.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/periods",
+    "acts": [
+     [
+      "h",
+      "Reporting periods"
+     ]
+    ]
+   }
+  ]
+ }
+]

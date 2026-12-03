@@ -1,0 +1,275 @@
+[
+ {
+  "id": "c5b",
+  "title": "Collect with a published form",
+  "sub": "Fill it in, share a link, import many answers",
+  "steps": [
+   {
+    "id": "c5b_open",
+    "title": "A published form",
+    "sub": "Open for answers.",
+    "narr": "A published form is open for answers. Fill it in yourself, share a link with people who have no account, or bring in many answers from a sheet.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/forms/7207843f-ed0a-473d-a282-594299f7b119",
+    "acts": [
+     [
+      "h",
+      "Open for answers"
+     ],
+     [
+      "b",
+      "Fill in"
+     ],
+     [
+      "b",
+      "Share a link"
+     ]
+    ]
+   },
+   {
+    "id": "c5b_rec",
+    "title": "Records and what they add up to",
+    "sub": "Accepted records count into the indicator.",
+    "narr": "Records shows each answer as it arrives. A reviewer accepts or rejects each one, and a rejection needs a reason. Accepted records are counted into the indicator as drafts, for you to review.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Records"
+     ],
+     [
+      "b",
+      "What it adds up to"
+     ]
+    ]
+   },
+   {
+    "id": "c5b_import",
+    "title": "Import many answers",
+    "sub": "One row per record.",
+    "narr": "To import many answers, download the sheet made for this form, fill in one row for each record, and check it. Nothing is saved until every row is right.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Import many answers from a sheet"
+     ],
+     [
+      "b",
+      "Download the sheet"
+     ],
+     [
+      "b",
+      "Check the sheet"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "c9",
+  "title": "Connect KoboToolbox or SurveyCTO",
+  "sub": "Bring submissions into a form",
+  "steps": [
+   {
+    "id": "c9_open",
+    "title": "KoboToolbox / SurveyCTO",
+    "sub": "Submissions arrive as waiting records.",
+    "narr": "If your team collects with KoboToolbox or SurveyCTO, DonorDesk can bring the submissions into a form. Open the form, then KoboToolbox or SurveyCTO, and enter the server address and your key. The key is stored encrypted, and is never shown again.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/forms/7207843f-ed0a-473d-a282-594299f7b119",
+    "acts": [
+     [
+      "c",
+      "KoboToolbox / SurveyCTO"
+     ],
+     [
+      "w",
+      2500
+     ]
+    ]
+   },
+   {
+    "id": "c9_check",
+    "title": "Check before you sync",
+    "sub": "Mapped by field name and checked by the form's rules.",
+    "narr": "Match each field by its name, and check before you sync. Every submission is checked with the form's own rules, and arrives as a waiting record. Pulling a submission again never stores it twice.",
+    "url": null,
+    "acts": []
+   }
+  ]
+ },
+ {
+  "id": "c3",
+  "title": "Record figures by place",
+  "sub": "By place sheet, Excel by place, and starting from a place",
+  "steps": [
+   {
+    "id": "c3_sheet",
+    "title": "The By place sheet",
+    "sub": "Rows are places, columns are indicators.",
+    "narr": "Some figures are measured place by place. In the Entry Sheet, switch from By indicator to By place. The rows are places, and the columns are the indicators measured there. An indicator that is not measured at a place is marked as such.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/reports/d1a18382-f4b5-45cc-9fd5-19441c0dab42/inputs",
+    "acts": [
+     [
+      "c",
+      "By place"
+     ],
+     [
+      "w",
+      2500
+     ],
+     [
+      "h",
+      "By place"
+     ]
+    ]
+   },
+   {
+    "id": "c3_excel",
+    "title": "Excel by place",
+    "sub": "One tab for each level.",
+    "narr": "You can also work in Excel by place: one tab for each level, with places down the side and indicators across. Fill it in and import it back. An empty cell never clears a figure.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Download Excel"
+     ],
+     [
+      "h",
+      "Import Excel"
+     ]
+    ]
+   },
+   {
+    "id": "c3_first",
+    "title": "Start from a place",
+    "sub": "Record \u2192 Everything at a place.",
+    "narr": "Or start from the place itself. Press Record, choose, Everything at a place, then choose the place and the day. Everything due there is listed, so one visit becomes one entry.",
+    "url": null,
+    "acts": []
+   }
+  ]
+ },
+ {
+  "id": "c6",
+  "title": "Run a facility assessment",
+  "sub": "Start from a kit, assign facilities, score and compare",
+  "steps": [
+   {
+    "id": "c6_kit",
+    "title": "Start from something that exists",
+    "sub": "A ready kit for a health facility assessment.",
+    "narr": "A facility assessment is a form about one facility, with sections, tables, and a score. Start from a ready kit, such as the health facility assessment. It is marked as not yet checked by a sector reviewer, so check it before you rely on it.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/forms",
+    "acts": [
+     [
+      "h",
+      "Start from something that exists"
+     ],
+     [
+      "h",
+      "Health facility assessment"
+     ],
+     [
+      "b",
+      "Make a draft from this"
+     ]
+    ]
+   },
+   {
+    "id": "c6_run",
+    "title": "Assign, score, compare",
+    "sub": "Each assessor sees only their facilities.",
+    "narr": "Assign facilities to your team, and each assessor sees only the facilities given to them. They can save a draft and finish later, even offline. After each visit the form is scored, and visits can be compared. Until your reviewer sets the weights, the score is marked as illustrative.",
+    "url": null,
+    "acts": []
+   }
+  ]
+ },
+ {
+  "id": "b7",
+  "title": "Record problems and changes of plan",
+  "sub": "Keep the story of the project honest",
+  "steps": [
+   {
+    "id": "b7_change",
+    "title": "Plan \u2192 Reporting periods \u2192 Plan changes",
+    "sub": "Write down what changed and why.",
+    "narr": "When something changes, write it down: what changed, why, and what it did to the results. The report can then explain the change, and a statement about it can be checked.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/adaptations",
+    "acts": [
+     [
+      "h",
+      "Record a change"
+     ],
+     [
+      "h",
+      "Day it changed"
+     ],
+     [
+      "h",
+      "Effect on results"
+     ],
+     [
+      "b",
+      "Record the change"
+     ]
+    ]
+   },
+   {
+    "id": "b7_problem",
+    "title": "Raise a problem",
+    "sub": "From the project's Home.",
+    "narr": "A problem or a risk is raised from the project's Home. Say what it is, how serious it is, and what you will do about it. Each one gets a review date, so it is not forgotten.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336",
+    "acts": [
+     [
+      "b",
+      "Raise a problem"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "f8",
+  "title": "Datasets and kits",
+  "sub": "Bring in a table and chart it",
+  "steps": [
+   {
+    "id": "f8_open",
+    "title": "Datasets",
+    "sub": "A table from a survey or a register.",
+    "narr": "A dataset is a table you bring in from a survey or a register, as a CSV or an Excel file. Each column is given a meaning, and places are matched against your places list, never guessed.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/datasets",
+    "acts": [
+     [
+      "h",
+      "Data files"
+     ],
+     [
+      "b",
+      "Bring in a table"
+     ]
+    ]
+   },
+   {
+    "id": "f8_kits",
+    "title": "Kits",
+    "sub": "Ready templates by sector.",
+    "narr": "Kits are ready templates for a sector, such as nutrition or water and sanitation. Download the template, fill it in, and bring it in. A table that looks like it holds personal data is refused, unless it is marked restricted.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Kits"
+     ],
+     [
+      "b",
+      "Download the WASH kit template"
+     ]
+    ]
+   }
+  ]
+ }
+]

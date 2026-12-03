@@ -1,0 +1,52 @@
+{
+ "chapters": [
+  {
+   "id": "f1",
+   "title": "Your first dashboard from a template",
+   "sub": "Pick a sector template, match your indicators, create it",
+   "start": 10,
+   "end": 109.008
+  },
+  {
+   "id": "f2",
+   "title": "Build a dashboard in the Visual Studio",
+   "sub": "Edit, choose a look, add blocks, save",
+   "start": 109.008,
+   "failed": true,
+   "end": 226.179
+  }
+ ],
+ "clips": [
+  {
+   "id": "f1_open",
+   "t": 12.742,
+   "chapter": "f1"
+  },
+  {
+   "id": "f1_use",
+   "t": 33.314,
+   "chapter": "f1"
+  },
+  {
+   "id": "f1_create",
+   "t": 61.125,
+   "chapter": "f1"
+  },
+  {
+   "id": "f2_open",
+   "t": 116.024,
+   "chapter": "f2"
+  },
+  {
+   "id": "f2_look",
+   "t": 162.334,
+   "chapter": "f2"
+  },
+  {
+   "id": "f2_add",
+   "t": 174.556,
+   "chapter": "f2"
+  }
+ ],
+ "total": 226.179
+}

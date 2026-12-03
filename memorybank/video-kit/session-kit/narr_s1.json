@@ -1,0 +1,22 @@
+{
+"a2_menu":"Let us take a quick tour of DonorDesk. The menu on the left is your map: Home, Inbox, Projects, Dashboards and infographics, Reports, Programmes and grants, Team, and Settings. What you see depends on your role.",
+"a2_home":"Home shows what needs you now: reports due soon, evidence to verify, late activities, and open risks. The Portfolio tab compares all of your projects, and Where we work shows them on a map.",
+"a2_search":"Press Control K to search anywhere, or to run an action, such as creating a project or recording a value. Press the question mark key to see every keyboard shortcut.",
+"a2_record":"The blue Record button, always at the top, is for capturing anything quickly: a number, an activity, a photo or file, an expense, or a form answer.",
+"a2_inbox":"Your Inbox lists what is waiting for you: things to do, your team's work, and updates. Anything saved while you were offline waits under, Waiting to send.",
+"a2_project":"Open a project and you get one tab for each stage of its life: Home, Plan, Collect, Review, Report, Finance, and Settings. Pages you use less often sit under, More.",
+"a2_tools":"In the top bar you can open the Academy, change the language, or switch between light and dark mode. DonorDesk works in English, French, Spanish, Arabic, Urdu, and Pashto.",
+"a3_team":"Open Team in the left menu to see everyone in your organisation, with their role and status.",
+"a3_roles":"Each person has one role, and the role decides what they can see and do. Admins can do everything. Project managers run projects. M and E officers handle data and indicators. Grants officers manage funding and reports. Compliance officers check requirements. Field officers see only their own forms and activities. Viewers can read, but not change.",
+"a3_invite":"To add someone, press Invite member, type their email, and choose a role. You can add them to projects at the same time. They receive an invitation link that is valid for seven days.",
+"a3_link":"The invitation waits under, Invited, not joined yet. Copy the link to share it yourself, or cancel the invitation at any time.",
+"a3_deactivate":"To stop someone signing in, deactivate them. Their work stays, their seat is kept, and you can reactivate them later. Delete is final, so use it with care.",
+"a3_project":"Being in the organisation does not put someone on a project. Open the project, then Settings, then Team, and assign the people who work on it.",
+"a3_assign":"Choose the person, choose their role on this project, and assign. The project role limits what they can do inside this project only.",
+"b1_open":"Now the results framework. Open the project, then Plan, then Results framework. This is the chain of results: the goal at the top, then outcomes, outputs, and activities.",
+"b1_lens":"There are two views of the same results. Results framework uses your donor's words. Logframe shows the matrix with its indicators. Both come from one set of results, so they never disagree.",
+"b1_edit":"To change a result, press Edit. Besides the title and description, you can write why this result leads to the one above it, and the assumptions that must hold for it to be reached.",
+"b1_child":"Add child adds a result underneath. Here we add a second output under the outcome, and DonorDesk gives it the next code automatically.",
+"b1_history":"Every change to the framework is kept. Framework history shows what changed and when, so you can always explain how the plan evolved.",
+"b1_import":"You can also import a whole logframe from Excel. Download the template, fill it in, and import it. A row with a problem is named, and nothing is half imported."
+}

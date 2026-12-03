@@ -1,0 +1,11 @@
+{
+"f3_open":"Chart Studio turns your data into the right chart. Open it from the Data Center, or from Dashboards and infographics. First choose what you want to show, such as one indicator over time, or the progress of several indicators.",
+"f3_data":"Tick the indicators, and choose the measure: the period value, the cumulative figure, or the percent of target. You can split by sex, age group, disability, or place, and choose the first and last period.",
+"f3_type":"Then choose the chart type. There are more than fifty, grouped by what you want to show. A type that your data cannot show honestly is greyed out, and says why.",
+"f3_style":"Under Style, set the title, subtitle, caption, size, colours, legend, and number format. There are over a hundred options, and forty themes. Missing values are always gaps, never zero.",
+"f3_save":"Name the chart, choose who can see it, and press Save. Download it as a picture, or as a CSV of the data, or use it in a dashboard or a report.",
+"f4_new":"An infographic is the same kind of page, finished for sharing. Press New design, and say what you want to do. Choose a starter, such as the donor one-pager, and give it a name.",
+"f4_set":"Choose who it is for, the project, up to three headline indicators, the page size, such as A4 portrait for print, and the look of the blocks. Then press Make it.",
+"f4_check":"The Design check lists what to fix before you publish. A page for a donor must describe its charts, and show where its figures come from.",
+"f4_export":"From More, make a PDF, a picture, a PowerPoint, or a whole pack. A kept copy never changes, so a donor always sees what you approved."
+}

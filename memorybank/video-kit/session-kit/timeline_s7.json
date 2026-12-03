@@ -1,0 +1,88 @@
+{
+ "chapters": [
+  {
+   "id": "c2",
+   "title": "Enter values in the Entry Sheet",
+   "sub": "Type, paste or import the figures for a reporting period",
+   "start": 10.233,
+   "end": 135.901
+  },
+  {
+   "id": "d3",
+   "title": "Review and verify values",
+   "sub": "Submit for review, verify, and reopen",
+   "start": 135.902,
+   "end": 208.684
+  },
+  {
+   "id": "r1",
+   "title": "Review and accept activities",
+   "sub": "The To review queue, linking to the plan, and accepting",
+   "start": 208.684,
+   "end": 281.835
+  }
+ ],
+ "clips": [
+  {
+   "id": "c2_open",
+   "t": 13.587,
+   "chapter": "c2"
+  },
+  {
+   "id": "c2_sheet",
+   "t": 39.971,
+   "chapter": "c2"
+  },
+  {
+   "id": "c2_type",
+   "t": 64.041,
+   "chapter": "c2"
+  },
+  {
+   "id": "c2_checks",
+   "t": 95.32,
+   "chapter": "c2"
+  },
+  {
+   "id": "c2_excel",
+   "t": 116.543,
+   "chapter": "c2"
+  },
+  {
+   "id": "d3_submit",
+   "t": 139.35,
+   "chapter": "d3"
+  },
+  {
+   "id": "d3_verify",
+   "t": 155.268,
+   "chapter": "d3"
+  },
+  {
+   "id": "d3_reopen",
+   "t": 178.268,
+   "chapter": "d3"
+  },
+  {
+   "id": "r1_queue",
+   "t": 211.279,
+   "chapter": "r1"
+  },
+  {
+   "id": "r1_open",
+   "t": 225.276,
+   "chapter": "r1"
+  },
+  {
+   "id": "r1_link",
+   "t": 242.462,
+   "chapter": "r1"
+  },
+  {
+   "id": "r1_accept",
+   "t": 257.857,
+   "chapter": "r1"
+  }
+ ],
+ "total": 281.835
+}

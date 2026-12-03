@@ -1,0 +1,39 @@
+{
+ "chapters": [
+  {
+   "id": "c7",
+   "title": "The field app on a phone",
+   "sub": "Get your jobs, work offline, send when online",
+   "start": 17.886,
+   "end": 121.274
+  }
+ ],
+ "clips": [
+  {
+   "id": "c7_get",
+   "t": 17.908,
+   "chapter": "c7"
+  },
+  {
+   "id": "c7_today",
+   "t": 40.149,
+   "chapter": "c7"
+  },
+  {
+   "id": "c7_tabs",
+   "t": 58.214,
+   "chapter": "c7"
+  },
+  {
+   "id": "c7_form",
+   "t": 88.612,
+   "chapter": "c7"
+  },
+  {
+   "id": "c7_offline",
+   "t": 109.76,
+   "chapter": "c7"
+  }
+ ],
+ "total": 121.274
+}

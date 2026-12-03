@@ -1,0 +1,101 @@
+[
+ {
+  "id": "i4",
+  "title": "Notifications, reminders and data alerts",
+  "sub": "Stay informed without being flooded",
+  "steps": [
+   {
+    "id": "i4_bell",
+    "title": "The bell and your Inbox",
+    "sub": "To do, Team, Updates.",
+    "narr": "The bell at the top shows what is new for you. Your Inbox has three views: To do, Team, and Updates. The note in the bell always arrives.",
+    "url": "/inbox",
+    "acts": [
+     [
+      "c",
+      "Updates"
+     ],
+     [
+      "w",
+      1500
+     ]
+    ]
+   },
+   {
+    "id": "i4_email",
+    "title": "Daily summary and email",
+    "sub": "One summary each morning, never more.",
+    "narr": "Each morning at seven, in your organisation's time zone, everyone with open work gets one summary: what is late, and what is due today and this week. Nothing is sent on a quiet day. Under Inbox, Updates, choose how you want email: always, only for urgent items, or never.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Email me"
+     ]
+    ]
+   },
+   {
+    "id": "i4_alert",
+    "title": "Data alerts",
+    "sub": "Told once when an indicator crosses a limit.",
+    "narr": "Data alerts tell you when an indicator crosses a limit that you set. Open Dashboards and infographics, then Tools, then Data alerts. Choose an indicator and a limit, and save. You are told once each time it crosses.",
+    "url": "/visuals/alerts",
+    "acts": []
+   }
+  ]
+ },
+ {
+  "id": "i5",
+  "title": "Complete, archive and take your data with you",
+  "sub": "Close a project properly, and keep your records",
+  "steps": [
+   {
+    "id": "i5_status",
+    "title": "Mark completed or pause",
+    "sub": "Project settings.",
+    "narr": "Open the project's Settings, then Project settings. Mark completed moves the project to Completed, and prevents new reporting periods. Paused quiets reporting activity for a while.",
+    "url": "/projects/1ed22f68-23c3-47d9-b84b-71f1bebc7336/settings",
+    "acts": [
+     [
+      "h",
+      "Mark completed"
+     ],
+     [
+      "h",
+      "Status"
+     ]
+    ]
+   },
+   {
+    "id": "i5_archive",
+    "title": "Archive project",
+    "sub": "Read-only, and not counted against your limit.",
+    "narr": "Archive project hides the project from active lists and makes it read-only. It no longer counts against your plan's project limit. Nothing is deleted, and Restore project brings it back.",
+    "url": null,
+    "acts": [
+     [
+      "h",
+      "Archive project"
+     ]
+    ]
+   },
+   {
+    "id": "i5_export",
+    "title": "Take your data with you",
+    "sub": "Settings \u2192 General.",
+    "narr": "To take your data with you, open Settings, then General. Download records gives you every record, and Download records and evidence files adds the files.",
+    "url": "/settings",
+    "acts": [
+     [
+      "h",
+      "Take your data with you"
+     ],
+     [
+      "b",
+      "Download records and evidence files"
+     ]
+    ]
+   }
+  ]
+ }
+]

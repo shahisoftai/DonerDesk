@@ -1,0 +1,128 @@
+{
+ "chapters": [
+  {
+   "id": "a2",
+   "title": "Find your way around",
+   "sub": "The menu, search, Record, Inbox and project tabs",
+   "start": 10.399,
+   "end": 223.5
+  },
+  {
+   "id": "a3",
+   "title": "Your team and roles",
+   "sub": "Invite people, choose roles, and assign them to a project",
+   "start": 223.5,
+   "end": 440.566
+  },
+  {
+   "id": "b1",
+   "title": "Build your results framework",
+   "sub": "Goal, outcomes, outputs and activities, with assumptions and history",
+   "start": 440.566,
+   "end": 590.068
+  }
+ ],
+ "clips": [
+  {
+   "id": "a2_menu",
+   "t": 13.499,
+   "chapter": "a2"
+  },
+  {
+   "id": "a2_home",
+   "t": 46.767,
+   "chapter": "a2"
+  },
+  {
+   "id": "a2_search",
+   "t": 73.596,
+   "chapter": "a2"
+  },
+  {
+   "id": "a2_record",
+   "t": 95.974,
+   "chapter": "a2"
+  },
+  {
+   "id": "a2_inbox",
+   "t": 122.011,
+   "chapter": "a2"
+  },
+  {
+   "id": "a2_project",
+   "t": 143.671,
+   "chapter": "a2"
+  },
+  {
+   "id": "a2_tools",
+   "t": 190.263,
+   "chapter": "a2"
+  },
+  {
+   "id": "a3_team",
+   "t": 226.141,
+   "chapter": "a3"
+  },
+  {
+   "id": "a3_roles",
+   "t": 235.923,
+   "chapter": "a3"
+  },
+  {
+   "id": "a3_invite",
+   "t": 283.802,
+   "chapter": "a3"
+  },
+  {
+   "id": "a3_link",
+   "t": 318.637,
+   "chapter": "a3"
+  },
+  {
+   "id": "a3_deactivate",
+   "t": 358.075,
+   "chapter": "a3"
+  },
+  {
+   "id": "a3_project",
+   "t": 388.54,
+   "chapter": "a3"
+  },
+  {
+   "id": "a3_assign",
+   "t": 402.069,
+   "chapter": "a3"
+  },
+  {
+   "id": "b1_open",
+   "t": 443.603,
+   "chapter": "b1"
+  },
+  {
+   "id": "b1_lens",
+   "t": 465.495,
+   "chapter": "b1"
+  },
+  {
+   "id": "b1_edit",
+   "t": 489.408,
+   "chapter": "b1"
+  },
+  {
+   "id": "b1_child",
+   "t": 522.248,
+   "chapter": "b1"
+  },
+  {
+   "id": "b1_history",
+   "t": 552.216,
+   "chapter": "b1"
+  },
+  {
+   "id": "b1_import",
+   "t": 569.928,
+   "chapter": "b1"
+  }
+ ],
+ "total": 590.068
+}

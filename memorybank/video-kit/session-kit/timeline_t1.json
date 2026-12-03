@@ -1,0 +1,351 @@
+{
+ "chapters": [
+  {
+   "id": "g1",
+   "title": "Set up finance for your organisation",
+   "sub": "Currencies, approval, funding sources, rates and categories",
+   "start": 10.338,
+   "end": 85.398
+  },
+  {
+   "id": "g2",
+   "title": "The project Finance tab",
+   "sub": "Funding, budget against spending, expenses and imports",
+   "start": 85.398,
+   "end": 175.279
+  },
+  {
+   "id": "g3",
+   "title": "Programmes, grants and your portfolio",
+   "sub": "Group projects under funding, compare them, see where you work",
+   "start": 175.279,
+   "end": 247.757
+  },
+  {
+   "id": "a4",
+   "title": "Connect Google Drive",
+   "sub": "Where your evidence lives",
+   "start": 247.757,
+   "end": 273.42
+  },
+  {
+   "id": "a5",
+   "title": "Organisation settings that save time",
+   "sub": "General, starting answers, sector library, donor rules and AI features",
+   "start": 273.42,
+   "end": 372.829
+  },
+  {
+   "id": "i1",
+   "title": "Plans, billing and AI usage",
+   "sub": "What you use, and what the AI has done",
+   "start": 372.829,
+   "end": 408.048
+  },
+  {
+   "id": "i2",
+   "title": "Sign-in security and the audit log",
+   "sub": "Two-step sign-in, passwords, and who did what",
+   "start": 408.048,
+   "end": 454.949
+  },
+  {
+   "id": "i3",
+   "title": "Connect other tools",
+   "sub": "API keys, webhooks and AI assistants",
+   "start": 454.949,
+   "end": 484.166
+  },
+  {
+   "id": "c10",
+   "title": "Explore your data in the Data Center",
+   "sub": "Tables, places, quick charts and downloads",
+   "start": 484.166,
+   "end": 524.777
+  },
+  {
+   "id": "f5",
+   "title": "The Maps explorer",
+   "sub": "Results, photos and movements on a map",
+   "start": 524.777,
+   "end": 577.433
+  },
+  {
+   "id": "e1",
+   "title": "Reporting periods",
+   "sub": "Create, track and close the periods of a project",
+   "start": 577.433,
+   "end": 639.891
+  },
+  {
+   "id": "e7",
+   "title": "The management report",
+   "sub": "A one-page snapshot for managers",
+   "start": 639.891,
+   "end": 664.685
+  },
+  {
+   "id": "c8",
+   "title": "Bring in data from files",
+   "sub": "Tell DonorDesk what you have",
+   "start": 664.685,
+   "end": 712.244
+  },
+  {
+   "id": "c11",
+   "title": "People reached",
+   "sub": "Register who took part, safely",
+   "start": 712.244,
+   "end": 749.758
+  },
+  {
+   "id": "d5",
+   "title": "The compliance checklist",
+   "sub": "Built from the donor's requirements and your data",
+   "start": 749.758,
+   "end": 787.787
+  },
+  {
+   "id": "e4t",
+   "title": "Donor templates",
+   "sub": "Teach DonorDesk the donor's report structure",
+   "start": 787.787,
+   "end": 809.887
+  },
+  {
+   "id": "b3",
+   "title": "Start a project from your documents",
+   "sub": "Let the wizard read a proposal or logframe",
+   "start": 809.887,
+   "end": 857.003
+  }
+ ],
+ "clips": [
+  {
+   "id": "g1_open",
+   "t": 12.915,
+   "chapter": "g1"
+  },
+  {
+   "id": "g1_cur",
+   "t": 22.708,
+   "chapter": "g1"
+  },
+  {
+   "id": "g1_approve",
+   "t": 37.509,
+   "chapter": "g1"
+  },
+  {
+   "id": "g1_fund",
+   "t": 49.365,
+   "chapter": "g1"
+  },
+  {
+   "id": "g1_cat",
+   "t": 70.486,
+   "chapter": "g1"
+  },
+  {
+   "id": "g2_open",
+   "t": 88.435,
+   "chapter": "g2"
+  },
+  {
+   "id": "g2_fund",
+   "t": 99.738,
+   "chapter": "g2"
+  },
+  {
+   "id": "g2_budget",
+   "t": 114.233,
+   "chapter": "g2"
+  },
+  {
+   "id": "g2_exp",
+   "t": 126.916,
+   "chapter": "g2"
+  },
+  {
+   "id": "g2_import",
+   "t": 142.779,
+   "chapter": "g2"
+  },
+  {
+   "id": "g2_adv",
+   "t": 159.741,
+   "chapter": "g2"
+  },
+  {
+   "id": "g3_prog",
+   "t": 178.024,
+   "chapter": "g3"
+  },
+  {
+   "id": "g3_port",
+   "t": 204.566,
+   "chapter": "g3"
+  },
+  {
+   "id": "g3_www",
+   "t": 228.006,
+   "chapter": "g3"
+  },
+  {
+   "id": "a4_drive",
+   "t": 250.147,
+   "chapter": "a4"
+  },
+  {
+   "id": "a5_general",
+   "t": 276.196,
+   "chapter": "a5"
+  },
+  {
+   "id": "a5_packs",
+   "t": 295.409,
+   "chapter": "a5"
+  },
+  {
+   "id": "a5_lib",
+   "t": 310.582,
+   "chapter": "a5"
+  },
+  {
+   "id": "a5_donor",
+   "t": 332.451,
+   "chapter": "a5"
+  },
+  {
+   "id": "a5_ai",
+   "t": 347.32,
+   "chapter": "a5"
+  },
+  {
+   "id": "a5_style",
+   "t": 365.164,
+   "chapter": "a5"
+  },
+  {
+   "id": "i1_plan",
+   "t": 375.328,
+   "chapter": "i1"
+  },
+  {
+   "id": "i1_usage",
+   "t": 400.282,
+   "chapter": "i1"
+  },
+  {
+   "id": "i2_two",
+   "t": 410.542,
+   "chapter": "i2"
+  },
+  {
+   "id": "i2_pwd",
+   "t": 426.094,
+   "chapter": "i2"
+  },
+  {
+   "id": "i2_audit",
+   "t": 442.464,
+   "chapter": "i2"
+  },
+  {
+   "id": "i3_keys",
+   "t": 457.33,
+   "chapter": "i3"
+  },
+  {
+   "id": "c10_open",
+   "t": 487.192,
+   "chapter": "c10"
+  },
+  {
+   "id": "c10_export",
+   "t": 506.503,
+   "chapter": "c10"
+  },
+  {
+   "id": "f5_open",
+   "t": 532.609,
+   "chapter": "f5"
+  },
+  {
+   "id": "f5_photo",
+   "t": 545.187,
+   "chapter": "f5"
+  },
+  {
+   "id": "f5_out",
+   "t": 559.438,
+   "chapter": "f5"
+  },
+  {
+   "id": "e1_list",
+   "t": 580.299,
+   "chapter": "e1"
+  },
+  {
+   "id": "e1_create",
+   "t": 599.328,
+   "chapter": "e1"
+  },
+  {
+   "id": "e1_final",
+   "t": 625.705,
+   "chapter": "e1"
+  },
+  {
+   "id": "e7_open",
+   "t": 642.518,
+   "chapter": "e7"
+  },
+  {
+   "id": "c8_open",
+   "t": 667.475,
+   "chapter": "c8"
+  },
+  {
+   "id": "c8_check",
+   "t": 700.761,
+   "chapter": "c8"
+  },
+  {
+   "id": "c11_open",
+   "t": 716.409,
+   "chapter": "c11"
+  },
+  {
+   "id": "c11_import",
+   "t": 732.204,
+   "chapter": "c11"
+  },
+  {
+   "id": "d5_open",
+   "t": 753.12,
+   "chapter": "d5"
+  },
+  {
+   "id": "d5_ready",
+   "t": 768.999,
+   "chapter": "d5"
+  },
+  {
+   "id": "e4t_open",
+   "t": 791.477,
+   "chapter": "e4t"
+  },
+  {
+   "id": "b3_open",
+   "t": 814.251,
+   "chapter": "b3"
+  },
+  {
+   "id": "b3_check",
+   "t": 838.431,
+   "chapter": "b3"
+  }
+ ],
+ "total": 857.003
+}

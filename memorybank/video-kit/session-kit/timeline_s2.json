@@ -1,0 +1,123 @@
+{
+ "chapters": [
+  {
+   "id": "b2",
+   "title": "Indicators and targets",
+   "sub": "Definitions, how values are read, target schedules, and the library",
+   "start": 10.007,
+   "end": 192.31
+  },
+  {
+   "id": "b4",
+   "title": "Plan your activities",
+   "sub": "Start from the logframe, add activities, and see the plan",
+   "start": 192.31,
+   "end": 338.053
+  },
+  {
+   "id": "b5",
+   "title": "Choose where you work",
+   "sub": "Areas, sites and the map",
+   "start": 338.053,
+   "end": 482.759
+  }
+ ],
+ "clips": [
+  {
+   "id": "b2_view",
+   "t": 13.265,
+   "chapter": "b2"
+  },
+  {
+   "id": "b2_calc",
+   "t": 35.217,
+   "chapter": "b2"
+  },
+  {
+   "id": "b2_schedule",
+   "t": 73.324,
+   "chapter": "b2"
+  },
+  {
+   "id": "b2_where",
+   "t": 99.498,
+   "chapter": "b2"
+  },
+  {
+   "id": "b2_add",
+   "t": 120.987,
+   "chapter": "b2"
+  },
+  {
+   "id": "b2_library",
+   "t": 169.544,
+   "chapter": "b2"
+  },
+  {
+   "id": "b4_open",
+   "t": 195.25,
+   "chapter": "b4"
+  },
+  {
+   "id": "b4_start",
+   "t": 210.166,
+   "chapter": "b4"
+  },
+  {
+   "id": "b4_dates",
+   "t": 229.494,
+   "chapter": "b4"
+  },
+  {
+   "id": "b4_lead",
+   "t": 245.425,
+   "chapter": "b4"
+  },
+  {
+   "id": "b4_create",
+   "t": 257.701,
+   "chapter": "b4"
+  },
+  {
+   "id": "b4_add",
+   "t": 272.305,
+   "chapter": "b4"
+  },
+  {
+   "id": "b4_views",
+   "t": 309.298,
+   "chapter": "b4"
+  },
+  {
+   "id": "b5_open",
+   "t": 340.97,
+   "chapter": "b5"
+  },
+  {
+   "id": "b5_tick",
+   "t": 353.051,
+   "chapter": "b5"
+  },
+  {
+   "id": "b5_drill",
+   "t": 370.374,
+   "chapter": "b5"
+  },
+  {
+   "id": "b5_site",
+   "t": 419.285,
+   "chapter": "b5"
+  },
+  {
+   "id": "b5_confirm",
+   "t": 451.067,
+   "chapter": "b5"
+  },
+  {
+   "id": "b5_map",
+   "t": 465.239,
+   "chapter": "b5"
+  }
+ ],
+ "total": 482.759
+}

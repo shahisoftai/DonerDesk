@@ -1,0 +1,14 @@
+{
+"f1_open":"Dashboards and infographics is one place for both. The fastest start is a template made for your sector. Open Templates, and look inside any of them.",
+"f1_use":"Press, Use this template. DonorDesk asks which of your indicators answers each role in the template, and suggests matches by wording. Charts that need an indicator you do not have are left out, never drawn from a guess.",
+"f1_create":"Press, Create the dashboard. The figures are read from your project's records each time it is opened, so it is always up to date.",
+"f2_open":"To change a dashboard, press Edit. The page is a free canvas: every block can go anywhere, and be any size.",
+"f2_look":"Choose a look for the whole page. Every block follows the theme, so the page stays consistent.",
+"f2_add":"Press Add to see everything you can put on the page: your project's indicators as tiles or charts, text, numbers, charts, maps, images, and starter sets. Click a block to add it, or drag it onto the canvas.",
+"f2_layers":"The layers list shows every block on the page. You can lock a block so it cannot move by accident.",
+"f2_save":"Press Save. Every save is kept in the history, and you can undo and redo while you work.",
+"f6_check":"Before you share, look at the Design check. It lists anything that would make the page hard to read or misleading, such as a chart without a description.",
+"f6_share":"Under Share and publish, you can send the canvas for review, and keep a copy as a PDF, a picture, a PowerPoint, or an SVG. A kept copy never changes.",
+"f6_link":"To share without an account, make a link. Choose whether it shows the live canvas or one kept copy, and how many days it lasts. A link never shows money, budgets, or people.",
+"f6_present":"Press Present to show the dashboard full screen at a meeting."
+}

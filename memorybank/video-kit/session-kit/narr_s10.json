@@ -1,0 +1,11 @@
+{
+"e4_open":"Open the draft. The outline lists every section with its status. Each section is checked: its statements are matched against your evidence and your records.",
+"e4_statements":"On the right, the Statements tab shows what each sentence rests on. A statement is either backed by evidence or by a record, or it needs your decision. The Sources tab lists the files and records behind the section.",
+"e4_edit":"To change the wording, press Edit. The editor keeps headings, lists, tables and links, and every save checks the statements again.",
+"e4_ai":"Rewrite with AI improves a section from your instruction, and Regenerate writes it again. Either way, the figures are checked against your verified data.",
+"e4_approve":"When a section is right, press Approve section. Approve all clean sections approves every section that has nothing left to decide. Sections with flags must be reviewed first.",
+"e4_comments":"Use Comments to ask a colleague about a statement or a section, and keep the answer with the report.",
+"e5_open":"Review, approve and export is the last stage. The export center first shows a preflight summary: everything that would block a donor submission.",
+"e5_fix":"Each problem has a Fix this link that takes you to the exact place. Here, the finance section lacks budget figures, so the report cannot be approved yet.",
+"e5_draft":"Any draft can still be downloaded for internal review. The file is clearly marked as an internal review copy, so it is never mistaken for the final report. Press Download draft anyway."
+}

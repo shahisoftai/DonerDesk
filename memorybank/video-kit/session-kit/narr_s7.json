@@ -1,0 +1,14 @@
+{
+"c2_open":"Every reporting period follows four stages: Inputs, Story, Draft, and Review and export. Open a period from the Reports tab, then press, Enter and verify the values.",
+"c2_sheet":"This is the Entry Sheet. Each row is an indicator, with its baseline, its target, the last period, and this period. You can switch between the Sheet and the Form, and between By indicator and By place.",
+"c2_type":"Click a cell and type. Enter moves down, and Tab moves across. You can also paste a block straight from Excel. DonorDesk saves as you go, and the sheet shows what is not saved, what was returned, and what is locked.",
+"c2_checks":"The sheet checks as you type. It shows each figure against its target, and refuses values that are impossible. If an indicator does not apply this period, mark it Not applicable with a reason. A figure left empty is never read as zero.",
+"c2_excel":"If you prefer Excel, download the sheet, fill it in, and import it back. Every row that cannot be read is named, and nothing is half imported.",
+"d3_submit":"When the values are complete, press Submit for review. People who verify values are told once, and the figures are now waiting for them.",
+"d3_verify":"A reviewer checks the figures. Verify all confirms everything that is complete. Verify selected is for chosen rows. A verified value is locked, so it cannot change quietly.",
+"d3_reopen":"If a mistake turns up after verification, press Reopen verified. You must give a reason. The values go back for correction and must be verified again. Once a report is approved, reopen the report first.",
+"r1_queue":"The Review tab shows what is waiting for you on this project: values to check, files to verify, activities to accept, and reports to approve.",
+"r1_open":"Open a completed activity to review it. You see where it happened, the evidence attached, who took part, and what was written.",
+"r1_link":"Link it to the planned activity it delivers. DonerDesk then shows what has been delivered against the plan.",
+"r1_accept":"Then decide. Accept counts the activity in reports. Accept with a note adds a comment. Request revision sends it back. Reject refuses it."
+}

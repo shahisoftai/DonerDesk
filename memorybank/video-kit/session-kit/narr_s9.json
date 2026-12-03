@@ -1,0 +1,6 @@
+{
+"e2_open": "Next, tell the story. Five short questions give the report the context that numbers cannot: what went well, the challenges, why targets were over or under achieved, what changed, and an optional lesson.",
+"e2_type": "Type your answers, or press the microphone to dictate. Your answers are used as context for the draft, and the statements in the draft are checked against your records.",
+"e3_open": "When the inputs are ready, open the report and press Generate report. DonorDesk writes it section by section, and checks every figure against the evidence.",
+"e3_wait": "This can take a few minutes. You can keep working, and the report will be ready when you return. The outline shows each section as it is finished."
+}

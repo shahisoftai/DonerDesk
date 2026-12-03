@@ -1,0 +1,107 @@
+{
+ "chapters": [
+  {
+   "id": "e8",
+   "title": "Ask DonorDesk",
+   "sub": "Questions answered only from your project's records",
+   "start": 15.19,
+   "end": 112.809
+  },
+  {
+   "id": "f7",
+   "title": "Saved reports: Data tables",
+   "sub": "Ask for results as a sentence, run it, keep it",
+   "start": 112.809,
+   "end": 182.297
+  },
+  {
+   "id": "i4",
+   "title": "Notifications, reminders and data alerts",
+   "sub": "Stay informed without being flooded",
+   "start": 182.297,
+   "end": 242.792
+  },
+  {
+   "id": "i5",
+   "title": "Complete, archive and take your data with you",
+   "sub": "Close a project properly, and keep your records",
+   "start": 242.792,
+   "end": 298.643
+  },
+  {
+   "id": "i6",
+   "title": "Change the interface language",
+   "sub": "Six languages, three of them right to left",
+   "start": 298.643,
+   "end": 338.075
+  }
+ ],
+ "clips": [
+  {
+   "id": "e8_enable",
+   "t": 18.913,
+   "chapter": "e8"
+  },
+  {
+   "id": "e8_ask",
+   "t": 52.945,
+   "chapter": "e8"
+  },
+  {
+   "id": "e8_busy",
+   "t": 79.985,
+   "chapter": "e8"
+  },
+  {
+   "id": "f7_open",
+   "t": 115.418,
+   "chapter": "f7"
+  },
+  {
+   "id": "f7_run",
+   "t": 135.7,
+   "chapter": "f7"
+  },
+  {
+   "id": "f7_keep",
+   "t": 159.113,
+   "chapter": "f7"
+  },
+  {
+   "id": "i4_bell",
+   "t": 184.982,
+   "chapter": "i4"
+  },
+  {
+   "id": "i4_email",
+   "t": 201.541,
+   "chapter": "i4"
+  },
+  {
+   "id": "i4_alert",
+   "t": 226.721,
+   "chapter": "i4"
+  },
+  {
+   "id": "i5_status",
+   "t": 245.299,
+   "chapter": "i5"
+  },
+  {
+   "id": "i5_archive",
+   "t": 263.748,
+   "chapter": "i5"
+  },
+  {
+   "id": "i5_export",
+   "t": 282.329,
+   "chapter": "i5"
+  },
+  {
+   "id": "i6_lang",
+   "t": 302.136,
+   "chapter": "i6"
+  }
+ ],
+ "total": 338.075
+}

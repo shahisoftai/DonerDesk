@@ -1,0 +1,15 @@
+{
+ "i4_bell": "The bell at the top shows what is new for you. Your Inbox has three views: To do, Team, and Updates. The note in the bell always arrives.",
+ "i4_email": "Each morning at seven, in your organisation's time zone, everyone with open work gets one summary: what is late, and what is due today and this week. Nothing is sent on a quiet day. Under Inbox, Updates, choose how you want email: always, only for urgent items, or never.",
+ "i4_alert": "Data alerts tell you when an indicator crosses a limit that you set. Open Dashboards and infographics, then Tools, then Data alerts. Choose an indicator and a limit, and save. You are told once each time it crosses.",
+ "i5_status": "Open the project's Settings, then Project settings. Mark completed moves the project to Completed, and prevents new reporting periods. Paused quiets reporting activity for a while.",
+ "i5_archive": "Archive project hides the project from active lists and makes it read-only. It no longer counts against your plan's project limit. Nothing is deleted, and Restore project brings it back.",
+ "i5_export": "To take your data with you, open Settings, then General. Download records gives you every record, and Download records and evidence files adds the files.",
+ "e8_enable": "Ask DonorDesk is off until an administrator turns it on. Open Settings, then AI features, and tick, Allow Ask DonorDesk. When someone asks, only the question and the few records it needs are sent to the AI service, with names, email addresses and phone numbers removed first. Nothing is sent until someone asks, and finance figures are not used.",
+ "e8_ask": "Open the project, then Report, then Ask DonorDesk. Type a question, or use one of the suggestions. Answers use only this project's records that you are allowed to see. Every sentence names the records it rests on, and if the records do not say, you are told so.",
+ "e8_busy": "If the AI service is busy, the page says so, and you can try again in a moment. Nothing is guessed.",
+ "f7_open": "Data tables turn a sentence into a table. Open the Data Center, then Data tables. Choose the indicators, the first and last period, and what to show: the value for each period, the cumulative value, or the percent of target.",
+ "f7_run": "Choose how to lay it out: by indicator, broken down by period, or by period, or by group. Include values that are not yet verified, if you want to. Then press Run report.",
+ "f7_keep": "To keep it, give it a name, choose who sees it, and press Save as new. A saved report stores the question, not the figures, so it is run again each time it is opened.",
+ "i6_lang": "DonorDesk works in English, French, Spanish, Arabic, Urdu, and Pashto. Use the Language box at the top of any page. Arabic, Urdu, and Pashto read from right to left. Your choice is kept on this device, and it works offline."
+}

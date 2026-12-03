@@ -1,0 +1,21 @@
+{
+"b2_view":"Open any indicator from the results framework. You see its definition: the baseline, the target, the unit, how often it is measured, and where the evidence comes from.",
+"b2_calc":"Next, tell DonorDesk how this indicator should be read. Choose how its values combine across periods, whether higher or lower is better, and whether reports use each period's value or the running total. Then save. Reports never guess how to read an indicator.",
+"b2_schedule":"A target does not have to arrive only at the end. Under Edit indicator, add a target schedule, one line per date, such as a running total due by the end of March. Each report is then judged against what was due by that date.",
+"b2_where":"Further down, choose where this indicator is measured: for the whole project, in every area at a level, or at places you choose. This is what lets the map show results by place.",
+"b2_add":"To add another indicator, press Add indicator. Choose the result it measures, then give it a name, a type, a baseline, a target, and a unit. Every counted indicator needs a baseline, a target, a unit, and a frequency before it can be reported.",
+"b2_library":"Or choose from the library. DonorDesk holds around three hundred standard indicators across thirty sectors. They arrive unreviewed, so check each one. A reference standard is shown beside your target, never in place of it.",
+"b4_open":"Planning is optional, but it lets DonorDesk show what is due, what is late, and who leads what. Open Plan, then Work plan.",
+"b4_start":"The quickest way to begin is, Start from my logframe. Choose which logframe activities you want to plan.",
+"b4_dates":"Set when each one happens. Tick Monthly for work that repeats every month until the project ends.",
+"b4_lead":"Choose who leads each activity. You can skip this for now and set it later.",
+"b4_create":"Review the summary, then press Create. Nothing is saved until you do.",
+"b4_add":"To add one more, press Add planned activity. A title and a start date are enough. Leave the end date empty for a one-day activity, set it to repeat weekly or monthly, choose a lead, and link it to a logframe activity.",
+"b4_views":"The plan can be seen as a timeline, a list, a calendar, or a map. Late work is flagged in plain words, and Delivery on the project home uses the same rules.",
+"b5_open":"Where we work lists the areas this project works in. Open Plan, then Places.",
+"b5_tick":"Choose the country, then tick the areas. Ticking an area includes everything inside it. You can tick in the list, or click on the map. Here we tick Turkana.",
+"b5_drill":"Use the arrow beside an area to look inside it. Districts and sub-districts can be ticked on their own.",
+"b5_site":"Sites are the places where work happens: a village, a clinic, or a water point. Add a site, give it a name, choose which area it is inside, and say whether it is a facility.",
+"b5_confirm":"Places typed on an activity or a file are matched to your list. Words that match nothing wait under To confirm until you choose the right place. Nothing is guessed.",
+"b5_map":"See the map shows this project's places, and the organisation's map shows every project together."
+}

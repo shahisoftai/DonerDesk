@@ -1,0 +1,161 @@
+{
+ "chapters": [
+  {
+   "id": "h1",
+   "title": "A day as an Admin",
+   "sub": "What an Admin can do",
+   "start": 10.393,
+   "end": 60.51
+  },
+  {
+   "id": "h2",
+   "title": "A day as a Project Manager",
+   "sub": "Plan, review, approve",
+   "start": 68.646,
+   "end": 133.091
+  },
+  {
+   "id": "h3",
+   "title": "A day as an M&E Officer",
+   "sub": "Logframe, indicators and data",
+   "start": 141.16,
+   "end": 191.097
+  },
+  {
+   "id": "h4",
+   "title": "A day as a Grants Officer",
+   "sub": "Donor reporting",
+   "start": 199.217,
+   "end": 245.723
+  },
+  {
+   "id": "h5",
+   "title": "A day as a Compliance Officer",
+   "sub": "Evidence and checklists",
+   "start": 253.675,
+   "end": 296.97
+  },
+  {
+   "id": "h6",
+   "title": "A day as a Field Officer",
+   "sub": "Forms, activities and photos",
+   "start": 304.955,
+   "end": 353.929
+  },
+  {
+   "id": "h7",
+   "title": "A day as a Viewer",
+   "sub": "Read-only access",
+   "start": 361.867,
+   "end": 403.708
+  }
+ ],
+ "clips": [
+  {
+   "id": "h1_home",
+   "t": 13.357,
+   "chapter": "h1"
+  },
+  {
+   "id": "h1_team",
+   "t": 30.719,
+   "chapter": "h1"
+  },
+  {
+   "id": "h1_proj",
+   "t": 50.34,
+   "chapter": "h1"
+  },
+  {
+   "id": "h2_home",
+   "t": 71.752,
+   "chapter": "h2"
+  },
+  {
+   "id": "h2_proj",
+   "t": 91.561,
+   "chapter": "h2"
+  },
+  {
+   "id": "h2_review",
+   "t": 124.602,
+   "chapter": "h2"
+  },
+  {
+   "id": "h3_home",
+   "t": 143.937,
+   "chapter": "h3"
+  },
+  {
+   "id": "h3_work",
+   "t": 156.897,
+   "chapter": "h3"
+  },
+  {
+   "id": "h3_enter",
+   "t": 177.8,
+   "chapter": "h3"
+  },
+  {
+   "id": "h4_home",
+   "t": 202.242,
+   "chapter": "h4"
+  },
+  {
+   "id": "h4_templates",
+   "t": 219.313,
+   "chapter": "h4"
+  },
+  {
+   "id": "h4_reports",
+   "t": 232.447,
+   "chapter": "h4"
+  },
+  {
+   "id": "h5_home",
+   "t": 256.457,
+   "chapter": "h5"
+  },
+  {
+   "id": "h5_check",
+   "t": 271.645,
+   "chapter": "h5"
+  },
+  {
+   "id": "h5_evid",
+   "t": 286.03,
+   "chapter": "h5"
+  },
+  {
+   "id": "h6_home",
+   "t": 307.449,
+   "chapter": "h6"
+  },
+  {
+   "id": "h6_forms",
+   "t": 324.355,
+   "chapter": "h6"
+  },
+  {
+   "id": "h6_photo",
+   "t": 341.996,
+   "chapter": "h6"
+  },
+  {
+   "id": "h7_home",
+   "t": 364.868,
+   "chapter": "h7"
+  },
+  {
+   "id": "h7_proj",
+   "t": 380.741,
+   "chapter": "h7"
+  },
+  {
+   "id": "h7_rep",
+   "t": 394.249,
+   "chapter": "h7"
+  }
+ ],
+ "total": 403.708
+}

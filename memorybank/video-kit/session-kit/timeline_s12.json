@@ -1,0 +1,66 @@
+{
+ "chapters": [
+  {
+   "id": "f2",
+   "title": "Build a dashboard in the Visual Studio",
+   "sub": "Edit, choose a look, add blocks, save",
+   "start": 10.265,
+   "end": 104.007
+  },
+  {
+   "id": "f6",
+   "title": "Share, publish and present",
+   "sub": "Design check, kept copies, links and present mode",
+   "start": 104.007,
+   "end": 197.461
+  }
+ ],
+ "clips": [
+  {
+   "id": "f2_open",
+   "t": 14.748,
+   "chapter": "f2"
+  },
+  {
+   "id": "f2_look",
+   "t": 32.472,
+   "chapter": "f2"
+  },
+  {
+   "id": "f2_add",
+   "t": 44.716,
+   "chapter": "f2"
+  },
+  {
+   "id": "f2_layers",
+   "t": 74.818,
+   "chapter": "f2"
+  },
+  {
+   "id": "f2_save",
+   "t": 86.461,
+   "chapter": "f2"
+  },
+  {
+   "id": "f6_check",
+   "t": 107.876,
+   "chapter": "f6"
+  },
+  {
+   "id": "f6_share",
+   "t": 123.489,
+   "chapter": "f6"
+  },
+  {
+   "id": "f6_link",
+   "t": 161.477,
+   "chapter": "f6"
+  },
+  {
+   "id": "f6_present",
+   "t": 184.233,
+   "chapter": "f6"
+  }
+ ],
+ "total": 197.461
+}

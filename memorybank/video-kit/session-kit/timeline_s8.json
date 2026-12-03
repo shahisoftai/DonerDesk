@@ -1,0 +1,57 @@
+{
+ "chapters": [
+  {
+   "id": "c5",
+   "title": "Build a field form",
+   "sub": "Questions, what the answers add up to, and publishing",
+   "start": 9.752,
+   "end": 174.142
+  },
+  {
+   "id": "e2",
+   "title": "Tell the story",
+   "sub": "The five story questions that give the report its context",
+   "start": 174.142,
+   "failed": true,
+   "end": 253.137
+  }
+ ],
+ "clips": [
+  {
+   "id": "c5_open",
+   "t": 12.543,
+   "chapter": "c5"
+  },
+  {
+   "id": "c5_name",
+   "t": 28.607,
+   "chapter": "c5"
+  },
+  {
+   "id": "c5_questions",
+   "t": 42.12,
+   "chapter": "c5"
+  },
+  {
+   "id": "c5_maps",
+   "t": 113.722,
+   "chapter": "c5"
+  },
+  {
+   "id": "c5_save",
+   "t": 136.57,
+   "chapter": "c5"
+  },
+  {
+   "id": "c5_after",
+   "t": 157.84,
+   "chapter": "c5"
+  },
+  {
+   "id": "e2_open",
+   "t": 177.344,
+   "chapter": "e2"
+  }
+ ],
+ "total": 253.137
+}

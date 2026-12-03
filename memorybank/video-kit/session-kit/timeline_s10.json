@@ -1,0 +1,66 @@
+{
+ "chapters": [
+  {
+   "id": "e4",
+   "title": "Edit and check the report",
+   "sub": "Statements, sources, editing, comments and approving sections",
+   "start": 13.559,
+   "end": 148.017
+  },
+  {
+   "id": "e5",
+   "title": "Review and export",
+   "sub": "Preflight, fixing blockers, and downloading a draft for internal review",
+   "start": 148.017,
+   "end": 243.147
+  }
+ ],
+ "clips": [
+  {
+   "id": "e4_open",
+   "t": 20.212,
+   "chapter": "e4"
+  },
+  {
+   "id": "e4_statements",
+   "t": 39.02,
+   "chapter": "e4"
+  },
+  {
+   "id": "e4_edit",
+   "t": 67.893,
+   "chapter": "e4"
+  },
+  {
+   "id": "e4_ai",
+   "t": 93.209,
+   "chapter": "e4"
+  },
+  {
+   "id": "e4_approve",
+   "t": 110.681,
+   "chapter": "e4"
+  },
+  {
+   "id": "e4_comments",
+   "t": 135.277,
+   "chapter": "e4"
+  },
+  {
+   "id": "e5_open",
+   "t": 150.939,
+   "chapter": "e5"
+  },
+  {
+   "id": "e5_fix",
+   "t": 170.218,
+   "chapter": "e5"
+  },
+  {
+   "id": "e5_draft",
+   "t": 187.695,
+   "chapter": "e5"
+  }
+ ],
+ "total": 243.147
+}

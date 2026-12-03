@@ -1,0 +1,119 @@
+{
+ "chapters": [
+  {
+   "id": "c5b",
+   "title": "Collect with a published form",
+   "sub": "Fill it in, share a link, import many answers",
+   "start": 10.224,
+   "end": 71.613
+  },
+  {
+   "id": "c9",
+   "title": "Connect KoboToolbox or SurveyCTO",
+   "sub": "Bring submissions into a form",
+   "start": 71.613,
+   "end": 114.54
+  },
+  {
+   "id": "c3",
+   "title": "Record figures by place",
+   "sub": "By place sheet, Excel by place, and starting from a place",
+   "start": 114.54,
+   "end": 173.132
+  },
+  {
+   "id": "c6",
+   "title": "Run a facility assessment",
+   "sub": "Start from a kit, assign facilities, score and compare",
+   "start": 173.132,
+   "end": 220.968
+  },
+  {
+   "id": "b7",
+   "title": "Record problems and changes of plan",
+   "sub": "Keep the story of the project honest",
+   "start": 220.968,
+   "end": 266.716
+  },
+  {
+   "id": "f8",
+   "title": "Datasets and kits",
+   "sub": "Bring in a table and chart it",
+   "start": 266.716,
+   "end": 309.694
+  }
+ ],
+ "clips": [
+  {
+   "id": "c5b_open",
+   "t": 12.917,
+   "chapter": "c5b"
+  },
+  {
+   "id": "c5b_rec",
+   "t": 31.888,
+   "chapter": "c5b"
+  },
+  {
+   "id": "c5b_import",
+   "t": 51.607,
+   "chapter": "c5b"
+  },
+  {
+   "id": "c9_open",
+   "t": 75.553,
+   "chapter": "c9"
+  },
+  {
+   "id": "c9_check",
+   "t": 101.327,
+   "chapter": "c9"
+  },
+  {
+   "id": "c3_sheet",
+   "t": 118.116,
+   "chapter": "c3"
+  },
+  {
+   "id": "c3_excel",
+   "t": 144.097,
+   "chapter": "c3"
+  },
+  {
+   "id": "c3_first",
+   "t": 160.563,
+   "chapter": "c3"
+  },
+  {
+   "id": "c6_kit",
+   "t": 176.136,
+   "chapter": "c6"
+  },
+  {
+   "id": "c6_run",
+   "t": 201.4,
+   "chapter": "c6"
+  },
+  {
+   "id": "b7_change",
+   "t": 224.023,
+   "chapter": "b7"
+  },
+  {
+   "id": "b7_problem",
+   "t": 251.037,
+   "chapter": "b7"
+  },
+  {
+   "id": "f8_open",
+   "t": 269.494,
+   "chapter": "f8"
+  },
+  {
+   "id": "f8_kits",
+   "t": 288.42,
+   "chapter": "f8"
+  }
+ ],
+ "total": 309.694
+}
