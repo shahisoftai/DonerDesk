@@ -1,0 +1,12 @@
+# Tutorial videos for the support page: /videos/<file>.mp4 (support page /support/videos).
+# Install on the host (Hestia includes nginx.ssl.conf_*), then `nginx -t && systemctl reload nginx`:
+#   cp infra/nginx/donordesk.online.nginx.ssl.conf_videos /home/shahisoft/conf/web/donordesk.online/nginx.ssl.conf_videos
+# Files live in /opt/donordesk/shared/videos (filled by scripts/sync-videos.sh), outside any release. Never keep a backup beside this file.
+location ^~ /videos/ {
+	alias /opt/donordesk/shared/videos/;
+	types { video/mp4 mp4; }
+	add_header Accept-Ranges bytes;
+	add_header Cache-Control "public, max-age=86400";
+	add_header X-Content-Type-Options nosniff;
+	try_files $uri =404;
+}

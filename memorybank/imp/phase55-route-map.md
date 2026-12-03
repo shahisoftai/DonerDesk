@@ -156,6 +156,7 @@ redirect to the target and must never be linked from the app. (Removed 2026-11-1
 | `/solutions/[sector]` | Marketing site | KEPT |  |
 | `/subprocessors` | Marketing site | KEPT |  |
 | `/support` | Marketing site | KEPT |  |
+| `/support/videos` | Marketing site | KEPT |  |
 | `/support/account-billing` | Marketing site | KEPT |  |
 | `/support/account-billing/[article]` | Marketing site | KEPT |  |
 | `/support/advanced-features` | Marketing site | KEPT |  |

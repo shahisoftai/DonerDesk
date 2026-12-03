@@ -35,7 +35,7 @@ Header: title, status, code, donor, country, sector, dates, **Record** button. B
 | Tab | Pages inside | Old name |
 |---|---|---|
 | **Overview** | Overview · ▾ Management report · ▾ Changes of plan · ▾ People reached · ▾ Ask DonorDesk | Overview |
-| **Plan** | **Results framework** (the logframe; history, import, indicators) · **Work plan** (planned activities and completed activities, Timeline/List/Calendar/Map) · **Where we work** | Logframe, Activities tabs |
+| **Plan** | **Results framework** (the logframe; history, import, indicators) · **Work plan** (planned activities and completed activities, List/Timeline/Map) · **Where we work** | Logframe, Activities tabs |
 | **Data** | **Data Center** · **Enter data** · **Import** (Bring in data) · **Forms** (collection forms; under More until the project has one) · **Datasets** (under More until it has one) · ▾ **Data tables** (was Report builder) · ▾ Charts (opens the Chart Studio) · ▾ Maps | Data, Datasets tabs |
 | **Evidence** | Evidence library of the project | Evidence |
 | **Reports** | **Reports** (periods) · **Donor templates** · **Compliance** (project checklist) · ▾ Infographics | Reporting, Templates |

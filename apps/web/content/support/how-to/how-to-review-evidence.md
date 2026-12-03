@@ -16,6 +16,8 @@ Go to **Reports → Evidence** (all projects), or to a project's **Evidence** ta
 | **Archive** | The file is no longer needed, but should be kept on record | No |
 | **Bring back for review** | A rejected or archived file needs another look | No |
 
+**Verify evidence** asks you to confirm on the same page (**Confirm** or **Cancel**); nothing changes until you confirm. To verify many files at once, tick them in the library (or use **Select all … awaiting verification on this page**) and press **Verify**.
+
 Write the reason so the person who uploaded the file knows what to fix. They see it on the file as "Reviewer: …".
 
 ## Limits

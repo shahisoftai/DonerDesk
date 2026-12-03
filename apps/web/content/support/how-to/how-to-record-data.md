@@ -39,6 +39,7 @@ If no indicator is measured at the place, set where indicators are measured firs
 1. Choose **A number**.
 2. Under **Which number?**, type a code or name in **Find by code or name**, or pick from the list (each entry shows the indicator code and name).
 3. Type the figure under **How many?** The unit is shown in brackets, for example **(%)**. Leave it empty if you do not have it.
+   - If the indicator is **measured by place** (the usual setting for counts once you have chosen your areas), the question reads **How many in each place?** Type a place name under **Add a place**; a box for that place's figure appears, and **Total** adds them up. Add another place for a second figure. See [How to record a figure for each place](/support/how-to/record-figures-by-place).
 4. Under **Which day?**, choose **Today**, **Yesterday** or **Pick a day**. DonorDesk finds the reporting period that contains the day and says so in green, for example **Counts toward Monthly · Nov 2026**. You never have to choose the period yourself.
 5. Optional: open **Add detail** to split the figure (for example by sex), fill **Where the figure came from**, or add **A note (optional)**.
 6. Click **Save**. The panel confirms, for example **Saved: OP1-1a saved in Monthly · Nov 2026.** Click **Record another number** to enter the next one, or **Done** to close.

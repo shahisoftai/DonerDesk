@@ -39,6 +39,7 @@ export function supportPaths(): string[] {
   const paths = new Set<string>([
     "/support",
     "/support/contact",
+    "/support/videos",
     "/support/reference-faq",
     "/support/reference-glossary",
     "/support/reference-file-formats",
