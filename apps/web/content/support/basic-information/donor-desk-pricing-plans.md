@@ -40,7 +40,7 @@ A successful AI draft uses one credit. Fallback (non-AI) output is never billed 
 
 ## Nonprofit discount
 
-Verified nonprofits get 25% off paid plans for their first year. Submit your registration details in **Settings → Plan and billing**; the team reviews the request and emails you when it is approved.
+Verified nonprofits get 25% off paid plans for their first year. After the first year the standard price applies from the next renewal, and your administrators are emailed 30 days before. Submit your registration details in **Settings → Plan and billing**; the team reviews the request and emails you when it is approved.
 
 ## How billing works
 

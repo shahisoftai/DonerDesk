@@ -160,7 +160,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Do you offer nonprofit or regional discounts?",
-    a: "Yes. Verified nonprofits receive 25% off paid plans for their first year — Team at $59.25/mo and Growth at $111.75/mo. Submit your NGO registration number and certificate link from Billing settings and our team reviews it, usually within two business days. Eligible organizations registered in lower-income countries can request regional pricing by contacting sales.",
+    a: "Yes. Verified nonprofits receive 25% off paid plans for their first year — Team at $59.25/mo and Growth at $111.75/mo. After the first year the standard price applies from the next renewal, and we email your administrators 30 days beforehand. Submit your NGO registration number and certificate link from Billing settings and our team reviews it, usually within two business days. Eligible organizations registered in lower-income countries can request regional pricing by contacting sales.",
   },
   {
     q: "What happens if I cancel or downgrade?",

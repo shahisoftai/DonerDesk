@@ -426,8 +426,8 @@ Run log, findings and ids: `demo/verification-demo-11.md` §18. Four releases we
 > trial references (provisioning no longer grants trials; catalog `trialDays`
 > nulled; every workspace starts on free STARTER). **2026-08-18 live switch:**
 > server `api.env` now runs `BILLING_PROVIDER=creem` + `CREEM_TEST_MODE=false`
-> with the production API key `creem_5aLG9DmlM7Uy6j4f7Iu7OF`, live webhook
-> secret `whsec_2qlLyneTPFBJP94Y3GIit7`, and four live product IDs
+> with the production API key `creem_<redacted>`, live webhook
+> secret `whsec_<redacted>`, and four live product IDs
 > (`prod_4Rrpmx10tERDoDIPIMc7PS` Team monthly, `prod_56irLwhE9AbS0yQLJTLrDE`
 > Team annual, `prod_6DXr5Ppqdkv5Xd86c5OdKi` Growth monthly,
 > `prod_7jys5N5qQ3tAORihO9X2rF` Growth annual);
@@ -1121,7 +1121,7 @@ Remaining (tracked here, not claimed):
   pricing UI advertise $59/$590/$149/$1,490. Align creem.io prices to 5900 /
   59000 / 14900 / 149000 cents so charged amounts match what customers see.
 - [ ] **Verify Creem webhook URL + secret on the dashboard** — the webhook
-  registered on creem.io now uses the live secret `whsec_2qlLyneTPFBJP94Y3GIit7`
+  registered on creem.io now uses the live secret `whsec_<redacted>`
   and Endpoint URL `https://donordesk.online/v1/webhooks/creem` (verified
   end-to-end 2026-08-18: signed webhook → 200 handled, wrong secret → 401;
   `api.donordesk.online` subdomain has no DNS record; the `/v1` OLS context was

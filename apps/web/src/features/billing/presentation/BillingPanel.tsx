@@ -347,7 +347,7 @@ function NonprofitDiscountSection() {
       <div>
         <h3 className="text-sm font-medium text-slate-800 dark:text-slate-100">Nonprofit discount (25% welcome discount, first year)</h3>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          Verified nonprofits get 25% off Team and Growth for their first year. Submit your registration number and a
+          Verified nonprofits get 25% off Team and Growth for their first year; after that the standard price applies from the next renewal, and we email your administrators 30 days before. Submit your registration number and a
           link to your registration certificate (upload it to Drive/Dropbox and share a view link) — our team reviews
           submissions manually.
         </p>

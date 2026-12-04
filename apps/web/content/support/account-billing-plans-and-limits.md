@@ -66,6 +66,8 @@ Packs are used **after** your monthly plan allowance runs out, and unused credit
 
 Verified nonprofits pay **25% less** on paid plans for their first year (Team $59.25/month or $592.50/year, Growth $111.75/month or $1,117.50/year).
 
+The welcome price lasts one year from the start of your subscription. We email your organisation's administrators 30 days before it ends, and from the renewal on or after the anniversary your plan renews at the standard price (Team $79/month or $790/year, Growth $149/month or $1,490/year). You do not need to do anything, and you can cancel or change plan before then in **Settings → Plan and billing**.
+
 1. Go to **Settings → Plan and billing** and submit the nonprofit verification form (registration number and a link to your registration certificate).
 2. The DonorDesk team reviews it and emails you when it is approved.
 3. Approved workspaces are moved to the discounted price. If a submission is rejected, the discount flag is removed.

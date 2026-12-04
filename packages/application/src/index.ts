@@ -500,3 +500,4 @@ export * from "./use-cases/collection/export-assessment.js";
 export * from "./use-cases/collection/get-record-score.js";
 export * from "./use-cases/places/facility-registry.js";
 export * from "./ports/facility-fields.js";
+export * from "./use-cases/billing/run-nonprofit-step-up.js";

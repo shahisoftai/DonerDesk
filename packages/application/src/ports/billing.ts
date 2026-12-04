@@ -81,6 +81,10 @@ export interface BillingProvider {
   createOneOffCheckout(input: CreateOneOffCheckoutArgs): Promise<Result<{ checkoutId: string; url: string }, DomainError>>;
   createCustomerPortal(input: CreateCustomerPortalArgs): Promise<Result<{ url: string }, DomainError>>;
   getSubscription(providerSubscriptionId: string): Promise<Result<ProviderSubscription, DomainError>>;
+  /** The standard product that follows a verified-nonprofit welcome product (same plan and interval); undefined when the id is not one. */
+  standardProductFor(nonprofitProductId: string): string | undefined;
+  /** Moves a subscription to another product with no proration: the new price applies from its next renewal. */
+  changeSubscriptionProduct(providerSubscriptionId: string, productId: string): Promise<Result<void, DomainError>>;
   /** Verify the raw body against the provider signature and parse the event. */
   verifyAndParseWebhook(rawBody: Buffer, signature: string): Result<ProviderBillingEvent, DomainError>;
 }

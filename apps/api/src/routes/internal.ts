@@ -263,6 +263,14 @@ export async function registerInternalRoutes(app: FastifyInstance) {
       return r.value;
     });
 
+    // Called by the same hourly timer: tells a verified nonprofit its welcome price ends (30 days ahead) and, just before the first
+    // renewal on or after the anniversary, moves the subscription to the standard product. Idempotent.
+    instance.post("/internal/billing/nonprofit-step-up", async (req) => {
+      const r = await req.container.handlers.runNonprofitStepUp.handle(req.tenant.tenantId);
+      if (!r.ok) throw r.error;
+      return r.value;
+    });
+
     instance.post("/internal/billing/reconcile-storage", async (req) => {
       const r = await req.container.handlers.reconcileManagedStorageUsage.handle();
       if (!r.ok) throw r.error;

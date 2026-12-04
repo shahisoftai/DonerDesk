@@ -59,6 +59,14 @@ export class StubBillingProvider implements BillingProvider {
     };
   }
 
+  standardProductFor(nonprofitProductId: string): string | undefined {
+    return nonprofitProductId.endsWith("-nonprofit") ? nonprofitProductId.slice(0, -"-nonprofit".length) : undefined;
+  }
+
+  async changeSubscriptionProduct(): Promise<Result<void, DomainError>> {
+    return { ok: true, value: undefined };
+  }
+
   async createOneOffCheckout(input: CreateOneOffCheckoutArgs): Promise<Result<{ checkoutId: string; url: string }, DomainError>> {
     return {
       ok: true,

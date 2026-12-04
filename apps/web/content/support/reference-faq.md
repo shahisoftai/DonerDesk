@@ -131,7 +131,7 @@ Cards through our payment partner Creem, which also handles tax. Enterprise cust
 Nothing is deleted. You keep read, export and delete access on Starter.
 
 ### Do you offer a nonprofit discount?
-Yes, 25% off Team and Growth for verified nonprofits, for their first year. Apply in **Settings → Plan and billing**.
+Yes, 25% off Team and Growth for verified nonprofits, for their first year; after that the standard price applies from the next renewal, with 30 days' email notice to your administrators. Apply in **Settings → Plan and billing**.
 
 ## Technical
 

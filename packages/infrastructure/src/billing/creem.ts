@@ -181,6 +181,33 @@ export class CreemBillingProvider implements BillingProvider {
     }
   }
 
+  standardProductFor(nonprofitProductId: string): string | undefined {
+    if (!nonprofitProductId) return undefined;
+    for (const plan of ["TEAM", "GROWTH"] as const) {
+      for (const interval of ["MONTH", "YEAR"] as const) {
+        if (this.resolveNonprofitProduct(plan, interval) === nonprofitProductId) return this.resolveProduct(plan, interval);
+      }
+    }
+    return undefined;
+  }
+
+  async changeSubscriptionProduct(providerSubscriptionId: string, productId: string): Promise<Result<void, DomainError>> {
+    try {
+      const response = await fetch(`${this.baseUrl}/v1/subscriptions/${encodeURIComponent(providerSubscriptionId)}/upgrade`, {
+        method: "POST",
+        headers: { "x-api-key": this.apiKey, "content-type": "application/json" },
+        body: JSON.stringify({ product_id: productId, update_behavior: "proration-none" }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!response.ok) {
+        return { ok: false, error: DomainError.billingProviderUnavailable(`Creem subscription change failed (HTTP ${response.status}).`) };
+      }
+      return { ok: true, value: undefined };
+    } catch (error) {
+      return { ok: false, error: DomainError.billingProviderUnavailable("Creem subscription change could not be reached.", { cause: String(error) }) };
+    }
+  }
+
   verifyAndParseWebhook(rawBody: Buffer, signature: string): Result<ProviderBillingEvent, DomainError> {
     const expected = createHmac("sha256", this.webhookSecret).update(rawBody).digest("hex");
     const a = Buffer.from(expected, "utf8");

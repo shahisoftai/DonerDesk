@@ -272,6 +272,13 @@ export default function TermsPage() {
           responsible for. We may suspend paid features for non-payment.
         </P>
         <P>
+          A verified-nonprofit welcome price, where we offer one, applies for
+          one year from the start of the subscription. We notify your
+          administrators by email at least 30 days before it ends, and from the
+          renewal on or after the first anniversary the subscription renews at
+          the standard price shown on our pricing page.
+        </P>
+        <P>
           We may change fees or introduce fees for features by giving you
           reasonable advance notice. If you do not agree to a fee change, you may
           stop using the Service before the change takes effect. Continued use of
