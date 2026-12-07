@@ -231,6 +231,13 @@ export async function registerInternalRoutes(app: FastifyInstance) {
       return r.value;
     });
 
+    // Called by the same hourly timer: reminds the right people, once per step, about feedback cases near or past their time limit (Phase 70).
+    instance.post("/internal/feedback-reminders/run", async (req) => {
+      const r = await req.container.handlers.runFeedbackReminders.handle(req.tenant.tenantId);
+      if (!r.ok) throw r.error;
+      return r.value;
+    });
+
     // Called by the same hourly timer: evaluates people's threshold alerts and tells each owner once when a figure crosses.
     instance.post("/internal/data-alerts/run", async (req) => {
       const r = await req.container.handlers.runDataAlerts.handle(req.tenant.tenantId);

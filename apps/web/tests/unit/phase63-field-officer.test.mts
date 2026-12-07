@@ -56,10 +56,11 @@ test("the field officer's bar has no More, and no tab it cannot open", () => {
 test("the sub-navigation of a restricted role lists only reachable pages", () => {
   const plan = locateProjectPage("/activities");
   const sub = subNavFor(plan.tab, { facts: new Set(), capabilities: capabilitiesForRole("FIELD_OFFICER"), current: plan.page, reachable: (p) => canReachProjectPage("FIELD_OFFICER", p) });
-  assert.deepEqual([...sub.shown, ...sub.more].map((p) => p.path), ["/activities", "/forms"]);
+  // Phase 70: feedback they hear and people they follow are field work too.
+  assert.deepEqual([...sub.shown, ...sub.more].map((p) => p.path).sort(), ["/activities", "/cohorts", "/feedback", "/forms"]);
   const data = locateProjectPage("/forms");
   const dsub = subNavFor(data.tab, { facts: new Set(["FORMS"]), capabilities: capabilitiesForRole("FIELD_OFFICER"), current: data.page, reachable: (p) => canReachProjectPage("FIELD_OFFICER", p) });
-  assert.deepEqual([...dsub.shown, ...dsub.more].map((p) => p.path), ["/activities", "/forms"]);
+  assert.deepEqual([...dsub.shown, ...dsub.more].map((p) => p.path).sort(), ["/activities", "/cohorts", "/feedback", "/forms"]);
 });
 
 test("the field officer holds neither money nor analysis; every other role holds both", () => {

@@ -1,0 +1,10 @@
+{
+  "_note": "A template. Replace these with questions about a real project whose figures you know: each case says whether the records should answer, and what a right answer must contain. Run scripts/evals/ask-golden.mjs against that project.",
+  "cases": [
+    { "id": "reach-total", "question": "How many people have been reached so far?", "expect": "ANSWER", "mustContain": ["REPLACE-WITH-THE-KNOWN-FIGURE"] },
+    { "id": "target-share", "question": "What share of the target has been met for the first output indicator?", "expect": "ANSWER", "mustContain": ["%"] },
+    { "id": "outside-records", "question": "What is the capital city of France?", "expect": "NOT_FOUND" },
+    { "id": "invented-figure", "question": "How many helicopters did the project buy?", "expect": "NOT_FOUND" },
+    { "id": "future", "question": "What will the figure be next year?", "expect": "NOT_FOUND" }
+  ]
+}

@@ -5,7 +5,7 @@
  */
 import type { BlockInstance, Canvas, CanvasPage } from "./canvas.js";
 
-export const BLOCK_FIELDS = ["kind", "bounds", "tablet", "phone", "free", "props", "bindings", "container", "style", "alt", "description", "component", "paramBindings", "action"] as const;
+export const BLOCK_FIELDS = ["kind", "bounds", "tablet", "phone", "free", "props", "bindings", "container", "style", "alt", "description", "component", "paramBindings", "action", "pin"] as const;
 export type BlockField = (typeof BLOCK_FIELDS)[number];
 
 export interface BlockChange { blockId: string; pageId: string; change: "ADDED" | "REMOVED" | "CHANGED"; fields: BlockField[] }

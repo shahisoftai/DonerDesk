@@ -11,6 +11,8 @@ import { animationProblems } from "./motion.js";
 import { formatProblems } from "./format/capabilities.js";
 import { freeFrameProblems, pageExtent } from "./pages.js";
 import { interactionProblems } from "./interactions.js";
+import { pinProblems } from "./pin.js";
+import { isDashboardKind } from "./to-widgets.js";
 import { importThemeSpec } from "./theme-kit/theme-json.js";
 import { CANVAS_MODES, CANVAS_PROFILES, CANVAS_SCOPES, CANVAS_GRID_COLUMNS, CANVAS_MAX_BLOCKS_PER_PAGE, CANVAS_MAX_PAGES, CANVAS_MAX_TITLE, type BlockInstance, type CanvasBounds, type Canvas } from "./canvas.js";
 
@@ -37,6 +39,8 @@ function blockContent(block: BlockInstance, pageId: string): CanvasProblem[] {
   const out: CanvasProblem[] = [];
   const add = (message: string) => out.push({ pageId, blockId: block.id, message });
   const def = definitionFor(block.kind);
+  // A block's own filter only means something for a block that shows figures: a pin on a heading or a picture is a mistake worth naming.
+  if (block.pin && Object.keys(block.pin).length > 0 && !isDashboardKind(block.kind) && (def as { reads?: string } | undefined)?.reads !== "FACTS") add("This block shows no figures, so a filter pinned to it changes nothing. Remove the pin or choose a block that shows figures.");
   if (!def) return out;
   for (const p of (def as { validate(p: unknown): Array<{ message: string }> }).validate(block.props)) add(p.message);
   for (const p of bindingProblems(def.slots, block.bindings)) add(p.message);
@@ -69,6 +73,7 @@ export function canvasStructureProblems(canvas: Canvas): CanvasProblem[] {
       out.push(...blockStructure(block, page.id, pageExtent(page) ?? undefined));
       for (const message of containerProblems(page, block)) out.push({ pageId: page.id, blockId: block.id, message });
       for (const message of paramBindingProblems(block.paramBindings ?? [], params)) out.push({ pageId: page.id, blockId: block.id, message });
+      for (const message of pinProblems(block.pin)) out.push({ pageId: page.id, blockId: block.id, message });
       for (const message of formatProblems(block.kind, block.format)) out.push({ pageId: page.id, blockId: block.id, message });
       if (block.motion) for (const message of animationProblems(block.motion, pictureOfBlock(block))) out.push({ pageId: page.id, blockId: block.id, message });
       if (block.action) for (const message of actionProblems(block.action, { pageIds: new Set(canvas.pages.map((q) => q.id)), params })) out.push({ pageId: page.id, blockId: block.id, message });

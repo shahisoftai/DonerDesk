@@ -167,3 +167,17 @@ Every project route, stage page, Overview panel, project command, Record kind an
 | requirement | `launch.risks` | Wizard slide LAUNCH | After launch (advice, setup checklist) | KEPT |
 | requirement | `launch.assumptions` | Wizard slide LAUNCH | After launch (advice, setup checklist) | KEPT |
 | requirement | `launch.dashboard` | Wizard slide LAUNCH | After launch (advice, setup checklist) | KEPT |
+| route | `/feedback` | Feedback and complaints (Phase 70.1) | Collect › Feedback | KEPT |
+| stage-page | `/feedback` | Feedback and complaints (Phase 70.1) | Collect › Feedback | KEPT |
+| route | `/cohorts` | Cohorts (Phase 70.5) | Collect › More › Groups followed | KEPT |
+| stage-page | `/cohorts` | Cohorts (Phase 70.5) | Collect › More › Groups followed | KEPT |
+| route | `/quality` | Data quality assessment (Phase 70.4) | Review › Data quality | KEPT |
+| stage-page | `/quality` | Data quality assessment (Phase 70.4) | Review › Data quality | KEPT |
+| route | `/evaluations` | Evaluation and learning (Phase 70.2) | Review › Evaluations | KEPT |
+| stage-page | `/evaluations` | Evaluation and learning (Phase 70.2) | Review › Evaluations | KEPT |
+| route | `/qualitative` | Qualitative analysis (Phase 70.3) | Review › More › Interviews | KEPT |
+| stage-page | `/qualitative` | Qualitative analysis (Phase 70.3) | Review › More › Interviews | KEPT |
+| route | `/statistics` | Statistics (Phase 70.0) | Review › More › Sample sizes | KEPT |
+| stage-page | `/statistics` | Statistics (Phase 70.0) | Review › More › Sample sizes | KEPT |
+| route | `/standards` | Standards and exports (Phase 70.6) | Report › More › Standards and exports | KEPT |
+| stage-page | `/standards` | Standards and exports (Phase 70.6) | Report › More › Standards and exports | KEPT |

@@ -101,9 +101,13 @@ test("applying a template makes a dashboard of the charts whose roles are chosen
 
 test("a built-in template applies too; with no role chosen nothing can be drawn and the person is told to choose; a project the person cannot see is refused", async () => {
   const w = world();
+  // Since the sector library rebuilt the built-in templates, every chart of the WASH template is bound to indicator roles (it once also held a
+  // status chart that needed none). With no role chosen nothing can be drawn, so the apply is refused and the person is told to choose.
+  assert.ok(wash.widgets.every((x) => x.kind !== "CHART" || (x.chart.roleKeys ?? []).length > 0), "every built-in chart now needs a role");
   const none = await w.apply.handle(amina, wash.id, { projectId: "p1", name: "x", scope: "MINE", mapping: {} });
-  assert.equal(none.ok, true, "the status chart needs no role");
-  assert.ok(none.value.chartsLeftOut.length >= 5);
+  assert.equal(none.ok, false, "with no role chosen nothing can be drawn");
+  assert.match(none.error.message, /choose which indicators/);
+  assert.equal(w.rows.size, 0, "and nothing is created");
   const noStatus = world();
   noStatus.rows.set("t", { id: "t", tenantId, ownerId: "amina", template: { ...wash, id: "t", origin: "ORGANISATION", widgets: wash.widgets.filter((x) => x.id === "trend-1") }, createdAt: now, updatedAt: now });
   const empty = await noStatus.apply.handle(amina, "t", { projectId: "p1", name: "x", scope: "MINE", mapping: {} });

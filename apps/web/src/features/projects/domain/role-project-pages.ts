@@ -10,7 +10,7 @@ import type { ProjectStage } from "./project-stages";
 export const ROLE_REACHABLE_PAGES: Readonly<Partial<Record<Role, readonly string[]>>> = {
   // What a field officer's work needs and nothing more (Phase 63b): their activities (list and map), the forms to fill in, and the page that
   // takes a photo or file. The project's front page is not theirs: it sends them to their forms (see `ROLE_LANDING`).
-  FIELD_OFFICER: ["/activities", "/forms", "/evidence/new"],
+  FIELD_OFFICER: ["/activities", "/forms", "/evidence/new", "/feedback", "/cohorts"],
 };
 
 /** Where a restricted role lands when it opens a project: its forms when the project has any, else its first page. A role with no row opens the Overview. */

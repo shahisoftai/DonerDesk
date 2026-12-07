@@ -48,6 +48,12 @@ const FIELD_OFFICER_ALLOWED: ReadonlyArray<RouteRule> = [
   { method: "POST", route: /^\/v1\/evidence\/(upload|link-drive|[^/]+\/accept-tags)$/ },
   { method: "GET", route: /^\/v1\/evidence\/[^/]+(\/suggest-links)?$/ },
   { method: "GET", route: /^\/v1\/files\/[^/]+$/ },
+  // Feedback they hear in the field (they see only the ordinary cases they logged), and the people they follow over time (Phase 70).
+  { method: "GET", route: /^\/v1\/projects\/[^/]+\/(feedback|cohorts)$/ },
+  { method: "POST", route: /^\/v1\/projects\/[^/]+\/feedback$/ },
+  { method: "GET", route: /^\/v1\/projects\/[^/]+\/cohorts\/[^/]+$/ },
+  { method: "POST", route: /^\/v1\/projects\/[^/]+\/cohorts\/[^/]+\/people$/ },
+  { method: "POST", route: /^\/v1\/projects\/[^/]+\/cohort-people\/[^/]+\/(visits|exit)$/ },
   // The forms they fill in, their drafts and the facilities given to them.
   { method: "GET", route: /^\/v1\/projects\/[^/]+\/(collection-forms|offline-pack|offline-basemap)$/ },
   { method: "GET", route: /^\/v1\/collection-forms\/[^/]+(\/(prefill|draft))?$/ },

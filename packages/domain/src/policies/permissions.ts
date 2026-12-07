@@ -41,7 +41,17 @@ export type Permission =
   /** See the project's money: finance register, budget, funding, rates, billing. Every role but the field officer (Phase 63). */
   | "finance.view"
   /** See the project's analysis across everyone's records: data sheet, management report, portfolio, framework versions. */
-  | "results.view";
+  | "results.view"
+  /** Record a piece of feedback or a complaint (Phase 70). Every role that meets the people the project serves. */
+  | "feedback.log"
+  /** Work cases: acknowledge, investigate, refer, resolve, close. */
+  | "feedback.handle"
+  /** Read and handle cases about abuse, fraud and staff conduct. Named people only. */
+  | "feedback.sensitive"
+  /** Plan and keep the project's evaluations, learning log, qualitative coding, quality assessments, cohorts and standard mappings. */
+  | "meal.manage"
+  /** Enrol people in a cohort and record their visits. */
+  | "cohort.record";
 
 const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
   ADMIN: new Set<Permission>([
@@ -61,6 +71,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     "dataset.manage", "dataset.contribute",
     "collection.submit",
       "finance.view", "results.view",
+      "feedback.log", "feedback.handle", "feedback.sensitive", "meal.manage", "cohort.record",
   ]),
   PROJECT_MANAGER: new Set<Permission>([
     "project.edit", "project.view",
@@ -78,6 +89,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     "dataset.manage", "dataset.contribute",
     "collection.submit",
       "finance.view", "results.view",
+      "feedback.log", "feedback.handle", "meal.manage", "cohort.record",
   ]),
   ME_OFFICER: new Set<Permission>([
     "project.view",
@@ -92,6 +104,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     "risk.raise", "risk.manage",
     "collection.submit",
       "finance.view", "results.view",
+      "feedback.log", "feedback.handle", "meal.manage", "cohort.record",
   ]),
   GRANTS_OFFICER: new Set<Permission>([
     "project.view",
@@ -113,6 +126,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     "workplan.update-own",
     "risk.raise",
     "collection.submit",
+      "feedback.log", "cohort.record",
   ]),
   COMPLIANCE_OFFICER: new Set<Permission>([
     "project.view",
@@ -123,6 +137,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
     "task.assign",
     "risk.raise", "risk.manage",
       "finance.view", "results.view",
+      "feedback.log", "feedback.handle", "feedback.sensitive",
   ]),
   VIEWER: new Set<Permission>([
     "project.view", "report.export",

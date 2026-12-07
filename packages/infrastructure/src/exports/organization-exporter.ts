@@ -49,6 +49,8 @@ export const ORG_EXPORT_OMITTED_FIELDS: Readonly<Record<string, readonly string[
   Place: ["geometryKey"],
   // Likewise for an uploaded boundary file (exported as files/boundary-layers/<iso>-<level>.json).
   TenantBoundaryLayer: ["storageKey"],
+  // A follow-up code or link token is held only as a hash; even the hash is not exported.
+  MealRecord: ["refKey"],
 };
 
 const PAGE = 500;

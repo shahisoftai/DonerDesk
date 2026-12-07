@@ -50,6 +50,7 @@ const REQUIRED_PRISMA_FIELDS = [
   { model: "BudgetExpense", field: "status" },
   { model: "Organization", field: "primaryCurrency" },
   { model: "SavedReport", field: "queryJson" },
+  { model: "MealRecord", field: "docJson" },
   { model: "DashboardTemplate", field: "json" },
   { model: "EvidenceFile", field: "textExtractionStatus" },
   { model: "User", field: "lockedUntil" },

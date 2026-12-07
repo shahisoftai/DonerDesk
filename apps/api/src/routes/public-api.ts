@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createContainer, type Container } from "@donordesk/infrastructure";
 import { RateWindow, type ApiScope } from "@donordesk/domain";
 import { handleMcpPayload, type McpHost } from "@donordesk/application";
+import { registerODataRoutes, type PublicRunner } from "./odata.js";
 
 /**
  * The public, read-only API (Phase 33.7): `/api/v1/*`, called with `Authorization: Bearer dd_live_…`. It has its own
@@ -18,8 +19,8 @@ const limiter = new RateWindow(perMinute, 60_000);
 
 export async function registerPublicApiRoutes(app: FastifyInstance, admin: Container) {
   await app.register(async (api) => {
-    const run = async (req: FastifyRequest, reply: { status(n: number): { send(b: unknown): unknown } }, need: { scope: ApiScope; projectId?: string }) => {
-      const auth = await admin.apiKeyAuth.authenticate(req.headers.authorization, need);
+    const run = async (req: FastifyRequest, reply: { status(n: number): { send(b: unknown): unknown } }, need: { scope: ApiScope; projectId?: string }, header: string | undefined = req.headers.authorization) => {
+      const auth = await admin.apiKeyAuth.authenticate(header, need);
       if (!auth.ok) {
         req.log.info({ reason: auth.reason }, "api key refused");
         reply.status(auth.status).send({ type: "https://donordesk/problems/" + (auth.status === 401 ? "unauthorized" : "forbidden"), title: auth.status === 401 ? "A valid API key is required" : "This key may not do that", status: auth.status });
@@ -36,6 +37,16 @@ export async function registerPublicApiRoutes(app: FastifyInstance, admin: Conta
       const ctx = { tenant: { tenantId: auth.principal.tenantId, userId: `api-key:${auth.principal.keyId}`, role: "VIEWER" as const, external: true }, requestId: req.id };
       return { container, ctx, principal: auth.principal };
     };
+
+    // OData (Phase 70): the same keys, scopes and limits. A valid key of any scope may open the service and metadata documents (they hold no data).
+    const runAny = async (req: FastifyRequest, reply: { status(n: number): { send(b: unknown): unknown } }, header: string | undefined): Promise<boolean> => {
+      const who = await admin.apiKeyAuth.identify(header);
+      if (!who.ok) { reply.status(401).send({ error: { code: "Unauthorized", message: "A valid API key is required. In Power BI or Excel choose Basic sign-in: any user name, and the key as the password." } }); return false; }
+      const decision = limiter.hit(who.principal.keyId, Date.now());
+      if (!decision.ok) { (reply as unknown as { header(k: string, v: string): unknown }).header("retry-after", String(decision.retryAfterSeconds)); reply.status(429).send({ error: { code: "TooManyRequests", message: "Too many requests; slow down." } }); return false; }
+      return true;
+    };
+    registerODataRoutes(api, { run: run as never, runAny: runAny as never } as PublicRunner, admin);
 
     api.get("/api/v1/projects", async (req, reply) => {
       const a = await run(req, reply as never, { scope: "projects:read" });

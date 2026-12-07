@@ -1,6 +1,6 @@
 import { normalizeLocationKey, resolveMultiCard, type CardItem } from "@donordesk/domain";
 import type { ICountFactsReader, IPlaceTreeReader } from "../../services/count-facts-service.js";
-import { DomainError, EMPTY_CHOICES, childrenOf, repeatKey, groupsOf, restrictSheet, levelsOf, indicatorChoicesOf, statusesOf, type FilterChoices, canvasToWidgets, definitionFor, isDashboardKind, portfolioOnlyFacts, projectOf, type BlockModel, type Canvas, type CanvasFacts, type Result, type Project } from "@donordesk/domain";
+import { DomainError, EMPTY_CHOICES, childrenOf, repeatKey, groupsOf, restrictSheet, levelsOf, indicatorChoicesOf, statusesOf, type FilterChoices, canvasToWidgets, definitionFor, isDashboardKind, isPinned, applyPin, pinKey, type BlockPin, portfolioOnlyFacts, projectOf, type BlockModel, type Canvas, type CanvasFacts, type Result, type Project } from "@donordesk/domain";
 import type { AuthenticatedContext } from "../../context.js";
 import type { ICanvasRepository } from "../../ports/canvas.js";
 import type { IDatasetExtras } from "../../services/dataset-extras.js";
@@ -61,16 +61,18 @@ export class ResolveCanvasHandler {
     const allowed = new Set(mine.value.filter(byPeople(options.donors, (p) => [p.donorName])).filter(byPeople(options.partners, (p) => [p.partnerOrganization])).map((p) => p.id));
     // Each block reads the project it names, else its canvas's; the facts of a project are read once however many blocks use them.
     const factsByProject = new Map<string, Promise<CanvasFacts | undefined>>();
-    const factsOf = (projectId: string | undefined): Promise<CanvasFacts | undefined> => {
+    const factsOf = (projectId: string | undefined, pin?: BlockPin): Promise<CanvasFacts | undefined> => {
       if (!projectId || !allowed.has(projectId)) return Promise.resolve(undefined);
-      if (!factsByProject.has(projectId)) factsByProject.set(projectId, canvasFactsFor(this.sheets, this.infographicData, ctx, projectId, stored.canvas, stored.title, options, needsCounts(stored.canvas) ? this.counts : undefined).then(async (f) => {
+      const opts = pin ? applyPin(options, pin) : options;
+      const memo = pin ? `${projectId}#${pinKey(pin)}` : projectId;
+      if (!factsByProject.has(memo)) factsByProject.set(memo, canvasFactsFor(this.sheets, this.infographicData, ctx, projectId, stored.canvas, stored.title, opts, needsCounts(stored.canvas) ? this.counts : undefined).then(async (f) => {
         // A viewer's one-place filter heads a figure card with the place's own name, from the places list.
-        if (!f || options.placeKeys?.length !== 1 || !this.counts?.tree) return f;
+        if (!f || opts.placeKeys?.length !== 1 || !this.counts?.tree) return f;
         const tree = await this.counts.tree(ctx);
-        const hit = tree?.find((p) => p.key === normalizeLocationKey(options.placeKeys![0]!));
+        const hit = tree?.find((p) => p.key === normalizeLocationKey(opts.placeKeys![0]!));
         return hit ? { ...f, placeName: hit.label } : f;
       }));
-      return factsByProject.get(projectId)!;
+      return factsByProject.get(memo)!;
     };
     // The filters offer the periods and places of the canvas's project, else of the first project a block reads.
     const homeId = stored.projectId ?? stored.canvas.pages.flatMap((p) => p.blocks).map((b) => projectOf(b.bindings)).find(Boolean);
@@ -85,9 +87,17 @@ export class ResolveCanvasHandler {
 
     let drawings: DashboardChartDto[] = [];
     if (widgets.length > 0) {
-      const drawn = await this.preview_.handle(ctx, widgets, options);
-      if (!drawn.ok) return drawn;
-      drawings = drawn.value.charts;
+      // A block with its own pinned filter is drawn with that filter in place of the page's; blocks with the same pin are drawn together.
+      const pinOf = new Map(stored.canvas.pages.flatMap((pg) => pg.blocks).filter((b) => isPinned(b)).map((b) => [b.id, b.pin!] as const));
+      const groups = new Map<string, { pin: BlockPin | undefined; items: typeof widgets }>();
+      for (const w of widgets) { const pin = pinOf.get(w.id); const k = pin ? pinKey(pin) : ""; const g = groups.get(k) ?? { pin, items: [] }; g.items.push(w); groups.set(k, g); }
+      const charts: DashboardChartDto[] = [];
+      for (const g of groups.values()) {
+        const drawn = await this.preview_.handle(ctx, g.items, g.pin ? applyPin(options, g.pin) : options);
+        if (!drawn.ok) return drawn;
+        charts.push(...drawn.value.charts);
+      }
+      drawings = widgets.map((w) => charts.find((c) => c.widgetId === w.id)).filter((c): c is DashboardChartDto => !!c);
     }
 
     drawings = await attachMapCallouts(stored.canvas, stored.projectId, drawings, factsOf, this.counts?.tree ? await this.counts.tree(ctx) : undefined);
@@ -107,7 +117,7 @@ export class ResolveCanvasHandler {
       } else if (def.reads === "VIEWER_PROJECTS") data = list;
       else if (def.reads === "PORTFOLIO") data = portfolio ? portfolioOnlyFacts(portfolio) : undefined;
       else if (def.reads === "FACTS") {
-        const facts = await factsOf(projectOf(block.bindings) ?? stored.projectId);
+        const facts = await factsOf(projectOf(block.bindings) ?? stored.projectId, block.pin);
         // A figure block may count the portfolio (a "projects" card): the portfolio is added only when its settings ask.
         data = facts && portfolio && JSON.stringify(block.props).includes('"PORTFOLIO_') ? { ...facts, portfolio } : facts;
       }
@@ -195,14 +205,14 @@ export function filterChoices(f: CanvasFacts): Pick<FilterChoices, "periods" | "
  * same rule as a figure card, and a person's own text cards tied to a place. Read under the viewer's own access (or a link's, which never
  * sees more); a project the viewer cannot see gives no cards. Shared by the signed-in canvas and the public link.
  */
-export async function attachMapCallouts(canvas: Canvas, homeId: string | undefined, drawings: DashboardChartDto[], factsOf: (id: string | undefined) => Promise<CanvasFacts | undefined>, tree: Array<{ key: string; label: string }> | undefined): Promise<DashboardChartDto[]> {
+export async function attachMapCallouts(canvas: Canvas, homeId: string | undefined, drawings: DashboardChartDto[], factsOf: (id: string | undefined, pin?: BlockPin) => Promise<CanvasFacts | undefined>, tree: Array<{ key: string; label: string }> | undefined): Promise<DashboardChartDto[]> {
   const byId = new Map(canvas.pages.flatMap((p) => p.blocks).map((b) => [b.id, b] as const));
   const out: DashboardChartDto[] = [];
   for (const d of drawings) {
     const block = byId.get(d.widgetId);
     const callouts = (block?.props as { callouts?: { placeKeys: string[]; items: CardItem[]; columns: number; offsets?: Record<string, { dx: number; dy: number }>; texts?: Array<{ id: string; placeKey: string; text: string }> } } | undefined)?.callouts;
     if (!d.map || !block || !callouts || (callouts.placeKeys.length === 0 && !(callouts.texts?.length))) { out.push(d); continue; }
-    const facts = await factsOf(projectOf(block.bindings) ?? homeId);
+    const facts = await factsOf(projectOf(block.bindings) ?? homeId, block.pin);
     if (!facts) { out.push(d); continue; }
     // A card is headed by the place's own name: the places list first, then the names the records use, else the key.
     const names = new Map([...filterChoices(facts).places.map((p) => [p.key, p.label] as const), ...(tree ?? []).map((p) => [p.key, p.label] as const)]);

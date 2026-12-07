@@ -16,6 +16,7 @@ import { canvasEn } from "./canvas-en.ts";
 import { editor50En } from "./editor50-en.ts";
 import { studioEn } from "./studio-en.ts";
 import { editorEn } from "./editor-en.ts";
+import { mealEn } from "./meal-en.ts";
 export const en = {
   "language.label": "Language",
 
@@ -958,6 +959,7 @@ export const en = {
   ...libraryEn,
   ...frameworkEn,
   ...uiLabelsEn,
+  ...mealEn,
 } as const;
 
 export type MessageKey = keyof typeof en;

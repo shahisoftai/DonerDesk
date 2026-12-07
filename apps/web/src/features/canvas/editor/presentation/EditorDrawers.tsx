@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
-import { canvasThemeOf, colourOf, projectOf, type BlockFormat, type BlockInstance, type BlockModel, type Canvas, type ColourChoice, type FormatCapability, type InteractionEffect } from "@donordesk/domain/contexts/canvas/index.js";
+import { canvasThemeOf, colourOf, projectOf, type BlockFormat, type BlockInstance, type BlockPin, type FilterChoices, type BlockModel, type Canvas, type ColourChoice, type FormatCapability, type InteractionEffect } from "@donordesk/domain/contexts/canvas/index.js";
 import { useI18n } from "@/features/i18n/presentation/I18nProvider";
 import { tablesOfDrawings } from "../../domain/data-tables";
 import type { EditTab } from "../domain/drawer-state";
@@ -23,6 +23,7 @@ export interface DrawerEditorPort {
   addStarter(id: string): void;
   /** Adds a picture block for a picture just uploaded to the library. */
   addImage(asset: { id: string; name: string }): void;
+  setPin(ids: readonly string[], pin: BlockPin | null): void;
   setFormat(ids: readonly string[], capability: FormatCapability, settings: BlockFormat[FormatCapability] | undefined): void;
   setInteraction(sourceId: string, targetId: string, effect: InteractionEffect): void;
 }
@@ -41,10 +42,11 @@ interface Props {
   build: ReactNode;
   pageSettings: ReactNode;
   multiActions?: ReactNode;
+  choices?: FilterChoices | undefined;
 }
 
 /** The two drawers of the editor (Phase 50.1): Add on the outside, Edit beside the canvas. Each opens, pins, floats and resizes on its own. */
-export function EditorDrawers({ editor, prefs, onPrefs, models, drawings, projects, indicatorsByProject, fallbackProjectId, recent, label, build, pageSettings, multiActions }: Props) {
+export function EditorDrawers({ editor, prefs, onPrefs, models, drawings, projects, indicatorsByProject, fallbackProjectId, recent, label, build, pageSettings, multiActions, choices }: Props) {
   const { t } = useI18n();
   const blocks = useMemo(() => editor.page.blocks.filter((b) => editor.selectionIds.includes(b.id)), [editor.page.blocks, editor.selectionIds]);
   const theme = useMemo(() => canvasThemeOf(editor.canvas), [editor.canvas]);
@@ -67,7 +69,7 @@ export function EditorDrawers({ editor, prefs, onPrefs, models, drawings, projec
       {prefs.editOpen && (
         <DrawerShell id="edit-drawer-shell" title={t("drawer.edit")} width={prefs.editWidth} pinned={prefs.pinned} offset={editOffset} onWidth={(w) => onPrefs({ editWidth: w })} onPin={(p) => onPrefs({ pinned: p })} onClose={() => onPrefs({ editOpen: false })}>
           <EditDrawer tab={prefs.tab} onTab={(tab: EditTab) => onPrefs({ tab })} selectedCount={blocks.length} pageSettings={pageSettings} build={build} multiActions={multiActions}
-            data={one ? <DataTab block={one} model={models?.[one.id]} table={table} projectName={projects.find((p) => p.id === pid)?.name} /> : null}
+            data={one ? <DataTab block={one} model={models?.[one.id]} table={table} projectName={projects.find((p) => p.id === pid)?.name} choices={choices} onPin={(pin) => editor.setPin([one.id], pin)} /> : null}
             format={<FormatTab blocks={blocks} expandAll={prefs.expandAll} onExpandAll={(v) => onPrefs({ expandAll: v })} onSet={(cap, s) => editor.setFormat(blocks.map((b) => b.id), cap, s)}
               card={theme.card} resolve={resolve} columns={table?.headers ?? []} indicators={(pid && indicatorsByProject[pid]) || []} />}
             interactions={one ? <InteractionsTab canvas={editor.canvas} source={one} others={editor.page.blocks.filter((b) => b.id !== one.id)} label={label} onSet={(tgt, e) => editor.setInteraction(one.id, tgt, e)} /> : null} />

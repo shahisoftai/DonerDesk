@@ -57,7 +57,13 @@ export type Capability =
   | "billing.manage"
   /** The project's money and the analysis across everyone's records: every role except the field officer (Phase 63). */
   | "finance.view"
-  | "results.view";
+  | "results.view"
+  /** Phase 70: feedback and complaints, evaluation, learning, qualitative coding, quality assessments, cohorts. Same names as the domain permissions. */
+  | "feedback.log"
+  | "feedback.handle"
+  | "feedback.sensitive"
+  | "meal.manage"
+  | "cohort.record";
 
 const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
   ADMIN: [
@@ -100,6 +106,7 @@ const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
     "finance.approve",
     "finance.view",
     "results.view",
+    "feedback.log", "feedback.handle", "feedback.sensitive", "meal.manage", "cohort.record",
   ],
   PROJECT_MANAGER: [
     "project.create",
@@ -130,6 +137,7 @@ const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
     "finance.approve",
     "finance.view",
     "results.view",
+    "feedback.log", "feedback.handle", "meal.manage", "cohort.record",
   ],
   ME_OFFICER: [
     "logframe.edit",
@@ -149,6 +157,7 @@ const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
     "risk.manage",
     "finance.view",
     "results.view",
+    "feedback.log", "feedback.handle", "meal.manage", "cohort.record",
   ],
   GRANTS_OFFICER: [
     "template.create",
@@ -165,7 +174,7 @@ const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
     "finance.view",
     "results.view",
   ],
-  FIELD_OFFICER: ["activity.create", "evidence.upload", "workplan.update-own", "risk.raise", "collection.submit"],
+  FIELD_OFFICER: ["activity.create", "evidence.upload", "workplan.update-own", "risk.raise", "collection.submit", "feedback.log", "cohort.record"],
   COMPLIANCE_OFFICER: [
     "checklist.resolve",
     "checklist.manage",
@@ -178,6 +187,7 @@ const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
     "risk.manage",
     "finance.view",
     "results.view",
+    "feedback.log", "feedback.handle", "feedback.sensitive",
   ],
   VIEWER: ["export.create", "finance.view", "results.view"],
 };

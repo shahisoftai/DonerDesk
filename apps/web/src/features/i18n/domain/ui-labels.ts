@@ -2,6 +2,13 @@
 import type { Translator } from "./translate.ts";
 
 const LABEL: Readonly<Record<string, string>> = {
+  "Feedback": "meal.nav.feedback",
+  "Groups followed": "meal.nav.cohorts",
+  "Data quality": "meal.nav.quality",
+  "Evaluations": "meal.nav.evaluations",
+  "Interviews": "meal.nav.qualitative",
+  "Standards and exports": "meal.nav.standards",
+  "Sample sizes": "meal.nav.statistics",
   "Overview": "ui.overview",
   "Plan": "ui.plan",
   "Data": "ui.data",

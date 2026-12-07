@@ -1,5 +1,5 @@
 import type { DatasetSources } from "../datasets/dataset-sources.js";
-import { DomainError, normalizeLocationKey, canvasToWidgets, definitionFor, isDashboardKind, projectOf, type BlockModel, type Canvas, type CanvasFacts, type DataSheet, type FilterChoices, type Result, type TenantId } from "@donordesk/domain";
+import { DomainError, normalizeLocationKey, canvasToWidgets, definitionFor, isDashboardKind, isPinned, applyPin, pinKey, type BlockPin, projectOf, type BlockModel, type Canvas, type CanvasFacts, type DataSheet, type FilterChoices, type Result, type TenantId } from "@donordesk/domain";
 import type { AuthenticatedContext } from "../../context.js";
 import type { ICanvasRepository } from "../../ports/canvas.js";
 import { ShareLinkExtras, type IShareMapReader } from "../../services/share-link-extras.js";
@@ -29,20 +29,32 @@ export class PublicCanvasHandler {
     const stored = found.value;
     const guest: AuthenticatedContext = { tenant: { tenantId, userId: "share-link", role: "VIEWER", external: true } as never, requestId: "share-link" };
     const { widgets, withoutProject } = canvasToWidgets(stored.canvas, stored.projectId);
-    let drawings = await drawCharts(widgets, async (projectId) => {
+    const readSheet = async (projectId: string) => {
       const sheet = await this.sheets.handle(guest, projectId);
       return sheet.ok ? ({ ...sheet.value, finance: [], registerFinance: undefined, financeEnabled: false } as DataSheet) : null;
-    }, this.extras ? { ctx: guest, service: new ShareLinkExtras(this.extras) } : undefined, filters.periodId, this.maps ? { maps: this.maps } : undefined);
+    };
+    // A block with its own pinned period is drawn with that period; the others follow the link's. (A link's chart filter is the period only.)
+    const pinned = new Map(stored.canvas.pages.flatMap((pg) => pg.blocks).filter((b) => isPinned(b)).map((b) => [b.id, b.pin!] as const));
+    const groups = new Map<string, typeof widgets>();
+    for (const w of widgets) { const k = pinned.has(w.id) ? (pinned.get(w.id)!.periodId ?? "") + "|pin" : ""; groups.set(k, [...(groups.get(k) ?? []), w]); }
+    const drawnBy = new Map<string, Awaited<ReturnType<typeof drawCharts>>[number]>();
+    for (const [k, items] of groups) {
+      const period = k.endsWith("|pin") ? (k.slice(0, -4) || undefined) : filters.periodId;
+      for (const d of await drawCharts(items, readSheet, this.extras ? { ctx: guest, service: new ShareLinkExtras(this.extras) } : undefined, period, this.maps ? { maps: this.maps } : undefined)) drawnBy.set(d.widgetId, d);
+    }
+    let drawings = widgets.map((w) => drawnBy.get(w.id)).filter((d): d is NonNullable<typeof d> => !!d);
     const models: Record<string, BlockModel<unknown>> = {};
     for (const id of withoutProject) models[id] = unavailable("This block has no project.");
     // One reader of a project's facts for everything on the page: its blocks, its map cards and the choices its filters offer. Each project is read once.
     const facts = new Map<string, ReturnType<typeof canvasFactsFor>>();
     const homeId = stored.projectId ?? stored.canvas.pages.flatMap((p) => p.blocks).map((b) => projectOf(b.bindings)).find(Boolean);
     const tree = this.counts?.tree ? await this.counts.tree(guest) : undefined;
-    const factsOf = async (id: string | undefined): Promise<CanvasFacts | undefined> => {
+    const factsOf = async (id: string | undefined, pin?: BlockPin): Promise<CanvasFacts | undefined> => {
       if (!id) return undefined;
-      if (!facts.has(id)) facts.set(id, canvasFactsFor(this.sheets, this.info, guest, id, stored.canvas, stored.title, filters, needsCounts(stored.canvas) ? this.counts : undefined, { shareLink: true }));
-      const f = await facts.get(id);
+      const memo = pin ? `${id}#${pinKey(pin)}` : id;
+      const opts = pin ? applyPin(filters, pin) : filters;
+      if (!facts.has(memo)) facts.set(memo, canvasFactsFor(this.sheets, this.info, guest, id, stored.canvas, stored.title, opts, needsCounts(stored.canvas) ? this.counts : undefined, { shareLink: true }));
+      const f = await facts.get(memo);
       // One place chosen: figure cards are headed by that place's own name, as for a signed-in viewer.
       const named = f && filters.placeKeys?.length === 1 ? tree?.find((p) => p.key === normalizeLocationKey(filters.placeKeys![0]!)) : undefined;
       return f ? { ...f, ...(named ? { placeName: named.label } : {}), finance: { enabled: false, rows: [] }, sheet: { ...f.sheet, finance: [], registerFinance: undefined } } : undefined;
@@ -65,7 +77,7 @@ export class PublicCanvasHandler {
       if (def.reads === "FACTS") {
         const pid = projectOf(block.bindings) ?? stored.projectId;
         if (!pid) { models[block.id] = unavailable("This block has no project."); continue; }
-        data = await factsOf(pid);
+        data = await factsOf(pid, block.pin);
       }
       models[block.id] = def.resolve(block.props, data);
     }

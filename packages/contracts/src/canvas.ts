@@ -38,6 +38,7 @@ export const CanvasBlockSchema = z.object({
   component: z.object({ id: z.string().max(64), version: z.number().int().min(1), key: z.string().max(60) }).optional(),
   paramBindings: z.array(z.object({ param: z.string().max(30), target: z.enum(["period", "periodRange", "place", "group", "status", "indicator", "project", "text"]) })).max(8).optional(),
   action: BlockAction.optional(),
+  pin: z.object({ periodId: z.string().max(120).optional(), placeKeys: z.array(z.string().max(120)).max(20).optional(), group: z.string().max(120).optional(), status: z.string().max(120).optional(), level: z.string().max(120).optional(), indicator: z.string().max(120).optional() }).optional(),
   motion: z.object({ animation: z.enum(["NONE", "FADE", "RISE", "GROW", "COUNT_UP", "DRAW"]), durationMs: z.number().int().min(100).max(3000), delayMs: z.number().int().min(0).max(5000), easing: z.enum(["LINEAR", "EASE_OUT", "EASE_IN_OUT"]) }).optional(),
   /** Formatting by capability (Phase 50.2); every capability is checked by the domain on save. */
   format: z.record(z.string().max(40), z.unknown()).optional(),

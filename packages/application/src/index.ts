@@ -501,3 +501,20 @@ export * from "./use-cases/collection/get-record-score.js";
 export * from "./use-cases/places/facility-registry.js";
 export * from "./ports/facility-fields.js";
 export * from "./use-cases/billing/run-nonprofit-step-up.js";
+
+// Phase 70: MEAL modules
+export * from "./ports/meal.js";
+export * from "./services/meal-access.js";
+export * from "./services/meal-docs.js";
+export * from "./use-cases/meal/feedback-handlers.js";
+export type { MealDeps } from "./use-cases/meal/common.js";
+export * from "./use-cases/meal/evaluation-handlers.js";
+export * from "./use-cases/meal/qualitative-handlers.js";
+export * from "./use-cases/meal/dqa-handlers.js";
+export * from "./use-cases/meal/cohort-handlers.js";
+export * from "./use-cases/meal/cohort-protection.js";
+export * from "./use-cases/meal/standards-handlers.js";
+export * from "./services/feedback-audience.js";
+export * from "./services/feedback-notifier.js";
+export * from "./use-cases/meal/feedback-reminders.js";
+export * from "./use-cases/meal/qualitative-model.js";

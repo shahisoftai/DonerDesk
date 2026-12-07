@@ -46,7 +46,9 @@ export const PROJECT_STAGES: readonly ProjectStage[] = [
       { label: "Files and evidence", path: "/evidence" },
       { label: "Forms", path: "/forms", onlyWhen: "FORMS" },
       { label: "Data files", path: "/datasets", onlyWhen: "DATASETS" },
+      { label: "Feedback", path: "/feedback", needs: ["feedback.log"] },
       { label: "People reached", path: "/beneficiaries", more: true },
+      { label: "Groups followed", path: "/cohorts", needs: ["cohort.record"], more: true },
       { label: "Enter data", path: "/enter", needs: ["indicator.update"], more: true },
       { label: "Import", path: "/import", more: true },
     ],
@@ -55,6 +57,10 @@ export const PROJECT_STAGES: readonly ProjectStage[] = [
     key: "review", label: "Review", pages: [
       { label: "To review", path: "/review" },
       { label: "Data Center", path: "/data" },
+      { label: "Data quality", path: "/quality", needs: ["results.view"] },
+      { label: "Evaluations", path: "/evaluations", needs: ["results.view"] },
+      { label: "Interviews", path: "/qualitative", needs: ["meal.manage"], more: true },
+      { label: "Sample sizes", path: "/statistics", needs: ["results.view"], more: true },
     ],
   },
   {
@@ -64,6 +70,7 @@ export const PROJECT_STAGES: readonly ProjectStage[] = [
       { label: "Donor rules", path: "/compliance" },
       { label: "Visuals", path: "/visuals", more: true },
       { label: "Management report", path: "/management-report", more: true },
+      { label: "Standards and exports", path: "/standards", needs: ["results.view"], more: true },
       { label: "Tables", path: "/report-builder", more: true },
       { label: "Ask DonorDesk", path: "/ask", more: true },
     ],

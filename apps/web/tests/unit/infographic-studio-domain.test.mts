@@ -21,8 +21,12 @@ test("the catalog covers every section kind, in a known group, with words that a
   for (const g of BLOCK_GROUPS) assert.deepEqual(findRawTokens(g.label), []);
 });
 
+/** Blocks a canvas makes for a file and nobody adds by hand: they hold a snapshot, so a bare one is not valid and is not offered. */
+const MADE_FROM_A_CANVAS: ReadonlySet<string> = new Set(["DATA_TABLE"]);
+
 test("every block starts as a valid section, and a template that holds one still validates", () => {
   for (const kind of INFOGRAPHIC_SECTION_KINDS) {
+    if (MADE_FROM_A_CANVAS.has(kind)) continue;
     const section = newSection(kind);
     assert.equal(section.kind, kind);
     const portfolio = kind.startsWith("PORTFOLIO_");
@@ -30,6 +34,18 @@ test("every block starts as a valid section, and a template that holds one still
     assert.equal(result.ok, true, `${kind}: ${result.ok ? "" : result.error.message}`);
   }
   assert.notEqual(newSection("KEY_MESSAGES"), newSection("KEY_MESSAGES"), "each call gives an independent object");
+});
+
+test("a data table block holds a snapshot: with figures it validates, bare or too wide it is refused in plain words", () => {
+  const base = configFromTemplate("CUSTOM")!;
+  const table = (columns: number, rows: number) => ({ columns: Array.from({ length: columns }, (_, i) => ({ label: `C${i}`, numeric: i > 0 })), rows: Array.from({ length: rows }, () => Array.from({ length: columns }, () => 1)), notes: [] as string[] });
+  const make = (dataTable?: ReturnType<typeof table>) => validateConfig({ ...base, sections: [{ ...newSection("DATA_TABLE"), ...(dataTable ? { dataTable } : {}) } as never] }, knownTemplates());
+  assert.equal(make(table(3, 5)).ok, true);
+  assert.equal(make().ok, false, "a bare block holds no figures");
+  const wide = make(table(10, 2));
+  assert.equal(wide.ok, false);
+  assert.match(wide.ok ? "" : wide.error.message, /1 to 9 columns/);
+  assert.equal(make(table(2, 41)).ok, false, "more than 40 rows");
 });
 
 test("width choices run from the block's narrowest width up to the full page", () => {
@@ -170,7 +186,8 @@ test("a portfolio page offers only portfolio-safe blocks; a project page offers 
   for (const kind of ["PORTFOLIO_SUMMARY", "PORTFOLIO_TABLE", "PORTFOLIO_HEALTH", "PORTFOLIO_COUNTRIES", "MAP", "HERO", "TEXT", "BIG_NUMBERS"] as const) assert.ok(portfolio.has(kind), `${kind} on a portfolio page`);
   for (const kind of ["FUNDING", "PROGRESS_RINGS", "TABLE", "DEMOGRAPHICS", "THREE_W"] as const) assert.equal(portfolio.has(kind), false, `${kind} not on a portfolio page`);
   for (const kind of project) assert.equal(kind.startsWith("PORTFOLIO_"), false);
-  for (const kind of BLOCK_ORDER) assert.ok(portfolio.has(kind) || project.has(kind), kind);
+  for (const kind of BLOCK_ORDER) if (!MADE_FROM_A_CANVAS.has(kind)) assert.ok(portfolio.has(kind) || project.has(kind), kind);
+  for (const kind of MADE_FROM_A_CANVAS) assert.equal(portfolio.has(kind as never) || project.has(kind as never), false, `${kind} is never offered to add by hand`);
   // Whatever a portfolio page offers, it accepts when saved.
   for (const kind of portfolio) {
     const result = validateConfig({ ...configFromTemplate("PORTFOLIO_OVERVIEW")!, sections: [newSection(kind)] }, knownTemplates());

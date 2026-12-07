@@ -109,6 +109,7 @@ import { PrismaCollectionFormRepository, PrismaCollectionRecordRepository, Prism
 import { PrismaTrialStatus } from "./repositories/trial-status.js";
 import { PrismaBudgetRepository } from "./repositories/work-plan/budget.js";
 import { PrismaMyWeekReader } from "./repositories/work-plan/my-week.js";
+import { createMealModule, type MealModule } from "./container/meal-module.js";
 import { PrismaDashboardRepository, PrismaDashboardLinkRepository, PrismaSavedChartRepository, PrismaBookmarkRepository, PrismaDataAlertRepository, PrismaHomePinRepository, PrismaHomeLayoutRepository, PrismaMapContextRepository, PrismaMapOverlayRepository, PrismaFeaturedDashboardRepository, PrismaSavedReportRepository, PrismaDashboardTemplateRepository } from "./repositories/dashboards.js";
 import { PrismaFacilityTypeRepository } from "./repositories/facility-types.js";
 import { PrismaFacilityFieldRepository } from "./repositories/facility-fields.js";
@@ -233,6 +234,9 @@ export interface Container {
   resolveInfographicShare: ResolveInfographicShareHandler;
   /** Finds which form (and organisation) a public collection link opens: only meaningful on the admin container. */
   resolveCollectionLink: ResolveCollectionLinkHandler;
+  /** Phase 70: the public feedback pages look up a link token or a follow-up code on the admin container. */
+  resolveFeedbackLink: MealModule["resolveFeedbackLink"];
+  publicFeedbackStatus: MealModule["publicFeedbackStatus"];
   /** Finds which dashboard (and organisation) a public share link opens: only meaningful on the admin container. */
   resolveDashboardShare: ResolveDashboardShareHandler;
   /** Finds which canvas (and organisation) a public link opens: only meaningful on the admin container. */
@@ -283,7 +287,7 @@ export interface Container {
   notifications: PrismaNotificationRepository;
   audits: PrismaAuditRepository;
   // Handlers
-  handlers: {
+  handlers: MealModule["handlers"] & {
     signUp: SignUpHandler;
     login: LoginHandler;
     completeMfaLogin: CompleteMfaLoginHandler;
@@ -1328,6 +1332,21 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
     }
   };
 
+  // "Suggest with AI" for coding interviews (Phase 70): the same rules as Ask (AI on, the administrator's opt-in, a real model), its own ledger tag.
+  const resolveCodingLlm = async (tenantId: string): Promise<ILLMProvider | null> => {
+    try {
+      const org = await organizations.findByTenant(TenantId.create(tenantId));
+      if (!org.ok || !org.value?.aiEnabled || !org.value.askEnabled) return null;
+      const resolved = await gateTenantLlm(await resolveTenantLlm(tenantId), tenantId, "ask-donordesk");
+      const provider = resolved ? createLLMProvider(resolved) : process.env.LLM_PROVIDER ? createLLMProvider() : null;
+      if (!provider || provider.name === "stub") return null;
+      return new UsageRecordingLlmProvider(provider, llmUsage, ids, { tenantId, operationType: "QUAL_CODING_SUGGEST", promptId: "qual-coding-suggest" });
+    } catch (error) {
+      logger.warn("Coding suggestions LLM unavailable", { tenantId, error: error instanceof Error ? error.message : String(error) });
+      return null;
+    }
+  };
+
   const resolveTemplateLlm = async (tenantId: string): Promise<ILLMProvider | null> => {
     try {
       const org = await organizations.findByTenant(TenantId.create(tenantId));
@@ -1550,6 +1569,7 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
     bulkSave: { handle: (ctx, input) => bulkUpsertIndicatorUpdates.handle(ctx, input) },
     createCanvas: { handle: (ctx, input) => createCanvasForDatasets.handle(ctx, input) },
   });
+  const meal = createMealModule({ prisma, ids, clock, audits, visible: visibleProjects, indicators, projects, dataSheet: getProjectDataSheet, members: projectMembers, users, personNotifier, organizations, llmUsage, entitlements, codingLlm: (tenantId) => resolveCodingLlm(tenantId) });
   const visualData = new VisualDataService(visualReaders, getProjectDataSheet, visibleProjects, processDataVersions, undefined, datasets.sources);
   const getProjectInfographicData = new GetProjectInfographicDataHandler(
     projects, periods, indicators, indicatorUpdates, financeInputs, periodFinancials,
@@ -1626,6 +1646,7 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
     ...finance.handlers,
     ...assessments.handlers,
     ...placeTree.handlers,
+    ...meal.handlers,
     // The bulk save is read lazily so the save runs through the wrapped (atomic) handler like every other caller.
     ...createPlaceEntryHandlers({ projects, visible: visibleProjects, places, areas: placeTree.areas, links: placeTree.links, plan: plannedActivities, indicators, updates: indicatorUpdates, periods, bulk: { handle: (ctx, input) => handlers.bulkUpsertIndicatorUpdates.handle(ctx, input) } }),
     ...sectorLibrary.handlers,
@@ -2219,6 +2240,8 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
     organizations, users, invitations, passwordResetTokens, passwordResetRateLimiter, scimCredentials, webhookRunner, webhookDispatcher, apiKeyAuth,
     resolveInfographicShare: new ResolveInfographicShareHandler(infographicShares, infographicRepository, storage, clock),
     resolveCollectionLink: new ResolveCollectionLinkHandler(collectionLinks, clock),
+    resolveFeedbackLink: meal.resolveFeedbackLink,
+    publicFeedbackStatus: meal.publicFeedbackStatus,
     resolveDashboardShare: new ResolveDashboardShareHandler(dashboardLinks, clock),
     resolveCanvasShare: new ResolveCanvasShareHandler(canvasLinks, clock),
     projects, demoProjects, projectSetup, reportingProfiles, readiness, projectWorkspace, templates, logframe, indicators, indicatorUpdates, evidence, idempotency, requestIdempotency, activities,

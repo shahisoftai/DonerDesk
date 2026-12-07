@@ -15,6 +15,8 @@ export * from "./edit/structure.js";
 export * from "./edit/clipboard.js";
 export * from "./edit/commands.js";
 export * from "./edit/format-edit.js";
+export * from "./edit/pin-edit.js";
+export * from "./pin.js";
 export * from "./theme-kit/index.js";
 export * from "./component.js";
 export * from "./props-path.js";

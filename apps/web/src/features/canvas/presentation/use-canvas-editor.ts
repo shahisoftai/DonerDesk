@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   addBlock, addPage, commit, canRedo, canUndo, definitionFor, duplicateBlock, moveBlock, redo, removeBlock, removePage, resizeBlock, setBindings, setBlockAlt, setBlockMotion, type AnimationSpec, setHidden, setLocked,
-  setContainer, setTitle, startHistory, setFrame, framesFromCells, applyTheme, resetToTheme, keepOwnColours, setPagePreset, isFreePage, undo, updateProps, projectOf, EMPTY_SELECTION, extendTo, pruneSelection, selectOne, toggle, setBlockFormat, setInteraction, pasteFormat,
+  setContainer, setTitle, startHistory, setFrame, framesFromCells, applyTheme, resetToTheme, keepOwnColours, setPagePreset, isFreePage, undo, updateProps, projectOf, EMPTY_SELECTION, extendTo, pruneSelection, selectOne, toggle, setBlockFormat, setBlockPin, type BlockPin, setInteraction, pasteFormat,
   type BlockFormat, type FormatCapability, type InteractionEffect,
   type ArrangeResult, type BlockInstance, type Canvas, type EditResult, type History, type Selection,
 } from "@donordesk/domain/contexts/canvas/index.js";
@@ -131,6 +131,7 @@ export function useCanvasEditor(initial: Canvas, defaultProjectId: string | unde
       setHistory((h) => commit(h, c)); setMessage(null); setSelection({ ids });
     },
     /** One formatting section for every selected block: one undo step. */
+    setPin: (ids: readonly string[], pin: BlockPin | null) => apply(setBlockPin(latest.current, ids, pin)),
     setFormat: (ids: readonly string[], capability: FormatCapability, settings: BlockFormat[FormatCapability] | undefined) => apply(setBlockFormat(latest.current, ids, capability, settings as never)),
     pasteFormat: (fromId: string, toIds: readonly string[]) => apply(pasteFormat(latest.current, fromId, toIds)),
     setInteraction(sourceId: string, targetId: string, effect: InteractionEffect) {

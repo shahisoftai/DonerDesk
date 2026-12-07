@@ -38,6 +38,7 @@ import { registerPlaceRoutes } from "./routes/places.js";
 import { registerPlaceTreeRoutes } from "./routes/place-tree.js";
 import { registerFinanceRegisterRoutes } from "./routes/finance-register.js";
 import { registerCollectionRoutes, registerPublicCollectionRoutes } from "./routes/collection.js";
+import { registerMealRoutes, registerPublicFeedbackRoutes } from "./routes/meal.js";
 import { registerAssessmentRoutes } from "./routes/assessments.js";
 import { registerPublicCanvasRoutes } from "./routes/canvases.js";
 import { registerChartDashboardRoutes, registerPublicDashboardRoutes } from "./routes/chart-dashboards.js";
@@ -175,6 +176,7 @@ export async function buildServer(): Promise<FastifyInstance> {
   await registerPublicInfographicRoutes(app);
   // A collection link has no session either: its token names the form it opens.
   await registerPublicCollectionRoutes(app, container);
+  await registerPublicFeedbackRoutes(app, container);
   // A dashboard share link has no session either: its token names the dashboard.
   await registerPublicDashboardRoutes(app, container);
   await registerPublicCanvasRoutes(app, container);
@@ -229,6 +231,7 @@ export async function buildServer(): Promise<FastifyInstance> {
     await registerCollectionRoutes(instance);
     await registerAssessmentRoutes(instance);
     await registerChartDashboardRoutes(instance);
+    await registerMealRoutes(instance);
     await registerVisualDataRoutes(instance);
     await registerDatasetRoutes(instance);
     await registerHomeLayoutRoutes(instance);

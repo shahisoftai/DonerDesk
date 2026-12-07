@@ -3095,3 +3095,21 @@ model DatasetIndicatorLink {
   @@index([tenantId, datasetId])
   @@index([tenantId, indicatorId])
 }
+
+/// One record of the MEAL modules (Phase 70): feedback cases, evaluations, learning log, qualitative sources, quality assessments, cohorts, mappings.
+/// The document is the module's own typed JSON; `kind` says which module reads it. `refKey` holds a hash (a follow-up code or a link token), never a secret.
+model MealRecord {
+  id        String   @id
+  tenantId  String
+  projectId String
+  kind      String
+  state     String?
+  refKey    String?
+  ownerId   String?
+  docJson   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, projectId, kind])
+  @@index([kind, refKey])
+}

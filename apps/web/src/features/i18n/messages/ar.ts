@@ -1,4 +1,5 @@
 import { visual61Ar } from "./visual61-ar.ts";
+import { mealAr } from "./meal-ar.ts";
 import type { MessageKey } from "./en.ts";
 import { recordAr } from "./record-ar.ts";
 import { assessAr } from "./assess-ar.ts";
@@ -972,4 +973,5 @@ export const ar: Record<MessageKey, string> & Record<string, string> = {
   ...libraryAr,
   ...frameworkAr,
   ...uiLabelsAr,
+  ...mealAr,
 };

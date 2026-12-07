@@ -46,6 +46,8 @@ export interface BlockComponentLink { id: string; version: number; key: string }
 /** A block drawn inside a container block (group, tabs, repeater) instead of on the page grid; `tab` is the tab it sits in (0-based). One level only. */
 export interface BlockContainer { id: string; tab?: number | undefined }
 
+import type { BlockPin } from "./pin.js";
+
 export interface BlockInstance<K extends string = string, P = unknown> {
   id: string;
   kind: K;
@@ -72,6 +74,8 @@ export interface BlockInstance<K extends string = string, P = unknown> {
   paramBindings?: ParamBinding[] | undefined;
   /** What clicking the block (or a label in it) does. */
   action?: BlockAction | undefined;
+  /** The block's own filter (Phase 70): it keeps these choices whatever the viewer picks in the page's filter bar. */
+  pin?: BlockPin | undefined;
   /** How the block comes in on a screen (Phase 48.15): never in a file, a print or for a viewer who asked for reduced motion. */
   motion?: AnimationSpec | undefined;
 }

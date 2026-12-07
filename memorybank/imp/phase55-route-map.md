@@ -177,3 +177,12 @@ redirect to the target and must never be linked from the app. (Removed 2026-11-1
 | `/welcome` | Marketing site | KEPT | Sign-up relay: sends the sign-up event if analytics was accepted, then forwards to onboarding or checkout |
 | `/tour` | Marketing site | KEPT |  |
 | `/` | Marketing site | KEPT |  |
+| `/projects/[id]/feedback` | Project stages (`PROJECT_STAGES`) | KEPT |  |
+| `/projects/[id]/cohorts` | Project stages (`PROJECT_STAGES`) | KEPT |  |
+| `/projects/[id]/quality` | Project stages (`PROJECT_STAGES`) | KEPT |  |
+| `/projects/[id]/evaluations` | Project stages (`PROJECT_STAGES`) | KEPT |  |
+| `/projects/[id]/qualitative` | Project stages (`PROJECT_STAGES`) | KEPT |  |
+| `/projects/[id]/statistics` | Project stages (`PROJECT_STAGES`) | KEPT |  |
+| `/projects/[id]/standards` | Project stages (`PROJECT_STAGES`) | KEPT |  |
+| `/feedback/[token]` | Public feedback page (Phase 70.1) | KEPT |  |
+| `/feedback/check` | Public feedback follow-up (Phase 70.1) | KEPT |  |

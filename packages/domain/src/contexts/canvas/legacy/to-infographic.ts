@@ -3,6 +3,7 @@
  * knows; every other block is named in `skipped` with the reason, never left out silently. Order is reading order: page by page, top to
  * bottom, left to right. Pure.
  */
+import { isPinned } from "../pin.js";
 import type { DataTableSnapshot, InfographicConfig, InfographicSectionConfig, InfographicSectionKind } from "../../infographics/composition.js";
 import { GRID_SPANS, formatById } from "../../infographics/formats.js";
 import { themeById } from "../../infographics/theme.js";
@@ -110,6 +111,7 @@ export function canvasAsDesign(canvas: Canvas, projectId?: string, tables?: Read
       const portfolioBlock = block.kind.startsWith("PORTFOLIO_");
       if (portfolioBlock && canvas.scope !== "PORTFOLIO") { skipped.push({ blockId: block.id, kind: block.kind, reason: "Portfolio blocks go in a file only from a portfolio canvas." }); continue; }
       if (canvas.scope === "PORTFOLIO" && !PORTFOLIO_KINDS.has(MAP_TO_SECTION[block.kind] ?? block.kind)) { skipped.push({ blockId: block.id, kind: block.kind, reason: "A portfolio canvas puts only portfolio blocks, a map, text and pictures in a file." }); continue; }
+      if (isPinned(block)) { skipped.push({ blockId: block.id, kind: block.kind, reason: "This block keeps its own filter, which a file cannot show yet. It would show the unfiltered figures, so it is left out." }); continue; }
       if (block.kind === "DATA_SLICER") { skipped.push({ blockId: block.id, kind: block.kind, reason: "A slicer is for the screen; a file holds what it showed." }); continue; }
       if (DATASET_KINDS.has(block.kind)) {
         const table = tables?.get(block.id);

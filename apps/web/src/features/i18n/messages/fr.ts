@@ -1,4 +1,5 @@
 import { visual61Fr } from "./visual61-fr.ts";
+import { mealFr } from "./meal-fr.ts";
 import type { MessageKey } from "./en.ts";
 import { recordFr } from "./record-fr.ts";
 import { assessFr } from "./assess-fr.ts";
@@ -956,4 +957,5 @@ export const fr: Record<MessageKey, string> = {
   ...libraryFr,
   ...frameworkFr,
   ...uiLabelsFr,
+  ...mealFr,
 };

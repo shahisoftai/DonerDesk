@@ -45,6 +45,9 @@ test("'not used' and its optional reason are read from the answers", () => {
 });
 
 test("the words on this slide are plain language", () => {
-  const words = Object.values(PCW_COPY.places).map((t) => (typeof t === "function" ? (t as (...a: number[]) => string)(1, 2) : t));
+  // A sentence that depends on a count is tried with counts; one that depends on an area's name (selectAllIn, levelAll, insideTicked) with a name.
+  const render = (fn: (...a: never[]) => string): string => { try { return (fn as (...a: number[]) => string)(1, 2); } catch { return (fn as (...a: string[]) => string)("Region", "District"); } };
+  const words = Object.values(PCW_COPY.places).map((t) => (typeof t === "function" ? render(t as (...a: never[]) => string) : t));
+  assert.ok(words.every((w) => typeof w === "string" && w.length > 0), "every entry renders to a sentence");
   for (const t of words) assert.deepEqual(findRawTokens(t), [], t);
 });
