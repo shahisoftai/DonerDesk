@@ -26,29 +26,55 @@ const size = (w: number, h: number, minW = 3, minH = 2): PanelSize => ({ w, h, m
 /** One row per part; exhaustive over `HomeTile`, so a new part cannot be added without deciding its size. */
 export const PANEL_GRID: Readonly<Record<GridPanel, PanelSize>> = {
   NEEDS_YOU: size(12, 3, 4, 3),
-  PINNED: size(6, 3, 3, 2),
-  BOOKMARKS: size(6, 3, 3, 2),
-  HEADLINES: size(12, 3, 4, 3),
-  PROJECT_HEALTH: size(12, 8, 4, 4),
+  PINNED: size(6, 4, 3, 2),
+  BOOKMARKS: size(4, 8, 3, 2),
+  HEADLINES: size(12, 5, 4, 3),
+  PROJECT_HEALTH: size(8, 6, 4, 4),
   FUNDING: size(4, 8, 3, 3),
-  MAP: size(6, 10, 3, 5),
-  BREAKDOWNS: size(8, 8, 3, 4),
+  MAP: size(8, 13, 3, 5),
+  BREAKDOWNS: size(4, 9, 3, 4),
   UPCOMING_REPORTS: size(4, 8, 3, 3),
   PIPELINE: size(4, 8, 3, 3),
   RISKS: size(4, 8, 3, 3),
-  RESULTS: size(8, 8, 3, 3),
+  RESULTS: size(4, 8, 3, 3),
   YOUR_WORK: size(4, 8, 3, 3),
-  DELIVERY: size(4, 7, 3, 3),
-  DATA_EVIDENCE: size(4, 7, 3, 3),
-  NOTIFICATIONS: size(4, 7, 3, 3),
+  DELIVERY: size(4, 10, 3, 3),
+  DATA_EVIDENCE: size(4, 8, 3, 3),
+  NOTIFICATIONS: size(4, 8, 3, 3),
   GRANTS: size(6, 8, 3, 3),
-  QUICK_LINKS: size(6, 4, 3, 2),
+  QUICK_LINKS: size(12, 4, 3, 2),
 };
 
-/** Reading order of the default arrangement: what needs the person first, then the heavy panels, then panels of a similar height together. */
+/**
+ * Where each part starts in the default arrangement (column and row). The core of it is the layout a manager arranged and chose as the default
+ * (2026-12-08); parts it had no data for follow below. A part with nothing to show leaves no tile and the rest settle upward, so these rows are
+ * a reading order more than fixed positions.
+ */
+const DEFAULT_ORIGIN: Readonly<Record<GridPanel, { x: number; y: number }>> = {
+  NEEDS_YOU: { x: 0, y: 0 },
+  HEADLINES: { x: 0, y: 0 },
+  MAP: { x: 0, y: 5 },
+  BREAKDOWNS: { x: 8, y: 5 },
+  DELIVERY: { x: 8, y: 14 },
+  PROJECT_HEALTH: { x: 0, y: 18 },
+  QUICK_LINKS: { x: 0, y: 24 },
+  RESULTS: { x: 0, y: 28 },
+  DATA_EVIDENCE: { x: 4, y: 28 },
+  BOOKMARKS: { x: 8, y: 28 },
+  FUNDING: { x: 0, y: 36 },
+  UPCOMING_REPORTS: { x: 4, y: 36 },
+  RISKS: { x: 8, y: 36 },
+  PIPELINE: { x: 0, y: 44 },
+  YOUR_WORK: { x: 4, y: 44 },
+  NOTIFICATIONS: { x: 8, y: 44 },
+  PINNED: { x: 0, y: 52 },
+  GRANTS: { x: 6, y: 52 },
+};
+
+/** Reading order of the default arrangement; also breaks ties when two parts start in the same cell. */
 export const GRID_DEFAULT_ORDER: ReadonlyArray<GridPanel> = [
-  "NEEDS_YOU", "PINNED", "BOOKMARKS", "HEADLINES", "PROJECT_HEALTH", "UPCOMING_REPORTS", "RISKS", "PIPELINE", "FUNDING", "RESULTS",
-  "DELIVERY", "YOUR_WORK", "DATA_EVIDENCE", "NOTIFICATIONS", "BREAKDOWNS", "MAP", "QUICK_LINKS", "GRANTS",
+  "NEEDS_YOU", "HEADLINES", "MAP", "BREAKDOWNS", "DELIVERY", "PROJECT_HEALTH", "QUICK_LINKS", "RESULTS", "DATA_EVIDENCE", "BOOKMARKS",
+  "FUNDING", "UPCOMING_REPORTS", "RISKS", "PIPELINE", "YOUR_WORK", "NOTIFICATIONS", "PINNED", "GRANTS",
 ];
 
 export const isGridPanel = (k: unknown): k is GridPanel => typeof k === "string" && (HOME_TILES as ReadonlyArray<string>).includes(k);
@@ -97,7 +123,8 @@ function pack(keys: ReadonlyArray<GridPanel>, hidden: ReadonlySet<GridPanel> = n
   return settleGrid(out, null);
 }
 
-export const defaultGrid = (variant: HomeVariant): GridLayout => pack(gridPanelsFor(variant));
+export const defaultGrid = (variant: HomeVariant): GridLayout =>
+  settleGrid(gridPanelsFor(variant).map((key) => ({ key, ...DEFAULT_ORIGIN[key], w: PANEL_GRID[key].w, h: PANEL_GRID[key].h, hidden: false })), null);
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const SPAN_W: Readonly<Record<number, number>> = { 4: 4, 6: 6, 8: 8, 12: 12 };
