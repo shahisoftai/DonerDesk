@@ -29,7 +29,10 @@ export function sectionsOf(form: FormDefinition, answers: Readonly<Record<string
 
 export const askable = (f: FormField): boolean => FIELD_TYPE_DEFS[f.type].asks && !FIELD_TYPE_DEFS[f.type].computed;
 
-export interface SectionProgress { asked: number; answered: number; problems: number }
+export interface SectionProgress { asked: number; answered: number; problems: number; /** The person has been through this section: optional questions left blank no longer hold it back from being done. */ reviewed?: boolean }
+
+/** A section is done when it has no problem and every question is answered, or the person has been through it (optional ones may stay blank). */
+export const sectionDone = (p: SectionProgress): boolean => p.asked > 0 && p.problems === 0 && (p.answered === p.asked || p.reviewed === true);
 
 /** Counts the questions of a section that have an answer (a "not applicable" counts as answered) and the problems that sit inside it. */
 export function sectionProgress(section: FillSection, answers: Readonly<Record<string, unknown>>, problems: ReadonlyMap<string, unknown>): SectionProgress {
@@ -121,5 +124,5 @@ export function fitsAsButtons(options: ReadonlyArray<{ label: string }> | undefi
 
 /** How many sections are fully answered, for the progress bar (a section with nothing to ask counts as done). */
 export function overallProgress(progress: ReadonlyArray<SectionProgress>): { done: number; total: number } {
-  return { total: progress.length, done: progress.filter((p) => p.problems === 0 && p.answered === p.asked).length };
+  return { total: progress.length, done: progress.filter((p) => p.problems === 0 && (p.asked === 0 || sectionDone(p))).length };
 }

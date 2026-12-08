@@ -30,5 +30,9 @@ Owner's rules for this phase: **keep every "(optional)" tag** (a worker may not 
 - Section titles are form data; renumbering them is a form edit (a new version), not a filler change.
 - Real-finger test on a physical phone, Urdu/Pashto reading, glare/contrast outdoors.
 
+## Result (2026-12-08)
+Deployed `20261208221920` (SCOPE=both) and repeated the whole visit on production as the throwaway field officer (Cat-D Hospital Daboori): all sections filled with the one-tap buttons, 17 photos with thumbnails, both signatures ("Not saved yet" hint, then "Signed"), Send from the last section only, the visit left Today by itself ("You are all caught up"), and the Word/PDF of a record carry the photos and signatures. Found afterwards: the bar said "13 of 22 sections done" while the review said everything needed was filled in (optional blanks held sections back). Fixed: a section the person has been through counts as done when no required problem remains (`sectionDone`, `reviewed`).
+Also found, not ours: `role-navigation.test.mts` expects a partner's menu without `/settings/profile` (the My profile commit added it). The live form "HFA Tool Nov 2025" was built with no constraints; the generator now writes `out/constraints.json` (functional ≤ sanctioned beds) for a new form version.
+
 ## Verification
 Domain/web unit tests for the new pure rules; `test:assess`, `test:field-app`; then the same simulated visit repeated on the phone-sized browser against production after deploy.

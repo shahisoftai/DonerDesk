@@ -74,7 +74,7 @@ export function FormFiller(props: FormFillerProps) {
   const sectionOfKey = useMemo(() => new Map(sections.flatMap((s) => s.fields.map((f) => [f.key, s.key] as const))), [sections]);
   const gateKeys = useMemo(() => sectionGateKeys(form), [form]);
   // What the contents shows: a section's problems are red once the person has left it or tried to send, not before.
-  const shown = useMemo(() => progress.map((p, i) => (tried || left.has(sections[i]!.key) ? p : { ...p, problems: 0 })), [progress, sections, tried, left]);
+  const shown = useMemo(() => progress.map((p, i) => { const gone = left.has(sections[i]!.key); return tried || gone ? { ...p, reviewed: gone } : { ...p, problems: 0 }; }), [progress, sections, tried, left]);
   const go = useCallback((next: number) => { const key = sections[Math.min(index, sections.length - 1)]?.key; if (key) setLeft((l) => (l.has(key) ? l : new Set(l).add(key))); setIndex(next); }, [sections, index]);
 
   const ctx: FillContext = useMemo(() => ({

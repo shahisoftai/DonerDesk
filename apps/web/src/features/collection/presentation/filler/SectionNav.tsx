@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { overallProgress, sectionHue, type FillSection, type SectionProgress } from "../../domain/filler-state";
+import { overallProgress, sectionDone, sectionHue, type FillSection, type SectionProgress } from "../../domain/filler-state";
 import { bandStyle, dotStyle, edgeStyle } from "./section-style";
 
 /**
@@ -21,7 +21,7 @@ export function SectionNav({ sections, progress, current, onPick, t }: {
   const now = sections[current];
   const nowP = progress[current];
   const all = overallProgress(progress);
-  const label = (p: SectionProgress | undefined) => !p ? "" : p.problems > 0 ? t("assess.section.problems", { count: p.problems }) : p.asked > 0 && p.answered === p.asked ? t("assess.section.done") : t("assess.section.progress", { done: p.answered, total: p.asked });
+  const label = (p: SectionProgress | undefined) => !p ? "" : p.problems > 0 ? t("assess.section.problems", { count: p.problems }) : sectionDone(p) ? t("assess.section.done") : t("assess.section.progress", { done: p.answered, total: p.asked });
   const hue = (i: number) => sectionHue(sections[i]?.title ?? "", i);
   const percent = all.total === 0 ? 0 : Math.round((all.done / all.total) * 100);
   return (
@@ -43,7 +43,7 @@ export function SectionNav({ sections, progress, current, onPick, t }: {
       <ol className={`max-h-[50vh] space-y-1 overflow-y-auto px-2 pb-2 ${open ? "block" : "hidden"} lg:block lg:max-h-none lg:overflow-visible`}>
         {sections.map((s, i) => {
           const p = progress[i]!;
-          const done = p.asked > 0 && p.answered === p.asked;
+          const done = sectionDone(p);
           return (
             <li key={s.key}>
               <button type="button" aria-current={i === current ? "step" : undefined} onClick={() => { onPick(i); setOpen(false); }} style={edgeStyle(hue(i))}

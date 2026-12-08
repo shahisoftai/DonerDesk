@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { columnsToShow, fitsAsButtons, gatesLater, overallProgress, prefersOneLine, sectionGateKeys, sectionHue } from "../../src/features/collection/domain/filler-state.ts";
+import { sectionDone, columnsToShow, fitsAsButtons, gatesLater, overallProgress, prefersOneLine, sectionGateKeys, sectionHue } from "../../src/features/collection/domain/filler-state.ts";
 
 test("sections that share a printed number share a colour; the colour wraps after eight", () => {
   assert.equal(sectionHue("Section 7: Wards: Medical ward", 5), sectionHue("Section 7: Wards: Surgical ward", 6));
@@ -49,4 +49,12 @@ test("a section that decides later sections says so", () => {
 
 test("overall progress counts finished sections only", () => {
   assert.deepEqual(overallProgress([{ asked: 3, answered: 3, problems: 0 }, { asked: 3, answered: 2, problems: 0 }, { asked: 2, answered: 2, problems: 1 }]), { done: 1, total: 3 });
+});
+
+test("a section the person has been through is done even when optional questions stay blank, but never while a problem remains", () => {
+  assert.equal(sectionDone({ asked: 5, answered: 2, problems: 0 }), false);
+  assert.equal(sectionDone({ asked: 5, answered: 2, problems: 0, reviewed: true }), true);
+  assert.equal(sectionDone({ asked: 5, answered: 2, problems: 1, reviewed: true }), false);
+  assert.equal(sectionDone({ asked: 5, answered: 5, problems: 0 }), true);
+  assert.deepEqual(overallProgress([{ asked: 5, answered: 2, problems: 0, reviewed: true }, { asked: 5, answered: 2, problems: 0 }]), { done: 1, total: 2 });
 });
