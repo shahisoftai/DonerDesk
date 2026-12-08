@@ -7,11 +7,12 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { useI18n } from "@/features/i18n/presentation/I18nProvider";
-import { formLevelProblems, problemsByPath, sectionProgress, sectionsOf } from "../../domain/filler-state";
+import { formLevelProblems, gatesLater, problemsByPath, sectionGateKeys, sectionHue, sectionProgress, sectionsOf } from "../../domain/filler-state";
 import type { FieldViewProps, FillContext } from "./field-types";
 import { FIELD_VIEWS } from "./fields/index";
 import { ScorePanel } from "./ScorePanel";
 import { SectionNav } from "./SectionNav";
+import { bandStyle } from "./section-style";
 
 export type FillOutcome = { ok: true } | { ok: false; message: string };
 export type FillFile = (file: File, fieldKey: string) => Promise<{ ok: true; id: string; name: string } | { ok: false; message: string }>;
@@ -55,6 +56,8 @@ export function FormFiller(props: FormFillerProps) {
   const [tried, setTried] = useState(false);
   const [fileNames, setFileNames] = useState<Record<string, string>>({});
   const [index, setIndex] = useState(0);
+  // Sections the person has moved on from: their problems show at once, not only after Send.
+  const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
   const [carriedLeft, setCarriedLeft] = useState<ReadonlySet<string>>(new Set(props.carried ?? []));
 
   const setAnswers = useCallback((next: Record<string, unknown>, nextHow: Record<string, HowVerified>) => {
@@ -68,6 +71,11 @@ export function FormFiller(props: FormFillerProps) {
   const sections = useMemo(() => sectionsOf(form, answers, t("assess.section.general")), [form, answers, t]);
   const current = Math.min(index, sections.length - 1);
   const progress = useMemo(() => sections.map((s) => sectionProgress(s, answers, byPath)), [sections, answers, byPath]);
+  const sectionOfKey = useMemo(() => new Map(sections.flatMap((s) => s.fields.map((f) => [f.key, s.key] as const))), [sections]);
+  const gateKeys = useMemo(() => sectionGateKeys(form), [form]);
+  // What the contents shows: a section's problems are red once the person has left it or tried to send, not before.
+  const shown = useMemo(() => progress.map((p, i) => (tried || left.has(sections[i]!.key) ? p : { ...p, problems: 0 })), [progress, sections, tried, left]);
+  const go = useCallback((next: number) => { const key = sections[Math.min(index, sections.length - 1)]?.key; if (key) setLeft((l) => (l.has(key) ? l : new Set(l).add(key))); setIndex(next); }, [sections, index]);
 
   const ctx: FillContext = useMemo(() => ({
     t, uploadFile: props.uploadFile, placeNames: props.placeNames, fileNames, rememberFile: (id, n) => setFileNames((f) => ({ ...f, [id]: n })),
@@ -79,10 +87,10 @@ export function FormFiller(props: FormFillerProps) {
         { enableHighAccuracy: true, timeout: 20_000, maximumAge: 30_000 },
       );
     }),
-    problemAt: (path) => (tried ? byPath.get(path) : undefined), language, how,
+    problemAt: (path) => (tried || left.has(sectionOfKey.get(path.split(/[.[]/)[0] ?? "") ?? "") ? byPath.get(path) : undefined), language, how,
     setHow: (key, mode) => setAnswers(answers, mode ? { ...how, [key]: mode } : Object.fromEntries(Object.entries(how).filter(([k]) => k !== key))),
     readOnly: props.readOnly === true,
-  }), [t, props.uploadFile, props.placeNames, props.readOnly, fileNames, tried, byPath, language, how, answers, setAnswers]);
+  }), [t, props.uploadFile, props.placeNames, props.readOnly, fileNames, tried, left, sectionOfKey, byPath, language, how, answers, setAnswers]);
 
   const change = (field: FormField, value: unknown) => {
     const next = { ...answers };
@@ -108,10 +116,13 @@ export function FormFiller(props: FormFillerProps) {
 
   const section = sections[current];
   const several = sections.length > 1;
+  // A long form is sent from its last section only, so a stray tap on section 3 cannot try to send it.
+  const lastSection = !several || current === sections.length - 1;
   const formWide = tried ? formLevelProblems(checked.problems) : [];
   return (
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void send(); }} {...(language && ["ar", "ur", "ps"].includes(language) ? { dir: "rtl" as const } : {})}>
       {props.status}
+      {!props.readOnly && <p className="text-sm text-slate-600 dark:text-slate-300">{t("assess.legend")}</p>}
       {languages.length > 0 && (
         <Field label={t("assess.language")}>
           <Select value={language ?? ""} onChange={(e) => setLanguage(e.target.value || undefined)}>
@@ -123,15 +134,16 @@ export function FormFiller(props: FormFillerProps) {
       {props.withName && <Field label={t("form.nameLabel")} description={t("form.nameHelp")}><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></Field>}
       <div className={several || form.score ? "grid gap-4 lg:grid-cols-[260px_1fr]" : ""}>
         {(several || form.score) && (
-          <div className="space-y-3 lg:sticky lg:top-4 lg:self-start">
-            {several && <SectionNav sections={sections} progress={progress} current={current} onPick={setIndex} t={t} />}
+          <div className="sticky top-0 z-20 space-y-3 lg:top-4 lg:self-start">
+            {several && <SectionNav sections={sections} progress={shown} current={current} onPick={go} t={t} />}
             {form.score && <ScorePanel rules={form.score} values={checked.values} t={t} />}
           </div>
         )}
         <div className="min-w-0 space-y-4">
           {(several ? [section] : sections).map((s) => s && (
             <section key={s.key} aria-label={s.title} className="space-y-4">
-              {several && <h3 className="text-lg font-semibold">{s.title}</h3>}
+              {several && <h3 className="rounded-xl px-4 py-3 text-lg font-bold" style={bandStyle(sectionHue(s.title, current))}>{s.title}</h3>}
+              {several && gatesLater(s, gateKeys) && <p className="rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-900 dark:bg-brand-500/15 dark:text-brand-100">{t("assess.gates")}</p>}
               {s.intro && <p className="text-sm text-slate-600 dark:text-slate-300">{s.intro}</p>}
               {s.fields.map((f) => {
                 if (f.type === "NOTE") return <p key={f.key} className="rounded-md bg-slate-50 p-3 text-sm dark:bg-slate-800">{f.label}</p>;
@@ -149,8 +161,8 @@ export function FormFiller(props: FormFillerProps) {
           ))}
           {several && (
             <div className="flex justify-between gap-2">
-              <Button type="button" variant="secondary" disabled={current === 0} onClick={() => setIndex(current - 1)}>{t("assess.section.back")}</Button>
-              {current < sections.length - 1 && <Button type="button" variant="secondary" onClick={() => setIndex(current + 1)}>{t("assess.section.next")}</Button>}
+              <Button type="button" variant="secondary" disabled={current === 0} onClick={() => go(current - 1)}>{t("assess.section.back")}</Button>
+              {current < sections.length - 1 && <Button type="button" onClick={() => go(current + 1)}>{t("assess.section.next")}</Button>}
             </div>
           )}
         </div>
@@ -159,7 +171,29 @@ export function FormFiller(props: FormFillerProps) {
       {tried && checked.problems.length > 0 && <p role="alert" className="text-sm text-danger-600">{t("assess.problems.count", { count: checked.problems.length })}</p>}
       {(props.placeNames?.length ?? 0) > 0 && <datalist id="place-suggestions">{props.placeNames!.map((n) => <option key={n} value={n} />)}</datalist>}
       {message && <p role="status" className={`text-sm ${message.tone === "ok" ? "text-emerald-700 dark:text-emerald-300" : "text-danger-600"}`}>{message.text}</p>}
-      {!props.readOnly && <Button type="submit" pending={sending} disabled={sending}>{props.submitLabel ?? t("form.send")}</Button>}
+      {!props.readOnly && lastSection && <Review problems={progress.map((p, i) => ({ title: sections[i]!.title, count: p.problems, hue: sectionHue(sections[i]!.title, i), index: i })).filter((x) => x.count > 0)} onGo={go} t={t} />}
+      {!props.readOnly && lastSection && <Button type="submit" pending={sending} disabled={sending}>{props.submitLabel ?? t("form.send")}</Button>}
     </form>
+  );
+}
+
+/** What still needs fixing before the form can be sent, each a way to jump straight there. Drawn above Send on the last section. */
+function Review({ problems, onGo, t }: { problems: ReadonlyArray<{ title: string; count: number; hue: number; index: number }>; onGo(index: number): void; t(key: string, params?: Record<string, string | number>): string }) {
+  return (
+    <section aria-label={t("assess.review.title")} className="space-y-2 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+      <h3 className="text-base font-semibold">{t("assess.review.title")}</h3>
+      {problems.length === 0 ? <p className="text-sm text-emerald-700 dark:text-emerald-300">✓ {t("assess.review.ok")}</p> : (
+        <ul className="space-y-2">
+          {problems.map((x) => (
+            <li key={x.index}>
+              <button type="button" onClick={() => onGo(x.index)} className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-3 text-start text-sm font-medium" style={bandStyle(x.hue)}>
+                <span className="min-w-0 break-words">{t("assess.review.jump", { name: x.title })}</span>
+                <span className="shrink-0 font-semibold">{t("assess.section.problems", { count: x.count })}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

@@ -315,6 +315,8 @@ for f in F:
             while k in seen: k = f'{b[:37]}_{i}'; i += 1
             seen.add(k); r['key'] = k
 json.dump(F, open(D + 'fields.json', 'w'), indent=1)
+# Rules across answers (Phase 71): the form engine judges them whenever both questions are answered. Send them as `constraints` when the form is created.
+json.dump([{'kind': 'LTE', 'fields': ['s1_beds_functional', 's1_beds_sanctioned'], 'message': 'Functional beds cannot be more than sanctioned beds.'}], open(D + 'constraints.json', 'w'), indent=1)
 def count(fs): return sum(1 + count(f.get('fields', [])) for f in fs)
 print('top-level fields', len(F), 'sections', sum(1 for f in F if f['type'] == 'SECTION'), 'grids', sum(1 for f in F if f['type'] == 'GRID'), 'gridrows', sum(len(f.get('rows', [])) for f in F), file=sys.stderr)
 keys = [f['key'] for f in F]

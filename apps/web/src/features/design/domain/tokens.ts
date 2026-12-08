@@ -32,10 +32,21 @@ export const TOKENS = {
   "viz-6": { light: "#4D7C0F", dark: "#A3E635" },
   "viz-7": { light: "#7C3AED", dark: "#C4B5FD" },
   "viz-8": { light: "#475569", dark: "#CBD5E1" },
+  // Section bands of a long form (Phase 71): a soft tint behind a section title, with the matching series colour as its edge. Text on a band is `sec-text`.
+  "sec-text": { light: "#0f172a", dark: "#e7ecf4" },
+  "sec-1-bg": { light: "#e3e9fb", dark: "#1b2a55" },
+  "sec-2-bg": { light: "#d5f2ee", dark: "#12403f" },
+  "sec-3-bg": { light: "#fbebcf", dark: "#4a3512" },
+  "sec-4-bg": { light: "#fbdfec", dark: "#4a1d36" },
+  "sec-5-bg": { light: "#d9eefb", dark: "#12394f" },
+  "sec-6-bg": { light: "#e6f1d2", dark: "#2e4210" },
+  "sec-7-bg": { light: "#ece5fc", dark: "#34285f" },
+  "sec-8-bg": { light: "#e3e8ee", dark: "#2a3446" },
 } as const satisfies Record<string, TokenValue>;
 
 export type TokenName = keyof typeof TOKENS;
 export const TOKEN_NAMES = Object.keys(TOKENS) as TokenName[];
+export const SECTION_BAND_TOKENS: readonly TokenName[] = ["sec-1-bg", "sec-2-bg", "sec-3-bg", "sec-4-bg", "sec-5-bg", "sec-6-bg", "sec-7-bg", "sec-8-bg"];
 export const VIZ_TOKENS: readonly TokenName[] = ["viz-1", "viz-2", "viz-3", "viz-4", "viz-5", "viz-6", "viz-7", "viz-8"];
 
 /** The pages' own text colours (already in `globals.css`), checked here so the muted text is never below the minimum. */
@@ -66,6 +77,7 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { fg: "signal-warn", bg: "tile-bg", min: 4.5, why: "status text: warning" },
   { fg: "signal-bad", bg: "tile-bg", min: 4.5, why: "status text: bad" },
   { fg: "signal-none", bg: "tile-bg", min: 4.5, why: "status text: not measured" },
+  ...SECTION_BAND_TOKENS.map((b): ContrastPair => ({ fg: "sec-text", bg: b, min: 4.5, why: "section title on its band" })),
   ...VIZ_TOKENS.map((v): ContrastPair => ({ fg: v, bg: "tile-bg", min: 3, why: "chart series" })),
   { fg: "tile-border", bg: "tile-bg", min: 1.15, why: "tile edge is visible, not a barrier to reading" },
   { fg: "text", bg: "background", min: 4.5, why: "page text" },

@@ -37,6 +37,15 @@
   --viz-6: #4D7C0F;
   --viz-7: #7C3AED;
   --viz-8: #475569;
+  --sec-text: #0f172a;
+  --sec-1-bg: #e3e9fb;
+  --sec-2-bg: #d5f2ee;
+  --sec-3-bg: #fbebcf;
+  --sec-4-bg: #fbdfec;
+  --sec-5-bg: #d9eefb;
+  --sec-6-bg: #e6f1d2;
+  --sec-7-bg: #ece5fc;
+  --sec-8-bg: #e3e8ee;
 }
 
 .dark {
@@ -73,6 +82,15 @@
   --viz-6: #A3E635;
   --viz-7: #C4B5FD;
   --viz-8: #CBD5E1;
+  --sec-text: #e7ecf4;
+  --sec-1-bg: #1b2a55;
+  --sec-2-bg: #12403f;
+  --sec-3-bg: #4a3512;
+  --sec-4-bg: #4a1d36;
+  --sec-5-bg: #12394f;
+  --sec-6-bg: #2e4210;
+  --sec-7-bg: #34285f;
+  --sec-8-bg: #2a3446;
 }
 
 @layer base {

@@ -6,7 +6,7 @@ import type { ScoreResult } from "./scoring.js";
 /**
  * A completed assessment as a document model (Phase 62.9): the form's own sections, tables and rows with the answers written out in
  * words. Pure, so the PDF and the workbook are drawn from one model and cannot disagree. A missing answer reads "Not answered" and a
- * not-applicable one "Not applicable"; nothing is shown as 0 unless 0 was answered. Files and signatures are named, never embedded.
+ * not-applicable one "Not applicable"; nothing is shown as 0 unless 0 was answered. Files and signatures are named in the tables; a Word or PDF file also draws the pictures in an appendix (`attachments`).
  */
 export interface DocRow { label: string; answer: string; how?: string; note?: string }
 export interface DocTable { title: string; headers: string[]; rows: string[][] }
@@ -18,6 +18,8 @@ export interface AssessmentDocument {
   sections: DocSection[];
   score?: { overall: number | null; overallShown?: boolean; band?: string; illustrative: boolean; sections: Array<{ title: string; percent: number | null; skipped?: boolean }> };
   signatures: Array<{ signer: string; signed: boolean }>;
+  /** The photos and drawn signatures the answers name, in form order, so a file can show them under the section and question they belong to. */
+  attachments: Array<{ fileId: string; section: string; label: string; kind: "PHOTO" | "SIGNATURE" }>;
 }
 
 const NOT_ANSWERED = "Not answered";
@@ -41,12 +43,18 @@ export function buildAssessmentDocument(
   let current: DocSection = { title: "General", rows: [], tables: [] };
   const flush = (): void => { if (current.rows.length || current.tables.length || current.intro) sections.push(current); };
   const signatures: AssessmentDocument["signatures"] = [];
+  const attachments: AssessmentDocument["attachments"] = [];
   // Only the questions that were asked for these answers: a unit the facility does not have is not listed as unanswered.
   for (const f of visibleFields(form, answers)) {
     const v = answers[f.key];
     if (f.type === "SECTION") { flush(); current = { title: f.label, ...(f.help ? { intro: f.help } : {}), rows: [], tables: [] }; continue; }
     if (f.type === "NOTE") continue;
-    if (f.type === "SIGNATURE") { signatures.push({ signer: f.signer ?? f.label, signed: typeof v === "string" && v !== "" }); continue; }
+    if (f.type === "SIGNATURE") {
+      signatures.push({ signer: f.signer ?? f.label, signed: typeof v === "string" && v !== "" });
+      if (typeof v === "string" && v !== "") attachments.push({ fileId: v, section: "Sign-off", label: f.signer ?? f.label, kind: "SIGNATURE" });
+      continue;
+    }
+    if (f.type === "FILE" && typeof v === "string" && v !== "") attachments.push({ fileId: v, section: current.title, label: f.label, kind: "PHOTO" });
     if (f.type === "GRID") {
       const grid = (v ?? {}) as Record<string, Record<string, unknown>>;
       current.tables.push({
@@ -65,7 +73,7 @@ export function buildAssessmentDocument(
   }
   flush();
   return {
-    title, ...(facts.facility ? { facility: facts.facility } : {}), ...(facts.visitedOn ? { visitedOn: facts.visitedOn } : {}), sections, signatures,
+    title, ...(facts.facility ? { facility: facts.facility } : {}), ...(facts.visitedOn ? { visitedOn: facts.visitedOn } : {}), sections, signatures, attachments,
     ...(score ? { score: { overall: score.overall, ...(score.noOverall ? { overallShown: false } : {}), ...(score.band ? { band: score.band.label } : {}), illustrative: score.illustrative, sections: score.sections.map((s) => ({ title: s.title, percent: s.percent, ...(s.skipped ? { skipped: true } : {}) })) } } : {}),
   };
 }

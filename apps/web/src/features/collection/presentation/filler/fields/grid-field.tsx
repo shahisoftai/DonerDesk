@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { isNotApplicable, type GridColumn } from "@donordesk/domain/contexts/collection/index.js";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
+import { columnsToShow, fitsAsButtons } from "../../../domain/filler-state";
+import { ChoiceButtons } from "../ChoiceButtons";
 import { framed } from "../FieldFrame";
 import type { FieldViewProps, FillContext } from "../field-types";
 
@@ -26,12 +28,17 @@ function useWide(): boolean {
 const text = (v: unknown): string => (v === undefined || v === null ? "" : typeof v === "boolean" ? (v ? "yes" : "no") : String(v));
 
 /** One cell of a table: the control for the column's type, with "not applicable" where the column allows it. */
-function Cell({ column, rowLabel, value, onChange, ctx }: { column: GridColumn; rowLabel: string; value: unknown; onChange(v: unknown): void; ctx: FillContext }) {
+function Cell({ column, rowLabel, value, onChange, ctx }: { column: GridColumn; rowLabel: string; value: unknown; onChange(v: unknown): void; ctx: FillContext & { wide?: boolean } }) {
   const { t } = ctx;
   const na = isNotApplicable(value);
   const name = `${rowLabel}, ${column.label}`;
   const disabled = ctx.readOnly;
-  const control = column.type === "YES_NO" ? (
+  // Few short answers are buttons (one tap) on a phone card; the wide table keeps compact dropdowns so a row stays one line.
+  const asButtons = !ctx.wide && (column.type === "YES_NO" || (column.type === "SELECT" && fitsAsButtons(column.options)));
+  const buttonOptions = column.type === "YES_NO" ? [{ value: "yes", label: t("common.yes") }, { value: "no", label: t("common.no") }] : (column.options ?? []);
+  const control = asButtons ? (
+    <ChoiceButtons name={name} options={buttonOptions} value={text(value)} disabled={disabled} onChange={(v) => onChange(v || undefined)} />
+  ) : column.type === "YES_NO" ? (
     <Select aria-label={name} value={text(value)} disabled={disabled} onChange={(e) => onChange(e.target.value || undefined)}>
       <option value="">{t("common.choose")}</option>
       <option value="yes">{t("common.yes")}</option>
@@ -96,7 +103,7 @@ export function GridFieldView(p: FieldViewProps) {
                   const err = p.ctx.problemAt(`${path}.${r.key}.${c.key}`);
                   return (
                     <td key={c.key} className="p-1 align-top">
-                      <Cell column={c} rowLabel={r.label} value={value[r.key]?.[c.key]} onChange={(v) => setCell(r.key, c.key, v)} ctx={p.ctx} />
+                      <Cell column={c} rowLabel={r.label} value={value[r.key]?.[c.key]} onChange={(v) => setCell(r.key, c.key, v)} ctx={{ ...p.ctx, wide: true }} />
                       {err && <p role="alert" className="mt-1 text-xs text-danger-600">{err}</p>}
                     </td>
                   );
@@ -112,12 +119,12 @@ export function GridFieldView(p: FieldViewProps) {
           <li key={r.key} className="rounded-md border border-slate-200 p-3 dark:border-slate-700">
             <p className="mb-2 font-medium">{r.label}</p>
             <div className="space-y-2">
-              {columns.map((c) => {
+              {columnsToShow(columns, value[r.key]).map((c) => {
                 const err = p.ctx.problemAt(`${path}.${r.key}.${c.key}`);
                 return (
                   <label key={c.key} className="block text-sm">
                     <span className="mb-1 block text-slate-600 dark:text-slate-300">{c.label}</span>
-                    <Cell column={c} rowLabel={r.label} value={value[r.key]?.[c.key]} onChange={(v) => setCell(r.key, c.key, v)} ctx={p.ctx} />
+                    <Cell column={c} rowLabel={r.label} value={value[r.key]?.[c.key]} onChange={(v) => setCell(r.key, c.key, v)} ctx={{ ...p.ctx, wide: false }} />
                     {err && <span role="alert" className="mt-1 block text-xs text-danger-600">{err}</span>}
                   </label>
                 );

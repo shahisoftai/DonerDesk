@@ -22,7 +22,13 @@ const base = `file://${join(out, "index.html")}`;
 const browser = await chromium.launch();
 const errors = [];
 const results = [];
-const check = async (name, fn) => { try { await fn(); results.push(`ok   ${name}`); } catch (e) { results.push(`FAIL ${name} :: ${String(e.message).split("\n").slice(0, 8).join(" ")}`); } };
+// Each check has its own time limit and reports as soon as it finishes, so a page that stops answering names the check instead of hanging the run.
+const check = async (name, fn) => {
+  let line;
+  try { await Promise.race([fn(), new Promise((_, no) => setTimeout(() => no(new Error("no answer within 60 s")), 60_000))]); line = `ok   ${name}`; }
+  catch (e) { line = `FAIL ${name} :: ${String(e.message).split("\n").slice(0, 8).join(" ")}`; }
+  results.push(line); console.log(line);
+};
 const DESKTOP = { viewport: { width: 1280, height: 900 } };
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 async function open(hash = "", ctx = DESKTOP) {
@@ -35,7 +41,11 @@ async function open(hash = "", ctx = DESKTOP) {
   return page;
 }
 const calls = (page, name) => page.evaluate((n) => window.__h.calls.filter((c) => c[0] === n).map((c) => c[1]), name);
-const start = async (page, name) => { await page.getByRole("listitem").filter({ hasText: name }).getByRole("button", { name: "Start" }).click(); await page.getByRole("button", { name: /Send/ }).waitFor(); };
+const start = async (page, name) => { await page.getByRole("listitem").filter({ hasText: name }).getByRole("button", { name: "Start" }).click(); await page.getByRole("progressbar").waitFor(); };
+/** One tap on a short answer shown as buttons (Phase 71): the group is named like the question. */
+const pick = (page, question, answer) => page.getByRole("radiogroup", { name: question }).getByRole("radio", { name: new RegExp(`^(✓ )?${answer}$`, "i") }).click();
+/** Send is offered on the last section only (Phase 71): go there with Next section first. */
+const send = async (page) => { for (let i = 0; i < 20 && !(await page.getByRole("button", { name: "Send" }).isVisible()); i++) await page.getByRole("button", { name: "Next section" }).click(); await page.getByRole("button", { name: "Send" }).click(); };
 const section = (page, title) => page.getByRole("navigation", { name: "Sections" }).getByRole("button", { name: new RegExp(title) });
 
 await check("facilities: the one given to the person first with its due day, then the rest by name; a village is not offered; typing narrows", async () => {
@@ -82,7 +92,7 @@ await check("a calculated figure follows the answers; a rule across answers and 
   assert.match(await page.getByText("worked out for you").locator("..").innerText(), /80/);
   await page.getByLabel("Functional beds (optional)").fill("150");
   await page.getByLabel("Facility name").fill("RHC Dir");
-  await page.getByRole("button", { name: "Send" }).click();
+  await send(page);
   assert.ok(await page.getByText(/cannot be more than/).first().isVisible(), "the rule is said in a sentence");
   await page.getByLabel("Not applicable").check();
   assert.equal(await page.getByLabel("Why not? (optional)").count(), 1, "the answer becomes a reason box");
@@ -98,11 +108,11 @@ await check("multi-select ticks several; the water section appears only when the
   assert.equal(await page.getByLabel("OPD").isChecked(), true);
   await section(page, "Water").click();
   assert.equal(await page.getByText("Water checks").count(), 0, "the table is not asked until there is a water system");
-  await page.getByLabel("Does it have a water system?").selectOption("yes");
+  await pick(page, "Does it have a water system?", "yes");
   await page.getByText("Water checks").first().waitFor();
   await page.getByLabel("Storage tank, Working", { exact: true }).selectOption("yes");
   await page.getByLabel("Storage tank, How many", { exact: true }).fill("25");
-  await page.getByRole("button", { name: "Send" }).click();
+  await send(page);
   assert.ok(await page.getByText(/cannot be above 20/).first().isVisible(), "the cell's own limit is said beside the cell");
 });
 
@@ -113,7 +123,7 @@ await check("a repeat: add, copy the last row, remove, the most rows is held; a 
   assert.ok(await page.getByText("No rows yet.").isVisible());
   await page.getByRole("button", { name: "Add Block" }).click();
   await page.getByLabel("Block name", { exact: true }).fill("Main");
-  await page.getByLabel("Condition (optional)").selectOption("good");
+  await pick(page, "Condition (optional)", "good");
   await page.getByRole("button", { name: "Copy the last row" }).click();
   assert.equal(await page.getByRole("group", { name: /Block \d/ }).count(), 2);
   assert.equal(await page.getByLabel("Block name", { exact: true }).nth(1).inputValue(), "Main", "copied");
@@ -132,7 +142,7 @@ await check("the score grows with the answers, says what it stands on and that i
   await section(page, "Buildings").click();
   await page.getByRole("button", { name: "Add Block" }).click();
   await page.getByLabel("Block name", { exact: true }).fill("Main");
-  await page.getByLabel("Condition (optional)").selectOption("good");
+  await pick(page, "Condition (optional)", "good");
   const text = await panel.innerText();
   assert.match(text, /100%/);
   assert.match(text, /illustrative/);
@@ -168,6 +178,8 @@ await check("a draft is saved after a pause, comes back when the facility is cho
   assert.equal(await page.getByLabel("Facility name").inputValue(), "Draft name", "resumed");
   assert.ok(await page.getByText("Continuing the draft you started.").isVisible());
   await page.getByRole("button", { name: "Start again" }).click();
+  assert.ok(await page.getByRole("alertdialog").isVisible(), "throwing a draft away asks first");
+  await page.getByRole("button", { name: "Yes, delete it" }).click();
   assert.equal(await page.getByLabel("Facility name").inputValue(), "");
   assert.equal(await page.evaluate(() => window.__h.draftStore.load("form1", "f2")), null);
 });
@@ -178,14 +190,14 @@ await check("a finished assessment is sent with the facility, the answers in the
   await page.getByLabel("Facility name").fill("RHC Dir");
   await page.getByLabel("Sanctioned beds (optional)").fill("100");
   await page.getByLabel("Functional beds (optional)").fill("80");
-  await page.getByLabel("Does it have a water system?").selectOption("no").catch(() => undefined);
+  await pick(page, "Does it have a water system?", "no").catch(() => undefined);
   await section(page, "Water").click();
-  await page.getByLabel("Does it have a water system?").selectOption("no");
+  await pick(page, "Does it have a water system?", "no");
   await section(page, "Buildings").click();
   await page.getByRole("button", { name: "Add Block" }).click();
   await page.getByLabel("Block name", { exact: true }).fill("Main");
-  await page.getByLabel("Condition (optional)").selectOption("good");
-  await page.getByRole("button", { name: "Send" }).click();
+  await pick(page, "Condition (optional)", "good");
+  await send(page);
   await page.getByRole("list", { name: "Facilities" }).waitFor();
   const [sent] = await calls(page, "submit");
   const input = sent[0];
@@ -203,7 +215,7 @@ await check("on a phone a table is a stack of cards (one per row), not a wide ta
   await start(page, "RHC Dir");
   await page.getByLabel("Does it have a water system?").count();
   await section(page, "Water").click().catch(async () => { await page.getByRole("button", { name: "Next section" }).click(); });
-  await page.getByLabel("Does it have a water system?").selectOption("yes");
+  await pick(page, "Does it have a water system?", "yes");
   await page.getByText("Water checks").first().waitFor();
   assert.equal(await page.locator("table").first().isVisible().catch(() => false), false, "no wide table on a phone");
   assert.equal(await page.getByLabel("Storage tank, Working", { exact: true }).isVisible(), true);
@@ -218,7 +230,7 @@ await check("Urdu: the screens are in Urdu and the page reads right to left", as
   assert.ok(await page.getByRole("button", { name: "شروع کریں" }).first().isVisible());
   assert.match(await page.getByRole("list").first().innerText(), /آپ کو سونپی گئی/);
   await page.getByRole("button", { name: "شروع کریں" }).first().click();
-  await page.getByRole("button", { name: /بھیجیں/ }).waitFor();
+  await page.getByRole("progressbar").waitFor();
   assert.ok(await page.getByRole("complementary", { name: "اب تک کا اسکور" }).isVisible());
 });
 

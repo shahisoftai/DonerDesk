@@ -55,7 +55,8 @@ export function SignatureFieldView(p: FieldViewProps) {
     </div>
   ) : (
     <div className="space-y-2">
-      <canvas ref={canvas} width={600} height={180} aria-label={t("assess.sign.title")} className="h-[120px] w-full touch-none rounded-md border border-dashed border-slate-400 bg-white" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} />
+      <canvas ref={canvas} width={600} height={268} aria-label={t("assess.sign.title")} className="h-[160px] w-full touch-none rounded-md border border-dashed border-slate-400 bg-white" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} />
+      {inked && <p role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900 dark:bg-amber-500/15 dark:text-amber-100">{t("assess.sign.notSaved")}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="secondary" onClick={clear} disabled={!inked || p.ctx.readOnly}>{t("assess.sign.clear")}</Button>
         <Button type="button" onClick={() => void keep()} disabled={!inked || p.ctx.readOnly || !p.ctx.uploadFile} pending={busy}>{t("assess.sign.save")}</Button>

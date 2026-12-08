@@ -202,11 +202,23 @@ export function AssessmentFlow(props: AssessmentFlowProps) {
 function DraftStatus({ line, resumed, online, onDiscard, t }: { line: DraftLine; resumed: boolean; online: boolean; onDiscard(): void; t(key: string, params?: Record<string, string | number>): string }) {
   const text = line.kind === "SAVING" ? t("assess.draft.saving") : line.kind === "SAVED" ? t(online ? "assess.draft.saved" : "assess.draft.savedHere", { time: line.at })
     : line.kind === "OFFLINE" ? t("assess.draft.offline") : line.kind === "CONFLICT" ? t("assess.draft.conflict") : line.kind === "ERROR" ? line.message : resumed ? t("assess.draft.resumed") : "";
+  const [asking, setAsking] = useState(false);
   if (!text) return null;
   return (
-    <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-slate-50 px-3 py-2 text-sm dark:bg-slate-800">
-      <span className={line.kind === "CONFLICT" || line.kind === "ERROR" ? "text-danger-600" : ""}>{text}</span>
-      {(resumed || line.kind === "SAVED") && <Button type="button" variant="ghost" onClick={onDiscard}>{t("assess.draft.discard")}</Button>}
+    <div role="status" className="space-y-2 rounded-md bg-slate-50 px-3 py-2 text-sm dark:bg-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className={line.kind === "CONFLICT" || line.kind === "ERROR" ? "text-danger-600" : ""}>{text}</span>
+        {(resumed || line.kind === "SAVED") && !asking && <button type="button" className="min-h-[44px] px-2 text-xs text-slate-500 underline" onClick={() => setAsking(true)}>{t("assess.draft.discard")}</button>}
+      </div>
+      {asking && (
+        <div role="alertdialog" aria-label={t("assess.draft.confirm")} className="space-y-2 rounded-lg border border-danger-600/40 bg-white p-3 dark:bg-slate-900">
+          <p className="font-medium">{t("assess.draft.confirm")}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" onClick={() => setAsking(false)}>{t("assess.draft.keep")}</Button>
+            <Button type="button" variant="danger" onClick={() => { setAsking(false); onDiscard(); }}>{t("assess.draft.confirmYes")}</Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

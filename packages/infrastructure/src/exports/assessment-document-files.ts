@@ -1,8 +1,9 @@
-import { Document, Packer, Paragraph, HeadingLevel, TextRun } from "docx";
+import { Document, Packer, Paragraph, HeadingLevel, ImageRun, TextRun } from "docx";
+import sharp from "sharp";
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
 import type { AssessmentDocument } from "@donordesk/domain";
-import type { IAssessmentFiles } from "@donordesk/application";
+import type { AssessmentImages, IAssessmentFiles } from "@donordesk/application";
 import { renderDocxBlocks, renderPdfBlocks, type MdBlock } from "./markdown-renderer.js";
 
 /**
@@ -49,19 +50,66 @@ function blocks(doc: AssessmentDocument): MdBlock[] {
   return out;
 }
 
+/** A picture ready to draw: a phone photo becomes a JPEG at most this wide, a signature stays a PNG; both with their size, so a page can fit them. */
+const PICTURE_WIDTH = 720;
+interface Picture { bytes: Buffer; width: number; height: number; type: "jpg" | "png" }
+async function prepare(images: AssessmentImages | undefined, doc: AssessmentDocument): Promise<Map<string, Picture>> {
+  const out = new Map<string, Picture>();
+  if (!images) return out;
+  for (const a of doc.attachments) {
+    const raw = images.get(a.fileId);
+    if (!raw || out.has(a.fileId)) continue;
+    try {
+      const base = sharp(raw.bytes, { failOn: "none" }).rotate().resize({ width: PICTURE_WIDTH, withoutEnlargement: true });
+      const made = a.kind === "SIGNATURE" ? await base.flatten({ background: "#ffffff" }).png().toBuffer({ resolveWithObject: true }) : await base.jpeg({ quality: 72 }).toBuffer({ resolveWithObject: true });
+      out.set(a.fileId, { bytes: made.data, width: made.info.width, height: made.info.height, type: a.kind === "SIGNATURE" ? "png" : "jpg" });
+    } catch { /* a picture that cannot be read is left out; the tables still say "File attached" */ }
+  }
+  return out;
+}
+/** Fits a picture inside a box, never enlarging it. */
+const fit = (p: Picture, maxW: number, maxH: number): { width: number; height: number } => { const k = Math.min(1, maxW / p.width, maxH / p.height); return { width: Math.round(p.width * k), height: Math.round(p.height * k) }; };
+
 export class AssessmentDocumentFiles implements IAssessmentFiles {
-  async pdf(doc: AssessmentDocument): Promise<Buffer> {
+  async pdf(doc: AssessmentDocument, images?: AssessmentImages): Promise<Buffer> {
     const pdf = new PDFDocument({ margin: 40, size: "A4", info: { Title: doc.title, Author: "DonorDesk" } });
     const chunks: Buffer[] = [];
     pdf.on("data", (c) => chunks.push(c as Buffer));
     const done = new Promise<Buffer>((resolve) => pdf.on("end", () => resolve(Buffer.concat(chunks))));
     renderPdfBlocks(pdf, blocks(doc));
+    const pictures = await prepare(images, doc);
+    const shown = doc.attachments.filter((a) => pictures.has(a.fileId));
+    if (shown.length > 0) {
+      pdf.addPage();
+      pdf.font("Helvetica-Bold").fontSize(16).text("Photos and signatures", { align: "left" }).moveDown(0.6);
+      for (const a of shown) {
+        const pic = pictures.get(a.fileId)!;
+        const size = fit(pic, 420, 300);
+        if (pdf.y + size.height + 40 > pdf.page.height - pdf.page.margins.bottom) pdf.addPage();
+        pdf.font("Helvetica-Bold").fontSize(10).text(`${a.section}: ${a.label}`, { width: 480 }).moveDown(0.2);
+        pdf.image(pic.bytes, pdf.page.margins.left, pdf.y, { width: size.width, height: size.height });
+        pdf.y += size.height + 14; pdf.x = pdf.page.margins.left;
+      }
+    }
     pdf.end();
     return done;
   }
 
-  async docx(doc: AssessmentDocument, options: { rtl: boolean }): Promise<Buffer> {
-    const children = [new Paragraph({ children: [new TextRun({ text: doc.title })], heading: HeadingLevel.HEADING_1, ...(options.rtl ? { bidirectional: true } : {}) }), ...renderDocxBlocks(blocks(doc).slice(1))];
+  async docx(doc: AssessmentDocument, options: { rtl: boolean; images?: AssessmentImages }): Promise<Buffer> {
+    const pictures = await prepare(options.images, doc);
+    const appendix = doc.attachments.filter((a) => pictures.has(a.fileId)).flatMap((a) => {
+      const pic = pictures.get(a.fileId)!;
+      const size = fit(pic, 520, 380);
+      return [
+        new Paragraph({ children: [new TextRun({ text: `${a.section}: ${a.label}`, bold: true })], keepNext: true, spacing: { before: 200 } }),
+        new Paragraph({ children: [new ImageRun({ type: pic.type, data: pic.bytes, transformation: size, altText: { name: a.label, description: `${a.section}: ${a.label}`, title: a.label } })] }),
+      ];
+    });
+    const children = [
+      new Paragraph({ children: [new TextRun({ text: doc.title })], heading: HeadingLevel.HEADING_1, ...(options.rtl ? { bidirectional: true } : {}) }),
+      ...renderDocxBlocks(blocks(doc).slice(1)),
+      ...(appendix.length > 0 ? [new Paragraph({ children: [new TextRun({ text: "Photos and signatures" })], heading: HeadingLevel.HEADING_2, pageBreakBefore: true }), ...appendix] : []),
+    ];
     const file = new Document({ creator: "DonorDesk", title: doc.title, sections: [{ children }] });
     return Buffer.from(await Packer.toBuffer(file));
   }

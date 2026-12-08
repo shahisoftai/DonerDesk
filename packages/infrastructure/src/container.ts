@@ -1560,7 +1560,7 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
   const finance = createFinanceModule({ prisma, ids, clock, audits, projects, visible: visibleProjects, evidence });
   // Assessments and long surveys (Phase 62). The ordinary save, request and problem handlers are reached lazily: they are built below.
   const assessments = createAssessmentModule({
-    prisma, ids, clock, audits, forms: collectionForms, records: collectionRecords, places, roster: projectRoster, notifier: personNotifier, parser,
+    prisma, ids, clock, audits, files: collectionFiles, storage, forms: collectionForms, records: collectionRecords, places, roster: projectRoster, notifier: personNotifier, parser,
     save: { handle: (ctx, input, formId) => handlers.saveCollectionForm.handle(ctx, input, formId) },
     tasks: { handle: (ctx, projectId, input) => handlers.createTask.handle(ctx, projectId, input) },
     risks: { handle: (ctx, projectId, input) => handlers.createRisk.handle(ctx, projectId, input) },

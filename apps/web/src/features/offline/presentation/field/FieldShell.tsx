@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/features/i18n/presentation/I18nProvider";
 import { buildToday, plainDateOf, weekGroups, type VisitTask, type WorkTask } from "../../domain/field-today";
 import { summarise } from "../../domain/outbox";
@@ -49,6 +49,13 @@ export function FieldShell({ userId, onUser }: { userId: string; onUser: (id: st
   const now = useNow();
   const today = plainDateOf(now);
   const { waiting, needsAttention } = summarise(outbox.entries);
+  // A visit that was just sent is done on the server; bring the downloaded work up to date so Today stops offering it. Only when something
+  // was waiting and now nothing is (a plain re-render must never trigger a download).
+  const hadWaiting = useRef(false);
+  useEffect(() => {
+    if (waiting > 0) { hadWaiting.current = true; return; }
+    if (hadWaiting.current && needsAttention === 0 && outbox.online && !outbox.sending) { hadWaiting.current = false; void getWork(); }
+  }, [waiting, needsAttention, outbox.online, outbox.sending, getWork]);
 
   const hasWork = !!packs && packs.length > 0;
   const view = useMemo(() => (hasWork ? buildToday(packs, today) : null), [hasWork, packs, today]);

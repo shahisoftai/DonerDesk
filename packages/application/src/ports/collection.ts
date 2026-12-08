@@ -206,8 +206,10 @@ export interface IConnectorHttp {
 }
 
 /** Draws a finished assessment (Phase 62.9) from the document model the domain builds; nothing here decides what the document says. */
+/** The pictures a Word or PDF file draws, by file id: the stored bytes as uploaded (a phone photo, a drawn signature). */
+export type AssessmentImages = ReadonlyMap<string, { bytes: Buffer; contentType: string }>;
 export interface IAssessmentFiles {
-  pdf(doc: import("@donordesk/domain").AssessmentDocument): Promise<Buffer>;
-  docx(doc: import("@donordesk/domain").AssessmentDocument, options: { rtl: boolean }): Promise<Buffer>;
+  pdf(doc: import("@donordesk/domain").AssessmentDocument, images?: AssessmentImages): Promise<Buffer>;
+  docx(doc: import("@donordesk/domain").AssessmentDocument, options: { rtl: boolean; images?: AssessmentImages }): Promise<Buffer>;
   xlsx(doc: import("@donordesk/domain").AssessmentDocument): Promise<Buffer>;
 }
