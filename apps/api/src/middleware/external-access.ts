@@ -9,6 +9,10 @@ import { DomainError } from "@donordesk/domain";
  * tomorrow is closed to partners until someone lists it here.
  */
 export const EXTERNAL_ALLOWED: ReadonlyArray<{ method: string; route: RegExp }> = [
+  // A partner keeps their own profile and picture like anyone else (never a colleague's).
+  { method: "GET", route: /^\/v1\/me\/(profile|avatar)$/ },
+  { method: "PUT", route: /^\/v1\/me\/(profile|avatar)$/ },
+  { method: "DELETE", route: /^\/v1\/me\/avatar$/ },
   // Phase 56: a partner reads its project's places, sets where its own records happened and adds sites inside the project's areas (the handlers enforce it).
   { method: "GET", route: /^\/v1\/projects\/[^/]+\/places$/ },
   // Phase 57: place-first entry inside the project's areas (the handler refuses a place outside them).

@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  Briefcase, Download, FileText, FolderKanban, Home, Inbox, Landmark, LayoutDashboard, Lock, Paperclip, Settings, ShieldCheck, Users,
+  Briefcase, Download, FileText, FolderKanban, Home, Inbox, Landmark, LayoutDashboard, Lock, Paperclip, Settings, ShieldCheck, UserCircle, Users,
 } from "lucide-react";
 
 /** One icon per sidebar address (Lucide, plan F77). An address not listed shows no icon. */
@@ -18,4 +18,5 @@ export const NAV_ICON: Readonly<Record<string, LucideIcon>> = {
   "/team": Users,
   "/settings": Settings,
   "/settings/security": Lock,
+  "/settings/profile": UserCircle,
 };

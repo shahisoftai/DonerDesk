@@ -15,7 +15,10 @@ export interface RouteRule { method: string; route: RegExp }
 
 const FIELD_OFFICER_ALLOWED: ReadonlyArray<RouteRule> = [
   // The person and the shell around every page.
-  { method: "GET", route: /^\/v1\/(organization|dashboard|me\/week|me\/assignments|me\/notification-preferences|notifications|legal\/consent)$/ },
+  { method: "GET", route: /^\/v1\/(organization|dashboard|me\/week|me\/assignments|me\/notification-preferences|me\/profile|notifications|legal\/consent)$/ },
+  { method: "GET", route: /^\/v1\/(users\/[^/]+|me)\/avatar$/ },
+  { method: "PUT", route: /^\/v1\/me\/(profile|avatar)$/ },
+  { method: "DELETE", route: /^\/v1\/me\/avatar$/ },
   { method: "PUT", route: /^\/v1\/me\/notification-preferences$/ },
   { method: "POST", route: /^\/v1\/(legal\/consent|notifications\/[^/]+\/read)$/ },
   { method: "GET", route: /^\/v1\/projects(\/[^/]+)?$/ },

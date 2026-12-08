@@ -41,6 +41,7 @@ export const en = {
   "nav.settings": "Settings",
   "nav.myProjects": "My projects",
   "nav.security": "Security",
+  "nav.profile": "My profile",
   "nav.group.account": "Account",
 
   "common.loading": "Loading…",

@@ -43,6 +43,7 @@ export const ar: Record<MessageKey, string> & Record<string, string> = {
   "nav.settings": "الإعدادات",
   "nav.myProjects": "مشاريعي",
   "nav.security": "الأمان",
+  "nav.profile": "ملفي الشخصي",
   "nav.group.account": "الحساب",
 
   "common.loading": "جارٍ التحميل…",

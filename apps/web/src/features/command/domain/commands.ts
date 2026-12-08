@@ -39,6 +39,7 @@ export const COMMANDS: readonly CommandDef[] = [
   { id: "go.waiting", label: "Go to Waiting to send", group: "GO", run: { kind: "HREF", href: "/waiting" }, keywords: "offline outbox queue" },
   { id: "go.team", label: "Go to Team", group: "GO", run: { kind: "HREF", href: "/team" }, needs: ["team.manage", "team.invite"] },
   { id: "go.settings", label: "Go to Settings", group: "GO", run: { kind: "HREF", href: "/settings" }, needs: ["settings.view", "org.manage", "audit.view", "project.create"], shortcut: "G S" },
+  { id: "go.profile", label: "My profile and picture", group: "GO", run: { kind: "HREF", href: "/settings/profile" }, keywords: "account name photo avatar phone job title" },
   { id: "go.security", label: "Two-step sign-in and password", group: "GO", run: { kind: "HREF", href: "/settings/security" }, keywords: "mfa security account" },
 
   { id: "new.project", label: "Create a project", group: "CREATE", run: { kind: "HREF", href: "/projects/new" }, needs: ["project.create"], keywords: "new wizard setup" },

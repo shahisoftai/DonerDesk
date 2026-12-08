@@ -11,7 +11,7 @@ import { getLocale, getTranslator } from "@/lib/server/locale";
 import { requireSession, hasCapability } from "@/lib/server/auth-context";
 import { gatewayRequest } from "@/lib/server/api-gateway";
 import { shortMemo } from "@/lib/server/short-memo";
-import { OrganizationSchema, NotificationsResponseSchema, LegalConsentSchema, MfaStatusSchema } from "@/lib/server/schemas";
+import { OrganizationSchema, NotificationsResponseSchema, LegalConsentSchema, MfaStatusSchema, MyProfileSchema } from "@/lib/server/schemas";
 import { decodeSessionPayload } from "@/lib/shared/jwt-session";
 import { AppShell } from "@/components/layout/AppShell";
 import { ToastProvider } from "@/components/feedback/Toast";
@@ -28,12 +28,13 @@ export const metadata = NOINDEX_METADATA;
 export default async function PortalLayout({ children }: { children: ReactNode }) {
   const ctx = await requireSession();
 
-  const [orgResult, notificationsResult, consentResult, mfaResult] = await Promise.all([
+  const [orgResult, notificationsResult, consentResult, mfaResult, profileResult] = await Promise.all([
     shortMemo(`org:${ctx.token}`, 60_000, () => gatewayRequest("/v1/organization", OrganizationSchema, ctx.token), (r) => r.ok),
     gatewayRequest("/v1/notifications", NotificationsResponseSchema, ctx.token),
     // Accepting the terms is permanent, so only an accepted answer is remembered; a pending one is asked again every time.
     shortMemo(`consent:${ctx.token}`, 300_000, () => gatewayRequest("/v1/legal/consent", LegalConsentSchema, ctx.token), (r) => r.ok && r.value.accepted),
     gatewayRequest("/v1/auth/mfa", MfaStatusSchema, ctx.token),
+    gatewayRequest("/v1/me/profile", MyProfileSchema, ctx.token),
   ]);
 
   // An organization that requires two-step sign-in lets a person without it do one thing: set it up.
@@ -60,7 +61,7 @@ export default async function PortalLayout({ children }: { children: ReactNode }
   const canRecord = RECORD_KINDS.some((k) => k.anyOf.some((c) => hasCapability(ctx, c)));
   const orgName = orgResult.ok ? (orgResult.value.name ?? "") : "";
   const identity = decodeSessionPayload(ctx.token);
-  const user = { name: identity?.name ?? "", email: identity?.email ?? "" };
+  const user = { name: (profileResult.ok ? profileResult.value.name : identity?.name) ?? "", email: identity?.email ?? "", avatarVersion: profileResult.ok ? profileResult.value.avatarVersion : null };
   const bellItems = (notificationsResult.ok ? notificationsResult.value.items : []).map((n) => ({
     id: n.id,
     title: n.title ?? "",

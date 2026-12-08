@@ -80,7 +80,7 @@ export interface IInfographicAssetRepository {
 
 /** Re-encodes an uploaded picture: bounded size, a safe type, no embedded metadata. */
 export interface IImageNormalizer {
-  normalize(bytes: Buffer, opts?: { maxEdge?: number }): Promise<Result<{ bytes: Buffer; contentType: "image/png" | "image/jpeg"; width: number; height: number }>>;
+  normalize(bytes: Buffer, opts?: { maxEdge?: number; square?: boolean }): Promise<Result<{ bytes: Buffer; contentType: "image/png" | "image/jpeg"; width: number; height: number }>>;
 }
 
 export interface IBrandKitRepository {

@@ -123,6 +123,7 @@ redirect to the target and must never be linked from the app. (Removed 2026-11-1
 | `/places/[placeId]` | Where we work (Phase 56) | KEPT |  |
 | `/settings/requirement-packs` | Settings side list | KEPT |  |
 | `/settings/sector-library` | Settings side list | KEPT |  |
+| `/settings/profile` | Settings side list (Account) and the account menu | KEPT | Picture, name, job title, phone, language, email mode |
 | `/settings/security` | Settings side list | KEPT |  |
 | `/settings/setup` | Settings side list | KEPT |  |
 | `/settings/setup-packs` | Settings side list | KEPT |  |

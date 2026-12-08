@@ -51,6 +51,8 @@ export * from "./use-cases/identity/user-status.js";
 export * from "./use-cases/identity/cancel-invitation.js";
 export * from "./use-cases/identity/scim-credentials.js";
 export * from "./use-cases/identity/change-password.js";
+export * from "./use-cases/identity/my-profile.js";
+export * from "./ports/user-profile.js";
 export * from "./use-cases/identity/request-password-reset.js";
 export * from "./use-cases/identity/confirm-password-reset.js";
 export * from "./use-cases/identity/update-organization.js";

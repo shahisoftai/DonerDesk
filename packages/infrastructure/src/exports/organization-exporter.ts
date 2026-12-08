@@ -12,6 +12,7 @@ import { boundaryLayerKey, placeGeometryKey, type IOrganizationExporter, type Or
  */
 export const ORG_EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   PasswordResetToken: "sign-in secret",
+  UserProfile: "personal contact details and pictures belong to each person, not to the organisation",
   ScimCredential: "sign-in secret",
   ApiKey: "sign-in secret (only a hash is stored)",
   WebhookEndpoint: "signing secret",

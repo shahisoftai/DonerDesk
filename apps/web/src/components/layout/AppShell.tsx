@@ -38,7 +38,7 @@ export function AppShell({
   children,
 }: {
   orgName: string;
-  user: { name: string; email: string } | null;
+  user: { name: string; email: string; avatarVersion?: number | null } | null;
   navItems: Array<{ href: string; label: string; group?: string }>;
   canCreate: boolean;
   /** The person may record something (a number, an activity, a file, an expense or a form answer). */
@@ -184,7 +184,7 @@ export function AppShell({
                 </div>
                 <NotificationBell items={bellItems} />
                 <RecordMenu canCreate={canCreate} canRecord={canRecord} hideOnPhone={phoneBar} />
-                <UserMenu name={user?.name ?? ""} email={user?.email ?? ""} />
+                <UserMenu name={user?.name ?? ""} email={user?.email ?? ""} avatarVersion={user?.avatarVersion ?? null} />
               </div>
             </div>
           </header>

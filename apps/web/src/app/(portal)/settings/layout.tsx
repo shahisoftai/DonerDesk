@@ -19,6 +19,7 @@ export default async function SettingsLayout({ children }: { children: ReactNode
     aiStyle = org.ok && Boolean(org.value.agentMemoryPlatformEnabled);
   }
   const groups: SettingsGroup[] = [
+    { label: "Account", items: [{ label: "My profile", href: "/settings/profile" }] },
     { label: "Organisation", items: [
       { label: "General", href: "/settings" },
       ...(can("project.create") ? [{ label: "Workspace setup", href: "/settings/setup" }] : []),

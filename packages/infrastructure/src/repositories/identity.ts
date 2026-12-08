@@ -20,6 +20,8 @@ import type {
   IInvitationRepository,
   IPasswordResetTokenRepository,
   IScimCredentialRepository,
+  IUserProfileRepository,
+  StoredProfile,
 } from "@donordesk/application";
 
 function err<T = never>(e: DomainError): Result<T, DomainError> {
@@ -601,5 +603,49 @@ export class PrismaScimCredentialRepository implements IScimCredentialRepository
         }),
       ),
     );
+  }
+}
+
+export class PrismaUserProfileRepository implements IUserProfileRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  async get(tenantId: TenantId, userId: string): Promise<Result<StoredProfile, DomainError>> {
+    const row = await this.prisma.userProfile.findFirst({ where: { userId, tenantId: tenantId.toString() }, select: { jobTitle: true, phone: true, avatarType: true, avatarUpdatedAt: true } });
+    return ok({ jobTitle: row?.jobTitle ?? null, phone: row?.phone ?? null, hasAvatar: Boolean(row?.avatarType), avatarUpdatedAt: row?.avatarUpdatedAt ?? null });
+  }
+
+  async saveDetails(tenantId: TenantId, userId: string, details: { jobTitle: string | null; phone: string | null }): Promise<Result<void, DomainError>> {
+    await this.prisma.userProfile.upsert({
+      where: { userId },
+      create: { userId, tenantId: tenantId.toString(), jobTitle: details.jobTitle, phone: details.phone },
+      update: { jobTitle: details.jobTitle, phone: details.phone },
+    });
+    return ok(undefined);
+  }
+
+  async setAvatar(tenantId: TenantId, userId: string, picture: { bytes: Buffer; contentType: string }, at: Date): Promise<Result<void, DomainError>> {
+    const bytes = picture.bytes;
+    await this.prisma.userProfile.upsert({
+      where: { userId },
+      create: { userId, tenantId: tenantId.toString(), avatar: bytes, avatarType: picture.contentType, avatarUpdatedAt: at },
+      update: { avatar: bytes, avatarType: picture.contentType, avatarUpdatedAt: at },
+    });
+    return ok(undefined);
+  }
+
+  async clearAvatar(tenantId: TenantId, userId: string): Promise<Result<void, DomainError>> {
+    await this.prisma.userProfile.updateMany({ where: { userId, tenantId: tenantId.toString() }, data: { avatar: null, avatarType: null, avatarUpdatedAt: null } });
+    return ok(undefined);
+  }
+
+  async readAvatar(tenantId: TenantId, userId: string): Promise<Result<{ bytes: Buffer; contentType: string; updatedAt: Date } | null, DomainError>> {
+    const row = await this.prisma.userProfile.findFirst({ where: { userId, tenantId: tenantId.toString() }, select: { avatar: true, avatarType: true, avatarUpdatedAt: true } });
+    if (!row?.avatar || !row.avatarType || !row.avatarUpdatedAt) return ok(null);
+    return ok({ bytes: Buffer.from(row.avatar), contentType: row.avatarType, updatedAt: row.avatarUpdatedAt });
+  }
+
+  async avatarVersions(tenantId: TenantId, userIds: string[]): Promise<Result<Map<string, number>, DomainError>> {
+    const rows = await this.prisma.userProfile.findMany({ where: { tenantId: tenantId.toString(), userId: { in: userIds }, avatarType: { not: null } }, select: { userId: true, avatarUpdatedAt: true } });
+    return ok(new Map(rows.filter((r) => r.avatarUpdatedAt).map((r) => [r.userId, r.avatarUpdatedAt!.getTime()])));
   }
 }

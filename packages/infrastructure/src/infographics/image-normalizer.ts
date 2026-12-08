@@ -33,7 +33,7 @@ export function rasteriseSvg(bytes: Buffer, maxEdge: number): Result<Buffer, Dom
  * drawn to a PNG and only the PNG is kept (Phase 61.8); any other format is refused.
  */
 export class SharpImageNormalizer implements IImageNormalizer {
-  async normalize(input: Buffer, opts?: { maxEdge?: number }): Promise<Result<{ bytes: Buffer; contentType: "image/png" | "image/jpeg"; width: number; height: number }, DomainError>> {
+  async normalize(input: Buffer, opts?: { maxEdge?: number; square?: boolean }): Promise<Result<{ bytes: Buffer; contentType: "image/png" | "image/jpeg"; width: number; height: number }, DomainError>> {
     let bytes = input;
     const maxEdge = opts?.maxEdge ?? 2000;
     if (looksLikeSvg(bytes)) {
@@ -48,7 +48,7 @@ export class SharpImageNormalizer implements IImageNormalizer {
       // A WebP is kept as a PNG so every file and screen reads it the same way.
       const png = meta.format === "png" || meta.format === "webp";
       // `rotate()` applies the camera's orientation before the metadata that carried it is removed.
-      let pipeline = sharp(bytes, { failOn: "error", limitInputPixels: 80_000_000 }).rotate().resize({ width: maxEdge, height: maxEdge, fit: "inside", withoutEnlargement: true });
+      let pipeline = sharp(bytes, { failOn: "error", limitInputPixels: 80_000_000 }).rotate().resize(opts?.square ? { width: maxEdge, height: maxEdge, fit: "cover", position: "attention" } : { width: maxEdge, height: maxEdge, fit: "inside", withoutEnlargement: true });
       pipeline = png ? pipeline.png({ compressionLevel: 9 }) : pipeline.jpeg({ quality: 86, mozjpeg: true });
       const { data, info } = await pipeline.toBuffer({ resolveWithObject: true });
       return { ok: true, value: { bytes: data, contentType: png ? "image/png" : "image/jpeg", width: info.width, height: info.height } };

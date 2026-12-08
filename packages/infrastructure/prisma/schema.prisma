@@ -3113,3 +3113,17 @@ model MealRecord {
   @@index([tenantId, projectId, kind])
   @@index([kind, refKey])
 }
+
+/// What a person says about themselves, beside their sign-in record: job title, phone and a small profile picture (a 256 px re-encoded copy, never the upload).
+model UserProfile {
+  userId            String   @id
+  tenantId          String
+  jobTitle          String?
+  phone             String?
+  avatar            Bytes?
+  avatarType        String?
+  avatarUpdatedAt   DateTime?
+  updatedAt         DateTime @updatedAt
+
+  @@index([tenantId])
+}

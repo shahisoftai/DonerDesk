@@ -20,8 +20,8 @@ export function HomeHeader({ eyebrow, title, subtitle, actions }: { eyebrow: str
 
 export function NeedsYouStrip({ items }: { items: ReadonlyArray<NeedsYouItem> }) {
   return (
-    <section aria-label="Needs you" className="mt-6">
-      <h2 className="text-[10px] font-medium uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Needs you</h2>
+    <section aria-label="Needs you">
+      <h2 className="panel-title text-[10px] font-medium uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Needs you</h2>
       {items.length === 0 ? (
         <p className="mt-2 rounded-lg border border-slate-200/70 bg-white px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">Nothing is waiting for you.</p>
       ) : (
@@ -54,11 +54,11 @@ export function HomeCard({ label, value, hint, href }: { label: string; value: s
 export function Panel({ title, href, linkLabel, children }: { title: string; href?: string; linkLabel?: string; children: ReactNode }) {
   return (
     <section className="min-w-0">
-      <div className="flex items-center justify-between gap-3">
+      <div className="panel-title flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium">{title}</h2>
         {href && <Link href={href} className="inline-flex items-center py-2 text-xs font-medium text-brand-600 hover:underline dark:text-brand-400 [@media(pointer:coarse)]:min-h-11">{linkLabel ?? "View all →"}</Link>}
       </div>
-      <div className="mt-3">{children}</div>
+      <div className="panel-body mt-3">{children}</div>
     </section>
   );
 }

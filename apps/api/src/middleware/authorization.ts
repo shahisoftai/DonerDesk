@@ -645,7 +645,11 @@ export const RULES: ReadonlyArray<{
 
   // ── Assignments, portfolio, requests, risks ───────────────────────────────
   { method: "GET", route: /^\/v1\/me\/assignments$/, permission: "project.view" },
-  { method: "GET", route: /^\/v1\/me\/notification-preferences$/, permission: "project.view" },
+  { method: "GET", route: /^\/v1\/me\/(notification-preferences|profile)$/, permission: "project.view" },
+  { method: "PUT", route: /^\/v1\/me\/(profile|avatar)$/, permission: "project.view" },
+  { method: "GET", route: /^\/v1\/me\/avatar$/, permission: "project.view" },
+  { method: "DELETE", route: /^\/v1\/me\/avatar$/, permission: "project.view" },
+  { method: "GET", route: /^\/v1\/users\/[^/]+\/avatar$/, permission: "project.view" },
   { method: "PUT", route: /^\/v1\/me\/notification-preferences$/, permission: "project.view" },
   { method: "GET", route: /^\/v1\/portfolio\/indicators$/, permission: "results.view" },
   { method: "GET", route: /^\/v1\/portfolio\/indicators\/export$/, permission: "results.view" },

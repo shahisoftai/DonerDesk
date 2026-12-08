@@ -1832,3 +1832,13 @@ export const AdaptationsResponseSchema = z.object({
     }),
   ),
 });
+
+/** The caller's own profile (name, contact details, picture version). */
+export const MyProfileSchema = z.object({
+  id: z.string(), name: z.string(), email: z.string(), role: z.string(), external: z.boolean().default(false), status: z.string(),
+  jobTitle: z.string().nullable().default(null), phone: z.string().nullable().default(null),
+  avatarVersion: z.number().nullable().default(null),
+  mfaEnabled: z.boolean().default(false),
+  lastLoginAt: z.string().nullable().default(null), createdAt: z.string(),
+});
+export type MyProfile = z.infer<typeof MyProfileSchema>;

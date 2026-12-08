@@ -103,6 +103,7 @@ const REQUIRED_PRISMA_FIELDS = [
   { model: "ReminderLedgerEntry", field: "ruleKey" },
   { model: "ReportingProfile", field: "indicatorEntryDueDays" },
   { model: "User", field: "emailSummaryMode" },
+  { model: "UserProfile", field: "jobTitle" },
   { model: "Organization", field: "timeZone" },
   { model: "ReportingPeriod", field: "donorTemplateId" },
   { model: "ReportingPeriod", field: "storyContextJson" },

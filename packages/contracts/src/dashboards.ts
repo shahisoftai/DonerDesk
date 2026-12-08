@@ -159,7 +159,9 @@ export const SetFeaturedSchema = z.object({ audiences: z.array(z.string().min(1)
 /** PROJECT is the arrangement of a project's Overview (one per person, the same for every project). */
 export const HOME_VARIANTS = ["DIRECTOR", "MANAGER", "FIELD", "GRANTS", "COMPLIANCE", "PROJECT"] as const;
 export const HomeVariantSchema = z.enum(HOME_VARIANTS);
-export const HomeLayoutEntrySchema = z.object({ key: z.string().regex(/^[A-Z][A-Z_]{1,30}$/), span: z.union([z.literal(4), z.literal(6), z.literal(8), z.literal(12)]), hidden: z.boolean() });
+export const HomeLayoutEntrySchema = z.object({ key: z.string().regex(/^[A-Z][A-Z_]{1,30}$/), span: z.union([z.literal(4), z.literal(6), z.literal(8), z.literal(12)]), hidden: z.boolean(),
+  /** The box on the 12-column grid (cells). Absent in a layout saved before the grid; the web reads that as an order and a width. */
+  x: z.number().int().min(0).max(11).optional(), y: z.number().int().min(0).max(400).optional(), w: z.number().int().min(1).max(12).optional(), h: z.number().int().min(1).max(60).optional() });
 export const HomeLayoutBodySchema = z.array(HomeLayoutEntrySchema).max(40).refine((l) => new Set(l.map((e) => e.key)).size === l.length, "A panel appears twice.");
 export const HomeLayoutQuerySchema = z.object({ variant: HomeVariantSchema });
 export const SaveHomeLayoutSchema = z.object({

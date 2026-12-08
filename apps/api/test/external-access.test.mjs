@@ -26,6 +26,8 @@ test("H-15: every route a partner is allowed also has an ordinary authorisation 
     ["GET", "/v1/reporting-periods/per1/indicators"], ["POST", "/v1/indicator-updates"], ["POST", "/v1/indicator-updates/bulk"], ["POST", "/v1/reporting-periods/per1/indicator-updates/submit-all"],
     // Phase 56: a partner reads its project's places, sets places on its own records and adds sites inside the project's areas.
     ["GET", "/v1/projects/p1/places"], ["GET", "/v1/projects/p1/record-places/ACTIVITY/a1"], ["PUT", "/v1/projects/p1/record-places/ACTIVITY/a1"], ["POST", "/v1/projects/p1/places/inline"], ["GET", "/v1/projects/p1/entry-places"], ["GET", "/v1/projects/p1/places/pl1/agenda"], ["GET", "/v1/projects/p1/place-sheet"], ["POST", "/v1/projects/p1/place-cells"],
+    // A partner keeps their own profile and picture.
+    ["GET", "/v1/me/profile"], ["PUT", "/v1/me/profile"], ["GET", "/v1/me/avatar"], ["PUT", "/v1/me/avatar"], ["DELETE", "/v1/me/avatar"],
     // Phase 54: a partner adds data to a dataset of their project.
     ["POST", "/v1/datasets/uploads"], ["POST", "/v1/datasets/d1/versions"]];
   for (const [m, p] of samples) {

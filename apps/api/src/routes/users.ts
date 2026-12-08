@@ -1,7 +1,56 @@
-import type { FastifyInstance } from "fastify";
-import { InviteUserSchema, ChangeRoleSchema, SetUserStatusSchema } from "@donordesk/contracts";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { InviteUserSchema, ChangeRoleSchema, SetUserStatusSchema, UpdateMyProfileSchema } from "@donordesk/contracts";
+import { DomainError } from "@donordesk/domain";
+
+function sendAvatar(req: FastifyRequest, reply: FastifyReply, pic: { bytes: Buffer; contentType: string; updatedAt: Date }) {
+  const tag = `"${pic.updatedAt.getTime()}"`;
+  reply.header("etag", tag).header("cache-control", "private, no-cache").header("x-content-type-options", "nosniff");
+  if (req.headers["if-none-match"] === tag) return reply.status(304).send();
+  return reply.header("content-type", pic.contentType).send(pic.bytes);
+}
 
 export async function registerUserRoutes(app: FastifyInstance) {
+  // My profile (always the caller's own: no route here takes the person's id for a write).
+  app.get("/v1/me/profile", async (req) => {
+    const r = await req.container.handlers.getMyProfile.handle({ tenant: req.tenant, requestId: req.id });
+    if (!r.ok) throw r.error;
+    return r.value;
+  });
+
+  app.put("/v1/me/profile", async (req) => {
+    const body = UpdateMyProfileSchema.parse(req.body);
+    const r = await req.container.handlers.updateMyProfile.handle({ tenant: req.tenant, requestId: req.id }, body);
+    if (!r.ok) throw r.error;
+    return { ok: true };
+  });
+
+  app.put("/v1/me/avatar", async (req) => {
+    const data = await req.file();
+    if (!data) throw DomainError.validation("Choose a picture first");
+    const r = await req.container.handlers.setMyAvatar.handle({ tenant: req.tenant, requestId: req.id }, await data.toBuffer());
+    if (!r.ok) throw r.error;
+    return r.value;
+  });
+
+  app.delete("/v1/me/avatar", async (req) => {
+    const r = await req.container.handlers.removeMyAvatar.handle({ tenant: req.tenant, requestId: req.id });
+    if (!r.ok) throw r.error;
+    return { ok: true };
+  });
+
+  app.get("/v1/me/avatar", async (req, reply) => {
+    const r = await req.container.handlers.getAvatar.handle({ tenant: req.tenant, requestId: req.id }, req.tenant.userId);
+    if (!r.ok) throw r.error;
+    return sendAvatar(req, reply, r.value);
+  });
+
+  // Colleagues' pictures (the same organisation only: the tenant filter is in the read).
+  app.get("/v1/users/:id/avatar", async (req, reply) => {
+    const r = await req.container.handlers.getAvatar.handle({ tenant: req.tenant, requestId: req.id }, (req.params as { id: string }).id);
+    if (!r.ok) throw r.error;
+    return sendAvatar(req, reply, r.value);
+  });
+
   app.get("/v1/users", async (req) => {
     const ctx = { tenant: req.tenant, requestId: req.id };
     const r = await req.container.handlers.listUsers.handle(ctx);

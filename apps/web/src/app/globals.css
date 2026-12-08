@@ -397,6 +397,8 @@
   .card .card {
     @apply border-slate-200/80 bg-slate-50/60 p-4 shadow-none dark:bg-white/[0.03];
   }
+  /* Home tiles draw the panel title in their own shaded title bar, so the panel's own heading is not repeated inside. */
+  .home-tile-body .panel-title { @apply hidden; }
   .page-stack { @apply flex flex-col gap-8; }
   .page-title { @apply text-[22px] font-semibold leading-tight tracking-[-0.02em] text-slate-950 [text-wrap:balance] dark:text-white; }
   .section-head { @apply mb-4 flex flex-wrap items-start justify-between gap-3; }

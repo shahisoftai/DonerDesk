@@ -4,7 +4,7 @@ import type { Translator } from "./translate.ts";
 const ENTRY: Readonly<Record<string, string>> = {
   "/dashboard": "nav.home", "/inbox": "nav.inbox", "/portfolio": "nav.portfolio", "/where-we-work": "nav.whereWeWork", "/visuals": "nav.visuals", "/projects": "nav.projects",
   "/reports": "nav.reports", "/evidence": "nav.evidence", "/compliance": "nav.compliance", "/programmes": "nav.programmes",
-  "/downloads": "nav.downloads", "/team": "nav.team", "/settings": "nav.settings", "/settings/security": "nav.security",
+  "/downloads": "nav.downloads", "/team": "nav.team", "/settings": "nav.settings", "/settings/security": "nav.security", "/settings/profile": "nav.profile",
 };
 const GROUP: Readonly<Record<string, string>> = { Work: "nav.group.work", Overview: "nav.group.overview", Deliver: "nav.group.deliver", Report: "nav.group.report", Fund: "nav.group.fund", Admin: "nav.group.admin", Account: "nav.group.account" };
 

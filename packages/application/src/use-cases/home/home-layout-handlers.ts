@@ -4,7 +4,7 @@ import type { IAuditLogger, IClock, IIdGenerator } from "../../ports/core.js";
 import type { IHomeLayoutRepository } from "../../ports/home-layout.js";
 
 /** A person's arrangement of Home: positions and flags, never data. Always the caller's own: no handler takes a user id. */
-export interface HomeLayoutEntry { key: string; span: 4 | 6 | 8 | 12; hidden: boolean }
+export interface HomeLayoutEntry { key: string; span: 4 | 6 | 8 | 12; hidden: boolean; x?: number; y?: number; w?: number; h?: number }
 export interface HomeLayoutDto { layout: HomeLayoutEntry[] | null; updatedAt: string | null }
 const ok = <T>(value: T): Result<T, DomainError> => ({ ok: true, value });
 

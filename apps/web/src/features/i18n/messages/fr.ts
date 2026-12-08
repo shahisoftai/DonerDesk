@@ -39,6 +39,7 @@ export const fr: Record<MessageKey, string> = {
   "nav.settings": "Paramètres",
   "nav.myProjects": "Mes projets",
   "nav.security": "Sécurité",
+  "nav.profile": "Mon profil",
   "nav.group.account": "Compte",
 
   "common.loading": "Chargement…",

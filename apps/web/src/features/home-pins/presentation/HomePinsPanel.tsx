@@ -13,7 +13,7 @@ export async function HomePinsPanel() {
   const own = pins.filter((p) => !p.shared);
   return (
     <section aria-label="Your pinned dashboards" className="min-w-0">
-      <h2 className="text-sm font-medium">Pinned to your Home</h2>
+      <h2 className="panel-title text-sm font-medium">Pinned to your Home</h2>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {pins.map((p) => (
           <li key={p.id} className="card flex min-w-0 flex-col gap-2">

@@ -6,19 +6,7 @@ import { resetHomeLayoutAction, saveHomeLayoutAction } from "@/lib/actions/home-
 import {
   movePlacement, sameArrangement, setPlacementHidden, setPlacementSpan, toStored, type Arrangement, type PanelCatalogue, type PanelSpan,
 } from "../domain/arrangement";
-import { PANEL_INFO, defaultLayout, type HomeLayout } from "../domain/home-layout";
-import { LAYOUT_COPY, PANEL_LABEL, SPAN_LABEL } from "../domain/home-layout-copy";
-import type { HomeVariant } from "@/features/navigation/domain/role-navigation";
-
-/** Arrange Home: the shared arrange list over Home's panels. */
-export function HomeLayoutEditor({ variant, initial, version }: { variant: HomeVariant; initial: HomeLayout; version: string | null }) {
-  return (
-    <ArrangeEditor
-      variant={variant} initial={initial} defaults={defaultLayout(variant)} version={version} info={PANEL_INFO} labels={PANEL_LABEL}
-      copy={{ open: LAYOUT_COPY.open, title: LAYOUT_COPY.title, intro: LAYOUT_COPY.intro }}
-    />
-  );
-}
+import { LAYOUT_COPY, SPAN_LABEL } from "../domain/home-layout-copy";
 
 /**
  * The list a person uses to arrange a page of panels (Home, a project's Overview): earlier / later, width, shown or hidden. Buttons and a select, not dragging, so it works from the keyboard and on a phone.

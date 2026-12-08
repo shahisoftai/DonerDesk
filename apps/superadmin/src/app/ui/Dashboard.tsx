@@ -213,7 +213,28 @@ function TenantDetails({ d, busy, floor, onBack, onEdit, onDelete, onTier, onPac
 
 function Tenants({ rows, onAdd, onEdit, onDelete, onOpen }: any) { return <Resource title="Tenant organizations" description="Create and manage every organization using DonorDesk." add="Add tenant" onAdd={onAdd}><table><thead><tr><th>Organization</th><th>Tenant ID</th><th>Country</th><th>Contact</th><th>Users</th><th>Projects</th><th>AI</th><th /></tr></thead><tbody>{rows.map((r: AnyRow) => <tr key={r.id}><td><strong>{r.name}</strong><small>{r.organizationType}</small></td><td><code>{r.tenantId}</code></td><td>{r.country}</td><td>{r.contactEmail}</td><td>{r._count?.users ?? 0}</td><td>{r._count?.projects ?? 0}{r.archivedProjects ? ` (${r.archivedProjects} archived)` : ""}</td><td><Badge ok={r.aiEnabled}>{r.aiEnabled ? "Enabled" : "Disabled"}</Badge></td><td><div className="row-actions"><button onClick={() => onOpen(r)}>Details</button><Actions edit={() => onEdit(r)} remove={() => onDelete(r)} /></div></td></tr>)}</tbody></table></Resource>; }
 
-function Users({ rows, tenants, onAdd, onEdit, onReset, onDelete }: any) { const names = Object.fromEntries(tenants.map((x: AnyRow) => [x.tenantId, x.name])); return <Resource title="Users and access" description="Control identities, tenant membership, roles, status and credentials." add="Create user" onAdd={onAdd}><table><thead><tr><th>User</th><th>Tenant</th><th>Role</th><th>Status</th><th>Last login</th><th /></tr></thead><tbody>{rows.map((r: AnyRow) => <tr key={r.id}><td><strong>{r.name}</strong><small>{r.email}</small></td><td>{names[r.tenantId] || r.tenantId}</td><td>{pretty(r.role)}</td><td><Badge ok={r.status === "ACTIVE"}>{pretty(r.status)}</Badge></td><td>{date(r.lastLoginAt)}</td><td><div className="row-actions"><button onClick={() => onReset(r)}>Reset password</button><Actions edit={() => onEdit(r)} remove={() => onDelete(r)} /></div></td></tr>)}</tbody></table></Resource>; }
+function Users({ rows, tenants, onAdd, onEdit, onReset, onDelete }: any) {
+  const [query, setQuery] = useState("");
+  const [openAll, setOpenAll] = useState<boolean | null>(null);
+  const names: Record<string, string> = Object.fromEntries(tenants.map((x: AnyRow) => [x.tenantId, x.name]));
+  const q = query.trim().toLowerCase();
+  const groups = useMemo(() => {
+    const map = new Map<string, AnyRow[]>();
+    for (const r of rows as AnyRow[]) {
+      if (q && !`${r.name} ${r.email} ${names[r.tenantId] ?? r.tenantId}`.toLowerCase().includes(q)) continue;
+      map.set(r.tenantId, [...(map.get(r.tenantId) ?? []), r]);
+    }
+    return [...map.entries()].sort((a, b) => (names[a[0]] ?? a[0]).localeCompare(names[b[0]] ?? b[0]));
+  }, [rows, q, tenants]);
+  return <Resource title="Users and access" description="Control identities, tenant membership, roles, status and credentials. Users are grouped under their tenant." add="Create user" onAdd={onAdd}>
+    <div className="user-group-tools"><input type="search" placeholder="Search name, email or tenant" value={query} onChange={(e) => setQuery(e.target.value)} /><button onClick={() => setOpenAll(true)}>Expand all</button><button onClick={() => setOpenAll(false)}>Collapse all</button></div>
+    {groups.length === 0 && <p className="help-note">No users match.</p>}
+    {groups.map(([tenantId, users]) => <details className="user-group" key={`${tenantId}-${openAll}`} open={openAll ?? Boolean(q)}>
+      <summary><strong>{names[tenantId] || tenantId}</strong><code>{tenantId}</code><span className="badge neutral">{users.length} {users.length === 1 ? "user" : "users"}</span></summary>
+      <table><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last login</th><th /></tr></thead><tbody>{users.map((r: AnyRow) => <tr key={r.id}><td><strong>{r.name}</strong><small>{r.email}</small></td><td>{pretty(r.role)}</td><td><Badge ok={r.status === "ACTIVE"}>{pretty(r.status)}</Badge></td><td>{date(r.lastLoginAt)}</td><td><div className="row-actions"><button onClick={() => onReset(r)}>Reset password</button><Actions edit={() => onEdit(r)} remove={() => onDelete(r)} /></div></td></tr>)}</tbody></table>
+    </details>)}
+  </Resource>;
+}
 
 function Billing({ rows, onManagePacks, onSetCredits, onAdjustCredits, onResetCounter, onGrantTrial, onExtendTrial, onEndTrial, onOverrideFingerprint }: any) {
   return <Resource title="Billing & AI credits" description="Per-tenant plan, monthly AI-draft allowance and current usage. Manual grants take effect immediately.">

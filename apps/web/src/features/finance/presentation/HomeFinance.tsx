@@ -13,7 +13,7 @@ export function HomeFinance({ f }: { f: PortfolioFinance }) {
   ];
   return (
     <section aria-labelledby="home-finance" className="space-y-2">
-      <h2 id="home-finance" className="text-sm font-semibold">{C.homeTitle}</h2>
+      <h2 id="home-finance" className="panel-title text-sm font-semibold">{C.homeTitle}</h2>
       <div className="grid gap-3 sm:grid-cols-3">
         {cells.map((c) => {
           const p = formatPrimary(c.primary, f.primaryCurrency);

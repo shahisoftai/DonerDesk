@@ -12,7 +12,7 @@ export async function BookmarksPanel() {
   if (!r.ok || r.value.bookmarks.length === 0) return null;
   return (
     <section aria-label={t("bookmarks.title")} className="min-w-0">
-      <h2 className="text-sm font-medium">{t("bookmarks.title")}</h2>
+      <h2 className="panel-title text-sm font-medium">{t("bookmarks.title")}</h2>
       <ul className="mt-3 flex flex-wrap gap-2">
         {r.value.bookmarks.map((b) => (
           <li key={b.id} className="flex items-center gap-1 rounded-lg border border-slate-200/70 bg-white px-3 py-1.5 text-sm dark:border-white/10 dark:bg-white/[0.03]">

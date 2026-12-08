@@ -31,3 +31,11 @@ export type ListAssignmentsQuery = z.infer<typeof ListAssignmentsQuerySchema>;
 
 export const UpdateNotificationPreferencesSchema = z.object({ emailSummaryMode: z.enum(["DAILY_SUMMARY", "URGENT_ONLY", "NEVER"]) });
 export type UpdateNotificationPreferencesInput = z.infer<typeof UpdateNotificationPreferencesSchema>;
+
+/** A person edits their own profile: name, job title, phone. An empty title or phone clears it. */
+export const UpdateMyProfileSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  jobTitle: z.string().trim().max(80).nullish(),
+  phone: z.string().trim().max(30).nullish(),
+});
+export type UpdateMyProfileInput = z.infer<typeof UpdateMyProfileSchema>;
