@@ -25,19 +25,19 @@ const size = (w: number, h: number, minW = 3, minH = 2): PanelSize => ({ w, h, m
 
 /** One row per part; exhaustive over `HomeTile`, so a new part cannot be added without deciding its size. */
 export const PANEL_GRID: Readonly<Record<GridPanel, PanelSize>> = {
-  NEEDS_YOU: size(12, 4, 4, 3),
+  NEEDS_YOU: size(12, 3, 4, 3),
   PINNED: size(6, 3, 3, 2),
   BOOKMARKS: size(6, 3, 3, 2),
-  HEADLINES: size(12, 4, 4, 3),
-  PROJECT_HEALTH: size(8, 11, 4, 5),
-  FUNDING: size(4, 11, 3, 4),
-  MAP: size(6, 11, 3, 5),
-  BREAKDOWNS: size(6, 11, 3, 5),
+  HEADLINES: size(12, 3, 4, 3),
+  PROJECT_HEALTH: size(12, 8, 4, 4),
+  FUNDING: size(4, 8, 3, 3),
+  MAP: size(6, 10, 3, 5),
+  BREAKDOWNS: size(8, 8, 3, 4),
   UPCOMING_REPORTS: size(4, 8, 3, 3),
   PIPELINE: size(4, 8, 3, 3),
   RISKS: size(4, 8, 3, 3),
-  RESULTS: size(6, 8, 3, 3),
-  YOUR_WORK: size(6, 8, 3, 3),
+  RESULTS: size(8, 8, 3, 3),
+  YOUR_WORK: size(4, 8, 3, 3),
   DELIVERY: size(4, 7, 3, 3),
   DATA_EVIDENCE: size(4, 7, 3, 3),
   NOTIFICATIONS: size(4, 7, 3, 3),
@@ -47,8 +47,8 @@ export const PANEL_GRID: Readonly<Record<GridPanel, PanelSize>> = {
 
 /** Reading order of the default arrangement: what needs the person first, then the heavy panels, then panels of a similar height together. */
 export const GRID_DEFAULT_ORDER: ReadonlyArray<GridPanel> = [
-  "NEEDS_YOU", "PINNED", "BOOKMARKS", "HEADLINES", "PROJECT_HEALTH", "FUNDING", "MAP", "BREAKDOWNS",
-  "UPCOMING_REPORTS", "PIPELINE", "RISKS", "RESULTS", "YOUR_WORK", "DELIVERY", "DATA_EVIDENCE", "NOTIFICATIONS", "GRANTS", "QUICK_LINKS",
+  "NEEDS_YOU", "PINNED", "BOOKMARKS", "HEADLINES", "PROJECT_HEALTH", "UPCOMING_REPORTS", "RISKS", "PIPELINE", "FUNDING", "RESULTS",
+  "DELIVERY", "YOUR_WORK", "DATA_EVIDENCE", "NOTIFICATIONS", "BREAKDOWNS", "MAP", "QUICK_LINKS", "GRANTS",
 ];
 
 export const isGridPanel = (k: unknown): k is GridPanel => typeof k === "string" && (HOME_TILES as ReadonlyArray<string>).includes(k);

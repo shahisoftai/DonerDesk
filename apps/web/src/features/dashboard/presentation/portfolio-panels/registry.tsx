@@ -16,7 +16,7 @@ export type PortfolioPanelRenderer = (data: PortfolioHomeData) => ReactNode | nu
  * adding one never changes the grid, the layout rules or another panel.
  */
 export const PORTFOLIO_PANELS: Readonly<Record<HomeTile, PortfolioPanelRenderer>> = {
-  NEEDS_YOU: (d) => <NeedsYouStrip items={d.needs} />,
+  NEEDS_YOU: (d) => (d.needs.length === 0 ? null : <NeedsYouStrip items={d.needs} />),
   PINNED: () => <HomePinsPanel />,
   BOOKMARKS: () => <BookmarksPanel />,
   HEADLINES: HeadlinesPanel,

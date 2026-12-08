@@ -23,7 +23,7 @@ export function HeadlinesPanel(d: PortfolioHomeData) {
 }
 
 export function FundingPanel(d: PortfolioHomeData) {
-  return d.finance.ok ? <HomeFinance f={d.finance.value} /> : null;
+  return d.finance.ok ? HomeFinance({ f: d.finance.value }) : null;
 }
 
 export function MapPanel(d: PortfolioHomeData) {

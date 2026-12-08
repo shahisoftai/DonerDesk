@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Badge } from "@/components/data/Badge";
-import { CollapsedPanel, Panel } from "../HomeParts";
+import { Panel } from "../HomeParts";
 import { DeadlineTiles, PaceBar, PaceLegend as PaceLegendBar, PipelineBoard, ResultsBars, RisksList } from "../HomeWidgets";
 import { FilterNote } from "../ProjectBreakdown";
 import { dueLabel } from "../../domain/home-derive";
@@ -21,7 +21,7 @@ export function ProjectHealthPanel(d: PortfolioHomeData) {
         <p className="card text-sm text-slate-600 dark:text-slate-300">No live projects yet. <Link className="font-medium text-brand-600 hover:underline dark:text-brand-400" href="/projects/new">Create your first project</Link>.</p>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-slate-200/70 bg-white dark:border-white/10 dark:bg-white/[0.03]">
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="w-full min-w-[600px] text-sm">
             <thead>
               <tr className="text-left text-[10px] uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
                 <th className="px-3 py-2 font-medium">Project</th><th className="px-3 py-2 font-medium">Delivery</th><th className="px-3 py-2 font-medium">Results</th><th className="px-3 py-2 font-medium">Budget</th><th className="px-3 py-2 font-medium">Risks</th><th className="px-3 py-2 font-medium">Next report</th>
@@ -51,25 +51,25 @@ export function ProjectHealthPanel(d: PortfolioHomeData) {
 
 export function UpcomingReportsPanel(d: PortfolioHomeData) {
   if (!d.overview.ok) return null;
-  if (d.upcoming.length === 0) return <CollapsedPanel title="Upcoming reports" message="No reporting deadlines yet." href="/reports" linkLabel="All reports →" />;
+  if (d.upcoming.length === 0) return null;
   return <Panel title="Upcoming reports" href="/reports" linkLabel="All reports →"><DeadlineTiles items={d.upcoming} /></Panel>;
 }
 
 export function PipelinePanel(d: PortfolioHomeData) {
   if (!d.overview.ok) return null;
-  if (d.extra.periods.length === 0) return <CollapsedPanel title="Report pipeline" message="No reports in progress." href="/reports" linkLabel="All reports →" />;
+  if (d.extra.periods.length === 0) return null;
   return <Panel title="Report pipeline" href="/reports" linkLabel="All reports →"><PipelineBoard periods={d.extra.periods} /></Panel>;
 }
 
 export function RisksPanel(d: PortfolioHomeData) {
   if (!d.overview.ok) return null;
-  if (d.extra.risks.length === 0) return <CollapsedPanel title="Risks and problems" message="None open." href="/portfolio" linkLabel="Portfolio →" />;
+  if (d.extra.risks.length === 0) return null;
   return <Panel title="Risks and problems" href="/portfolio" linkLabel="Portfolio →"><RisksList risks={d.extra.risks} /></Panel>;
 }
 
 export function ResultsPanel(d: PortfolioHomeData) {
   if (!d.overview.ok) return null;
-  if (d.rows.length === 0) return <CollapsedPanel title="Results against target" message="No live projects yet." />;
+  if (d.rows.length === 0) return null;
   return (
     <Panel title="Results against target" href="/portfolio/indicators" linkLabel="Indicators →">
       <ResultsBars rows={d.rows.slice(0, 6).map((r) => ({ projectId: r.projectId, title: r.title, reading: d.extra.insights.get(r.projectId)?.results ?? { value: null, timeElapsed: 0, ahead: null } }))} />

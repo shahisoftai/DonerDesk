@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/data/Badge";
 import { workItemHref, workItemMeta, workItemTitle } from "@/features/work-items/presentation/work-items-view";
-import { CollapsedPanel, NotificationsList, Panel, QuickLinks } from "../HomeParts";
+import { NotificationsList, Panel, QuickLinks } from "../HomeParts";
 import { DeliverySparkline, StatList } from "../HomeWidgets";
 import type { PortfolioHomeData } from "../../application/portfolio-home-model";
 
@@ -40,7 +40,7 @@ export function DataEvidencePanel(d: PortfolioHomeData) {
 }
 
 export function YourWorkPanel(d: PortfolioHomeData) {
-  if (d.items.length === 0) return <CollapsedPanel title="Your work" message="No urgent work items right now." href="/inbox" linkLabel="View all →" />;
+  if (d.items.length === 0) return null;
   return (
     <Panel title="Your work" href="/inbox" linkLabel="View all →">
       <ul className="space-y-2">
@@ -58,7 +58,7 @@ export function YourWorkPanel(d: PortfolioHomeData) {
 }
 
 export function NotificationsPanel(d: PortfolioHomeData) {
-  if (d.notifications.length === 0) return <CollapsedPanel title="Notifications" message="Nothing new." href="/inbox?tab=updates" linkLabel="Open inbox →" />;
+  if (d.notifications.length === 0) return null;
   return <Panel title="Notifications" href="/inbox?tab=updates" linkLabel="Open inbox →"><NotificationsList items={d.notifications} /></Panel>;
 }
 
