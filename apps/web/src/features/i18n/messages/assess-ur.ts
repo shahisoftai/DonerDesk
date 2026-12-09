@@ -80,4 +80,7 @@ export const assessUr: Record<keyof typeof assessEn, string> = {
   "form.removeFile": "ہٹائیں",
   "form.replaceFile": "تصویر یا فائل بدلیں",
   "form.chooseFile": "تصویر یا فائل لیں یا چنیں",
+  "form.addAnother": "ایک اور تصویر یا فائل شامل کریں",
+  "form.fileLimit": "زیادہ سے زیادہ {max} فائلیں۔",
+  "form.filesAttached": "{count} فائلیں منسلک",
 };

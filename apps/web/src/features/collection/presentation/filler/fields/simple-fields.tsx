@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { fileAnswerOf, fileIdsOf, MAX_FILES_PER_QUESTION } from "@donordesk/domain/contexts/collection/index.js";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -77,39 +78,55 @@ export function GpsFieldView(p: FieldViewProps) {
 export function FileFieldView(p: FieldViewProps) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
-  const [preview, setPreview] = useState<string | null>(null);
+  // Thumbnails of the pictures taken in this visit, by file id (a draft opened later shows the file's name instead).
+  const [previews, setPreviews] = useState<Record<string, string>>({});
   const { t, uploadFile } = p.ctx;
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
-  async function attach(file: File | undefined) {
-    if (!file || !uploadFile) return;
+  const ids = fileIdsOf(p.value);
+  const full = ids.length >= MAX_FILES_PER_QUESTION;
+  const urls = useRef<string[]>([]);
+  useEffect(() => () => { for (const u of urls.current) URL.revokeObjectURL(u); }, []);
+  async function attach(chosen: FileList | null) {
+    if (!chosen || !uploadFile) return;
     setBusy(true); setNote("");
     try {
-      // A phone photo is often 5 to 12 MB and the form takes 5 MB at most: shrink it first (it also saves mobile data and phone storage).
-      const prepared = file.type.startsWith("image/") ? await reduceImage(file) : file;
-      const r = await uploadFile(prepared, p.field.key);
-      if (r.ok) { p.ctx.rememberFile(r.id, r.name); p.onChange(r.id); setPreview(prepared.type.startsWith("image/") ? URL.createObjectURL(prepared) : null); } else setNote(r.message);
+      let next = [...ids];
+      for (const file of Array.from(chosen)) {
+        if (next.length >= MAX_FILES_PER_QUESTION) { setNote(t("form.fileLimit", { max: MAX_FILES_PER_QUESTION })); break; }
+        // A phone photo is often 5 to 12 MB and the form takes 5 MB at most: shrink it first (it also saves mobile data and phone storage).
+        const prepared = file.type.startsWith("image/") ? await reduceImage(file) : file;
+        const r = await uploadFile(prepared, p.field.key);
+        if (!r.ok) { setNote(r.message); break; }
+        p.ctx.rememberFile(r.id, r.name);
+        if (prepared.type.startsWith("image/")) { const u = URL.createObjectURL(prepared); urls.current.push(u); setPreviews((m) => ({ ...m, [r.id]: u })); }
+        next = [...next, r.id];
+        p.onChange(fileAnswerOf(next));
+      }
     } finally { setBusy(false); }
   }
-  const id = text(p.value);
-  const name = id ? p.ctx.fileNames[id] : undefined;
   return framed(p, (
     <div className="space-y-2">
-      {id && (
-        <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-2 dark:border-white/10">
-          {preview ? <img src={preview} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" /> : <span aria-hidden="true" className="grid h-16 w-16 shrink-0 place-items-center rounded-lg bg-slate-100 text-2xl dark:bg-slate-800">📎</span>}
-          <div className="min-w-0 flex-1">
-            <p className="break-words text-sm font-medium text-emerald-700 dark:text-emerald-300">✓ {name ? t("form.attached", { name }) : t("form.attachedShort")}</p>
-            {!p.ctx.readOnly && <button type="button" className="mt-1 min-h-[44px] text-sm font-semibold text-danger-600 underline" onClick={() => { setPreview(null); p.onChange(undefined); }}>{t("form.removeFile")}</button>}
-          </div>
-        </div>
+      {ids.length > 0 && (
+        <ul className="space-y-2" aria-label={t("form.filesAttached", { count: ids.length })}>
+          {ids.map((id, i) => (
+            <li key={id} className="flex items-center gap-3 rounded-xl border border-slate-200 p-2 dark:border-white/10">
+              {previews[id] ? <img src={previews[id]} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" /> : <span aria-hidden="true" className="grid h-16 w-16 shrink-0 place-items-center rounded-lg bg-slate-100 text-2xl dark:bg-slate-800">📎</span>}
+              <div className="min-w-0 flex-1">
+                <p className="break-words text-sm font-medium text-emerald-700 dark:text-emerald-300">✓ {ids.length > 1 ? `${i + 1}. ` : ""}{p.ctx.fileNames[id] ? t("form.attached", { name: p.ctx.fileNames[id] ?? "" }) : t("form.attachedShort")}</p>
+                {!p.ctx.readOnly && <button type="button" className="mt-1 min-h-[44px] text-sm font-semibold text-danger-600 underline" onClick={() => p.onChange(fileAnswerOf(ids.filter((x) => x !== id)))}>{t("form.removeFile")}</button>}
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
-      <label className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold hover:bg-slate-50 dark:border-white/15 dark:bg-slate-900/60 ${!uploadFile || busy || p.ctx.readOnly ? "pointer-events-none opacity-60" : ""}`}>
-        {id ? t("form.replaceFile") : t("form.chooseFile")}
-        <input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp,application/pdf" disabled={!uploadFile || busy || p.ctx.readOnly} onChange={(e) => { void attach(e.target.files?.[0]); e.target.value = ""; }} />
-      </label>
+      {!p.ctx.readOnly && !full && (
+        <label className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold hover:bg-slate-50 dark:border-white/15 dark:bg-slate-900/60 ${!uploadFile || busy ? "pointer-events-none opacity-60" : ""}`}>
+          {ids.length > 0 ? t("form.addAnother") : t("form.chooseFile")}
+          <input type="file" multiple className="sr-only" accept="image/jpeg,image/png,image/webp,application/pdf" disabled={!uploadFile || busy} onChange={(e) => { void attach(e.target.files); e.target.value = ""; }} />
+        </label>
+      )}
       {busy && <p className="text-xs text-slate-500">{t("form.sending")}</p>}
       {note && <p role="status" className="text-xs text-danger-600">{note}</p>}
-      <p className="text-xs text-slate-500">{t("form.fileHelp")}</p>
+      <p className="text-xs text-slate-500">{t("form.fileHelp")} {t("form.fileLimit", { max: MAX_FILES_PER_QUESTION })}</p>
     </div>
   ));
 }

@@ -1,4 +1,5 @@
 import { isNotApplicable } from "./answer-values.js";
+import { fileIdsOf } from "./file-ids.js";
 import type { FormDefinition, FormField } from "./form-model.js";
 import { visibleFields } from "./form-rules.js";
 import type { ScoreResult } from "./scoring.js";
@@ -28,9 +29,9 @@ function say(f: Pick<FormField, "type" | "options">, v: unknown): string {
   if (isNotApplicable(v)) return "Not applicable";
   if (v === undefined || v === null || v === "") return NOT_ANSWERED;
   if (typeof v === "boolean") return v ? "Yes" : "No";
+  if (f.type === "FILE") { const n = fileIdsOf(v).length; return n > 1 ? `${n} files attached` : n === 1 ? "File attached" : NOT_ANSWERED; }
   if (Array.isArray(v)) return v.map((x) => f.options?.find((o) => o.value === x)?.label ?? String(x)).join(", ") || NOT_ANSWERED;
   if (typeof v === "object") { const g = v as { lat?: unknown; lon?: unknown }; return typeof g.lat === "number" && typeof g.lon === "number" ? `${g.lat}, ${g.lon}` : NOT_ANSWERED; }
-  if (f.type === "FILE") return "File attached";
   if (f.type === "SIGNATURE") return "Signed";
   return f.options?.find((o) => o.value === v)?.label ?? String(v);
 }
@@ -54,7 +55,7 @@ export function buildAssessmentDocument(
       if (typeof v === "string" && v !== "") attachments.push({ fileId: v, section: "Sign-off", label: f.signer ?? f.label, kind: "SIGNATURE" });
       continue;
     }
-    if (f.type === "FILE" && typeof v === "string" && v !== "") attachments.push({ fileId: v, section: current.title, label: f.label, kind: "PHOTO" });
+    if (f.type === "FILE") fileIdsOf(v).forEach((id, i, all) => attachments.push({ fileId: id, section: current.title, label: all.length > 1 ? `${f.label} (${i + 1} of ${all.length})` : f.label, kind: "PHOTO" }));
     if (f.type === "GRID") {
       const grid = (v ?? {}) as Record<string, Record<string, unknown>>;
       current.tables.push({

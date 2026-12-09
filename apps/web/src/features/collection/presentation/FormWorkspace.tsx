@@ -233,7 +233,7 @@ function RecordsTab({ formId, fields, canReview }: { formId: string; fields: Col
                   <td className="pr-3">{r.submitter}{r.source === "LINK" ? " (link)" : r.source === "CONNECTOR" ? " (imported)" : ""}</td>
                   {fields.map((f) => (
                     <td key={f.key} className="pr-3">
-                      {f.type === "FILE" ? (r.files?.[f.key] ? <a className="underline" href={`/api/collection-files/${encodeURIComponent(r.files[f.key]!.id)}`}>{r.files[f.key]!.name}</a> : "—") : answerText(r.answers[f.key])}
+                      {f.type === "FILE" ? <FileLinks files={r.files} fieldKey={f.key} /> : answerText(r.answers[f.key])}
                       {f.type === "PLACE" && r.places?.[f.key] && (
                         <span className={`block text-xs ${r.places[f.key]!.status === "RESOLVED" ? "text-slate-500" : "text-amber-700 dark:text-amber-300"}`}>{r.places[f.key]!.status === "RESOLVED" ? r.places[f.key]!.label : `To confirm: ${r.places[f.key]!.label}`}</span>
                       )}
@@ -347,4 +347,11 @@ function ShareTab({ formId }: { formId: string }) {
       </ul>
     </div>
   );
+}
+
+/** The files a record holds for one question, each a link: the first under the question's own key, the rest under `key#2`, `key#3`…, or a dash when there are none. */
+function FileLinks({ files, fieldKey }: { files: Record<string, { id: string; name: string }> | undefined; fieldKey: string }) {
+  const keys = Object.keys(files ?? {}).filter((k) => k === fieldKey || k.startsWith(`${fieldKey}#`)).sort((a, b) => (a === fieldKey ? -1 : b === fieldKey ? 1 : a.localeCompare(b, undefined, { numeric: true })));
+  if (keys.length === 0) return <>—</>;
+  return <>{keys.map((k) => <a key={k} className="block underline" href={`/api/collection-files/${encodeURIComponent(files![k]!.id)}`}>{files![k]!.name}</a>)}</>;
 }

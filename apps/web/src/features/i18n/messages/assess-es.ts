@@ -80,4 +80,7 @@ export const assessEs: Record<keyof typeof assessEn, string> = {
   "form.removeFile": "Quitar",
   "form.replaceFile": "Reemplazar foto o archivo",
   "form.chooseFile": "Tomar o elegir una foto o archivo",
+  "form.addAnother": "Añadir otra foto o archivo",
+  "form.fileLimit": "Hasta {max} archivos.",
+  "form.filesAttached": "{count} archivos adjuntos",
 };

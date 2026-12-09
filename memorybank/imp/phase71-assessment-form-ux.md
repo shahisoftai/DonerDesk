@@ -36,3 +36,6 @@ Also found, not ours: `role-navigation.test.mts` expects a partner's menu withou
 
 ## Verification
 Domain/web unit tests for the new pure rules; `test:assess`, `test:field-app`; then the same simulated visit repeated on the phone-sized browser against production after deploy.
+
+## Several photos per question (2026-12-09, Option B)
+A photo/document question (`FILE`) now takes up to 10 files (`MAX_FILES_PER_QUESTION`). The stored answer stays a plain file id for one file (so every older record, export and reader is unchanged) and becomes a list for two or more (`fileIdsOf`, `fileAnswerOf`, `fileKeyOf` in `file-ids.ts`; the validator removes repeats and refuses more than the limit with a sentence). No new form version is needed: existing published forms get the new control at once. Each file must still have been uploaded to this very form (`collectFileIds` lists them as `key`, `key#2`, `key#3`…). The filler shows each picture with its own Remove and an "Add another" button and takes several at once from the gallery; documents draw every picture under "Question (1 of 3)"; the records list links every file. Offline: placeholders are replaced inside lists already. Signatures stay single; a table's file column stays single. Tests: `packages/domain/test/several-files.test.mjs`, the assess harness check "a photo question takes several pictures".

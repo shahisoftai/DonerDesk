@@ -80,4 +80,7 @@ export const assessPs: Record<keyof typeof assessEn, string> = {
   "form.removeFile": "لرې کړئ",
   "form.replaceFile": "انځور یا فایل بدل کړئ",
   "form.chooseFile": "انځور یا فایل واخلئ یا وټاکئ",
+  "form.addAnother": "بله انځور یا فایل زیات کړئ",
+  "form.fileLimit": "تر {max} فایلونو پورې.",
+  "form.filesAttached": "{count} فایلونه ضمیمه شول",
 };

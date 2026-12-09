@@ -81,5 +81,8 @@ export const assessEn = {
   "form.attachedShort": "File attached",
   "form.removeFile": "Remove",
   "form.replaceFile": "Replace photo or file",
-  "form.chooseFile": "Take or choose a photo or file",
+  "form.chooseFile": "Take or choose photos or files",
+  "form.addAnother": "Add another photo or file",
+  "form.fileLimit": "Up to {max} files.",
+  "form.filesAttached": "{count} files attached",
 } as const;

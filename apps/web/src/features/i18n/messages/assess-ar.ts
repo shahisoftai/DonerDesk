@@ -80,4 +80,7 @@ export const assessAr: Record<keyof typeof assessEn, string> = {
   "form.removeFile": "إزالة",
   "form.replaceFile": "استبدال الصورة أو الملف",
   "form.chooseFile": "التقاط صورة أو ملف أو اختياره",
+  "form.addAnother": "إضافة صورة أو ملف آخر",
+  "form.fileLimit": "حتى {max} ملفات.",
+  "form.filesAttached": "{count} ملفات مرفقة",
 };

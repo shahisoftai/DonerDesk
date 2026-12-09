@@ -38,6 +38,7 @@ const fields = [
   { key: "checks", label: "Water checks", type: "GRID", rows: [{ key: "tank", label: "Storage tank" }, { key: "tap", label: "Taps" }], columns: [{ key: "ok", label: "Working", type: "YES_NO", allowNotApplicable: true }, { key: "count", label: "How many", type: "NUMBER", min: 0, max: 20 }], relevantWhen: { field: "has_water", op: "EQ", value: "yes" } },
   { key: "sec_c", label: "Buildings", type: "SECTION" },
   { key: "blocks", label: "Building blocks", type: "REPEAT", rowLabel: "Block", minRows: 1, maxRows: 4, fields: [{ key: "bname", label: "Block name", type: "TEXT", required: true }, { key: "cond", label: "Condition", type: "SELECT", options: [{ value: "good", label: "Good" }, { value: "poor", label: "Poor" }] }] },
+  { key: "photos", label: "Photo evidence", type: "FILE" },
   { key: "sign", label: "Signature of the in-charge", type: "SIGNATURE", signer: "In-charge" },
 ];
 const places = [
@@ -56,7 +57,7 @@ function Host() {
         online
         rememberKey="harness"
         prefill={async (placeId) => (placeId === "f2" ? { values: { year: 1990 }, carried: ["year"] } : null)}
-        uploadFile={async (file) => { w.__h.calls.push(["upload", [file.name, file.type, file.size]]); return { ok: true, id: "file-id-00001", name: file.name }; }}
+        uploadFile={async (file) => { w.__h.calls.push(["upload", [file.name, file.type, file.size]]); return { ok: true, id: `file-id-${String(w.__h.calls.length).padStart(5, "0")}`, name: file.name }; }}
         onNotVisited={async (placeId, reason) => { w.__h.calls.push(["notVisited", [placeId, reason]]); return { ok: true }; }}
         onSubmit={async (input) => { w.__h.calls.push(["submit", [input]]); return { ok: true }; }}
       />

@@ -149,6 +149,27 @@ await check("the score grows with the answers, says what it stands on and that i
   assert.ok(!/Water/.test(text), "the water section is skipped while there is no water system");
 });
 
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+await check("a photo question takes several pictures: each is listed with a way to remove it, and no more than the limit", async () => {
+  const page = await open();
+  await start(page, "RHC Dir");
+  await section(page, "Buildings").click();
+  const input = page.locator('input[type="file"]').first();
+  await input.setInputFiles([{ name: "a.png", mimeType: "image/png", buffer: PNG }, { name: "b.png", mimeType: "image/png", buffer: PNG }]);
+  await page.getByRole("list", { name: /2 files attached/ }).waitFor();
+  assert.equal(await page.getByRole("list", { name: /files attached/ }).getByRole("listitem").count(), 2);
+  assert.ok(await page.getByRole("button", { name: "Remove" }).first().isVisible());
+  assert.ok(await page.getByText("Add another photo or file").isVisible(), "once one is there the button offers another");
+  await page.getByRole("button", { name: "Remove" }).first().click();
+  assert.equal(await page.getByRole("list", { name: /file attached|files attached/ }).getByRole("listitem").count(), 1);
+  const many = Array.from({ length: 12 }, (_, i) => ({ name: `p${i}.png`, mimeType: "image/png", buffer: PNG }));
+  await page.locator('input[type="file"]').first().setInputFiles(many);
+  await page.waitForFunction(() => document.querySelectorAll('ul[aria-label*="files attached"] li').length === 10);
+  await page.getByRole("status").filter({ hasText: /Up to 10 files/ }).waitFor();
+  assert.equal(await page.getByRole("list", { name: /files attached/ }).getByRole("listitem").count(), 10, "the limit holds");
+  assert.equal(await page.getByText("Add another photo or file").count(), 0, "a full question offers no more");
+});
+
 await check("a signature is drawn, kept as a file and shown as signed; it can be redone", async () => {
   const page = await open();
   await start(page, "RHC Dir");

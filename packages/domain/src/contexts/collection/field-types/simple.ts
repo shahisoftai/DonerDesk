@@ -1,4 +1,5 @@
 import { asNumber, isRealDate } from "../answer-values.js";
+import { fileAnswerOf, MAX_FILES_PER_QUESTION } from "../file-ids.js";
 import { FILE_ID, type FormField } from "../form-model.js";
 import { bad, ok, type FieldCtx, type FieldTypeDef } from "./contract.js";
 
@@ -47,9 +48,12 @@ const GPS: FieldTypeDef = {
 
 const FILE: FieldTypeDef = {
   asks: true,
+  // One file is a plain id; several are a list (at most MAX_FILES_PER_QUESTION). A list of one is stored as the plain id.
   validate(f, raw, ctx) {
-    const t = String(raw).trim();
-    return FILE_ID.test(t) ? ok(t) : bad(at(f, ctx), `${label(f)}: attach a photo or document first.`, "FILE", { label: f.label });
+    const given = Array.isArray(raw) ? raw.map((x) => String(x).trim()) : [String(raw).trim()];
+    if (given.length === 0 || !given.every((t) => FILE_ID.test(t))) return bad(at(f, ctx), `${label(f)}: attach a photo or document first.`, "FILE", { label: f.label });
+    if (given.length > MAX_FILES_PER_QUESTION) return bad(at(f, ctx), `${label(f)}: attach at most ${MAX_FILES_PER_QUESTION} files.`, "FILE", { label: f.label });
+    return ok(fileAnswerOf([...new Set(given)]));
   },
 };
 
