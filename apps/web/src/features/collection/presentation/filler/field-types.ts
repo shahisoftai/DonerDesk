@@ -18,6 +18,10 @@ export interface FillContext {
   /** How the answers that ask for it were established, by field key (top-level questions only). */
   how: Readonly<Record<string, HowVerified>>;
   setHow(key: string, mode: HowVerified | undefined): void;
+  /** Entries to choose from for a "choose from a list" question; absent where there is no connection (the question says so). */
+  chooseFrom?: ((listId: string, search: string) => Promise<{ ok: true; choices: Array<{ id: string; label: string; values: Readonly<Record<string, unknown>> }> } | { ok: false; message: string }>) | undefined;
+  /** Names of entries already chosen, by id, so an answer reads as a name. */
+  entryLabels?: Readonly<Record<string, string>> | undefined;
   /** Only a form that is being filled in can be changed; a read-only view draws the same fields without inputs. */
   readOnly: boolean;
 }

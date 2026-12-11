@@ -7,7 +7,7 @@ import type { Capability, Role } from "@/lib/shared/capabilities";
  */
 export type NavKey =
   | "HOME" | "INBOX" | "PORTFOLIO" | "PLACES" | "VISUALS" | "PROJECTS" | "REPORTS" | "EVIDENCE" | "COMPLIANCE" | "FUNDING"
-  | "DOWNLOADS" | "TEAM" | "SETTINGS";
+  | "DOWNLOADS" | "TEAM" | "SETTINGS" | "LISTS";
 
 export interface NavEntry {
   href: string;
@@ -25,6 +25,8 @@ export const NAV_ENTRIES: Readonly<Record<NavKey, NavEntry>> = {
   PORTFOLIO: { href: "/portfolio", label: "Portfolio", group: "Work" },
   // Phase 56: the organisation's map of its work, derived from every project (replaces Settings › Places).
   PLACES: { href: "/where-we-work", label: "Where we work", group: "Work" },
+  // Phase 72: the organisation's own lists ("Facilities", "Schools") and their entries.
+  LISTS: { href: "/lists", label: "Lists", group: "Work" },
   REPORTS: { href: "/reports", label: "Reports", group: "Report" },
   EVIDENCE: { href: "/evidence", label: "Evidence", group: "Report" },
   COMPLIANCE: { href: "/compliance", label: "Compliance", group: "Report" },
@@ -54,14 +56,14 @@ export interface RoleNavigation {
 }
 
 export const ROLE_NAVIGATION: Readonly<Record<Role, RoleNavigation>> = {
-  ADMIN: { home: "DIRECTOR", entries: ["HOME", "PORTFOLIO", "PLACES", "INBOX", "PROJECTS", "VISUALS", "REPORTS", "EVIDENCE", "COMPLIANCE", "DOWNLOADS", "FUNDING", "TEAM", "SETTINGS"] },
-  PROJECT_MANAGER: { home: "MANAGER", entries: ["HOME", "PORTFOLIO", "PLACES", "INBOX", "PROJECTS", "VISUALS", "REPORTS", "EVIDENCE", "DOWNLOADS", "TEAM", "SETTINGS"] },
-  ME_OFFICER: { home: "MANAGER", entries: ["HOME", "PORTFOLIO", "PLACES", "INBOX", "PROJECTS", "VISUALS", "REPORTS", "EVIDENCE", "DOWNLOADS"] },
-  GRANTS_OFFICER: { home: "GRANTS", entries: ["HOME", "PORTFOLIO", "PLACES", "INBOX", "PROJECTS", "VISUALS", "REPORTS", "DOWNLOADS", "FUNDING", "SETTINGS"] },
-  COMPLIANCE_OFFICER: { home: "COMPLIANCE", entries: ["HOME", "INBOX", "PROJECTS", "REPORTS", "EVIDENCE", "COMPLIANCE", "DOWNLOADS"] },
+  ADMIN: { home: "DIRECTOR", entries: ["HOME", "PORTFOLIO", "PLACES", "INBOX", "PROJECTS", "LISTS", "VISUALS", "REPORTS", "EVIDENCE", "COMPLIANCE", "DOWNLOADS", "FUNDING", "TEAM", "SETTINGS"] },
+  PROJECT_MANAGER: { home: "MANAGER", entries: ["HOME", "PORTFOLIO", "PLACES", "INBOX", "PROJECTS", "LISTS", "VISUALS", "REPORTS", "EVIDENCE", "DOWNLOADS", "TEAM", "SETTINGS"] },
+  ME_OFFICER: { home: "MANAGER", entries: ["HOME", "PORTFOLIO", "PLACES", "INBOX", "PROJECTS", "LISTS", "VISUALS", "REPORTS", "EVIDENCE", "DOWNLOADS"] },
+  GRANTS_OFFICER: { home: "GRANTS", entries: ["HOME", "PORTFOLIO", "PLACES", "INBOX", "PROJECTS", "LISTS", "VISUALS", "REPORTS", "DOWNLOADS", "FUNDING", "SETTINGS"] },
+  COMPLIANCE_OFFICER: { home: "COMPLIANCE", entries: ["HOME", "INBOX", "PROJECTS", "LISTS", "REPORTS", "EVIDENCE", "COMPLIANCE", "DOWNLOADS"] },
   // Field officers keep a short list (plan F36, Phase 63b): Home, Inbox and Projects, nothing else.
   FIELD_OFFICER: { home: "FIELD", entries: ["HOME", "INBOX", "PROJECTS"] },
-  VIEWER: { home: "DIRECTOR", entries: ["HOME", "PORTFOLIO", "PLACES", "PROJECTS", "VISUALS", "REPORTS", "DOWNLOADS"] },
+  VIEWER: { home: "DIRECTOR", entries: ["HOME", "PORTFOLIO", "PLACES", "PROJECTS", "LISTS", "VISUALS", "REPORTS", "DOWNLOADS"] },
 };
 
 export interface NavItemView { href: string; label: string; group: string }

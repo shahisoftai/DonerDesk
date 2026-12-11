@@ -37,12 +37,16 @@ export interface Draft {
   formula: string;
   decimals: string;
   signer: string;
+  /** "Choose from a list": the list offered, and for several, the most that may be chosen. */
+  list: string;
+  maxChoices: string;
 }
 
-export const FIELD_TYPE_ORDER: readonly FormFieldType[] = ["SECTION", "NOTE", "NUMBER", "TEXT", "DATE", "SELECT", "MULTI_SELECT", "YES_NO", "PLACE", "GPS", "FILE", "SIGNATURE", "GRID", "REPEAT", "CALCULATED"];
+export const FIELD_TYPE_ORDER: readonly FormFieldType[] = ["SECTION", "NOTE", "NUMBER", "TEXT", "DATE", "SELECT", "MULTI_SELECT", "YES_NO", "PLACE", "GPS", "FILE", "SIGNATURE", "GRID", "REPEAT", "CALCULATED", "REFERENCE", "MULTI_REFERENCE"];
 export const TYPE_LABEL: Readonly<Record<FormFieldType, string>> = {
   NUMBER: "Number", TEXT: "Text", DATE: "Date", SELECT: "Choice (one)", MULTI_SELECT: "Choices (tick all that apply)", YES_NO: "Yes / No", PLACE: "Place", GPS: "GPS point", FILE: "Photo or document",
   SIGNATURE: "Signature", SECTION: "Section heading", NOTE: "Note (text only)", GRID: "Table of rows and columns", REPEAT: "Repeating group (rows of questions)", CALCULATED: "Calculated figure",
+  REFERENCE: "Choose from a list", MULTI_REFERENCE: "Choose several from a list",
 };
 /** The types a repeat's questions may be (no nesting, no tables). */
 export const CHILD_TYPES: readonly FormFieldType[] = ["NUMBER", "TEXT", "DATE", "SELECT", "MULTI_SELECT", "YES_NO", "GPS", "FILE"];
@@ -79,7 +83,7 @@ export function toDraft(f: FormField): Draft {
     columns: (f.columns ?? []).map((c) => ({ key: c.key, label: c.label, type: c.type, optionsText: optionsText(c.options), required: c.required === true, allowNotApplicable: c.allowNotApplicable === true })),
     rowLabel: f.rowLabel ?? "", minRows: text(f.minRows), maxRows: text(f.maxRows),
     children: (f.fields ?? []).map((c) => ({ key: c.key, label: c.label, type: c.type, required: c.required === true, optionsText: optionsText(c.options) })),
-    formula: f.formula ?? "", decimals: text(f.decimals), signer: f.signer ?? "",
+    formula: f.formula ?? "", decimals: text(f.decimals), signer: f.signer ?? "", list: f.list ?? "", maxChoices: text(f.maxChoices),
   };
 }
 
@@ -139,6 +143,10 @@ export function fieldOf(d: Draft): FormField {
   } else { delete out.fields; delete out.minRows; delete out.maxRows; delete out.rowLabel; }
   if (d.type === "CALCULATED") { set("formula", d.formula.trim()); set("decimals", number(d.decimals)); set("required", undefined); } else { delete out.formula; delete out.decimals; }
   if (d.type === "SIGNATURE") set("signer", d.signer.trim()); else delete out.signer;
+  const chooses = d.type === "REFERENCE" || d.type === "MULTI_REFERENCE";
+  set("list", chooses ? d.list : undefined);
+  set("maxChoices", d.type === "MULTI_REFERENCE" ? number(d.maxChoices) : undefined);
+  if (d.type !== "REFERENCE") delete out.narrowBy;
   if (d.type === "SECTION" || d.type === "NOTE") { delete out.required; delete out.requiredWhen; }
   return out as unknown as FormField;
 }

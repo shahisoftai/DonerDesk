@@ -17,7 +17,7 @@ const GridColumnSchema = z.object({
   required: z.boolean().optional(), allowNotApplicable: z.boolean().optional(), min: z.number().optional(), max: z.number().optional(),
   options: z.array(Option).max(100).optional(), labels: Wording.optional(),
 });
-const FIELD_TYPES = ["NUMBER", "TEXT", "DATE", "SELECT", "YES_NO", "PLACE", "GPS", "FILE", "MULTI_SELECT", "SIGNATURE", "SECTION", "NOTE", "REPEAT", "GRID", "CALCULATED"] as const;
+const FIELD_TYPES = ["NUMBER", "TEXT", "DATE", "SELECT", "YES_NO", "PLACE", "GPS", "FILE", "MULTI_SELECT", "SIGNATURE", "SECTION", "NOTE", "REPEAT", "GRID", "CALCULATED", "REFERENCE", "MULTI_REFERENCE"] as const;
 
 const FieldBase = z.object({
   key: z.string().max(40),
@@ -45,6 +45,9 @@ const FieldBase = z.object({
   formula: z.string().max(400).optional(),
   decimals: z.number().int().min(0).max(10).optional(),
   signer: z.string().max(120).optional(),
+  list: z.string().min(1).max(64).optional(),
+  maxChoices: z.number().int().min(1).max(500).optional(),
+  narrowBy: z.object({ field: z.string().min(1).max(64), by: z.string().min(1).max(64) }).optional(),
 });
 
 /** A question; a repeat holds its own questions one level down. */

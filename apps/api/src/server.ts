@@ -44,6 +44,7 @@ import { registerPublicCanvasRoutes } from "./routes/canvases.js";
 import { registerChartDashboardRoutes, registerPublicDashboardRoutes } from "./routes/chart-dashboards.js";
 import { registerVisualDataRoutes } from "./routes/visual-data.js";
 import { registerDatasetRoutes } from "./routes/datasets.js";
+import { registerRecordRoutes } from "./routes/records.js";
 import { registerHomeLayoutRoutes } from "./routes/home-layout.js";
 import { registerSectorLibraryRoutes } from "./routes/sector-library.js";
 import { registerCanvasRoutes } from "./routes/canvases.js";
@@ -234,6 +235,7 @@ export async function buildServer(): Promise<FastifyInstance> {
     await registerMealRoutes(instance);
     await registerVisualDataRoutes(instance);
     await registerDatasetRoutes(instance);
+    await registerRecordRoutes(instance);
     await registerHomeLayoutRoutes(instance);
     await registerSectorLibraryRoutes(instance);
     await registerCanvasRoutes(instance);

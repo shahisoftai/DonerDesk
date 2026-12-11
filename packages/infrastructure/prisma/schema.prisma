@@ -3127,3 +3127,74 @@ model UserProfile {
 
   @@index([tenantId])
 }
+
+/// Phase 72: an organisation's own list ("Facilities", "Schools"): its questions, "no repeats" rules and display questions, as one design document. A save quotes `version`.
+model RecordList {
+  id          String    @id
+  tenantId    String
+  name        String
+  designJson  String
+  version     Int
+  createdById String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  retiredAt   DateTime?
+
+  @@index([tenantId])
+}
+
+/// Phase 72: one entry of a list. Written only through the application's RecordWritePath; its keys, links and history are written in the same transaction.
+model ListEntry {
+  id          String   @id
+  tenantId    String
+  listId      String
+  valuesJson  String
+  searchText  String
+  state       String
+  version     Int
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tenantId, listId, state])
+}
+
+/// Phase 72: "no repeats": the database refuses a second entry claiming the same key (the hash of the folded answers).
+model ListUniqueKey {
+  tenantId String
+  listId   String
+  ruleId   String
+  keyHash  String
+  entryId  String
+
+  @@id([tenantId, listId, ruleId, keyHash])
+  @@index([entryId])
+}
+
+/// Phase 72: an entry chosen in another entry's answer, indexed both ways ("12 visits point at this facility").
+model ListLink {
+  tenantId   String
+  fromEntry  String
+  fromListId String
+  path       String
+  toListId   String
+  toEntry    String
+
+  @@id([fromEntry, path, toEntry])
+  @@index([tenantId, toEntry])
+}
+
+/// Phase 72: field-by-field history of an entry: who, when, by which path, what each answer was and became.
+model ListEntryHistory {
+  id          String   @id
+  tenantId    String
+  entryId     String
+  version     Int
+  actorId     String
+  via         String
+  at          DateTime
+  changesJson String
+  note        String?
+
+  @@index([tenantId, entryId])
+}

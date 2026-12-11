@@ -6,10 +6,15 @@ import type { ScoreRules } from "./scoring.js";
  */
 export type FormFieldType =
   | "NUMBER" | "TEXT" | "DATE" | "SELECT" | "YES_NO" | "PLACE" | "GPS" | "FILE"
-  | "MULTI_SELECT" | "SIGNATURE" | "SECTION" | "NOTE" | "REPEAT" | "GRID" | "CALCULATED";
+  | "MULTI_SELECT" | "SIGNATURE" | "SECTION" | "NOTE" | "REPEAT" | "GRID" | "CALCULATED"
+  | "REFERENCE" | "MULTI_REFERENCE";
 export const FORM_FIELD_TYPES: readonly FormFieldType[] = [
   "NUMBER", "TEXT", "DATE", "SELECT", "YES_NO", "PLACE", "GPS", "FILE", "MULTI_SELECT", "SIGNATURE", "SECTION", "NOTE", "REPEAT", "GRID", "CALCULATED",
+  "REFERENCE", "MULTI_REFERENCE",
 ];
+
+/** The id of an entry in a list (Phase 72): what a "choose from a list" answer stores. Renaming the entry never breaks the link. */
+export const ENTRY_ID = /^[A-Za-z0-9_-]{8,64}$/;
 
 /** A photo, document or drawn signature is uploaded first; the answer is the id the upload returned. */
 export const FILE_ID = /^[A-Za-z0-9_-]{8,64}$/;
@@ -85,6 +90,12 @@ export interface FormField {
   decimals?: number;
   /** SIGNATURE: who signs (for example "Medical Superintendent"). */
   signer?: string;
+  /** REFERENCE / MULTI_REFERENCE ("choose from a list"): the list whose entries are offered. Fixed once entries exist, except through a guided change. */
+  list?: string;
+  /** MULTI_REFERENCE: the most entries that may be chosen. */
+  maxChoices?: number;
+  /** REFERENCE: choices are narrowed to entries whose `field` equals the answer to `by` (a district chosen earlier narrows the facilities). */
+  narrowBy?: { field: string; by: string };
 }
 
 export type ConstraintKind = "LTE" | "GTE" | "SUM_EQUALS" | "ONE_OF_REQUIRED";
@@ -114,7 +125,7 @@ export type Answers = Readonly<Record<string, unknown>>;
 /** What kind of answer problem it is, so a screen can say it in the person's own language. Design-time problems have none. */
 export type SubmissionProblemCode =
   | "REQUIRED" | "NUMBER" | "MIN" | "MAX" | "DATE" | "OPTION" | "YES_NO" | "GPS" | "TOO_LONG" | "FILE"
-  | "ROWS_MIN" | "ROWS_MAX" | "CONSTRAINT" | "EVIDENCE" | "SHAPE";
+  | "ROWS_MIN" | "ROWS_MAX" | "CONSTRAINT" | "EVIDENCE" | "SHAPE" | "REFERENCE" | "CHOICES_MAX";
 
 export interface FormProblem {
   /** The field key (a path such as `blocks[2].name` inside a repeat), or "" for the form as a whole. */

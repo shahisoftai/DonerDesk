@@ -329,6 +329,10 @@
     "./contexts/datasets/browser.js": {
       "types": "./dist/contexts/datasets/browser.d.ts",
       "import": "./dist/contexts/datasets/browser.js"
+    },
+    "./contexts/records/index.js": {
+      "types": "./dist/contexts/records/index.d.ts",
+      "import": "./dist/contexts/records/index.js"
     }
   },
   "scripts": {

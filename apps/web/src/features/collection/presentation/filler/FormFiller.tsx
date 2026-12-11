@@ -23,6 +23,7 @@ export interface FormFillerProps {
   definition?: Omit<FormDefinition, "fields"> | undefined;
   onSubmit: (answers: Record<string, unknown>, extra: { submitterName?: string; how: Record<string, HowVerified> }) => Promise<FillOutcome>;
   uploadFile?: FillFile | undefined;
+  chooseFrom?: FillContext["chooseFrom"];
   placeNames?: ReadonlyArray<string> | undefined;
   submitLabel?: string | undefined;
   withName?: boolean | undefined;
@@ -78,7 +79,7 @@ export function FormFiller(props: FormFillerProps) {
   const go = useCallback((next: number) => { const key = sections[Math.min(index, sections.length - 1)]?.key; if (key) setLeft((l) => (l.has(key) ? l : new Set(l).add(key))); setIndex(next); }, [sections, index]);
 
   const ctx: FillContext = useMemo(() => ({
-    t, uploadFile: props.uploadFile, placeNames: props.placeNames, fileNames, rememberFile: (id, n) => setFileNames((f) => ({ ...f, [id]: n })),
+    t, uploadFile: props.uploadFile, chooseFrom: props.chooseFrom, placeNames: props.placeNames, fileNames, rememberFile: (id, n) => setFileNames((f) => ({ ...f, [id]: n })),
     locate: () => new Promise((resolve) => {
       if (typeof navigator === "undefined" || !navigator.geolocation) { resolve({ ok: false, message: t("form.gpsUnsupported") }); return; }
       navigator.geolocation.getCurrentPosition(
@@ -90,7 +91,7 @@ export function FormFiller(props: FormFillerProps) {
     problemAt: (path) => (tried || left.has(sectionOfKey.get(path.split(/[.[]/)[0] ?? "") ?? "") ? byPath.get(path) : undefined), language, how,
     setHow: (key, mode) => setAnswers(answers, mode ? { ...how, [key]: mode } : Object.fromEntries(Object.entries(how).filter(([k]) => k !== key))),
     readOnly: props.readOnly === true,
-  }), [t, props.uploadFile, props.placeNames, props.readOnly, fileNames, tried, left, sectionOfKey, byPath, language, how, answers, setAnswers]);
+  }), [t, props.uploadFile, props.chooseFrom, props.placeNames, props.readOnly, fileNames, tried, left, sectionOfKey, byPath, language, how, answers, setAnswers]);
 
   const change = (field: FormField, value: unknown) => {
     const next = { ...answers };

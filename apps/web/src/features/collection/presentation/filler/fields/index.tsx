@@ -3,6 +3,7 @@ import type { FieldView } from "../field-types";
 import { CalculatedFieldView } from "./calculated-field";
 import { GridFieldView } from "./grid-field";
 import { MultiSelectFieldView } from "./multi-select-field";
+import { ReferenceFieldView } from "./reference-field";
 import { RepeatFieldView } from "./repeat-field";
 import { SignatureFieldView } from "./signature-field";
 import { DateFieldView, FileFieldView, GpsFieldView, NumberFieldView, PlaceFieldView, SelectFieldView, TextFieldView, YesNoFieldView } from "./simple-fields";
@@ -14,5 +15,6 @@ import { DateFieldView, FileFieldView, GpsFieldView, NumberFieldView, PlaceField
 export const FIELD_VIEWS: Readonly<Record<FormFieldType, FieldView | null>> = {
   NUMBER: NumberFieldView, TEXT: TextFieldView, DATE: DateFieldView, SELECT: SelectFieldView, YES_NO: YesNoFieldView, PLACE: PlaceFieldView, GPS: GpsFieldView, FILE: FileFieldView,
   MULTI_SELECT: MultiSelectFieldView, SIGNATURE: SignatureFieldView, REPEAT: RepeatFieldView, GRID: GridFieldView, CALCULATED: CalculatedFieldView,
+  REFERENCE: ReferenceFieldView, MULTI_REFERENCE: ReferenceFieldView,
   SECTION: null, NOTE: null,
 };

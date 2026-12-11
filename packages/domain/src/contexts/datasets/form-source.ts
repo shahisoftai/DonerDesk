@@ -61,6 +61,8 @@ const FLATTEN: Readonly<Record<FormFieldType, (f: FormField) => Piece[]>> = {
     return shape ? [{ key: `${f.key}__${r.key}__${c.key}`, label: `${f.label} — ${r.label} — ${c.label}`, header: `${f.key}.${r.key}.${c.key}`, shape }] : [];
   })),
   TEXT: (f) => (f.asGroup ? [{ key: f.key, label: f.label, header: f.key, shape: PLAIN.SELECT! }] : []), GPS: () => [], FILE: () => [], SIGNATURE: () => [], SECTION: () => [], NOTE: () => [], REPEAT: () => [],
+  // A chosen entry groups like a choice; several chosen entries are kept out until the dataset can read a list (Phase 72.7).
+  REFERENCE: (f) => [{ key: f.key, label: f.label, header: f.key, shape: PLAIN.SELECT! }], MULTI_REFERENCE: () => [],
 };
 
 const columnOf = (p: Piece): ColumnDef => ({ key: /^[a-z]/.test(p.key) ? p.key : `f_${p.key}`, label: p.label, sourceHeader: p.header, ...p.shape, hideOnShareLinks: false });

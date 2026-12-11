@@ -94,6 +94,17 @@ export const RULES: ReadonlyArray<{
   // Visual Studio data (Phase 48.17): every role holds project.view; the handlers apply the per-source and per-project rules.
   { method: "GET", route: /^\/v1\/visual-data\/catalogue$/, permission: "project.view" },
   { method: "POST", route: /^\/v1\/visual-data\/query$/, permission: "project.view" },
+  // Phase 72 lists: reading needs project.view, designing list.design, entries list.enter. Field officers and outside partners are not on
+  // their allow-lists yet: who sees which entries arrives with the access rules (72.5).
+  { method: "GET", route: /^\/v1\/lists$/, permission: "project.view" },
+  { method: "POST", route: /^\/v1\/lists$/, permission: "list.design" },
+  { method: "GET", route: /^\/v1\/lists\/[^/]+$/, permission: "project.view" },
+  { method: "PUT", route: /^\/v1\/lists\/[^/]+$/, permission: "list.design" },
+  { method: "GET", route: /^\/v1\/lists\/[^/]+\/entries$/, permission: "project.view" },
+  { method: "POST", route: /^\/v1\/lists\/[^/]+\/entries$/, permission: "list.enter" },
+  { method: "POST", route: /^\/v1\/lists\/[^/]+\/choices$/, permission: "project.view" },
+  { method: "GET", route: /^\/v1\/list-entries\/[^/]+(\/history)?$/, permission: "project.view" },
+  { method: "POST", route: /^\/v1\/list-entries\/[^/]+\/retire$/, permission: "list.enter" },
   // Phase 54 datasets: reading needs project.view; the handlers apply the finer rules (dataset.manage, dataset.contribute, org.manage).
   { method: "GET", route: /^\/v1\/datasets$/, permission: "project.view" },
   { method: "GET", route: /^\/v1\/dataset-kits$/, permission: "project.view" },

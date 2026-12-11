@@ -111,6 +111,7 @@ import { PrismaTrialStatus } from "./repositories/trial-status.js";
 import { PrismaBudgetRepository } from "./repositories/work-plan/budget.js";
 import { PrismaMyWeekReader } from "./repositories/work-plan/my-week.js";
 import { createMealModule, type MealModule } from "./container/meal-module.js";
+import { createRecordsModule, type RecordsModule } from "./container/records-module.js";
 import { PrismaDashboardRepository, PrismaDashboardLinkRepository, PrismaSavedChartRepository, PrismaBookmarkRepository, PrismaDataAlertRepository, PrismaHomePinRepository, PrismaHomeLayoutRepository, PrismaMapContextRepository, PrismaMapOverlayRepository, PrismaFeaturedDashboardRepository, PrismaSavedReportRepository, PrismaDashboardTemplateRepository } from "./repositories/dashboards.js";
 import { PrismaFacilityTypeRepository } from "./repositories/facility-types.js";
 import { PrismaFacilityFieldRepository } from "./repositories/facility-fields.js";
@@ -288,7 +289,7 @@ export interface Container {
   notifications: PrismaNotificationRepository;
   audits: PrismaAuditRepository;
   // Handlers
-  handlers: MealModule["handlers"] & {
+  handlers: MealModule["handlers"] & RecordsModule["handlers"] & {
     signUp: SignUpHandler;
     login: LoginHandler;
     completeMfaLogin: CompleteMfaLoginHandler;
@@ -1576,6 +1577,7 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
     bulkSave: { handle: (ctx, input) => bulkUpsertIndicatorUpdates.handle(ctx, input) },
     createCanvas: { handle: (ctx, input) => createCanvasForDatasets.handle(ctx, input) },
   });
+  const records = createRecordsModule({ prisma, ids, clock, audits });
   const meal = createMealModule({ prisma, ids, clock, audits, visible: visibleProjects, indicators, projects, dataSheet: getProjectDataSheet, members: projectMembers, users, personNotifier, organizations, llmUsage, entitlements, codingLlm: (tenantId) => resolveCodingLlm(tenantId) });
   const visualData = new VisualDataService(visualReaders, getProjectDataSheet, visibleProjects, processDataVersions, undefined, datasets.sources);
   const getProjectInfographicData = new GetProjectInfographicDataHandler(
@@ -1654,6 +1656,7 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
     ...assessments.handlers,
     ...placeTree.handlers,
     ...meal.handlers,
+    ...records.handlers,
     // The bulk save is read lazily so the save runs through the wrapped (atomic) handler like every other caller.
     ...createPlaceEntryHandlers({ projects, visible: visibleProjects, places, areas: placeTree.areas, links: placeTree.links, plan: plannedActivities, indicators, updates: indicatorUpdates, periods, bulk: { handle: (ctx, input) => handlers.bulkUpsertIndicatorUpdates.handle(ctx, input) } }),
     ...sectorLibrary.handlers,

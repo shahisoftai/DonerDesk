@@ -30,6 +30,8 @@ export type Capability =
   | "logframe.edit"
   | "indicator.update"
   | "collection.submit"
+  | "list.design"
+  | "list.enter"
   | "indicator.verify"
   | "activity.create"
   | "activity.review"
@@ -67,6 +69,7 @@ export type Capability =
 
 const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
   ADMIN: [
+    "list.design", "list.enter",
     "project.create",
     "project.edit",
     "project.setup",
@@ -109,6 +112,7 @@ const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
     "feedback.log", "feedback.handle", "feedback.sensitive", "meal.manage", "cohort.record",
   ],
   PROJECT_MANAGER: [
+    "list.design", "list.enter",
     "project.create",
     "project.edit",
     "project.setup",
@@ -140,6 +144,7 @@ const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
     "feedback.log", "feedback.handle", "meal.manage", "cohort.record",
   ],
   ME_OFFICER: [
+    "list.design", "list.enter",
     "logframe.edit",
     "indicator.update",
     "collection.submit",
@@ -160,6 +165,7 @@ const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
     "feedback.log", "feedback.handle", "meal.manage", "cohort.record",
   ],
   GRANTS_OFFICER: [
+    "list.enter",
     "template.create",
     "template.edit",
     "reporting.edit",
@@ -174,8 +180,9 @@ const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
     "finance.view",
     "results.view",
   ],
-  FIELD_OFFICER: ["activity.create", "evidence.upload", "workplan.update-own", "risk.raise", "collection.submit", "feedback.log", "cohort.record"],
+  FIELD_OFFICER: ["activity.create", "evidence.upload", "workplan.update-own", "risk.raise", "collection.submit", "feedback.log", "cohort.record", "list.enter"],
   COMPLIANCE_OFFICER: [
+    "list.enter",
     "checklist.resolve",
     "checklist.manage",
     "evidence.verify",

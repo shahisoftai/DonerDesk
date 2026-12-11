@@ -41,11 +41,11 @@ test("nothing is lost for the other roles that could reach those routes before",
  * Every write a field officer can reach is either field work (held through a field permission) or a personal workspace route under
  * `project.view`. A new write rule that reaches a field officer fails here until it is listed on purpose.
  */
-const FIELD_PERMISSIONS = new Set(["workplan.update-own", "activity.create", "collection.submit", "evidence.upload", "risk.raise", "dataset.contribute", "comment.create", "feedback.log", "cohort.record"]);
+const FIELD_PERMISSIONS = new Set(["workplan.update-own", "activity.create", "collection.submit", "evidence.upload", "risk.raise", "dataset.contribute", "comment.create", "feedback.log", "cohort.record", "list.enter"]);
 const PERSONAL_WORKSPACE = [
   /^\/v1\/(bookmarks|home-pins|home-layout|me\/|notifications\/|legal\/consent)/,
   /^\/v1\/(saved-reports|charts|dashboards|dashboard-preview|dashboard-links|dashboard-templates|canvases|visual-data|datasets\/resolve|datasets\/\[\^\/\]\+\/kit-dashboards|infographics)/,
-  /^\/v1\/(stats|tasks|evidence\/search|places\/resolve|projects\/\[\^\/\]\+\/(ask|places\/inline|analysis|record-places))/,
+  /^\/v1\/(stats|tasks|evidence\/search|places\/resolve|lists\/\[\^\/\]\+\/choices|projects\/\[\^\/\]\+\/(ask|places\/inline|analysis|record-places))/,
 ];
 
 test("every write a field officer can reach is field work or personal workspace", () => {

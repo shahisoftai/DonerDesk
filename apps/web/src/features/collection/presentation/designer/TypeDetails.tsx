@@ -7,6 +7,8 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
+import { useEffect, useState } from "react";
+import { listListsAction } from "@/lib/actions/lists";
 import { CHILD_TYPES, COLUMN_LABEL, COLUMN_TYPES, TYPE_LABEL, newChild, newColumn, type Draft } from "../../domain/designer-model";
 
 interface DetailProps { draft: Draft; patch(p: Partial<Draft>): void; takenKeys: string[]; /** The questions before this one that hold a figure, for a formula to name. */ earlier: Array<{ key: string; label: string }> }
@@ -90,8 +92,27 @@ const Calculated = ({ draft, patch, earlier }: DetailProps) => (
 
 const Signature = ({ draft, patch }: DetailProps) => <Field label="Who signs"><Input value={draft.signer} onChange={(e) => patch({ signer: e.target.value })} placeholder="Medical Superintendent" maxLength={120} /></Field>;
 
+/** "Choose from a list": which of the organisation's lists, and for several, the most that may be chosen. */
+const ListPick = ({ draft, patch }: DetailProps) => {
+  const [lists, setLists] = useState<Array<{ id: string; name: string }> | null>(null);
+  useEffect(() => { let live = true; void listListsAction().then((r) => { if (live) setLists(r.ok ? r.value.map((l) => ({ id: l.id, name: l.name })) : []); }); return () => { live = false; }; }, []);
+  const fixed = !!draft.original?.list;
+  return (
+    <div className="mt-2 space-y-3">
+      <Field label="Choose from" description={fixed ? "The list cannot be changed here once the question is saved; a guided change will move its answers." : "The organisation's lists, under Lists in the side menu."}>
+        <Select value={draft.list} disabled={fixed} onChange={(e) => patch({ list: e.target.value })}>
+          <option value="">{lists === null ? "Loading lists…" : lists.length ? "Choose a list" : "No lists yet"}</option>
+          {(lists ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+        </Select>
+      </Field>
+      {draft.type === "MULTI_REFERENCE" && <Field label="The most that may be chosen (optional)"><Input inputMode="numeric" value={draft.maxChoices} onChange={(e) => patch({ maxChoices: e.target.value })} /></Field>}
+    </div>
+  );
+};
+
 /** The extra settings each question type has. A type with none is `null`; the table is typed over every type, so a new type must say. */
 export const TYPE_DETAILS: Readonly<Record<FormFieldType, ((p: DetailProps) => React.ReactNode) | null>> = {
   NUMBER: Range, TEXT: null, DATE: null, SELECT: Choices, MULTI_SELECT: Choices, YES_NO: null, PLACE: null, GPS: null, FILE: null,
   SIGNATURE: Signature, SECTION: null, NOTE: null, GRID: Table, REPEAT: Repeat, CALCULATED: Calculated,
+  REFERENCE: ListPick, MULTI_REFERENCE: ListPick,
 };

@@ -16,6 +16,7 @@ import { Select } from "@/components/ui/Select";
 import { Badge } from "@/components/data/Badge";
 import { Textarea } from "@/components/ui/Textarea";
 import { FormFiller, type FillFile } from "./filler/FormFiller";
+import { chooseFromOnline } from "./filler/choose-from";
 import { OnlineAssessmentFill } from "./OnlineAssessmentFill";
 import { FacilitiesTab } from "./FacilitiesTab";
 import { visibleFormTabs, type FormTabKey } from "../domain/form-tabs";
@@ -120,6 +121,7 @@ function FillTab({ form, canManage, initialPlaceId }: { form: CollectionFormView
         fields={form.fields as never}
         definition={definition}
         uploadFile={upload}
+        chooseFrom={chooseFromOnline}
         onSubmit={async (answers, { how }) => {
           // The same key is reused if the send is repeated, so a retry after a bad connection is stored once.
           const r = await submitCollectionRecordAction(form.id, { id: key.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60).padEnd(8, "0"), answers, ...(Object.keys(how).length ? { how } : {}) });

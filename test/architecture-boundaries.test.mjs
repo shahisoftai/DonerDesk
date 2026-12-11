@@ -351,3 +351,37 @@ test("place tree: the domain files the browser imports use no node-only code", (
     assert.ok(!/from "node:|\bBuffer\b|\bprocess\./.test(text), `${rel} uses node-only code`);
   }
 });
+
+// Phase 72: the records platform. One write path; small files with one class; the browser-imported domain stays node-free.
+const RECORDS_DIRS = ["packages/domain/src/contexts/records", "packages/application/src/use-cases/records", "apps/web/src/features/records"];
+const recordsFiles = () => RECORDS_DIRS.flatMap((d) => readdirSync(join(ROOT, d), { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f)).map((f) => `${d}/${f}`))
+  .concat(["packages/application/src/ports/records.ts", "packages/infrastructure/src/repositories/records.ts", "packages/infrastructure/src/container/records-module.ts", "apps/api/src/routes/records.ts"]);
+
+test("records: files are at most 300 lines with at most one exported class, except the one adapter file pair", () => {
+  const problems = [];
+  for (const rel of recordsFiles()) {
+    const text = readFileSync(join(ROOT, rel), "utf8");
+    if (text.split("\n").length > 300) problems.push(`${rel}: over 300 lines`);
+    const classes = (text.match(/^export class /gm) ?? []).length;
+    const limit = rel.endsWith("repositories/records.ts") || rel.endsWith("list-handlers.ts") || rel.endsWith("entry-handlers.ts") ? 8 : 1;
+    if (classes > limit) problems.push(`${rel}: ${classes} classes`);
+  }
+  assert.deepEqual(problems, []);
+});
+
+test("records: only the write path saves an entry", () => {
+  const callers = [];
+  for (const dir of ["packages/application/src", "packages/infrastructure/src", "apps/api/src"]) {
+    for (const f of readdirSync(join(ROOT, dir), { recursive: true }).map(String).filter((x) => x.endsWith(".ts"))) {
+      const rel = `${dir}/${f}`;
+      if (/\bwriter\.save\(/.test(readFileSync(join(ROOT, rel), "utf8")) && !rel.endsWith("records/record-write-path.ts")) callers.push(rel);
+    }
+  }
+  assert.deepEqual(callers, []);
+});
+
+test("records: the domain context the browser imports uses no node-only code", () => {
+  for (const rel of recordsFiles().filter((f) => f.startsWith("packages/domain/"))) {
+    assert.ok(!/from "node:|\bBuffer\b|\bprocess\./.test(readFileSync(join(ROOT, rel), "utf8")), `${rel} uses node-only code`);
+  }
+});
