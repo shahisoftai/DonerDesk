@@ -71,6 +71,12 @@ const FIELD_OFFICER_ALLOWED: ReadonlyArray<RouteRule> = [
   { method: "GET", route: /^\/v1\/projects\/[^/]+\/record-places\/[^/]+\/[^/]+$/ },
   { method: "PUT", route: /^\/v1\/projects\/[^/]+\/record-places\/[^/]+\/[^/]+$/ },
   { method: "GET", route: /^\/v1\/organization\/(map-layer|map-layer\/data|boundary-layers|boundary-layers\/[^/]+\/[^/]+\/data|map-context|facility-types)$/ },
+  // Lists a rule gives them (Phase 72): reading and choosing from them, adding and changing entries, handing one in for review, and sending what was entered offline.
+  // Which lists and which entries is the list's access rules (a field officer has none without a rule); designing, importing, merging and every other tool stay closed.
+  { method: "GET", route: /^\/v1\/lists(\/[^/]+(\/entries)?)?$/ },
+  { method: "POST", route: /^\/v1\/lists\/(sync|[^/]+\/(entries|choices))$/ },
+  { method: "GET", route: /^\/v1\/list-entries\/[^/]+(\/history)?$/ },
+  { method: "POST", route: /^\/v1\/list-entries\/[^/]+\/(retire|review)$/ },
 ];
 
 /** Roles with a list. Every other role is unrestricted here (its limits are the permission table's and the project boundary's). */

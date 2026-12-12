@@ -6,7 +6,7 @@ import { actorOf, fail, loadList, ok, rulesOf, type EntryDeps } from "./records-
 
 /** Adds or changes an entry through the one write path. */
 export class SaveEntryHandler {
-  constructor(private readonly deps: Pick<EntryDeps, "lists">, private readonly path: RecordWritePath) {}
+  constructor(private readonly deps: Pick<EntryDeps, "lists" | "rules">, private readonly path: RecordWritePath) {}
   async handle(ctx: AuthenticatedContext, listId: string, input: EntryWriteInput): Promise<Result<StoredEntry, DomainError>> {
     const list = await loadList(this.deps, ctx, listId);
     return list.ok ? this.path.write(ctx, list.value, input) : list;

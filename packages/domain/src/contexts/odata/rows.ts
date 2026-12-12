@@ -36,3 +36,42 @@ export function odataIndicatorValueRows(projectId: string, sheet: Pick<DataSheet
   }
   return rows;
 }
+
+/* ---------- Phase 72.11: lists ---------- */
+export interface FeedList { id: string; name: string; noun?: string | undefined; definition: { fields: ReadonlyArray<{ key: string; label: string; type: string; options?: ReadonlyArray<{ value: string; label: string }> | undefined; list?: string | undefined }> } }
+export interface FeedEntry { id: string; label: string; state: string; version: number; updatedAt: string | Date; values: Readonly<Record<string, unknown>> }
+
+export const odataListRows = (lists: ReadonlyArray<FeedList>) => lists.map((l) => ({ ListId: l.id, Name: l.name, Noun: l.noun ?? null, Questions: l.definition.fields.filter((f) => f.type !== "SECTION" && f.type !== "NOTE").length }));
+
+export const odataEntryRows = (list: FeedList, entries: ReadonlyArray<FeedEntry>) => entries.map((e) => ({
+  EntryId: e.id, ListId: list.id, ListName: list.name, Label: e.label, State: e.state, Version: e.version, UpdatedAt: e.updatedAt instanceof Date ? e.updatedAt.toISOString() : String(e.updatedAt),
+}));
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * One row per answer. A chosen entry shows its name in Text when the name is known to this feed (`names`), and its id in LinkedEntryId; a
+ * choice shows its option's words; a number question fills Number; a date fills Date; Yes/No fills YesNo. Anything not answered has no row.
+ */
+export function odataAnswerRows(list: FeedList, entries: ReadonlyArray<FeedEntry>, names: ReadonlyMap<string, string>) {
+  const rows: Array<Record<string, unknown>> = [];
+  for (const e of entries) {
+    for (const f of list.definition.fields) {
+      const raw = e.values[f.key];
+      if (raw === undefined || raw === null || raw === "" || f.type === "SECTION" || f.type === "NOTE" || f.type === "REPEAT" || f.type === "GRID" || f.type === "FILE" || f.type === "SIGNATURE") continue;
+      const base = { EntryId: e.id, QuestionKey: f.key, ListId: list.id, ListName: list.name, Question: f.label, Type: f.type };
+      const empty = { Text: null, Number: null, Date: null, YesNo: null, LinkedEntryId: null };
+      (Array.isArray(raw) ? raw : [raw]).forEach((v, i) => {
+        const row = { ...base, Position: i, ...empty } as Record<string, unknown>;
+        if (f.type === "NUMBER" || f.type === "CALCULATED") row.Number = odataNumber(typeof v === "number" ? v : String(v));
+        else if (f.type === "DATE") { row.Date = ISO_DAY.test(String(v)) ? String(v) : null; row.Text = String(v); }
+        else if (f.type === "YES_NO") row.YesNo = v === true || v === "yes";
+        else if (f.type === "REFERENCE" || f.type === "MULTI_REFERENCE") { row.LinkedEntryId = String(v); row.Text = names.get(String(v)) ?? null; }
+        else if (f.type === "SELECT" || f.type === "MULTI_SELECT") row.Text = f.options?.find((o) => o.value === v)?.label ?? String(v);
+        else row.Text = typeof v === "object" ? null : String(v);
+        rows.push(row);
+      });
+    }
+  }
+  return rows;
+}

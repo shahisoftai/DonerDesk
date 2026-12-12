@@ -1,7 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
-import { DomainError, planFacilityConvergence, type PlaceRecord, type Result, type TenantId } from "@donordesk/domain";
+import { DomainError, planFacilityConvergence, planFormConvergence, type PlaceRecord, type Result, type TenantId } from "@donordesk/domain";
 import type { AuthenticatedContext } from "../../context.js";
 import type { IFacilityFieldRepository } from "../../ports/facility-fields.js";
+import type { ICollectionFormRepository, ICollectionRecordRepository } from "../../ports/collection.js";
 import type { IPlaceRepository } from "../../ports/places.js";
 import type { StoredList } from "../../ports/records.js";
 import type { IEntryLinkStore, StoredEntryLink } from "../../ports/records-extras.js";
@@ -57,9 +58,63 @@ export class ApplyFacilityConvergenceHandler {
   }
 }
 
+/* ---------- A form's records onto a list (72.10, second module): dry run first, apply only on purpose ---------- */
+
+type FormConvDeps = { forms: ICollectionFormRepository; records: ICollectionRecordRepository; lists: ListDeps["lists"] };
+
+async function formPlanOf(deps: FormConvDeps, ctx: AuthenticatedContext, formId: string) {
+  if (!can(ctx, "org.manage") && ctx.tenant.role !== "ADMIN") return fail<never>(DomainError.forbidden("Only an administrator can move a form's records onto a list"));
+  const form = await deps.forms.findById(formId, ctx.tenant.tenantId);
+  if (!form.ok) return form;
+  if (!form.value) return fail<never>(DomainError.notFound("Form", formId));
+  const records = await deps.records.listByForm(formId, ctx.tenant.tenantId);
+  if (!records.ok) return records;
+  const def = form.value.definition;
+  return ok({ form: form.value, plan: planFormConvergence({ name: form.value.name, definition: def, subject: def.subject, hasScore: !!def.score }, records.value.map((r) => ({ id: r.id, status: r.status, answers: r.answers }))) });
+}
+const listNameOf = (formName: string) => `${formName} (records)`;
+
+export class PlanFormConvergenceHandler {
+  constructor(private readonly deps: FormConvDeps) {}
+  async handle(ctx: AuthenticatedContext, formId: string) {
+    const p = await formPlanOf(this.deps, ctx, formId);
+    if (!p.ok) return p;
+    const all = await this.deps.lists.listAll(ctx.tenant.tenantId);
+    return ok({ records: p.value.plan.entries.length, notAccepted: p.value.plan.notAccepted, leftOut: p.value.plan.leftOutQuestions, notCarried: p.value.plan.notCarried,
+      listName: listNameOf(p.value.form.name), alreadyMade: all.ok && all.value.some((l) => l.name === listNameOf(p.value.form.name) && !l.retiredAt) });
+  }
+}
+
+/** Makes a list from the form's questions and one entry per accepted record (entry id = record id, so a second run stores nothing twice). The form and its records are not changed. */
+export class ApplyFormConvergenceHandler {
+  constructor(private readonly deps: FormConvDeps, private readonly create: CreateListHandler, private readonly path: RecordWritePath) {}
+  async handle(ctx: AuthenticatedContext, formId: string): Promise<Result<{ list: string; added: number; refused: Array<{ record: string; why: string }> }, DomainError>> {
+    const p = await formPlanOf(this.deps, ctx, formId);
+    if (!p.ok) return p;
+    const name = listNameOf(p.value.form.name);
+    const all = await this.deps.lists.listAll(ctx.tenant.tenantId);
+    if (!all.ok) return all;
+    let list: StoredList | undefined = all.value.find((l) => l.name === name && !l.retiredAt);
+    if (!list) {
+      const d = p.value.plan.design;
+      const made = await this.create.handle(ctx, { name, noun: d.noun, definition: { fields: d.fields }, displayFields: d.displayFields });
+      if (!made.ok) return made;
+      list = made.value;
+    }
+    let added = 0;
+    const refused: Array<{ record: string; why: string }> = [];
+    for (const e of p.value.plan.entries) {
+      const w = await this.path.write(ctx, list, { entryId: e.entryId, answers: e.values, via: "IMPORT" });
+      if (w.ok) added += 1;
+      else if (!/already|retired/i.test(w.error.message) && w.error.code !== "CONFLICT") refused.push({ record: e.entryId, why: w.error.message });
+    }
+    return ok({ list: list.id, added, refused });
+  }
+}
+
 /* ---------- Public "add an entry" links (72.3): only a hash of the token is kept ---------- */
 
-type LinkDeps = Pick<ListDeps, "lists" | "audit" | "clock" | "ids"> & { links: IEntryLinkStore };
+type LinkDeps = Pick<ListDeps, "lists" | "audit" | "clock" | "ids" | "rules"> & { links: IEntryLinkStore };
 const PUBLIC_TYPES = new Set(["TEXT", "NUMBER", "DATE", "SELECT", "MULTI_SELECT", "YES_NO", "GPS"]);
 const publicFields = (l: StoredList) => l.definition.fields.filter((f) => PUBLIC_TYPES.has(f.type) && !f.reviewerOnly && !f.hideFromEntry);
 
@@ -111,7 +166,7 @@ export class ResolveEntryLinkHandler {
   }
 }
 
-type PublicDeps = Pick<EntryDeps, "lists">;
+type PublicDeps = Pick<EntryDeps, "lists" | "rules">;
 export class PublicEntryFormHandler {
   constructor(private readonly deps: PublicDeps) {}
   async handle(ctx: AuthenticatedContext, listId: string): Promise<Result<{ name: string; noun: string; fields: StoredList["definition"]["fields"] }, DomainError>> {
@@ -139,7 +194,7 @@ export interface EntrySyncItem { entryId: string; listId: string; answers: Recor
 export interface EntrySyncResult { entryId: string; status: "SAVED" | "CONFLICT" | "REFUSED"; message?: string; theirs?: Record<string, unknown>; theirVersion?: number }
 
 export class SyncEntriesHandler {
-  constructor(private readonly deps: Pick<EntryDeps, "lists">, private readonly path: RecordWritePath) {}
+  constructor(private readonly deps: Pick<EntryDeps, "lists" | "rules">, private readonly path: RecordWritePath) {}
   async handle(ctx: AuthenticatedContext, items: ReadonlyArray<EntrySyncItem>): Promise<Result<EntrySyncResult[], DomainError>> {
     if (items.length === 0 || items.length > 500) return fail(DomainError.validation("Send between 1 and 500 entries at a time."));
     const out: EntrySyncResult[] = [];

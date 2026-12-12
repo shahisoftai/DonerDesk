@@ -10,7 +10,7 @@ let n = 0;
 function setup(role = "ADMIN") {
   const s = inMemoryRecords();
   const audits = [];
-  const deps = { lists: s.listReader, listWriter: s.listWriter, entries: s.entryReader, writer: s.writer, history: s.historyReader, audit: { record: async (a) => { audits.push(a); } }, clock: { now: () => new Date("2026-12-11T10:00:00Z") }, ids: { generate: () => `id_${String(++n).padStart(8, "0")}` } };
+  const deps = { lists: s.listReader, listWriter: s.listWriter, entries: s.entryReader, writer: s.writer, history: s.historyReader, rules: s.rules, locks: s.locks, audit: { record: async (a) => { audits.push(a); } }, clock: { now: () => new Date("2026-12-11T10:00:00Z") }, ids: { generate: () => `id_${String(++n).padStart(8, "0")}` } };
   const ctx = { tenant: { tenantId: "t1", userId: "u1", role }, requestId: "r" };
   const path = new RecordWritePath(deps);
   return { deps, ctx, audits, path, save: new SaveEntryHandler(deps, path), create: new CreateListHandler(deps) };
@@ -28,6 +28,8 @@ test("only a designer may make a list; a field officer may add entries", async (
   const admin = setup();
   const { fac } = await twoLists(admin);
   const officer = { ...admin.ctx, tenant: { ...admin.ctx.tenant, role: "FIELD_OFFICER" } };
+  assert.equal((await admin.save.handle(officer, fac.id, { answers: { name: "Mardan BHU" }, via: "FORM" })).ok, false, "a field officer needs a rule to use a list");
+  await admin.deps.rules.replace("t1", fac.id, [{ id: "r", roles: ["FIELD_OFFICER"], kind: "ALL", ops: ["SEE", "ADD"] }]);
   assert.equal((await admin.save.handle(officer, fac.id, { answers: { name: "Mardan BHU" }, via: "FORM" })).ok, true);
 });
 

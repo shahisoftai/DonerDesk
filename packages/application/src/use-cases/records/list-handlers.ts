@@ -1,7 +1,7 @@
-import { DomainError, checkListSchema, type RecordList, type Result } from "@donordesk/domain";
+import { DomainError, checkListSchema, mayUseList, type RecordList, type Result } from "@donordesk/domain";
 import type { AuthenticatedContext } from "../../context.js";
 import type { StoredList } from "../../ports/records.js";
-import { can, fail, loadList, ok, type ListDeps } from "./records-shared.js";
+import { actorOf, can, fail, loadList, ok, rulesOf, type ListDeps } from "./records-shared.js";
 
 export type ListDesignInput = Omit<RecordList, "id">;
 
@@ -54,15 +54,24 @@ function retargeted(before: RecordList, after: ListDesignInput): string[] {
 }
 
 export class ListListsHandler {
-  constructor(private readonly deps: Pick<ListDeps, "lists">) {}
+  constructor(private readonly deps: Pick<ListDeps, "lists" | "rules">) {}
   async handle(ctx: AuthenticatedContext): Promise<Result<StoredList[], DomainError>> {
     if (!can(ctx, "project.view")) return fail(DomainError.forbidden("You cannot see lists"));
     const all = await this.deps.lists.listAll(ctx.tenant.tenantId);
-    return all.ok ? ok(all.value.filter((l) => !l.retiredAt)) : all;
+    if (!all.ok) return all;
+    // A list no rule gives a field officer or a partner is not in their list at all.
+    const actor = actorOf(ctx);
+    const shown: StoredList[] = [];
+    for (const l of all.value.filter((x) => !x.retiredAt)) {
+      const rules = await rulesOf(this.deps, ctx, l.id);
+      if (!rules.ok) return rules;
+      if (mayUseList(rules.value, actor)) shown.push(l);
+    }
+    return ok(shown);
   }
 }
 
 export class GetListHandler {
-  constructor(private readonly deps: Pick<ListDeps, "lists">) {}
+  constructor(private readonly deps: Pick<ListDeps, "lists" | "rules">) {}
   handle(ctx: AuthenticatedContext, id: string): Promise<Result<StoredList, DomainError>> { return loadList(this.deps, ctx, id); }
 }

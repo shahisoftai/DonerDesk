@@ -17,4 +17,6 @@ export * from "./work-out.js";
 export * from "./sheet-proposal.js";
 export * from "./migration.js";
 export * from "./facility-convergence.js";
+export * from "./form-convergence.js";
 export * from "./history-replay.js";
+export * from "./workspace-model.js";

@@ -90,3 +90,4 @@ export const MigrationSchema = z.object({ field: z.string().min(1).max(64), kind
 export const EntryLinkSchema = z.object({ label: z.string().max(120).default(""), days: z.number().int().min(1).max(180).default(30) });
 export const SyncEntriesSchema = z.object({ items: z.array(z.object({ entryId: z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/), listId: z.string().max(64), answers: z.record(z.unknown()), baseVersion: z.number().int().min(1).optional() })).min(1).max(500) });
 export const PublicEntrySchema = z.object({ answers: z.record(z.unknown()), entryId: z.string().min(8).max(64).regex(/^[A-Za-z0-9_-]+$/).optional() });
+export const ProposeFromWordsSchema = z.object({ text: z.string().trim().min(30).max(8000) });

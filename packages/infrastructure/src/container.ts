@@ -1342,19 +1342,22 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
   };
 
   // "Suggest with AI" for coding interviews (Phase 70): the same rules as Ask (AI on, the administrator's opt-in, a real model), its own ledger tag.
-  const resolveCodingLlm = async (tenantId: string): Promise<ILLMProvider | null> => {
+  // The model for a feature that follows Ask's rules (opt-in, plan, a real provider); each feature records its usage under its own operation name.
+  const resolveAskRuleLlm = (operationType: string, promptId: string) => async (tenantId: string): Promise<ILLMProvider | null> => {
     try {
       const org = await organizations.findByTenant(TenantId.create(tenantId));
       if (!org.ok || !org.value?.aiEnabled || !org.value.askEnabled) return null;
       const resolved = await gateTenantLlm(await resolveTenantLlm(tenantId), tenantId, "ask-donordesk");
       const provider = resolved ? createLLMProvider(resolved) : process.env.LLM_PROVIDER ? createLLMProvider() : null;
       if (!provider || provider.name === "stub") return null;
-      return new UsageRecordingLlmProvider(provider, llmUsage, ids, { tenantId, operationType: "QUAL_CODING_SUGGEST", promptId: "qual-coding-suggest" });
+      return new UsageRecordingLlmProvider(provider, llmUsage, ids, { tenantId, operationType, promptId });
     } catch (error) {
-      logger.warn("Coding suggestions LLM unavailable", { tenantId, error: error instanceof Error ? error.message : String(error) });
+      logger.warn("LLM unavailable", { tenantId, operationType, error: error instanceof Error ? error.message : String(error) });
       return null;
     }
   };
+  const resolveCodingLlm = resolveAskRuleLlm("QUAL_CODING_SUGGEST", "qual-coding-suggest");
+  const resolveWorkspaceLlm = resolveAskRuleLlm("WORKSPACE_PROPOSE", "workspace-propose");
 
   const resolveTemplateLlm = async (tenantId: string): Promise<ILLMProvider | null> => {
     try {
@@ -1578,7 +1581,7 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
     bulkSave: { handle: (ctx, input) => bulkUpsertIndicatorUpdates.handle(ctx, input) },
     createCanvas: { handle: (ctx, input) => createCanvasForDatasets.handle(ctx, input) },
   });
-  const records = createRecordsModule({ prisma, ids, clock, audits, personNotifier });
+  const records = createRecordsModule({ prisma, ids, clock, audits, personNotifier, organizations, llmUsage, entitlements, workspaceLlm: resolveWorkspaceLlm });
   const meal = createMealModule({ prisma, ids, clock, audits, visible: visibleProjects, indicators, projects, dataSheet: getProjectDataSheet, members: projectMembers, users, personNotifier, organizations, llmUsage, entitlements, codingLlm: (tenantId) => resolveCodingLlm(tenantId) });
   const visualData = new VisualDataService(visualReaders, getProjectDataSheet, visibleProjects, processDataVersions, undefined, datasets.sources);
   const getProjectInfographicData = new GetProjectInfographicDataHandler(

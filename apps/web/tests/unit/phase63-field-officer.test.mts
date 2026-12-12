@@ -107,9 +107,9 @@ test("app pages: a field officer opens their own screens and nothing else; every
   assert.deepEqual(Object.keys(ROLE_REACHABLE_APP_PAGES), ["FIELD_OFFICER"]);
 });
 
-test("navigation: a field officer's sidebar is Home, Inbox and Projects", () => {
+test("navigation: a field officer's sidebar is Home, Inbox, Projects and the lists a rule gives them", () => {
   const items = navFor({ role: "FIELD_OFFICER", capabilities: capabilitiesForRole("FIELD_OFFICER"), external: false } as never).map((i: { label: string }) => i.label);
-  assert.deepEqual(items, ["Home", "Inbox", "Projects"]);
+  assert.deepEqual(items, ["Home", "Inbox", "Projects", "Lists"]);
 });
 
 test("form tabs: a field officer fills in; reviewers, managers and number-enterers get the rest", () => {

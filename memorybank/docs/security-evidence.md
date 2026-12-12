@@ -11,6 +11,7 @@
 | Two-step sign-in, organisation-wide requirement | Done | `mfaRequiredFrom`; staff accounts. |
 | Least access by role, tested | Done | `authorization-coverage`, `field-officer-access`, `role-route-access` tests; sensitive feedback cases readable only by named people. |
 | Personal data in analysis | Partly | Cohorts and cases hold codes, not names; qualitative sources need stated consent. No automatic scan of pasted interview text for names: the screen asks the person to leave names out. |
+| Lists: who sees which entries, closed periods, change history | Done | Access rules applied in the store query (`readClauses`), closed periods, field-level history with restore as a new version, public links hash-only and not for personal data (Phase 72; `records-platform-*` tests, `records-store.test.mjs` on Postgres). Field officers and outside partners see a list only when a rule names them. |
 | Independent penetration test | **Not done** | Needs an outside tester. Scope suggestion: public API, share links, public feedback and collection pages, file uploads, SSO/SCIM. |
 | SOC 2 / ISO 27001 | **Not held** | Needs a readiness assessment, policies, an auditor. Do not describe as held, in progress or "aligned" without a signed engagement. |
 | Data processing agreement, sub-processor list | Done (pages) | `/subprocessors`, legal pages read from `LEGAL`. Keep the list in step with real services. |

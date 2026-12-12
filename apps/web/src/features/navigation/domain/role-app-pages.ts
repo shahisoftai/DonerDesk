@@ -10,7 +10,7 @@ export interface AppPageRule { allow: readonly string[]; deny?: readonly string[
 
 export const ROLE_REACHABLE_APP_PAGES: Readonly<Partial<Record<Role, AppPageRule>>> = {
   FIELD_OFFICER: {
-    allow: ["/dashboard", "/inbox", "/projects", "/more", "/waiting", "/field", "/help", "/settings/security", "/settings/profile", "/logout", "/onboarding"],
+    allow: ["/dashboard", "/inbox", "/projects", "/more", "/waiting", "/field", "/lists", "/list-entries", "/help", "/settings/security", "/settings/profile", "/logout", "/onboarding"],
     deny: ["/projects/new"],
   },
 };

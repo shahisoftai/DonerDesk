@@ -18,7 +18,15 @@ export interface AccessRule {
   userValues?: Record<string, string> | undefined;
 }
 
-export interface Actor { userId: string; role: string; /** Administrators are never held to rules. */ unrestricted: boolean }
+export interface Actor {
+  userId: string;
+  /** The role a rule names. An outside partner is "PARTNER", never the role they were invited as; a person using a public link is "LINK". */
+  role: string;
+  /** Administrators are never held to rules. */
+  unrestricted: boolean;
+  /** A field officer or an outside partner uses a list only when a rule names them, even on a list that has no rules (the platform's least-privilege model). */
+  needsGrant: boolean;
+}
 export interface EntryFacts { createdById: string; values: Readonly<Record<string, unknown>> }
 
 /** One row per kind: whether the rule allows the entry for this actor, how it reads, and the store-level clause that finds such entries. */
@@ -41,7 +49,8 @@ export type ReadClause = { createdById: string } | { field: string; equals: stri
 const forRole = (rules: ReadonlyArray<AccessRule>, actor: Actor, op: AccessOp) => rules.filter((r) => r.ops.includes(op) && (r.roles.length === 0 || r.roles.includes(actor.role)));
 
 export function canAct(rules: ReadonlyArray<AccessRule>, actor: Actor, op: AccessOp, entry: EntryFacts | null): boolean {
-  if (actor.unrestricted || rules.length === 0) return true;
+  if (actor.unrestricted) return true;
+  if (rules.length === 0) return !actor.needsGrant;
   const mine = forRole(rules, actor, op);
   if (op === "ADD" && !entry) return mine.length > 0;
   return !!entry && mine.some((r) => ACCESS_RULE_DEFS[r.kind].allows(r, actor, entry));
@@ -49,7 +58,8 @@ export function canAct(rules: ReadonlyArray<AccessRule>, actor: Actor, op: Acces
 
 /** The store-level restriction for reading: null = everything, a list = any of these (OR), `[]` = nothing. */
 export function readClauses(rules: ReadonlyArray<AccessRule>, actor: Actor, op: AccessOp = "SEE"): ReadClause[] | null {
-  if (actor.unrestricted || rules.length === 0) return null;
+  if (actor.unrestricted) return null;
+  if (rules.length === 0) return actor.needsGrant ? [] : null;
   const out: ReadClause[] = [];
   for (const r of forRole(rules, actor, op)) {
     const c = ACCESS_RULE_DEFS[r.kind].clause(r, actor);
@@ -59,8 +69,15 @@ export function readClauses(rules: ReadonlyArray<AccessRule>, actor: Actor, op: 
   return out;
 }
 
+/** Whether a list is there for this person at all: it is listed, can be opened and can be chosen from only when some rule names them. */
+export function mayUseList(rules: ReadonlyArray<AccessRule>, actor: Actor): boolean {
+  if (actor.unrestricted || actor.role === "LINK") return true;
+  if (rules.length === 0) return !actor.needsGrant;
+  return rules.some((r) => r.roles.length === 0 || r.roles.includes(actor.role));
+}
+
 export function accessRuleSentence(rule: AccessRule, labels: Readonly<Record<string, string>>): string {
-  const who = rule.roles.length ? rule.roles.map((r) => r.toLowerCase().replace(/_/g, " ")).join(" and ") : "Everyone";
+  const who = rule.roles.length ? rule.roles.map((r) => (r === "PARTNER" ? "outside partners" : r.toLowerCase().replace(/_/g, " "))).join(" and ") : "Everyone";
   const ops = rule.ops.map((o) => ({ SEE: "see", ADD: "add", CHANGE: "change", RETIRE: "retire", EXPORT: "export" })[o]).join(", ");
   return `${who} may ${ops} ${ACCESS_RULE_DEFS[rule.kind].sentence(rule, labels)}`;
 }

@@ -8,6 +8,8 @@ import type { NoRepeatsRule } from "./no-repeats.js";
  */
 export interface ProposedList {
   name: string;
+  /** What one entry is called ("clinic"); proposed only by the model-based builder. */
+  noun?: string | undefined;
   fields: FormField[];
   noRepeats: NoRepeatsRule[];
   displayFields: string[];

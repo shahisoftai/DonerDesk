@@ -18,11 +18,13 @@ const OPEN = [
   ["GET", "/v1/collection-forms/f1/draft"], ["PUT", "/v1/collection-forms/f1/draft"], ["DELETE", "/v1/collection-forms/f1/draft"], ["GET", "/v1/collection-forms/f1/prefill"],
   ["POST", "/v1/collection-assignments/c1/move"], ["GET", `${P}/offline-pack`], ["GET", `${P}/offline-basemap`], ["GET", `${P}/places`], ["GET", `${P}/entry-places`], ["GET", "/v1/places"],
   ["GET", `${P}/beneficiaries`], ["POST", `${P}/beneficiaries`], ["PUT", "/v1/beneficiaries/b1"], ["DELETE", "/v1/beneficiaries/b1"], ["POST", "/v1/comments"], ["GET", "/v1/comments"],
+  ["GET", "/v1/lists"], ["GET", "/v1/lists/l1"], ["GET", "/v1/lists/l1/entries"], ["POST", "/v1/lists/l1/entries"], ["POST", "/v1/lists/l1/choices"], ["POST", "/v1/lists/sync"], ["GET", "/v1/list-entries/e1"], ["GET", "/v1/list-entries/e1/history"], ["POST", "/v1/list-entries/e1/review"],
   ["HEAD", `${P}/work-plan`],
 ];
 
 /** What a field officer must never call (money, analysis, the library of everyone's evidence, building visuals, managing anything). */
 const CLOSED = [
+  ["POST", "/v1/lists"], ["PUT", "/v1/lists/l1"], ["POST", "/v1/lists/l1/import/apply"], ["POST", "/v1/lists/l1/merge"], ["PUT", "/v1/lists/l1/access"], ["PUT", "/v1/lists/l1/automations"], ["POST", "/v1/lists/l1/work-out"], ["POST", "/v1/lists/combine"], ["POST", "/v1/list-entries/e1/restore"], ["GET", "/v1/list-entries/e1/history.csv"], ["POST", "/v1/lists/facility-convergence"], ["POST", "/v1/list-templates/site-visits/apply"],
   ["GET", `${P}/finance`], ["GET", `${P}/budget`], ["GET", "/v1/funding"], ["GET", "/v1/billing/summary"], ["GET", "/v1/finance/rates"], ["POST", `${P}/finance/import`], ["POST", `${P}/finance/budget-lines/b1/expenses`], ["PUT", `${P}/finance/expenses/x1`],
   ["GET", `${P}/data-sheet`], ["GET", `${P}/data-sheet/export`], ["GET", `${P}/management-report`], ["GET", `${P}/framework`], ["GET", `${P}/logframe/versions`], ["GET", "/v1/portfolio/overview"], ["GET", `${P}/place-results`], ["GET", `${P}/adaptations`],
   ["POST", "/v1/evidence/search"], ["POST", "/v1/evidence/import"], ["POST", "/v1/evidence/parse-file"], ["POST", "/v1/evidence/e1/period"],

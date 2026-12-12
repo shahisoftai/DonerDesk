@@ -115,6 +115,8 @@ t("the whole module over Postgres: lists, no repeats, access, closed periods, re
   const ctx = (role, userId = role.toLowerCase()) => ({ tenant: { tenantId, userId, role }, requestId: "r" });
   const admin = ctx("ADMIN"); const officer = ctx("FIELD_OFFICER", "amina");
   const fac = (await h.createList.handle(admin, { name: "Facilities", noun: "facility", review: true, definition: { fields: [{ key: "name", label: "Name", type: "TEXT", required: true }, { key: "district", label: "District", type: "TEXT" }, { key: "school", label: "School", type: "TEXT" }] }, noRepeats: [{ id: "r", fields: ["name"] }], displayFields: ["name"] })).value;
+  // A field officer reaches a list only when a rule names them (Phase 72 least access).
+  await h.saveAccessRules.handle(admin, fac.id, [{ roles: ["FIELD_OFFICER"], kind: "ALL", ops: ["SEE", "ADD", "CHANGE"] }]);
   const a = (await h.saveEntry.handle(officer, fac.id, { answers: { name: "Alpha", district: "Mardan", school: "Alpha School" }, via: "FORM" })).value;
   assert.equal(a.reviewState, "DRAFT");
   assert.match((await h.saveEntry.handle(officer, fac.id, { answers: { name: " alpha " }, via: "LINK" })).error.message, /already has the same Name/);

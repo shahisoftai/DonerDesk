@@ -21,6 +21,25 @@ location ^~ /api/collect/ {
 	proxy_set_header X-Forwarded-Proto $scheme;
 }
 
+# Public list links (Phase 72.3): the page behind a link and the answers sent from it. Small bodies, limited per address like collection links.
+location ^~ /api/entries/ {
+	limit_req zone=dd_public_collect burst=20 nodelay;
+	client_max_body_size 128k;
+	proxy_pass http://127.0.0.1:3002;
+	proxy_set_header Host $host;
+	proxy_set_header X-Real-IP $remote_addr;
+	proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+	proxy_set_header X-Forwarded-Proto $scheme;
+}
+location ^~ /add/ {
+	limit_req zone=dd_public_collect burst=20 nodelay;
+	proxy_pass http://127.0.0.1:3002;
+	proxy_set_header Host $host;
+	proxy_set_header X-Real-IP $remote_addr;
+	proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+	proxy_set_header X-Forwarded-Proto $scheme;
+}
+
 # Public feedback and complaints (Phase 70.1): the form behind a link, the answers sent from it, and the follow-up code check. Small bodies, limited per address.
 location ^~ /api/feedback {
 	limit_req zone=dd_public_feedback burst=10 nodelay;

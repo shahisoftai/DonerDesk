@@ -5,7 +5,7 @@ import { can, fail, loadList, ok, type EntryDeps } from "./records-shared.js";
 
 /** What a design change would mean for the entries already saved, before it is saved. Stores nothing. */
 export class PreviewListChangeHandler {
-  constructor(private readonly deps: Pick<EntryDeps, "lists" | "entries">) {}
+  constructor(private readonly deps: Pick<EntryDeps, "lists" | "entries" | "rules">) {}
   async handle(ctx: AuthenticatedContext, listId: string, after: FormDefinition): Promise<Result<ChangeImpact & { problems: string[] }, DomainError>> {
     if (!can(ctx, "list.design")) return fail(DomainError.forbidden("Only someone who designs lists can change them"));
     const list = await loadList(this.deps, ctx, listId);

@@ -26,6 +26,10 @@ export const EXTERNAL_ALLOWED: ReadonlyArray<{ method: string; route: RegExp }> 
   // Phase 54: a partner may add data to a dataset of their project (a new month); the upload waits for a manager's acceptance.
   { method: "POST", route: /^\/v1\/datasets\/uploads(\/check|\/problems)?$/ },
   { method: "POST", route: /^\/v1\/datasets\/[^/]+\/versions$/ },
+  // Phase 72: a partner reads a list, chooses from it and adds entries only when the list has a rule naming "outside partners" (the handlers enforce it).
+  { method: "GET", route: /^\/v1\/lists(\/[^/]+(\/entries)?)?$/ },
+  { method: "POST", route: /^\/v1\/lists\/[^/]+\/(entries|choices)$/ },
+  { method: "GET", route: /^\/v1\/list-entries\/[^/]+$/ },
   { method: "GET", route: /^\/v1\/projects$/ },
   { method: "GET", route: /^\/v1\/projects\/[^/]+$/ },
   { method: "GET", route: /^\/v1\/projects\/[^/]+\/(logframe|activities|reporting-periods)$/ },

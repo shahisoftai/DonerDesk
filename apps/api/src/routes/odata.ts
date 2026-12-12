@@ -59,9 +59,16 @@ export function registerODataRoutes(api: FastifyInstance, runner: PublicRunner, 
     const a = withChallenge(reply, await runner.run(req, reply, { scope: def.scope }, header));
     if (!a) return reply;
 
+    let rows: Array<Record<string, unknown>> = [];
+    if (name === "Lists" || name === "ListEntries" || name === "ListAnswers") {
+      // Lists belong to the whole organisation: a key limited to named projects does not read them. What a key sees follows each list's access rules for a partner.
+      if (a.principal.projectIds.length > 0) return fail(reply, 403, "Forbidden", "This key may not read lists.");
+      const fed = await a.container.handlers.listsFeed.handle(a.ctx as never, name);
+      if (!fed.ok) throw fed.error;
+      rows = fed.value;
+    } else {
     const listed = await a.container.handlers.listApiProjects.handle(a.principal.tenantId, a.principal.projectIds);
     if (!listed.ok) throw listed.error;
-    let rows: Array<Record<string, unknown>> = [];
     if (name === "Projects") rows = listed.value.map(odataProjectRow);
     else {
       const wanted = parsed.query.projectId;
@@ -75,6 +82,7 @@ export function registerODataRoutes(api: FastifyInstance, runner: PublicRunner, 
         if (!sheet.ok) continue;
         rows.push(...(name === "Indicators" ? odataIndicatorRows(p.id, sheet.value) : odataIndicatorValueRows(p.id, sheet.value)));
       }
+    }
     }
     const page = odataPage(rows, parsed.query);
     const base = baseOf(req);

@@ -5,6 +5,7 @@ import { ReportingPeriodsResponseSchema } from "@/lib/server/schemas";
 import { CollectionFormSchema } from "@/lib/server/schemas-collection";
 import { InlineError } from "@/components/feedback/PageState";
 import { periodOptionLabel, recentFirst } from "@/lib/shared/option-labels";
+import { FormToListPanel } from "@/features/records/presentation/tools/FormToListPanel";
 import { FormWorkspace } from "@/features/collection/presentation/FormWorkspace";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,7 @@ export default async function FormPage({ params, searchParams }: { params: Promi
         {canEdit && form.value.status === "DRAFT" && <Link className="btn-secondary" href={`/projects/${id}/forms/${formId}/edit`}>Edit the questions</Link>}
       </header>
       <FormWorkspace form={form.value} periods={options} canEdit={canEdit} canSubmit={ctx.capabilities.has("collection.submit")} canReview={ctx.capabilities.has("indicator.verify")} canEnter={ctx.capabilities.has("indicator.update")} initialPlaceId={place} />
+      {ctx.capabilities.has("org.manage") && form.value.status !== "DRAFT" && <FormToListPanel formId={formId} />}
     </div>
   );
 }

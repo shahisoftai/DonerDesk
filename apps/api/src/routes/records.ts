@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import {
   AccessRulesSchema, AutomationSchema, CombineSchema, EntryLinkSchema, ImportEntriesSchema, ListDesignSchema, ListEntriesQuerySchema, LocksSchema, MergeEntriesSchema, MigrationSchema,
-  ProposeSheetSchema, ProposeXlsFormSchema, PublicEntrySchema, RestoreVersionSchema, RetireEntrySchema, ReviewMoveSchema, SaveEntrySchema, ScanDuplicatesSchema, SearchChoicesSchema,
+  ProposeFromWordsSchema, ProposeSheetSchema, ProposeXlsFormSchema, PublicEntrySchema, RestoreVersionSchema, RetireEntrySchema, ReviewMoveSchema, SaveEntrySchema, ScanDuplicatesSchema, SearchChoicesSchema,
   SyncEntriesSchema, UpdateListSchema, WorkOutSchema,
 } from "@donordesk/contracts";
 import type { DomainError, Result } from "@donordesk/domain";
@@ -38,9 +38,12 @@ export async function registerRecordRoutes(app: FastifyInstance) {
   app.post("/v1/lists/propose/sheet", async (req) => { const b = ProposeSheetSchema.parse(req.body); return value(h(req).proposeFromSheet.handle(ctx(req), b.name, b.text)); });
   app.post("/v1/lists/propose/xlsform", async (req) => { const b = ProposeXlsFormSchema.parse(req.body); return value(h(req).proposeFromXlsForm.handle(ctx(req), b.name, b.survey, b.choices)); });
   app.post("/v1/lists/:listId/impact", async (req) => value(await h(req).previewListChange.handle(ctx(req), p(req, "listId"), (ListDesignSchema.pick({ definition: true }).parse(req.body).definition) as never)));
+  app.post("/v1/lists/propose/words", async (req) => value(await h(req).proposeWorkspaceWithModel.handle(ctx(req), ProposeFromWordsSchema.parse(req.body).text)));
   app.post("/v1/lists/sync", async (req) => value(await h(req).syncEntries.handle(ctx(req), SyncEntriesSchema.parse(req.body).items)));
   app.post("/v1/lists/combine", async (req) => value(await h(req).combineLists.handle(ctx(req), CombineSchema.parse(req.body).parts)));
   app.get("/v1/lists/facility-convergence", async (req) => value(await h(req).planFacilityConvergence.handle(ctx(req))));
+  app.get("/v1/lists/form-convergence/:formId", async (req) => value(await h(req).planFormConvergence.handle(ctx(req), p(req, "formId"))));
+  app.post("/v1/lists/form-convergence/:formId", async (req) => value(await h(req).applyFormConvergence.handle(ctx(req), p(req, "formId"))));
   app.post("/v1/lists/facility-convergence", async (req) => value(await h(req).applyFacilityConvergence.handle(ctx(req))));
   app.post("/v1/lists/:listId/import/preview", async (req) => value(await h(req).previewImport.handle(ctx(req), p(req, "listId"), ImportEntriesSchema.parse(req.body).rows)));
   app.post("/v1/lists/:listId/import/apply", async (req) => { const b = ImportEntriesSchema.parse(req.body); return value(await h(req).applyImport.handle(ctx(req), p(req, "listId"), b.rows, b.onDuplicate)); });

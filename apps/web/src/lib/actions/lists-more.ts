@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { AccessRulesSchema, AutomationSchema, CombineSchema, ImportEntriesSchema, LocksSchema, MigrationSchema, ProposeSheetSchema, ReviewMoveSchema, WorkOutSchema } from "@donordesk/contracts";
+import { AccessRulesSchema, AutomationSchema, CombineSchema, ImportEntriesSchema, LocksSchema, MigrationSchema, ProposeFromWordsSchema, ProposeSheetSchema, ReviewMoveSchema, WorkOutSchema } from "@donordesk/contracts";
 import { requireSession } from "@/lib/server/auth-context";
 import { gatewayRequest } from "@/lib/server/api-gateway";
 import type { Result } from "@/lib/shared/result";
@@ -24,6 +24,7 @@ async function call(path: string, method: "GET" | "POST" | "PUT" | "DELETE", bod
 export async function listTemplatesAction(): Promise<Out> { return call("/v1/list-templates", "GET"); }
 export async function applyTemplateAction(key: string): Promise<Out> { return call(`/v1/list-templates/${enc(key)}/apply`, "POST", {}); }
 export async function proposeFromSheetAction(input: unknown): Promise<Out> { const p = ProposeSheetSchema.safeParse(input); return p.success ? call("/v1/lists/propose/sheet", "POST", p.data) : bad("Paste a sheet with a heading row and at least one row of answers."); }
+export async function proposeFromWordsAction(input: unknown): Promise<Out> { const p = ProposeFromWordsSchema.safeParse(input); return p.success ? call("/v1/lists/propose/words", "POST", p.data) : bad("Write a few sentences about what you keep track of."); }
 export async function previewImportAction(listId: string, input: unknown): Promise<Out> { const p = ImportEntriesSchema.safeParse(input); return p.success ? call(`/v1/lists/${enc(listId)}/import/preview`, "POST", p.data) : bad("The sheet could not be read."); }
 export async function applyImportAction(listId: string, input: unknown): Promise<Out> { const p = ImportEntriesSchema.safeParse(input); return p.success ? call(`/v1/lists/${enc(listId)}/import/apply`, "POST", p.data) : bad("The sheet could not be read."); }
 export async function scanDuplicatesAction(listId: string, fields: string[]): Promise<Out> { return call(`/v1/lists/${enc(listId)}/duplicates`, "POST", { fields }); }
@@ -47,4 +48,6 @@ export async function reviewEntryAction(entryId: string, input: unknown): Promis
 export async function restoreVersionAction(entryId: string, version: number): Promise<Out> { return call(`/v1/list-entries/${enc(entryId)}/restore`, "POST", { version }); }
 export async function listImpactAction(listId: string, definition: unknown): Promise<Out> { return call(`/v1/lists/${enc(listId)}/impact`, "POST", { definition }); }
 export async function planConvergenceAction(): Promise<Out> { return call("/v1/lists/facility-convergence", "GET"); }
+export async function planFormConvergenceAction(formId: string): Promise<Out> { return call(`/v1/lists/form-convergence/${encodeURIComponent(formId)}`, "GET"); }
+export async function applyFormConvergenceAction(formId: string): Promise<Out> { return call(`/v1/lists/form-convergence/${encodeURIComponent(formId)}`, "POST", {}); }
 export async function applyConvergenceAction(): Promise<Out> { return call("/v1/lists/facility-convergence", "POST", {}); }

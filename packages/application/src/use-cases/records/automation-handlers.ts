@@ -4,7 +4,7 @@ import type { AutomationRunRow, IAutomationStore, StoredAutomation } from "../..
 import type { AutomationRunner } from "./automation-runner.js";
 import { can, fail, loadList, ok, type ListDeps } from "./records-shared.js";
 
-type Deps = Pick<ListDeps, "lists" | "audit" | "clock" | "ids"> & { automations: IAutomationStore };
+type Deps = Pick<ListDeps, "lists" | "audit" | "clock" | "ids" | "rules"> & { automations: IAutomationStore };
 export type AutomationInput = Omit<Automation, "id" | "listId"> & { id?: string };
 
 export class ListAutomationsHandler {

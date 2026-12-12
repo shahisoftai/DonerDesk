@@ -22,7 +22,7 @@ export default async function ListsPage() {
     <div className="page-stack animate-fade-in" data-tour-id="lists-home">
       <PageHeader title="Lists" description="Keep your own lists, such as schools, facilities or vehicles, once. Any form can then choose from them." actions={make} />
       {r.value.length === 0 ? (
-        <EmptyState title="No lists yet" action={make}>A list is kept once and chosen from everywhere: visits choose a school, inspections choose a facility.</EmptyState>
+        <EmptyState title={canDesign ? "No lists yet" : "Nothing has been shared with you yet"} action={make}>{canDesign ? "A list is kept once and chosen from everywhere: visits choose a school, inspections choose a facility." : "When someone gives you a list to use, it appears here."}</EmptyState>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {r.value.map((l) => (

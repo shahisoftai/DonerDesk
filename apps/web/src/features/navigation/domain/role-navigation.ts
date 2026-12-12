@@ -61,14 +61,14 @@ export const ROLE_NAVIGATION: Readonly<Record<Role, RoleNavigation>> = {
   ME_OFFICER: { home: "MANAGER", entries: ["HOME", "PORTFOLIO", "PLACES", "INBOX", "PROJECTS", "LISTS", "VISUALS", "REPORTS", "EVIDENCE", "DOWNLOADS"] },
   GRANTS_OFFICER: { home: "GRANTS", entries: ["HOME", "PORTFOLIO", "PLACES", "INBOX", "PROJECTS", "LISTS", "VISUALS", "REPORTS", "DOWNLOADS", "FUNDING", "SETTINGS"] },
   COMPLIANCE_OFFICER: { home: "COMPLIANCE", entries: ["HOME", "INBOX", "PROJECTS", "LISTS", "REPORTS", "EVIDENCE", "COMPLIANCE", "DOWNLOADS"] },
-  // Field officers keep a short list (plan F36, Phase 63b): Home, Inbox and Projects, nothing else.
-  FIELD_OFFICER: { home: "FIELD", entries: ["HOME", "INBOX", "PROJECTS"] },
+  // Field officers keep a short list (plan F36, Phase 63b): Home, Inbox and Projects, and the lists a rule gives them (Phase 72).
+  FIELD_OFFICER: { home: "FIELD", entries: ["HOME", "INBOX", "PROJECTS", "LISTS"] },
   VIEWER: { home: "DIRECTOR", entries: ["HOME", "PORTFOLIO", "PLACES", "PROJECTS", "LISTS", "VISUALS", "REPORTS", "DOWNLOADS"] },
 };
 
 export interface NavItemView { href: string; label: string; group: string }
 
-const EXTERNAL_NAV: ReadonlyArray<NavItemView> = [{ href: "/dashboard", label: "Home", group: "Overview" }, { href: "/projects", label: "My projects", group: "Overview" }, { href: "/settings/profile", label: "My profile", group: "Account" }, { href: "/settings/security", label: "Security", group: "Account" }];
+const EXTERNAL_NAV: ReadonlyArray<NavItemView> = [{ href: "/dashboard", label: "Home", group: "Overview" }, { href: "/projects", label: "My projects", group: "Overview" }, { href: "/lists", label: "Lists", group: "Overview" }, { href: "/settings/profile", label: "My profile", group: "Account" }, { href: "/settings/security", label: "Security", group: "Account" }];
 
 function roleOf(role: string | null | undefined): Role {
   return (role && role in ROLE_NAVIGATION ? role : "VIEWER") as Role;

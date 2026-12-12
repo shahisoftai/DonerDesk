@@ -7,7 +7,7 @@ test("set once, filled by the reviewer and defaults hold on the one write path",
   const list = (await env.h.create.handle(env.ctx(), { name: "Assets", noun: "asset", definition: { fields: [
     { key: "tag", label: "Tag", type: "TEXT", setOnce: true }, { key: "note", label: "Note", type: "TEXT" }, { key: "decision", label: "Decision", type: "TEXT", reviewerOnly: true }, { key: "state", label: "State", type: "TEXT", defaultValue: "new" },
   ] } })).value;
-  const officer = env.ctx("FIELD_OFFICER");
+  const officer = env.ctx("GRANTS_OFFICER");
   const a = (await env.h.save.handle(officer, list.id, { answers: { tag: "A1" }, via: "FORM" })).value;
   assert.equal(a.values.state, "new", "a new entry starts with its default");
   const changed = await env.h.save.handle(officer, list.id, { entryId: a.id, expectedVersion: 1, answers: { ...a.values, tag: "A2" }, via: "FORM" });
@@ -22,7 +22,7 @@ test("a closed period refuses an ordinary person and a reviewer may still change
   const env = recordsEnv();
   const { vis, fac } = await twoLists(env);
   const f = (await env.h.save.handle(env.ctx(), fac.id, { answers: { name: "A" }, via: "FORM" })).value;
-  const officer = env.ctx("FIELD_OFFICER");
+  const officer = env.ctx("GRANTS_OFFICER");
   const v = (await env.h.save.handle(officer, vis.id, { answers: { facility: f.id, on: "2026-03-10", status: "open" }, via: "FORM" })).value;
   const bad = await env.h.saveLocks.handle(env.ctx(), vis.id, [{ kind: "DATE_RANGE", active: true, dateField: "on", from: "2026-03-01", to: "2026-03-31", reason: "" }]);
   assert.match(bad.error.message, /Say why/);
@@ -35,31 +35,53 @@ test("a closed period refuses an ordinary person and a reviewer may still change
   assert.equal((await env.h.save.handle(officer, vis.id, { answers: { facility: f.id, on: "2026-04-02" }, via: "FORM" })).ok, true, "April is open");
 });
 
-test("access rules decide who sees, changes and is counted; an administrator is never locked out", async () => {
+test("access rules decide who sees, changes and is counted; an administrator is never locked out; a field officer needs a rule at all", async () => {
   const env = recordsEnv();
   const { fac } = await twoLists(env);
-  const amina = env.ctx("FIELD_OFFICER", "amina"); const omar = env.ctx("FIELD_OFFICER", "omar");
-  const mine = (await env.h.save.handle(amina, fac.id, { answers: { name: "Amina's" }, via: "FORM" })).value;
-  await env.h.save.handle(omar, fac.id, { answers: { name: "Omar's" }, via: "FORM" });
-  assert.equal((await env.h.list.handle(amina, fac.id, {})).value.total, 2, "no rule: everyone sees everything");
+  const amina = env.ctx("FIELD_OFFICER", "amina"); const omar = env.ctx("FIELD_OFFICER", "omar"); const pm = env.ctx("PROJECT_MANAGER");
+  assert.equal((await env.h.save.handle(amina, fac.id, { answers: { name: "Too early" }, via: "FORM" })).error.code, "NOT_FOUND", "no rule: a field officer has no list");
+  assert.equal((await env.h.save.handle(pm, fac.id, { answers: { name: "Manager's" }, via: "FORM" })).ok, true, "no rule: everyone else uses it as before");
   const set = await env.h.saveAccess.handle(env.ctx(), fac.id, [{ roles: ["FIELD_OFFICER"], kind: "OWN", ops: ["SEE", "ADD", "CHANGE"] }]);
   assert.equal(set.ok, true);
+  const mine = (await env.h.save.handle(amina, fac.id, { answers: { name: "Amina's" }, via: "FORM" })).value;
+  await env.h.save.handle(omar, fac.id, { answers: { name: "Omar's" }, via: "FORM" });
   assert.deepEqual((await env.h.list.handle(amina, fac.id, {})).value.entries.map((e) => e.label), ["Amina's"]);
-  assert.equal((await env.h.list.handle(env.ctx(), fac.id, {})).value.total, 2, "an administrator sees both");
+  assert.equal((await env.h.list.handle(env.ctx(), fac.id, {})).value.total, 3, "an administrator sees all three");
+  assert.equal((await env.h.list.handle(pm, fac.id, {})).ok, false, "a project manager is not named by the rule, so the list is no longer theirs: say so in the rule if it should be");
   const others = (await env.h.list.handle(env.ctx(), fac.id, {})).value.entries.find((e) => e.label === "Omar's");
   assert.equal((await env.h.get.handle(amina, others.id)).error.code, "NOT_FOUND", "an entry she may not see does not exist for her");
   assert.equal((await env.h.save.handle(amina, fac.id, { entryId: others.id, expectedVersion: 1, answers: { name: "Hijack" }, via: "FORM" })).ok, false);
   assert.equal((await env.h.retire.handle(amina, mine.id, true)).ok, false, "retire was not given");
-  assert.deepEqual((await env.h.choices.handle(amina, { listId: (await twoLists2(env)).id, field: "facility" })).value.map((c) => c.label), ["Amina's"], "pickers follow the same rules");
+  const visits = await twoLists2(env);
+  await env.h.saveAccess.handle(env.ctx(), visits.id, [{ roles: ["FIELD_OFFICER"], kind: "ALL", ops: ["SEE"] }]);
+  assert.deepEqual((await env.h.choices.handle(amina, { listId: visits.id, field: "facility" })).value.map((c) => c.label), ["Amina's"], "pickers follow the same rules");
   assert.equal((await env.h.saveAccess.handle(amina, fac.id, [])).ok, false, "only a designer changes the rules");
   assert.equal((await env.h.saveAccess.handle(env.ctx(), fac.id, [{ roles: [], kind: "FIELD_IS_MY_VALUE", ops: ["SEE"] }])).ok, false, "an incomplete rule is refused");
+});
+
+test("a list is listed for a field officer or an outside partner only when a rule names them", async () => {
+  const env = recordsEnv();
+  const { fac, vis } = await twoLists(env);
+  const officer = env.ctx("FIELD_OFFICER", "amina");
+  const partner = { tenant: { tenantId: "t1", userId: "api-key:k1", role: "VIEWER", external: true }, requestId: "r" };
+  const names = async (c) => (await new (await import("../dist/index.js")).ListListsHandler(env.d).handle(c)).value.map((l) => l.name).sort();
+  assert.deepEqual(await names(officer), []); assert.deepEqual(await names(partner), []);
+  assert.deepEqual(await names(env.ctx("PROJECT_MANAGER")), ["Facilities", "Visits"]);
+  await env.h.saveAccess.handle(env.ctx(), fac.id, [{ roles: ["FIELD_OFFICER"], kind: "ALL", ops: ["SEE", "ADD"] }, { roles: ["PARTNER"], kind: "ALL", ops: ["SEE"] }]);
+  assert.deepEqual(await names(officer), ["Facilities"]); assert.deepEqual(await names(partner), ["Facilities"]);
+  assert.equal((await env.h.save.handle(partner, fac.id, { answers: { name: "Nope" }, via: "API" })).ok, false, "the partner may see, not add");
+  assert.equal((await env.h.save.handle(officer, fac.id, { answers: { name: "Yes" }, via: "FORM" })).ok, true);
+  assert.deepEqual((await env.h.list.handle(partner, fac.id, {})).value.entries.map((e) => e.label), ["Yes"]);
+  await env.h.saveAccess.handle(env.ctx(), vis.id, [{ roles: [], kind: "ALL", ops: ["SEE"] }]);
+  assert.deepEqual(await names(partner), ["Facilities", "Visits"], "a rule for everyone includes partners");
+  assert.deepEqual(await names(env.ctx()), ["Facilities", "Visits"], "an administrator is never locked out");
 });
 async function twoLists2(env) { const all = (await env.s.listReader.listAll("t1")).value; return all.find((l) => l.name === "Visits"); }
 
 test("a list with review starts entries as drafts, approves, sends back with a reason, and any change after approval returns to draft", async () => {
   const env = recordsEnv();
   const list = (await env.h.create.handle(env.ctx(), { name: "Reports", noun: "report", review: true, definition: { fields: [{ key: "title", label: "Title", type: "TEXT" }] } })).value;
-  const officer = env.ctx("FIELD_OFFICER"); const pm = env.ctx("PROJECT_MANAGER");
+  const officer = env.ctx("GRANTS_OFFICER"); const pm = env.ctx("PROJECT_MANAGER");
   const e = (await env.h.save.handle(officer, list.id, { answers: { title: "March" }, via: "FORM" })).value;
   assert.equal(e.reviewState, "DRAFT");
   assert.equal((await env.h.review.handle(officer, e.id, "APPROVE")).ok, false);

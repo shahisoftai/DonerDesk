@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   ENTRY_RULE_OPERATORS, ruleToSentence, sentenceToRule, testRule, guardFields, withDefaults, impactOf, TEMPLATE_DEFS, resolveTemplateLists, checkListSchema, findDuplicates, mergePlan,
-  lockedBy, lockProblems, canAct, readClauses, accessRuleSentence, accessRuleProblems, planRun, dueByDate, fillTemplate, automationProblems, MAX_CHAIN, checkEntryReviewMove,
-  workOut, workOutProblems, combineLists, proposeListFromSheet, parseXlsForm, MIGRATION_STEPS, planFacilityConvergence, valuesAtVersion, historyCsv, validateSubmission, FIELD_TYPE_DEFS,
+  lockedBy, lockProblems, canAct, readClauses, mayUseList, accessRuleSentence, accessRuleProblems, planRun, dueByDate, fillTemplate, automationProblems, MAX_CHAIN, checkEntryReviewMove,
+  odataListRows, odataEntryRows, odataAnswerRows, ODATA_SETS, metadataXml, workOut, workOutProblems, combineLists, proposeListFromSheet, parseXlsForm, MIGRATION_STEPS, planFacilityConvergence, valuesAtVersion, historyCsv, validateSubmission, FIELD_TYPE_DEFS,
 } from "../dist/index.js";
 
 const labels = { visited: "Visited?", why: "Reason not visited", age: "Age" };
@@ -106,6 +106,22 @@ test("access rules: nothing set means as before; once set, only what a rule give
   assert.ok(accessRuleProblems({ id: "x", roles: [], kind: "FIELD_IS_MY_VALUE", ops: [] }, new Set()).length >= 2);
 });
 
+test("a field officer or a partner has a list only when a rule names them; everyone else keeps the old default", () => {
+  const fo = { userId: "f", role: "FIELD_OFFICER", unrestricted: false, needsGrant: true };
+  const partner = { userId: "k", role: "PARTNER", unrestricted: false, needsGrant: true };
+  const pm = { userId: "p", role: "PROJECT_MANAGER", unrestricted: false, needsGrant: false };
+  const entry = { createdById: "x", values: {} };
+  assert.deepEqual([canAct([], fo, "SEE", entry), canAct([], partner, "SEE", entry), canAct([], pm, "SEE", entry)], [false, false, true]);
+  assert.deepEqual([readClauses([], fo), readClauses([], partner), readClauses([], pm)], [[], [], null]);
+  assert.deepEqual([mayUseList([], fo), mayUseList([], partner), mayUseList([], pm)], [false, false, true]);
+  const rules = [{ id: "a", roles: ["FIELD_OFFICER"], kind: "ALL", ops: ["SEE"] }, { id: "b", roles: ["PARTNER"], kind: "OWN", ops: ["SEE", "ADD"] }];
+  assert.deepEqual([mayUseList(rules, fo), mayUseList(rules, partner), mayUseList(rules, pm)], [true, true, false], "a rule for others does not hand a list to a project manager");
+  assert.equal(canAct(rules, fo, "ADD", null), false, "an operation no rule gives");
+  assert.equal(canAct([{ id: "c", roles: [], kind: "ALL", ops: ["SEE"] }], partner, "SEE", entry), true, "a rule for everyone includes partners");
+  assert.equal(mayUseList(rules, { userId: "l", role: "LINK", unrestricted: false, needsGrant: false }), true, "a public link is an explicit grant");
+  assert.equal(accessRuleSentence(rules[1], {}), "outside partners may see, add the entries they added themselves");
+});
+
 test("when-then rules fire on the right event, fill words from the entry and stop at the chain limit", () => {
   const a = { id: "a", listId: "l", name: "Urgent", active: true, trigger: { kind: "ANSWER_BECAME", field: "status", equals: "urgent" }, actions: [{ kind: "NOTIFY", to: "ENTRY_CREATOR", message: "{Name} is urgent" }] };
   const lab = { status: "Status", name: "Name" };
@@ -196,4 +212,40 @@ test("an older version is found by undoing later changes; history downloads defu
   assert.deepEqual(valuesAtVersion({ name: "C", city: "X" }, history, 2), { name: "B", city: "X" });
   const csv = historyCsv([{ version: 1, actorId: "u", via: "FORM", at: "2026-01-01T00:00:00Z", changes: [{ path: "name", to: "=HYPERLINK(1)" }] }]);
   assert.ok(csv.includes("'=HYPERLINK(1)"));
+});
+
+test("the list tables for OData: one row per answer, a gap has no row, a choice shows its words and a chosen entry its name", () => {
+  const list = { id: "l1", name: "Visits", noun: "visit", definition: { fields: [
+    { key: "who", label: "Who", type: "REFERENCE", list: "l0" }, { key: "n", label: "People", type: "NUMBER" }, { key: "on", label: "On", type: "DATE" }, { key: "ok", label: "Fine", type: "YES_NO" },
+    { key: "kind", label: "Kind", type: "SELECT", options: [{ value: "a", label: "Alpha kind" }] }, { key: "tags", label: "Tags", type: "MULTI_SELECT", options: [{ value: "x", label: "Ex" }, { value: "y", label: "Why" }] }, { key: "note", label: "Note", type: "TEXT" }, { key: "h", label: "Part", type: "SECTION" },
+  ] } };
+  assert.deepEqual(odataListRows([list]), [{ ListId: "l1", Name: "Visits", Noun: "visit", Questions: 7 }]);
+  const entry = { id: "e1", label: "Visit one", state: "LIVE", version: 2, updatedAt: new Date("2026-12-12T00:00:00Z"), values: { who: "p1", n: 0, on: "2026-12-01", ok: false, kind: "a", tags: ["x", "y"] } };
+  assert.equal(odataEntryRows(list, [entry])[0].UpdatedAt, "2026-12-12T00:00:00.000Z");
+  const rows = odataAnswerRows(list, [entry], new Map([["p1", "Alpha School"]]));
+  const by = (k, i = 0) => rows.find((r) => r.QuestionKey === k && r.Position === i);
+  assert.equal(by("who").Text, "Alpha School"); assert.equal(by("who").LinkedEntryId, "p1");
+  assert.equal(by("n").Number, 0, "a real 0 is a 0");
+  assert.equal(by("on").Date, "2026-12-01"); assert.equal(by("ok").YesNo, false);
+  assert.equal(by("kind").Text, "Alpha kind"); assert.deepEqual([by("tags", 0).Text, by("tags", 1).Text], ["Ex", "Why"]);
+  assert.equal(rows.some((r) => r.QuestionKey === "note" || r.QuestionKey === "h"), false, "an unanswered question and a heading have no row");
+  assert.ok(["Lists", "ListEntries", "ListAnswers"].every((n) => ODATA_SETS[n].scope === "lists:read" && !ODATA_SETS[n].perProject));
+  assert.match(metadataXml(), /<EntitySet Name="ListAnswers" EntityType="DonorDesk\.ListAnswer"\/>/);
+});
+
+test("a form's accepted records become entries; photos and places are left out and said so; waiting records stay", async () => {
+  const { planFormConvergence } = await import("../dist/index.js");
+  const form = { name: "Water points", subject: "FACILITY", hasScore: true, definition: { fields: [
+    { key: "name", label: "Name", type: "TEXT", required: true }, { key: "photo", label: "Photo", type: "FILE" }, { key: "where", label: "Where", type: "PLACE" },
+    { key: "working", label: "Working", type: "YES_NO" }, { key: "why", label: "Why not", type: "TEXT", relevantWhen: { field: "photo", op: "FILLED" } } ] } };
+  const plan = planFormConvergence(form, [
+    { id: "r1", status: "ACCEPTED", answers: { name: "Well 1", photo: "f1", working: "yes" } },
+    { id: "r2", status: "PENDING", answers: { name: "Well 2" } }, { id: "r3", status: "REJECTED", answers: { name: "Well 3" } }]);
+  assert.deepEqual(plan.design.fields.map((f) => f.key), ["name", "working", "why"]);
+  assert.equal(plan.design.fields[2].relevantWhen, undefined, "a condition on a question that is not brought over is dropped, not left to hide the question");
+  assert.deepEqual(plan.leftOutQuestions.map((q) => q.key), ["photo", "where"]);
+  assert.deepEqual(plan.entries, [{ entryId: "r1", values: { name: "Well 1", working: "yes" } }]);
+  assert.equal(plan.notAccepted, 2);
+  assert.equal(plan.notCarried.length, 2);
+  assert.deepEqual(plan.design.displayFields, ["name"]);
 });

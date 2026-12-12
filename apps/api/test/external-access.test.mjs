@@ -11,11 +11,13 @@ const { RULES } = await import("../dist/middleware/authorization.js");
 
 test("H-15: a partner reaches their projects, reporting and evidence, and nothing organisation-wide", () => {
   const yes = [["GET", "/v1/projects"], ["GET", "/v1/projects/p1"], ["GET", "/v1/projects/p1/logframe"], ["POST", "/v1/activities"], ["POST", "/v1/evidence/upload"],
-    ["GET", "/v1/evidence/e1"], ["POST", "/v1/indicator-updates/bulk"], ["GET", "/v1/reporting-periods/per1/indicators"], ["GET", "/v1/notifications"], ["HEAD", "/v1/projects/p1"]];
+    ["GET", "/v1/evidence/e1"], ["POST", "/v1/indicator-updates/bulk"], ["GET", "/v1/reporting-periods/per1/indicators"], ["GET", "/v1/notifications"], ["HEAD", "/v1/projects/p1"],
+    ["GET", "/v1/lists"], ["GET", "/v1/lists/l1/entries"], ["POST", "/v1/lists/l1/entries"], ["POST", "/v1/lists/l1/choices"], ["GET", "/v1/list-entries/e1"]];
   for (const [m, p] of yes) assert.equal(isExternalAllowed(m, p), true, `${m} ${p}`);
   const no = [["GET", "/v1/users"], ["POST", "/v1/users/invite"], ["GET", "/v1/organization/export"], ["GET", "/v1/funding"], ["GET", "/v1/audit-log"], ["GET", "/v1/billing/summary"],
     ["GET", "/v1/comments"], ["POST", "/v1/exports"], ["GET", "/v1/evidence"], ["GET", "/v1/portfolio/indicators"], ["PUT", "/v1/projects/p1"], ["DELETE", "/v1/projects/p1"],
-    ["POST", "/v1/report-sections/s1/approve"], ["GET", "/v1/projects/p1/members"], ["GET", "/v1/projects/p1/logframe/versions"], ["GET", "/v1/dashboard"], ["POST", "/v1/projects/p1/funding"]];
+    ["POST", "/v1/report-sections/s1/approve"], ["GET", "/v1/projects/p1/members"], ["GET", "/v1/projects/p1/logframe/versions"], ["GET", "/v1/dashboard"], ["POST", "/v1/projects/p1/funding"],
+    ["POST", "/v1/lists"], ["PUT", "/v1/lists/l1"], ["POST", "/v1/lists/sync"], ["POST", "/v1/list-entries/e1/retire"], ["POST", "/v1/list-entries/e1/review"], ["POST", "/v1/lists/l1/import/apply"], ["PUT", "/v1/lists/l1/access"], ["POST", "/v1/lists/l1/links"]];
   for (const [m, p] of no) assert.equal(isExternalAllowed(m, p), false, `${m} ${p}`);
 });
 
@@ -29,7 +31,9 @@ test("H-15: every route a partner is allowed also has an ordinary authorisation 
     // A partner keeps their own profile and picture.
     ["GET", "/v1/me/profile"], ["PUT", "/v1/me/profile"], ["GET", "/v1/me/avatar"], ["PUT", "/v1/me/avatar"], ["DELETE", "/v1/me/avatar"],
     // Phase 54: a partner adds data to a dataset of their project.
-    ["POST", "/v1/datasets/uploads"], ["POST", "/v1/datasets/d1/versions"]];
+    ["POST", "/v1/datasets/uploads"], ["POST", "/v1/datasets/d1/versions"],
+    // Phase 72: lists, only where a list rule names outside partners.
+    ["GET", "/v1/lists"], ["GET", "/v1/lists/l1"], ["GET", "/v1/lists/l1/entries"], ["POST", "/v1/lists/l1/entries"], ["POST", "/v1/lists/l1/choices"], ["GET", "/v1/list-entries/e1"]];
   for (const [m, p] of samples) {
     assert.equal(isExternalAllowed(m, p), true, `${m} ${p} should be allowed for a partner`);
     assert.ok(RULES.some((r) => r.method === m && r.route.test(p)), `${m} ${p} has no authorisation rule`);

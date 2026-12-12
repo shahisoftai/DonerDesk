@@ -14,3 +14,5 @@ export * from "./builder-handlers.js";
 export * from "./migration-handlers.js";
 export * from "./integration-handlers.js";
 export * from "./impact-handlers.js";
+export * from "./feed-handlers.js";
+export * from "./workspace-model-handler.js";

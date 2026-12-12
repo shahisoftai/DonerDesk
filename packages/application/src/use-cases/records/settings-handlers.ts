@@ -3,7 +3,7 @@ import type { AuthenticatedContext } from "../../context.js";
 import type { IAccessRuleStore, ILockStore } from "../../ports/records-extras.js";
 import { can, fail, loadList, ok, type ListDeps } from "./records-shared.js";
 
-type Deps = Pick<ListDeps, "lists" | "audit" | "ids">;
+type Deps = Pick<ListDeps, "lists" | "audit" | "ids" | "rules">;
 const keysOf = async (deps: Deps, ctx: AuthenticatedContext, listId: string) => {
   const l = await loadList(deps, ctx, listId);
   return l.ok ? ok(new Set(l.value.definition.fields.map((f) => f.key))) : l;

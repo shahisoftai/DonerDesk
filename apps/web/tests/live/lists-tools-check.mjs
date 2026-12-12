@@ -98,7 +98,7 @@ await step("Public link: made, shown once, opened signed out, answered, stopped"
   await visitor.waitForTimeout(2500);
   if (await visitor.getByText(/sign in|log in/i).count()) throw new Error("the public page asked for a sign-in");
   await page.getByRole("button", { name: "Stop" }).first().click();
-  await page.getByText(/ZZ test link — stopped/).waitFor({ timeout: 15000 });
+  await page.getByText(/ZZ test link — stopped/).first().waitFor({ timeout: 15000 });
   await visitor.goto(link);
   await visitor.getByText("This page is not available").waitFor({ timeout: 15000 });
   await clean.close();

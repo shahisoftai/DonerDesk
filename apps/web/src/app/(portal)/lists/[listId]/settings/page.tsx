@@ -16,7 +16,8 @@ export default async function ListSettingsPage({ params }: { params: Promise<{ l
   const all = await listListsAction();
   const design = hasCapability(ctx, "list.design");
   const tabs = [
-    ...(hasCapability(ctx, "list.enter") ? (["import"] as const) : []),
+    // Bringing in a whole sheet is for those who design or review lists; a field officer adds entries one at a time.
+    ...(design || hasCapability(ctx, "list.review") ? (["import"] as const) : []),
     ...(hasCapability(ctx, "results.view") ? (["workout"] as const) : []),
     ...(design ? (["duplicates", "rules", "access", "closed", "changes", "links"] as const) : []),
   ];

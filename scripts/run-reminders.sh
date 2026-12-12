@@ -20,8 +20,8 @@ API="${API_URL:-http://127.0.0.1:${PORT:-4000}}"
 : "${INTERNAL_HMAC_SECRET:?INTERNAL_HMAC_SECRET is not set in $ENV_FILE}"
 
 failed=0
-# Each organisation is called for each job: its reminders, then the scheduled copies of its canvases that are due.
-JOBS=("/internal/reminders/run|{\"force\":${FORCE}}" "/internal/canvas-snapshots/run|{}" "/internal/data-alerts/run|{}" "/internal/canvas-subscriptions/run|{}" "/internal/datasets/pull|{}" "/internal/collection-drafts/run|{}" "/internal/billing/nonprofit-step-up|{}" "/internal/feedback-reminders/run|{}")
+# Each organisation is called for each job: its reminders, the scheduled copies of its canvases that are due, and the "N days before" rules on its lists.
+JOBS=("/internal/reminders/run|{\"force\":${FORCE}}" "/internal/canvas-snapshots/run|{}" "/internal/data-alerts/run|{}" "/internal/canvas-subscriptions/run|{}" "/internal/datasets/pull|{}" "/internal/collection-drafts/run|{}" "/internal/billing/nonprofit-step-up|{}" "/internal/feedback-reminders/run|{}" "/internal/list-automations/run|{}")
 
 mapfile -t TENANTS < <(sudo -u postgres psql -At -d "$DB" -c 'SELECT "tenantId" FROM "Organization" ORDER BY "tenantId"')
 for TENANT in "${TENANTS[@]}"; do

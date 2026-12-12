@@ -49,7 +49,7 @@ test("the service and metadata documents list the tables, in OData's content typ
   assert.equal(svc.statusCode, 200);
   assert.equal(svc.headers["odata-version"], "4.0");
   assert.match(svc.headers["content-type"], /application\/json;odata\.metadata=minimal/);
-  assert.deepEqual(svc.json().value.map((v) => v.name), ["Projects", "Indicators", "IndicatorValues"]);
+  assert.deepEqual(svc.json().value.map((v) => v.name), ["Projects", "Indicators", "IndicatorValues", "Lists", "ListEntries", "ListAnswers"]);
   assert.equal(svc.json()["@odata.context"], "https://donordesk.test/api/v1/odata/$metadata");
   const meta = await get(a, "/api/v1/odata/$metadata");
   assert.equal(meta.statusCode, 200);

@@ -20,6 +20,13 @@ export const ODATA_SETS = {
     s("IndicatorId", true), s("PeriodId", true), s("ProjectId"), s("IndicatorCode"), s("IndicatorName"), s("Unit"), s("PeriodLabel"), d("PeriodStart"), d("PeriodEnd"),
     n("PeriodValue"), n("CumulativeValue"), n("Target"), s("Status"), b("NotApplicable"), b("IsRate"),
   ] },
+  // Phase 72.11: the organisation's own lists, as three flat tables that need no knowledge of any list in advance. Not per project; the key must be allowed to read lists.
+  Lists: { name: "Lists", entity: "RecordList", scope: "lists:read", perProject: false, props: [s("ListId", true), s("Name"), s("Noun"), n("Questions")] },
+  ListEntries: { name: "ListEntries", entity: "ListEntry", scope: "lists:read", perProject: false, props: [s("EntryId", true), s("ListId"), s("ListName"), s("Label"), s("State"), n("Version"), s("UpdatedAt")] },
+  /** One row per answered question of an entry (several rows for a multiple answer). A question nobody answered has no row: never a row of 0. */
+  ListAnswers: { name: "ListAnswers", entity: "ListAnswer", scope: "lists:read", perProject: false, props: [
+    s("EntryId", true), s("QuestionKey", true), n("Position"), s("ListId"), s("ListName"), s("Question"), s("Type"), s("Text"), n("Number"), d("Date"), b("YesNo"), s("LinkedEntryId"),
+  ] },
 } as const satisfies Record<string, ODataSetDef>;
 export type ODataSetName = keyof typeof ODATA_SETS;
 export const ODATA_SET_NAMES = Object.keys(ODATA_SETS) as ODataSetName[];
