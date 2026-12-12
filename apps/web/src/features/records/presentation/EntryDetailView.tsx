@@ -25,10 +25,10 @@ export function EntryDetailView({ list, detail, history, labels, canEnter, canRe
   const [editing, setEditing] = useState(false);
   const action = useActionState();
   const [reason, setReason] = useState("");
-  const moves = (Object.entries(ENTRY_REVIEW_MOVES) as Array<[EntryReviewMove, (typeof ENTRY_REVIEW_MOVES)[EntryReviewMove]]>).filter(([, d]) => e.reviewState && d.from.includes(e.reviewState) && (!d.needsReviewer || canReview));
   const REVIEW_WORDS: Record<string, string> = { DRAFT: "Draft", SUBMITTED: "Handed in for review", APPROVED: "Approved", RETURNED: "Sent back" };
   const fields = list.definition.fields as unknown as FormField[];
   const e = detail.entry;
+  const moves = (Object.entries(ENTRY_REVIEW_MOVES) as Array<[EntryReviewMove, (typeof ENTRY_REVIEW_MOVES)[EntryReviewMove]]>).filter(([, d]) => e.reviewState && d.from.includes(e.reviewState) && (!d.needsReviewer || canReview));
   const noun = list.noun || "entry";
   const retired = e.state === "RETIRED";
 
