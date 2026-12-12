@@ -1,4 +1,4 @@
-import type { DomainError, RecordList, RepeatKey, Result, TenantId } from "@donordesk/domain";
+import type { DomainError, EntryReviewState, ReadClause, RecordList, RepeatKey, Result, TenantId } from "@donordesk/domain";
 import type { EntryLink } from "@donordesk/domain";
 
 /** A list as stored: the design plus who made it and its version (a save quotes the version it started from). */
@@ -19,6 +19,8 @@ export interface StoredEntry {
   listId: string;
   values: Record<string, unknown>;
   state: EntryState;
+  /** Set only for a list with review; absent otherwise. */
+  reviewState?: EntryReviewState | undefined;
   version: number;
   createdById: string;
   createdAt: Date;
@@ -56,6 +58,8 @@ export interface EntryQuery {
   state?: EntryState | "ALL" | undefined;
   /** Only entries whose answer to `field` is `equals` (narrowing a picker, or a linked-entries view). */
   where?: { field: string; equals: unknown } | undefined;
+  /** Who may see which entries (Phase 72.5): an entry matching any clause is shown; absent = no restriction; `[]` = none. */
+  restrict?: ReadonlyArray<ReadClause> | undefined;
   limit: number;
   offset: number;
 }
@@ -66,6 +70,8 @@ export interface IEntryReader {
   /** Of these ids, the ones that are entries of `listId` (live or retired). */
   existing(tenantId: TenantId, listId: string, ids: ReadonlyArray<string>): Promise<Result<Set<string>, DomainError>>;
   /** Entries pointing at this one, counted per pointing list and question ("12 visits"). */
+  /** Live entries whose answers point at this entry (to re-point them when two entries are merged). */
+  referencing(tenantId: TenantId, entryId: string): Promise<Result<StoredEntry[], DomainError>>;
   linkedCounts(tenantId: TenantId, entryId: string): Promise<Result<Array<{ listId: string; path: string; count: number }>, DomainError>>;
 }
 

@@ -238,6 +238,12 @@ export async function registerInternalRoutes(app: FastifyInstance) {
       return r.value;
     });
 
+    // Called by the same hourly timer: runs each organisation's "N days before" list rules once per entry per day (Phase 72.6), as a system person.
+    instance.post("/internal/list-automations/run", async (req) => {
+      const ctx = { tenant: { ...(req.tenant as object), role: "ADMIN", userId: "system:automation" } as never, requestId: req.id };
+      return req.container.handlers.runDateAutomations.handle(ctx, new Date().toISOString().slice(0, 10));
+    });
+
     // Called by the same hourly timer: evaluates people's threshold alerts and tells each owner once when a figure crosses.
     instance.post("/internal/data-alerts/run", async (req) => {
       const r = await req.container.handlers.runDataAlerts.handle(req.tenant.tenantId);

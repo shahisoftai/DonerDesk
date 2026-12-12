@@ -27,8 +27,14 @@ export function inMemoryRecords() {
       if (q.state && q.state !== "ALL") rows = rows.filter((e) => e.state === q.state);
       if (q.search) rows = rows.filter((e) => text(e).includes(q.search.toLowerCase()));
       if (q.where) rows = rows.filter((e) => e.values[q.where.field] === q.where.equals);
+      if (q.restrict) rows = rows.filter((e) => q.restrict.some((c) => ("createdById" in c ? e.createdById === c.createdById : String(e.values[c.field] ?? "") === String(c.equals))));
       rows.sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
       return ok({ total: rows.length, entries: rows.slice(q.offset, q.offset + q.limit).map((e) => structuredClone(e)) });
+    },
+    async referencing(t, entryId) {
+      const out = [];
+      for (const [from, ls] of links) { const e = entries.get(from); if (e && e.tenantId === t && e.state === "LIVE" && ls.some((l) => l.entryId === entryId)) out.push(structuredClone(e)); }
+      return ok(out);
     },
     async existing(t, listId, ids) { return ok(new Set(ids.filter((id) => { const e = entries.get(id); return e && e.tenantId === t && e.listId === listId; }))); },
     async linkedCounts(t, entryId) {
@@ -62,5 +68,28 @@ export function inMemoryRecords() {
     },
   };
   const historyReader = { async forEntry(t, id) { return ok(history.filter((h) => h.tenantId === t && h.entryId === id).map(({ tenantId, ...h }) => h)); } };
-  return { listReader, listWriter, entryReader, writer, historyReader };
+  // Settings, rules, run log and public links: held in memory, replaced whole, as the Prisma stores do.
+  const settings = new Map();
+  const doc = (kind) => ({
+    async forList(t, listId) { return ok(structuredClone(settings.get(`${t}|${listId}|${kind}`) ?? [])); },
+    async replace(t, listId, rows) { settings.set(`${t}|${listId}|${kind}`, structuredClone(rows)); return ok(undefined); },
+  });
+  const autos = new Map(); const runs = [];
+  const automations = {
+    async forList(t, listId) { return ok([...autos.values()].filter((a) => a.tenantId === t && a.listId === listId).map((a) => structuredClone(a))); },
+    async all(t) { return ok([...autos.values()].filter((a) => a.tenantId === t).map((a) => structuredClone(a))); },
+    async save(a) { autos.set(a.id, structuredClone(a)); return ok(undefined); },
+    async remove(t, id) { autos.delete(id); return ok(undefined); },
+    async log(t, row) { runs.push({ ...structuredClone(row), tenantId: t, day: row.at.toISOString().slice(0, 10) }); return ok(undefined); },
+    async runs(t, id, limit) { return ok(runs.filter((r) => r.tenantId === t && r.automationId === id).slice(-limit).reverse()); },
+    async ranToday(t, id, entryId, day) { return ok(runs.some((r) => r.tenantId === t && r.automationId === id && r.entryId === entryId && r.day === day)); },
+  };
+  const linkRows = new Map();
+  const entryLinks = {
+    async create(l) { linkRows.set(l.id, structuredClone(l)); return ok(undefined); },
+    async findByTokenHash(h) { return ok([...linkRows.values()].find((l) => l.tokenHash === h) ?? null); },
+    async forList(t, listId) { return ok([...linkRows.values()].filter((l) => l.tenantId === t && l.listId === listId)); },
+    async revoke(t, id, at) { const l = linkRows.get(id); if (l) l.revokedAt = at; return ok(undefined); },
+  };
+  return { listReader, listWriter, entryReader, writer, historyReader, rules: doc("ACCESS"), locks: doc("LOCKS"), automations, entryLinks, runs };
 }

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { requireSession, hasCapability } from "@/lib/server/auth-context";
 import { listListsAction } from "@/lib/actions/lists";
+import { listTemplatesAction } from "@/lib/actions/lists-more";
+import { StarterSets, type StarterSet } from "@/features/records/presentation/StarterSets";
+import { ConvergencePanel } from "@/features/records/presentation/tools/ConvergencePanel";
 import { InlineError, EmptyState } from "@/components/feedback/PageState";
 import { PageHeader } from "@/components/layout/Page";
 
@@ -13,6 +16,8 @@ export default async function ListsPage() {
   if (!r.ok) return <InlineError title={r.error.message} referenceId={r.error.referenceId} />;
   const canDesign = hasCapability(ctx, "list.design");
   const make = canDesign ? <Link className="btn-primary btn-md" href="/lists/new">Make a list</Link> : null;
+  const sets = canDesign ? await listTemplatesAction() : null;
+  const admin = ctx.role === "ADMIN";
   return (
     <div className="page-stack animate-fade-in" data-tour-id="lists-home">
       <PageHeader title="Lists" description="Keep your own lists, such as schools, facilities or vehicles, once. Any form can then choose from them." actions={make} />
@@ -30,6 +35,9 @@ export default async function ListsPage() {
           ))}
         </ul>
       )}
+      {canDesign && <p className="text-sm"><Link className="link" href="/lists/new/from-file">Start from a spreadsheet</Link></p>}
+      {sets?.ok && <StarterSets sets={sets.value as StarterSet[]} />}
+      {admin && <ConvergencePanel />}
     </div>
   );
 }

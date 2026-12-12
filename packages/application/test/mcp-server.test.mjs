@@ -17,7 +17,9 @@ test("the handshake names the protocol and offers tools; a notification gets no 
 test("a key sees only the tools its scopes allow", async () => {
   const names = async (scopes) => (await handleMcpMessage(rpc("tools/list"), host(scopes))).result.tools.map((t) => t.name);
   assert.deepEqual(await names(["projects:read"]), ["list_projects"]);
-  assert.deepEqual(await names(["projects:read", "indicators:read", "places:read"]), MCP_TOOLS.map((t) => t.name));
+  assert.deepEqual(await names(["projects:read", "indicators:read", "places:read", "lists:read"]), MCP_TOOLS.map((t) => t.name));
+  assert.deepEqual(await names(["lists:read"]), ["list_lists", "search_entries"], "the list tools need their own scope");
+  assert.deepEqual(await names(["projects:read", "indicators:read", "places:read"]), MCP_TOOLS.filter((t) => t.scope !== "lists:read").map((t) => t.name));
   assert.deepEqual(await names([]), []);
   assert.ok(toolsFor(["places:read"]).every((t) => t.inputSchema.type === "object"));
 });

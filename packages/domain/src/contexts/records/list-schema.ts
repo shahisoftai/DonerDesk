@@ -18,6 +18,8 @@ export interface RecordList {
   noRepeats?: ReadonlyArray<NoRepeatsRule>;
   /** The questions whose answers name an entry in pickers and linked counts, in order. Absent = the first text question. */
   displayFields?: ReadonlyArray<string>;
+  /** Phase 72.4: entries of this list are handed in for review: each starts as a draft and a reviewer approves or sends it back. */
+  review?: boolean;
   /** Personal data: needs a stated purpose, a lawful basis, a retention day and named viewers (the datasets' rule). */
   restricted?: boolean;
 }

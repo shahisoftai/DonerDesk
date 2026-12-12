@@ -21,7 +21,7 @@ export default async function EntryPage({ params }: { params: Promise<{ entryId:
   return (
     <div className="page-stack animate-fade-in">
       <PageHeader title={detail.value.label} crumbs={[{ label: "Lists", href: "/lists" }, { label: list.value.name, href: `/lists/${list.value.id}` }, { label: detail.value.label }]} />
-      <EntryDetailView list={list.value} detail={detail.value} history={history.ok ? history.value : []} labels={labels} canEnter={hasCapability(ctx, "list.enter")} />
+      <EntryDetailView list={list.value} detail={detail.value} history={history.ok ? history.value : []} labels={labels} canEnter={hasCapability(ctx, "list.enter")} canReview={hasCapability(ctx, "list.review")} canDesign={hasCapability(ctx, "list.design")} />
     </div>
   );
 }

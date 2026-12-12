@@ -40,6 +40,12 @@ export interface Draft {
   /** "Choose from a list": the list offered, and for several, the most that may be chosen. */
   list: string;
   maxChoices: string;
+  /** Phase 72.2: "Set once", "Filled by the reviewer", "Kept out of the form", the answer's format and the answer a new entry starts with. */
+  setOnce: boolean;
+  reviewerOnly: boolean;
+  hideFromEntry: boolean;
+  mask: string;
+  defaultValue: string;
 }
 
 export const FIELD_TYPE_ORDER: readonly FormFieldType[] = ["SECTION", "NOTE", "NUMBER", "TEXT", "DATE", "SELECT", "MULTI_SELECT", "YES_NO", "PLACE", "GPS", "FILE", "SIGNATURE", "GRID", "REPEAT", "CALCULATED", "REFERENCE", "MULTI_REFERENCE"];
@@ -84,6 +90,7 @@ export function toDraft(f: FormField): Draft {
     rowLabel: f.rowLabel ?? "", minRows: text(f.minRows), maxRows: text(f.maxRows),
     children: (f.fields ?? []).map((c) => ({ key: c.key, label: c.label, type: c.type, required: c.required === true, optionsText: optionsText(c.options) })),
     formula: f.formula ?? "", decimals: text(f.decimals), signer: f.signer ?? "", list: f.list ?? "", maxChoices: text(f.maxChoices),
+    setOnce: f.setOnce === true, reviewerOnly: f.reviewerOnly === true, hideFromEntry: f.hideFromEntry === true, mask: f.mask ?? "", defaultValue: f.defaultValue === undefined ? "" : String(f.defaultValue),
   };
 }
 
@@ -147,6 +154,11 @@ export function fieldOf(d: Draft): FormField {
   set("list", chooses ? d.list : undefined);
   set("maxChoices", d.type === "MULTI_REFERENCE" ? number(d.maxChoices) : undefined);
   if (d.type !== "REFERENCE") delete out.narrowBy;
+  set("setOnce", d.setOnce ? true : undefined);
+  set("reviewerOnly", d.reviewerOnly ? true : undefined);
+  set("hideFromEntry", d.hideFromEntry ? true : undefined);
+  set("mask", d.type === "TEXT" ? d.mask.trim() : undefined);
+  set("defaultValue", d.defaultValue.trim() === "" ? undefined : d.type === "NUMBER" && Number.isFinite(Number(d.defaultValue)) ? Number(d.defaultValue) : d.defaultValue.trim());
   if (d.type === "SECTION" || d.type === "NOTE") { delete out.required; delete out.requiredWhen; }
   return out as unknown as FormField;
 }

@@ -94,6 +94,25 @@ export async function registerPublicApiRoutes(app: FastifyInstance, admin: Conta
       return (reply as unknown as { header(k: string, v: string): { send(b: string): unknown } }).header("content-type", f.value.contentType).send(f.value.body);
     });
 
+    // Phase 72.11: the organisation's lists and their entries. A key limited to named projects does not read them; the entries a key sees follow the list's access rules for a guest.
+    api.get("/api/v1/lists", async (req, reply) => {
+      const a = await run(req, reply as never, { scope: "lists:read" });
+      if (!a) return;
+      if (a.principal.projectIds.length > 0) return reply.status(403).send({ type: "https://donordesk/problems/forbidden", title: "This key may not do that", status: 403 });
+      const r = await a.container.handlers.listLists.handle(a.ctx as never);
+      if (!r.ok) throw r.error;
+      return { lists: r.value.map((l) => ({ id: l.id, name: l.name, noun: l.noun, questions: l.definition.fields.map((f) => ({ key: f.key, label: f.label, type: f.type })) })) };
+    });
+    api.get("/api/v1/lists/:listId/entries", async (req, reply) => {
+      const a = await run(req, reply as never, { scope: "lists:read" });
+      if (!a) return;
+      if (a.principal.projectIds.length > 0) return reply.status(403).send({ type: "https://donordesk/problems/forbidden", title: "This key may not do that", status: 403 });
+      const q = z.object({ search: z.string().max(100).optional(), limit: z.coerce.number().int().min(1).max(200).default(50), offset: z.coerce.number().int().min(0).default(0) }).parse(req.query);
+      const r = await a.container.handlers.listEntries.handle(a.ctx as never, (req.params as { listId: string }).listId, q);
+      if (!r.ok) throw r.error;
+      return { total: r.value.total, entries: r.value.entries.map((e) => ({ id: e.id, label: e.label, answers: e.values, version: e.version, updatedAt: e.updatedAt })) };
+    });
+
     // The same read-only API as tools for an AI assistant (Model Context Protocol, JSON-RPC over POST). Same keys, scopes and project limits.
     api.get("/api/v1/mcp", async (_req, reply) => reply.status(405).header("allow", "POST").send({ title: "Send MCP messages with POST", status: 405 }));
     api.post("/api/v1/mcp", async (req, reply) => {
@@ -110,6 +129,14 @@ export async function registerPublicApiRoutes(app: FastifyInstance, admin: Conta
           // Every call is checked again against the key: its scope and, for a project tool, that project.
           const auth = await admin.apiKeyAuth.authenticate(req.headers.authorization, { scope: tool.scope, ...(projectId ? { projectId } : {}) });
           if (!auth.ok) return { ok: false, message: "This key may not do that." };
+          if (tool.name === "list_lists" || tool.name === "search_entries") {
+            // Lists belong to the whole organisation: a key limited to named projects does not read them.
+            if (auth.principal.projectIds.length > 0) return { ok: false, message: "This key may not do that." };
+            if (tool.name === "list_lists") { const r = await container.handlers.listLists.handle(ctx as never); return r.ok ? { ok: true, data: { lists: r.value.map((l) => ({ id: l.id, name: l.name, noun: l.noun, questions: l.definition.fields.map((f) => ({ key: f.key, label: f.label, type: f.type })) })) } } : { ok: false, message: "That could not be answered right now." }; }
+            if (typeof args.listId !== "string") return { ok: false, message: "Give a listId (see list_lists)." };
+            const r = await container.handlers.listEntries.handle(ctx as never, args.listId, { ...(typeof args.search === "string" ? { search: args.search } : {}), limit: Math.min(Number(args.limit) || 50, 100) });
+            return r.ok ? { ok: true, data: { total: r.value.total, entries: r.value.entries.map((e) => ({ id: e.id, label: e.label, answers: e.values })) } } : { ok: false, message: "That list was not found." };
+          }
           if (tool.name === "list_projects") {
             const r = await container.handlers.listApiProjects.handle(auth.principal.tenantId, auth.principal.projectIds);
             return r.ok ? { ok: true, data: { projects: r.value } } : { ok: false, message: "That could not be answered right now." };

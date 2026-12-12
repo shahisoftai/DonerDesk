@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { FormFieldType } from "@donordesk/domain/contexts/collection/index.js";
 import { createListAction, updateListAction } from "@/lib/actions/lists";
+import { listImpactAction } from "@/lib/actions/lists-more";
 import { useActionState } from "@/lib/client/action-state";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -12,6 +13,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { FIELD_TYPE_ORDER, TYPE_LABEL } from "@/features/collection/domain/designer-model";
 import { TYPE_DETAILS } from "@/features/collection/presentation/designer/TypeDetails";
+import { SentenceRule } from "./SentenceRule";
 import { addQuestion, builderProblems, designOf, newListState, removeQuestion, setQuestion, stateOfList, suggestNoun, toggleNoRepeat, type ListDesign } from "../domain/list-builder";
 
 /** Types a list question may be. Sections and notes belong to long forms; a list keeps to plain questions. */
@@ -25,13 +27,19 @@ export function ListBuilder({ list }: { list?: (ListDesign & { id: string; versi
   const router = useRouter();
   const [state, setState] = useState(() => (list ? stateOfList(list) : newListState()));
   const [tried, setTried] = useState(false);
+  const [impact, setImpact] = useState<{ affected: number; total: number; reasons: Array<{ sentence: string; count: number }>; choices: string[]; problems: string[] } | null>(null);
   const action = useActionState();
   const problems = builderProblems(state);
 
-  const save = async () => {
+  const save = async (confirmed = false) => {
     setTried(true);
     if (problems.length) return;
     const design = designOf(state);
+    // A change to a list that already has entries is previewed first: how many entries would need something, and why.
+    if (list && !confirmed) {
+      const r = await action.run(() => listImpactAction(list.id, design.definition));
+      if (r && (r as { affected: number }).affected > 0) { setImpact(r as never); return; }
+    }
     const saved = list ? await action.run(() => updateListAction(list.id, { ...design, expectedVersion: list.version })) : await action.run(() => createListAction(design));
     if (saved && typeof saved === "object") { router.push(`/lists/${saved.id}`); router.refresh(); }
   };
@@ -62,6 +70,8 @@ export function ListBuilder({ list }: { list?: (ListDesign & { id: string; versi
                   </Select>
                 </Field>
               </div>
+              <SentenceRule kind="SHOW" targetLabel={q.label} earlier={state.questions.slice(0, i).map((x) => ({ key: x.key, label: x.label }))} value={q.showWhen} onChange={(v) => patch({ showWhen: v })} />
+              <SentenceRule kind="REQUIRE" targetLabel={q.label} earlier={state.questions.slice(0, i).map((x) => ({ key: x.key, label: x.label }))} value={q.requiredWhen} onChange={(v) => patch({ requiredWhen: v })} />
               {Detail && <Detail draft={q} patch={patch} takenKeys={state.questions.map((x) => x.key)} earlier={state.questions.slice(0, i).filter((x) => x.type === "NUMBER" || x.type === "CALCULATED").map((x) => ({ key: x.key, label: x.label }))} />}
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                 <label className="flex items-center gap-2 text-sm"><Checkbox checked={q.required} onChange={(e) => patch({ required: e.target.checked })} /> Must be answered</label>
@@ -74,16 +84,36 @@ export function ListBuilder({ list }: { list?: (ListDesign & { id: string; versi
                 </label>
                 {!saved && state.questions.length > 1 && <Button type="button" variant="ghost" size="sm" onClick={() => setState((s) => removeQuestion(s, i))}>Remove</Button>}
               </div>
+              <details className="text-sm"><summary className="cursor-pointer text-muted">More about this question</summary>
+                <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2">
+                  <label className="flex items-center gap-2"><Checkbox checked={q.setOnce} onChange={(e) => patch({ setOnce: e.target.checked })} /> Set once (cannot be changed after it is saved)</label>
+                  <label className="flex items-center gap-2"><Checkbox checked={q.reviewerOnly} onChange={(e) => patch({ reviewerOnly: e.target.checked })} /> Filled by the reviewer</label>
+                  <label className="flex items-center gap-2"><Checkbox checked={q.hideFromEntry} onChange={(e) => patch({ hideFromEntry: e.target.checked })} /> Kept out of the form</label>
+                </div>
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                  {q.type === "TEXT" && <Field label="Format" description="0 is a digit, L a letter, A a letter or digit. For example 1-00000000."><Input value={q.mask} onChange={(e) => patch({ mask: e.target.value })} /></Field>}
+                  <Field label="A new entry starts with"><Input value={q.defaultValue} onChange={(e) => patch({ defaultValue: e.target.value })} /></Field>
+                </div>
+              </details>
             </li>
           );
         })}
       </ol>
+      <label className="flex items-center gap-2 text-sm"><Checkbox checked={state.review} onChange={(e) => setState((s) => ({ ...s, review: e.target.checked }))} /> Entries are handed in for review before they count</label>
       <Button type="button" variant="secondary" onClick={() => setState(addQuestion)}>Add a question</Button>
 
       {tried && problems.length > 0 && <ul className="space-y-1 text-sm text-danger" role="alert">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
+      {impact && (
+        <section className="card space-y-2 p-4 text-sm" role="alert" aria-label="What this change would do">
+          <p className="font-medium">{impact.affected} of {impact.total} saved entries would need something after this change:</p>
+          <ul className="list-disc ps-5">{impact.reasons.slice(0, 6).map((r, i) => <li key={i}>{r.sentence} ({r.count})</li>)}</ul>
+          <p className="text-muted">The entries are not changed. They are asked for the missing answers the next time each is opened.</p>
+          <div className="flex gap-3"><Button type="button" onClick={() => { setImpact(null); void save(true); }}>Save the change</Button><Button type="button" variant="ghost" onClick={() => setImpact(null)}>Keep working</Button></div>
+        </section>
+      )}
       {action.error && <p className="text-sm text-danger" role="alert">{action.error}</p>}
       <div className="flex gap-3">
-        <Button type="button" onClick={save} disabled={action.busy}>{action.busy ? "Saving…" : list ? "Save changes" : "Make the list"}</Button>
+        <Button type="button" onClick={() => void save()} disabled={action.busy}>{action.busy ? "Saving…" : list ? "Save changes" : "Make the list"}</Button>
         <Button type="button" variant="ghost" onClick={() => router.back()}>Cancel</Button>
       </div>
     </div>

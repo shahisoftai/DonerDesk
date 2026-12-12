@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { FormField } from "@donordesk/domain/contexts/collection/index.js";
 import { retireEntryAction, saveEntryAction } from "@/lib/actions/lists";
+import { restoreVersionAction, reviewEntryAction } from "@/lib/actions/lists-more";
+import { ENTRY_REVIEW_MOVES, type EntryReviewMove } from "@donordesk/domain/contexts/records/index.js";
+import { Input } from "@/components/ui/Input";
 import { useActionState } from "@/lib/client/action-state";
 import type { EntryDetail, HistoryView, ListView } from "@/lib/server/schemas-lists";
 import { Button } from "@/components/ui/Button";
@@ -17,10 +20,13 @@ import { historyLines } from "../domain/history-lines";
  * One entry (Phase 72): its answers, what points at it ("12 visits"), its history, and retire / restore. Editing opens the list's
  * own form with the answers filled in; a save quotes the version it started from.
  */
-export function EntryDetailView({ list, detail, history, labels, canEnter }: { list: ListView; detail: EntryDetail; history: HistoryView; labels: Record<string, string>; canEnter: boolean }) {
+export function EntryDetailView({ list, detail, history, labels, canEnter, canReview, canDesign }: { list: ListView; detail: EntryDetail; history: HistoryView; labels: Record<string, string>; canEnter: boolean; canReview: boolean; canDesign: boolean }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const action = useActionState();
+  const [reason, setReason] = useState("");
+  const moves = (Object.entries(ENTRY_REVIEW_MOVES) as Array<[EntryReviewMove, (typeof ENTRY_REVIEW_MOVES)[EntryReviewMove]]>).filter(([, d]) => e.reviewState && d.from.includes(e.reviewState) && (!d.needsReviewer || canReview));
+  const REVIEW_WORDS: Record<string, string> = { DRAFT: "Draft", SUBMITTED: "Handed in for review", APPROVED: "Approved", RETURNED: "Sent back" };
   const fields = list.definition.fields as unknown as FormField[];
   const e = detail.entry;
   const noun = list.noun || "entry";
@@ -62,6 +68,19 @@ export function EntryDetailView({ list, detail, history, labels, canEnter }: { l
         </section>
       )}
 
+      {list.review && e.reviewState && (
+        <section aria-label="Review" className="space-y-2">
+          <h2 className="section-title">Review</h2>
+          <p className="text-sm">{REVIEW_WORDS[e.reviewState]}</p>
+          {canEnter && moves.length > 0 && !retired && (
+            <div className="flex flex-wrap items-center gap-2">
+              {moves.some(([, d]) => d.reason) && <Input aria-label="Why" value={reason} onChange={(ev) => setReason(ev.target.value)} placeholder="Why (needed to send back or reopen)" />}
+              {moves.map(([m, d]) => <Button key={m} type="button" variant={m === "APPROVE" ? "primary" : "secondary"} size="sm" disabled={action.busy} onClick={async () => { if (await action.run(() => reviewEntryAction(e.id, { move: m, ...(d.reason ? { reason } : {}) }))) { setReason(""); router.refresh(); } }}>{d.word}</Button>)}
+            </div>
+          )}
+        </section>
+      )}
+
       <section aria-label="Linked entries" className="space-y-2">
         <h2 className="section-title">Linked</h2>
         {detail.linked.length === 0 ? <p className="text-sm text-muted">Nothing points at this {noun} yet.</p> : (
@@ -73,7 +92,14 @@ export function EntryDetailView({ list, detail, history, labels, canEnter }: { l
 
       <section aria-label="History" className="space-y-2">
         <h2 className="section-title">History</h2>
-        <ol className="space-y-1 text-sm">{historyLines(history, fields).map((line, i) => <li key={i}>{line}</li>)}</ol>
+        <ol className="space-y-1 text-sm">{historyLines(history, fields).map((line, i) => (
+          <li key={i} className="flex flex-wrap items-center gap-2">{line}
+            {canEnter && !retired && history[i] && history[i]!.version < e.version && !history[i]!.changes.some((c) => c.path.startsWith("_")) && (
+              <Button type="button" size="sm" variant="ghost" disabled={action.busy} onClick={async () => { if (await action.run(() => restoreVersionAction(e.id, history[i]!.version))) router.refresh(); }}>Go back to this version</Button>
+            )}
+          </li>
+        ))}</ol>
+        {(canDesign || canReview) && <a className="link text-sm" href={`/api/lists/entries/${e.id}/history`}>Download the history</a>}
       </section>
 
       {canEnter && (

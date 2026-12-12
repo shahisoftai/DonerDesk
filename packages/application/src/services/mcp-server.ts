@@ -34,6 +34,16 @@ export const MCP_TOOLS: ReadonlyArray<McpTool> = [
     description: "Indicator results rolled up by place for one project, at an administrative level (0 country, 1 region, 2 district, 3 sub-district, 4 site). Rates are shown for the place that recorded them and never added up. With format \"geojson\" and an indicatorId, answers one indicator as a GeoJSON FeatureCollection (places with a pin).",
     inputSchema: { type: "object", properties: { projectId: { type: "string" }, level: { type: "integer", minimum: 0, maximum: 4, description: "Default 1" }, format: { type: "string", enum: ["json", "geojson"], description: "Default json" }, indicatorId: { type: "string", description: "Needed for geojson" } }, required: ["projectId"], additionalProperties: false },
   },
+  {
+    name: "list_lists", scope: "lists:read", needsProject: false,
+    description: "List the organisation's own lists (for example facilities, schools or visits): id, name, what one entry is called, and the questions each entry answers.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
+    name: "search_entries", scope: "lists:read", needsProject: false,
+    description: "Entries of one list (see list_lists), optionally narrowed by words. Only entries this key may see are returned. A question that was not answered is absent, never zero.",
+    inputSchema: { type: "object", properties: { listId: { type: "string" }, search: { type: "string", description: "Words to look for" }, limit: { type: "integer", minimum: 1, maximum: 100, description: "Default 50" } }, required: ["listId"], additionalProperties: false },
+  },
 ];
 
 export type ToolOutcome = { ok: true; data: unknown } | { ok: false; message: string };

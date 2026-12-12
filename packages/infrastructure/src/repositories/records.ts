@@ -19,9 +19,10 @@ const toList = (r: ListRow): StoredList => {
   const design = JSON.parse(r.designJson) as Omit<StoredList, "id" | "tenantId" | "name" | "version" | "createdById" | "createdAt" | "updatedAt" | "retiredAt">;
   return { ...design, id: r.id, tenantId: TenantId.create(r.tenantId), name: r.name, version: r.version, createdById: r.createdById, createdAt: r.createdAt, updatedAt: r.updatedAt, retiredAt: r.retiredAt ?? undefined };
 };
-const designOf = (l: StoredList): string => JSON.stringify({ noun: l.noun, definition: l.definition, noRepeats: l.noRepeats, displayFields: l.displayFields, restricted: l.restricted });
+const designOf = (l: StoredList): string => JSON.stringify({ noun: l.noun, definition: l.definition, noRepeats: l.noRepeats, displayFields: l.displayFields, restricted: l.restricted, review: l.review });
 const toEntry = (r: EntryRow): StoredEntry => ({
   id: r.id, tenantId: TenantId.create(r.tenantId), listId: r.listId, values: JSON.parse(r.valuesJson) as Record<string, unknown>, state: r.state as StoredEntry["state"],
+  ...(r.reviewState ? { reviewState: r.reviewState as StoredEntry["reviewState"] } : {}),
   version: r.version, createdById: r.createdById, createdAt: r.createdAt, updatedAt: r.updatedAt,
 });
 
@@ -64,7 +65,10 @@ export class PrismaEntryStore implements IEntryReader, IEntryWriter, IEntryHisto
         ...(q.search ? { searchText: { contains: q.search.toLowerCase() } } : {}),
         // The answer is matched in the stored JSON text; a picker narrows on one plain answer, so this stays exact.
         ...(q.where ? { valuesJson: { contains: `${JSON.stringify(q.where.field)}:${JSON.stringify(q.where.equals)}` } } : {}),
+        // Who may see which entries: an entry matching any clause is shown (the answer is matched in the stored JSON, as above).
+        ...(q.restrict ? { OR: q.restrict.map((c) => ("createdById" in c ? { createdById: c.createdById } : { valuesJson: { contains: `${JSON.stringify(c.field)}:${JSON.stringify(c.equals)}` } })) } : {}),
       };
+      if (q.restrict && q.restrict.length === 0) return okv({ entries: [], total: 0 });
       const [rows, total] = await Promise.all([
         this.prisma.listEntry.findMany({ where, orderBy: [{ createdAt: "asc" }, { id: "asc" }], take: q.limit, skip: q.offset }),
         this.prisma.listEntry.count({ where }),
@@ -77,6 +81,14 @@ export class PrismaEntryStore implements IEntryReader, IEntryWriter, IEntryHisto
     try {
       const rows = await this.prisma.listEntry.findMany({ where: { tenantId: tenantId.toString(), listId, id: { in: [...ids] } }, select: { id: true } });
       return okv(new Set(rows.map((r) => r.id)));
+    } catch (e) { return fail(e); }
+  }
+
+  async referencing(tenantId: TenantId, entryId: string): Promise<Result<StoredEntry[], DomainError>> {
+    try {
+      const links = await this.prisma.listLink.findMany({ where: { tenantId: tenantId.toString(), toEntry: entryId }, select: { fromEntry: true } });
+      const rows = await this.prisma.listEntry.findMany({ where: { id: { in: [...new Set(links.map((l) => l.fromEntry))] }, state: "LIVE" } });
+      return okv(rows.map(toEntry));
     } catch (e) { return fail(e); }
   }
 
@@ -95,6 +107,8 @@ export class PrismaEntryStore implements IEntryReader, IEntryWriter, IEntryHisto
     try {
       return okv(await this.prisma.$transaction(async (tx) => {
         const cur = await tx.listEntry.findFirst({ where: { id: w.entry.id } });
+        // An id belongs to one organisation for ever; another organisation's entry is never touched or named.
+        if (cur && cur.tenantId !== t) throw new Error("This entry could not be saved. Try again.");
         if (w.expectedVersion === undefined ? cur : !cur || cur.version !== w.expectedVersion || cur.tenantId !== t) return { conflict: { kind: "STALE" } as const };
         const stateOnly = !!cur && w.repeatKeys.length === 0 && w.links.length === 0 && cur.valuesJson === JSON.stringify(w.entry.values);
         if (!stateOnly) {
@@ -111,7 +125,7 @@ export class PrismaEntryStore implements IEntryReader, IEntryWriter, IEntryHisto
           await tx.listLink.deleteMany({ where: { fromEntry: w.entry.id } });
           if (w.links.length) await tx.listLink.createMany({ data: w.links.map((l) => ({ tenantId: t, fromEntry: w.entry.id, fromListId: w.entry.listId, path: l.path, toListId: l.list, toEntry: l.entryId })), skipDuplicates: true });
         }
-        const data = { valuesJson: JSON.stringify(w.entry.values), searchText: searchTextOf(w.entry.values), state: w.entry.state, version: w.entry.version, updatedAt: w.entry.updatedAt };
+        const data = { valuesJson: JSON.stringify(w.entry.values), searchText: searchTextOf(w.entry.values), state: w.entry.state, reviewState: w.entry.reviewState ?? null, version: w.entry.version, updatedAt: w.entry.updatedAt };
         if (cur) await tx.listEntry.update({ where: { id: w.entry.id }, data });
         else await tx.listEntry.create({ data: { ...data, id: w.entry.id, tenantId: t, listId: w.entry.listId, createdById: w.entry.createdById, createdAt: w.entry.createdAt } });
         const h = w.history;

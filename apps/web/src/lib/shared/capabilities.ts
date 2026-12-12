@@ -32,6 +32,7 @@ export type Capability =
   | "collection.submit"
   | "list.design"
   | "list.enter"
+  | "list.review"
   | "indicator.verify"
   | "activity.create"
   | "activity.review"
@@ -69,7 +70,7 @@ export type Capability =
 
 const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
   ADMIN: [
-    "list.design", "list.enter",
+    "list.design", "list.enter", "list.review",
     "project.create",
     "project.edit",
     "project.setup",
@@ -112,7 +113,7 @@ const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
     "feedback.log", "feedback.handle", "feedback.sensitive", "meal.manage", "cohort.record",
   ],
   PROJECT_MANAGER: [
-    "list.design", "list.enter",
+    "list.design", "list.enter", "list.review",
     "project.create",
     "project.edit",
     "project.setup",
@@ -144,7 +145,7 @@ const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
     "feedback.log", "feedback.handle", "meal.manage", "cohort.record",
   ],
   ME_OFFICER: [
-    "list.design", "list.enter",
+    "list.design", "list.enter", "list.review",
     "logframe.edit",
     "indicator.update",
     "collection.submit",

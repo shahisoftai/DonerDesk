@@ -30,6 +30,7 @@ export const en = {
   "nav.home": "Home",
   "nav.portfolio": "Portfolio",
   "nav.whereWeWork": "Where we work",
+  "nav.lists": "Lists",
   "nav.visuals": "Dashboards and infographics",
   "nav.projects": "Projects",
   "nav.reports": "Reports",

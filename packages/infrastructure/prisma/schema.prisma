@@ -3151,6 +3151,8 @@ model ListEntry {
   valuesJson  String
   searchText  String
   state       String
+  /// Phase 72.4: DRAFT | SUBMITTED | APPROVED | RETURNED for a list with review; null otherwise.
+  reviewState String?
   version     Int
   createdById String
   createdAt   DateTime @default(now())
@@ -3197,4 +3199,57 @@ model ListEntryHistory {
   note        String?
 
   @@index([tenantId, entryId])
+}
+
+/// Phase 72.4/72.5: a list's access rules (kind ACCESS) and closed periods (kind LOCKS), each stored whole and replaced as a whole.
+model ListSetting {
+  tenantId String
+  listId   String
+  kind     String
+  docJson  String
+
+  @@id([tenantId, listId, kind])
+}
+
+/// Phase 72.6: a "when ... then ..." rule on a list, stored whole.
+model ListAutomation {
+  id          String    @id
+  tenantId    String
+  listId      String
+  docJson     String
+  createdById String
+  createdAt   DateTime  @default(now())
+  lastRunAt   DateTime?
+
+  @@index([tenantId, listId])
+}
+
+/// Phase 72.6: what a rule did, one row per action, so its owner can see it work and a date rule runs once per entry per day.
+model ListAutomationRun {
+  id           String   @id
+  tenantId     String
+  automationId String
+  entryId      String
+  day          String
+  at           DateTime
+  ok           Boolean
+  note         String
+
+  @@index([tenantId, automationId, at])
+  @@index([automationId, entryId, day])
+}
+
+/// Phase 72.3: a public "add an entry" link. Only the SHA-256 of the token is kept; excluded from the organisation export (secret).
+model RecordFormLink {
+  id          String    @id
+  tenantId    String
+  listId      String
+  label       String
+  tokenHash   String    @unique
+  createdById String
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
+  revokedAt   DateTime?
+
+  @@index([tenantId, listId])
 }

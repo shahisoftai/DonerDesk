@@ -18,6 +18,8 @@ export interface ListBuilderState {
   nameQuestion: string;
   /** Keys already saved: answers are stored under them, so they never change. */
   savedKeys: string[];
+  /** Entries are handed in for review: each starts as a draft and a reviewer approves or sends it back. */
+  review: boolean;
 }
 
 export interface ListDesign {
@@ -26,6 +28,7 @@ export interface ListDesign {
   definition: { fields: FormField[] };
   noRepeats?: Array<{ id: string; fields: string[]; per?: { dateField: string; period: string } | undefined; message?: string | undefined }>;
   displayFields?: string[];
+  review?: boolean;
 }
 
 /** "Facilities" → "facility", "Schools" → "school", "Staff" → "staff". A suggestion only; the person can change it. */
@@ -39,7 +42,7 @@ export function suggestNoun(name: string): string {
 
 export function newListState(): ListBuilderState {
   const first = blankDraft("name", "TEXT");
-  return { name: "", noun: "", questions: [{ ...first, label: "Name" }], noRepeats: ["name"], keptRules: [], nameQuestion: "", savedKeys: [] };
+  return { name: "", noun: "", questions: [{ ...first, label: "Name" }], noRepeats: ["name"], keptRules: [], nameQuestion: "", savedKeys: [], review: false };
 }
 
 const single = (r: { fields: string[]; per?: unknown }): boolean => r.fields.length === 1 && !r.per;
@@ -48,7 +51,7 @@ export function stateOfList(list: ListDesign): ListBuilderState {
   const rules = list.noRepeats ?? [];
   return {
     name: list.name, noun: list.noun ?? "", questions: list.definition.fields.map(toDraft),
-    noRepeats: rules.filter(single).map((r) => r.fields[0]!), keptRules: rules.filter((r) => !single(r)), nameQuestion: list.displayFields?.[0] ?? "", savedKeys: list.definition.fields.map((f) => f.key),
+    noRepeats: rules.filter(single).map((r) => r.fields[0]!), keptRules: rules.filter((r) => !single(r)), nameQuestion: list.displayFields?.[0] ?? "", savedKeys: list.definition.fields.map((f) => f.key), review: list.review === true,
   };
 }
 
@@ -87,7 +90,7 @@ export function designOf(state: ListBuilderState): ListDesign {
   const display = state.nameQuestion && keys.has(state.nameQuestion) ? [state.nameQuestion] : fields[0] ? [fields[0].key] : [];
   return {
     name: state.name.trim(), ...(state.noun.trim() ? { noun: state.noun.trim() } : {}), definition: { fields },
-    ...(rules.length ? { noRepeats: rules } : {}), ...(display.length ? { displayFields: display } : {}),
+    ...(rules.length ? { noRepeats: rules } : {}), ...(display.length ? { displayFields: display } : {}), ...(state.review ? { review: true } : {}),
   };
 }
 

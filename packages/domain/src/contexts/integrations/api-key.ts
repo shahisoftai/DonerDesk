@@ -9,13 +9,14 @@ import { createHash, timingSafeEqual } from "node:crypto";
 export const API_KEY_PREFIX = "dd_live_";
 
 /** What a key may read. Every scope is read-only in this version. */
-export const API_SCOPES = ["projects:read", "indicators:read", "places:read"] as const;
+export const API_SCOPES = ["projects:read", "indicators:read", "places:read", "lists:read"] as const;
 export type ApiScope = (typeof API_SCOPES)[number];
 
 export const API_SCOPE_LABEL: Readonly<Record<ApiScope, string>> = {
   "projects:read": "The list of projects",
   "indicators:read": "Indicator values, by period",
   "places:read": "Results by place",
+  "lists:read": "The organisation's lists and their entries (a key limited to named projects cannot read these)",
 };
 
 export function isApiScope(value: unknown): value is ApiScope {

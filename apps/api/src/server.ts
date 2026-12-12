@@ -44,7 +44,7 @@ import { registerPublicCanvasRoutes } from "./routes/canvases.js";
 import { registerChartDashboardRoutes, registerPublicDashboardRoutes } from "./routes/chart-dashboards.js";
 import { registerVisualDataRoutes } from "./routes/visual-data.js";
 import { registerDatasetRoutes } from "./routes/datasets.js";
-import { registerRecordRoutes } from "./routes/records.js";
+import { registerPublicEntryRoutes, registerRecordRoutes } from "./routes/records.js";
 import { registerHomeLayoutRoutes } from "./routes/home-layout.js";
 import { registerSectorLibraryRoutes } from "./routes/sector-library.js";
 import { registerCanvasRoutes } from "./routes/canvases.js";
@@ -178,6 +178,7 @@ export async function buildServer(): Promise<FastifyInstance> {
   // A collection link has no session either: its token names the form it opens.
   await registerPublicCollectionRoutes(app, container);
   await registerPublicFeedbackRoutes(app, container);
+  await registerPublicEntryRoutes(app, container);
   // A dashboard share link has no session either: its token names the dashboard.
   await registerPublicDashboardRoutes(app, container);
   await registerPublicCanvasRoutes(app, container);

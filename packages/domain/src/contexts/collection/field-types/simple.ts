@@ -1,6 +1,7 @@
 import { asNumber, isRealDate } from "../answer-values.js";
 import { fileAnswerOf, MAX_FILES_PER_QUESTION } from "../file-ids.js";
 import { FILE_ID, type FormField } from "../form-model.js";
+import { maskDefinitionProblems, maskProblem, maskSentence } from "./mask.js";
 import { bad, ok, type FieldCtx, type FieldTypeDef } from "./contract.js";
 
 const at = (f: FormField, ctx: FieldCtx): string => ctx.prefix + f.key;
@@ -70,8 +71,11 @@ const text = (): FieldTypeDef => ({
   validate(f, raw, ctx) {
     const t = String(raw).trim();
     const limit = f.maxLength ?? 2000;
-    return t.length > limit ? bad(at(f, ctx), `${label(f)} is longer than ${limit} characters.`, "TOO_LONG", { label: f.label, max: limit }) : ok(t);
+    if (t.length > limit) return bad(at(f, ctx), `${label(f)} is longer than ${limit} characters.`, "TOO_LONG", { label: f.label, max: limit });
+    if (f.mask && maskProblem(f.mask, t)) return bad(at(f, ctx), `${label(f)} must look like ${maskSentence(f.mask)}.`, "FORMAT", { label: f.label, shape: maskSentence(f.mask) });
+    return ok(t);
   },
+  checkDefinition: (f) => (f.mask ? maskDefinitionProblems(f.mask, f.label) : []),
 });
 
 export const SIMPLE_FIELD_TYPES = { NUMBER, DATE, YES_NO, GPS, FILE, SIGNATURE, TEXT: text(), PLACE: text() } as const;

@@ -90,6 +90,16 @@ export interface FormField {
   decimals?: number;
   /** SIGNATURE: who signs (for example "Medical Superintendent"). */
   signer?: string;
+  /** Phase 72.2: the answer is fixed once saved ("Set once"): a later change is refused. */
+  setOnce?: boolean;
+  /** Phase 72.2: only someone who may review fills it ("Filled by the reviewer"); everyone else sees it greyed out. */
+  reviewerOnly?: boolean;
+  /** Phase 72.2: kept out of the form; the answer is still stored, imported and shown in tables. */
+  hideFromEntry?: boolean;
+  /** Phase 72.2: TEXT only, how the answer must look: `0` a digit, `L` a letter, `A` a letter or digit, `\\x` the character x, anything else as written. */
+  mask?: string;
+  /** Phase 72.2: the answer a new entry starts with (never applied to an existing entry). */
+  defaultValue?: string | number | boolean;
   /** REFERENCE / MULTI_REFERENCE ("choose from a list"): the list whose entries are offered. Fixed once entries exist, except through a guided change. */
   list?: string;
   /** MULTI_REFERENCE: the most entries that may be chosen. */
@@ -125,7 +135,7 @@ export type Answers = Readonly<Record<string, unknown>>;
 /** What kind of answer problem it is, so a screen can say it in the person's own language. Design-time problems have none. */
 export type SubmissionProblemCode =
   | "REQUIRED" | "NUMBER" | "MIN" | "MAX" | "DATE" | "OPTION" | "YES_NO" | "GPS" | "TOO_LONG" | "FILE"
-  | "ROWS_MIN" | "ROWS_MAX" | "CONSTRAINT" | "EVIDENCE" | "SHAPE" | "REFERENCE" | "CHOICES_MAX";
+  | "ROWS_MIN" | "ROWS_MAX" | "CONSTRAINT" | "EVIDENCE" | "SHAPE" | "REFERENCE" | "CHOICES_MAX" | "FORMAT";
 
 export interface FormProblem {
   /** The field key (a path such as `blocks[2].name` inside a repeat), or "" for the form as a whole. */

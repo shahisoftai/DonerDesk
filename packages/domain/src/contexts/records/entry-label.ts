@@ -11,3 +11,6 @@ export function entryLabel(list: Pick<RecordList, "displayFields" | "definition"
   const text = keys.map((k) => plain(entry.values[k])).filter((s) => s !== "").join(" · ");
   return text !== "" ? text : `Entry ${entry.id.slice(-6)}`;
 }
+
+/** The words that name an entry, folded for matching: case, accents and spacing never matter. */
+export const entryLabelFold = (s: string): string => s.normalize("NFKD").replace(/\p{Diacritic}/gu, "").trim().replace(/\s+/g, " ").toLowerCase();

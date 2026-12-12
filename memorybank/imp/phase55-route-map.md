@@ -125,6 +125,9 @@ redirect to the target and must never be linked from the app. (Removed 2026-11-1
 | `/lists/[listId]` | Lists (Phase 72) | KEPT |  |
 | `/lists/[listId]/design` | Lists (Phase 72) | KEPT |  |
 | `/list-entries/[entryId]` | Lists (Phase 72) | KEPT |  |
+| `/lists/new/from-file` | Lists (Phase 72) | KEPT |  |
+| `/lists/[listId]/settings` | Lists (Phase 72) | KEPT |  |
+| `/add/[token]` | Public list link (Phase 72) | KEPT |  |
 | `/places/[placeId]` | Where we work (Phase 56) | KEPT |  |
 | `/settings/requirement-packs` | Settings side list | KEPT |  |
 | `/settings/sector-library` | Settings side list | KEPT |  |

@@ -238,6 +238,7 @@ export interface Container {
   resolveCollectionLink: ResolveCollectionLinkHandler;
   /** Phase 70: the public feedback pages look up a link token or a follow-up code on the admin container. */
   resolveFeedbackLink: MealModule["resolveFeedbackLink"];
+  resolveEntryLink: RecordsModule["resolveEntryLink"];
   publicFeedbackStatus: MealModule["publicFeedbackStatus"];
   /** Finds which dashboard (and organisation) a public share link opens: only meaningful on the admin container. */
   resolveDashboardShare: ResolveDashboardShareHandler;
@@ -1577,7 +1578,7 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
     bulkSave: { handle: (ctx, input) => bulkUpsertIndicatorUpdates.handle(ctx, input) },
     createCanvas: { handle: (ctx, input) => createCanvasForDatasets.handle(ctx, input) },
   });
-  const records = createRecordsModule({ prisma, ids, clock, audits });
+  const records = createRecordsModule({ prisma, ids, clock, audits, personNotifier });
   const meal = createMealModule({ prisma, ids, clock, audits, visible: visibleProjects, indicators, projects, dataSheet: getProjectDataSheet, members: projectMembers, users, personNotifier, organizations, llmUsage, entitlements, codingLlm: (tenantId) => resolveCodingLlm(tenantId) });
   const visualData = new VisualDataService(visualReaders, getProjectDataSheet, visibleProjects, processDataVersions, undefined, datasets.sources);
   const getProjectInfographicData = new GetProjectInfographicDataHandler(
@@ -2256,6 +2257,7 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
     resolveInfographicShare: new ResolveInfographicShareHandler(infographicShares, infographicRepository, storage, clock),
     resolveCollectionLink: new ResolveCollectionLinkHandler(collectionLinks, clock),
     resolveFeedbackLink: meal.resolveFeedbackLink,
+    resolveEntryLink: records.resolveEntryLink,
     publicFeedbackStatus: meal.publicFeedbackStatus,
     resolveDashboardShare: new ResolveDashboardShareHandler(dashboardLinks, clock),
     resolveCanvasShare: new ResolveCanvasShareHandler(canvasLinks, clock),

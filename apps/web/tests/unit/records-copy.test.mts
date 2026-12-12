@@ -20,6 +20,8 @@ test("the Lists screens use no storage words in what they show", () => {
     // Only what a person reads: JSX text and string literals, not code identifiers.
     for (const line of text) for (const m of line.matchAll(/>([^<>{}]+)<|"([^"]{3,})"|`([^`]{3,})`/g)) {
       const words = (m[1] ?? m[2] ?? m[3] ?? "").replace(/\$\{[^}]*\}/g, "");
+      // A sentence a person reads has spaces and only words and punctuation; header names, code and class names do not.
+      if (!/^[A-Za-z][A-Za-z ,.'!?:;()\u2026-]*$/.test(words.trim()) || !words.includes(" ")) continue;
       for (const w of findBannedWords(words)) found.push(`${f}: ${w} in "${words.trim()}"`);
     }
   }

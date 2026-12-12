@@ -20,7 +20,12 @@ export default async function ListPage({ params, searchParams }: { params: Promi
   const entries = await listEntriesAction(listId, { search: q, offset, limit: 50 });
   if (!entries.ok) return <InlineError title={entries.error.message} referenceId={entries.error.referenceId} />;
   const labels = await entryLabelsAction(chosenIds(list.value.definition.fields as unknown as FormField[], entries.value.entries));
-  const design = hasCapability(ctx, "list.design") ? <Link className="btn-secondary btn-sm" href={`/lists/${listId}/design`}>Change the questions</Link> : null;
+  const design = (
+    <>
+      <Link className="btn-secondary btn-sm" href={`/lists/${listId}/settings`}>Tools</Link>
+      {hasCapability(ctx, "list.design") && <Link className="btn-secondary btn-sm" href={`/lists/${listId}/design`}>Change the questions</Link>}
+    </>
+  );
   return (
     <div className="page-stack animate-fade-in">
       <PageHeader title={list.value.name} crumbs={[{ label: "Lists", href: "/lists" }, { label: list.value.name }]} actions={design} />

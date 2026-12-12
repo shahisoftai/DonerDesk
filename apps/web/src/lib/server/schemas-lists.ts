@@ -8,6 +8,7 @@ export const ListViewSchema = z.object({
   definition: z.object({ fields: z.array(z.record(z.unknown())) }).passthrough(),
   noRepeats: z.array(z.object({ id: z.string(), fields: z.array(z.string()), per: z.object({ dateField: z.string(), period: z.string() }).optional(), message: z.string().optional() })).optional(),
   displayFields: z.array(z.string()).optional(),
+  review: z.boolean().optional(),
   version: z.number(),
   updatedAt: z.string(),
 }).passthrough();
@@ -19,6 +20,7 @@ export const EntryViewSchema = z.object({
   listId: z.string(),
   values: z.record(z.unknown()),
   state: z.enum(["LIVE", "RETIRED"]),
+  reviewState: z.enum(["DRAFT", "SUBMITTED", "APPROVED", "RETURNED"]).optional(),
   version: z.number(),
   updatedAt: z.string(),
   label: z.string().optional(),

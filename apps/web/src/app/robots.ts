@@ -32,6 +32,7 @@ export default function robots(): MetadataRoute.Robots {
           "/embed/",
           "/field",
           "/collect/",
+          "/add/",
           "/feedback/",
           "/welcome",
         ],

@@ -94,6 +94,26 @@ export const RULES: ReadonlyArray<{
   // Visual Studio data (Phase 48.17): every role holds project.view; the handlers apply the per-source and per-project rules.
   { method: "GET", route: /^\/v1\/visual-data\/catalogue$/, permission: "project.view" },
   { method: "POST", route: /^\/v1\/visual-data\/query$/, permission: "project.view" },
+  // Phase 72.2-72.10: designing needs list.design; filling, importing and syncing need list.enter; work-out and combine read across entries, so results.view.
+  { method: "GET", route: /^\/v1\/list-templates$/, permission: "list.design" },
+  { method: "POST", route: /^\/v1\/list-templates\/[^/]+\/apply$/, permission: "list.design" },
+  { method: "POST", route: /^\/v1\/lists\/propose\/(sheet|xlsform)$/, permission: "list.design" },
+  { method: "POST", route: /^\/v1\/lists\/sync$/, permission: "list.enter" },
+  { method: "POST", route: /^\/v1\/lists\/combine$/, permission: "results.view" },
+  { method: "GET", route: /^\/v1\/lists\/facility-convergence$/, permission: "org.manage" },
+  { method: "POST", route: /^\/v1\/lists\/facility-convergence$/, permission: "org.manage" },
+  { method: "POST", route: /^\/v1\/lists\/[^/]+\/import\/(preview|apply)$/, permission: "list.enter" },
+  { method: "POST", route: /^\/v1\/lists\/[^/]+\/(duplicates|merge|impact|migrations\/plan|migrations\/apply)$/, permission: "list.design" },
+  { method: "GET", route: /^\/v1\/lists\/[^/]+\/(access|automations|links)$/, permission: "list.design" },
+  { method: "PUT", route: /^\/v1\/lists\/[^/]+\/(access|locks|automations)$/, permission: "list.design" },
+  { method: "POST", route: /^\/v1\/lists\/[^/]+\/links$/, permission: "list.design" },
+  { method: "DELETE", route: /^\/v1\/lists\/[^/]+\/automations\/[^/]+$/, permission: "list.design" },
+  { method: "GET", route: /^\/v1\/lists\/[^/]+\/automations\/[^/]+\/runs$/, permission: "list.design" },
+  { method: "DELETE", route: /^\/v1\/list-links\/[^/]+$/, permission: "list.design" },
+  { method: "GET", route: /^\/v1\/lists\/[^/]+\/locks$/, permission: "project.view" },
+  { method: "POST", route: /^\/v1\/lists\/[^/]+\/work-out$/, permission: "results.view" },
+  { method: "POST", route: /^\/v1\/list-entries\/[^/]+\/(review|restore)$/, permission: "list.enter" },
+  { method: "GET", route: /^\/v1\/list-entries\/[^/]+\/history\.csv$/, permission: "list.design" },
   // Phase 72 lists: reading needs project.view, designing list.design, entries list.enter. Field officers and outside partners are not on
   // their allow-lists yet: who sees which entries arrives with the access rules (72.5).
   { method: "GET", route: /^\/v1\/lists$/, permission: "project.view" },

@@ -50,6 +50,7 @@ export const SCOPE_LABEL: Readonly<Record<string, string>> = {
   "projects:read": "The list of projects",
   "indicators:read": "Indicator values, by period",
   "places:read": "Results by place",
+  "lists:read": "Lists and their entries (not for a key limited to named projects)",
 };
 
 export const WEBHOOK_EVENT_LABEL: Readonly<Record<string, string>> = {

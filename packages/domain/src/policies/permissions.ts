@@ -42,6 +42,8 @@ export type Permission =
   | "list.design"
   /** Add and change entries in lists the person may see (Phase 72; who sees which entries is a list's access rules). */
   | "list.enter"
+  /** Phase 72.2/72.4: fill "filled by the reviewer" questions, approve, send back and reopen entries, and reopen a closed period. */
+  | "list.review"
   /** See the project's money: finance register, budget, funding, rates, billing. Every role but the field officer (Phase 63). */
   | "finance.view"
   /** See the project's analysis across everyone's records: data sheet, management report, portfolio, framework versions. */
@@ -60,7 +62,7 @@ export type Permission =
 const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
   ADMIN: new Set<Permission>([
     "org.manage", "users.manage",
-    "project.create", "project.edit", "project.delete", "list.design", "list.enter", "project.view",
+    "project.create", "project.edit", "project.delete", "list.design", "list.enter", "list.review", "project.view",
     "template.manage",
     "logframe.manage",
     "indicator.update", "indicator.verify",
@@ -78,7 +80,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
       "feedback.log", "feedback.handle", "feedback.sensitive", "meal.manage", "cohort.record",
   ]),
   PROJECT_MANAGER: new Set<Permission>([
-    "project.edit", "list.design", "list.enter", "project.view",
+    "project.edit", "list.design", "list.enter", "list.review", "project.view",
     "template.manage",
     "logframe.manage",
     "indicator.update", "indicator.verify",
@@ -96,7 +98,7 @@ const ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>> = {
       "feedback.log", "feedback.handle", "meal.manage", "cohort.record",
   ]),
   ME_OFFICER: new Set<Permission>([
-    "list.design", "list.enter", "project.view",
+    "list.design", "list.enter", "list.review", "project.view",
     "logframe.manage",
     "indicator.update", "indicator.verify",
     "evidence.upload", "evidence.verify",

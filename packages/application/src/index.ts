@@ -522,3 +522,4 @@ export * from "./use-cases/meal/feedback-reminders.js";
 export * from "./use-cases/meal/qualitative-model.js";
 export * from "./ports/records.js";
 export * from "./use-cases/records/index.js";
+export * from "./ports/records-extras.js";

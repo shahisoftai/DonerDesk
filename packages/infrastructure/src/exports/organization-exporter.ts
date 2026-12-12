@@ -17,6 +17,7 @@ export const ORG_EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   ApiKey: "sign-in secret (only a hash is stored)",
   WebhookEndpoint: "signing secret",
   WebhookDelivery: "internal delivery bookkeeping",
+  RecordFormLink: "sign-in secret (only a hash of the token is stored)",
   ListUniqueKey: "an index rebuilt from the entries (hashes of answers); the entries themselves are exported",
   InfographicShareLink: "public link secrets (only a hash is stored)",
   CollectionLink: "public link secrets (only a hash is stored)",

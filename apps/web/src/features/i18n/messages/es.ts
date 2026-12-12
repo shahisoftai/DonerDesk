@@ -28,6 +28,7 @@ export const es: Record<MessageKey, string> = {
   "nav.home": "Inicio",
   "nav.portfolio": "Cartera",
   "nav.whereWeWork": "Dónde trabajamos",
+  "nav.lists": "Listas",
   "nav.visuals": "Paneles e infografías",
   "nav.projects": "Proyectos",
   "nav.reports": "Informes",
