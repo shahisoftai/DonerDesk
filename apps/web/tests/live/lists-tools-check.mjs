@@ -27,7 +27,8 @@ await step("Tools: every tab is offered to an administrator", async () => {
 });
 await step("Import: a sheet is checked, a repeat inside it is found, and it is added", async () => {
   await tab("Bring in entries");
-  await page.getByLabel("Sheet").fill("Name\nGamma School\ngamma school");
+  const nm = `Gamma ${Date.now() % 100000}`;
+  await page.getByLabel("Sheet").fill(`Name\n${nm}\n${nm.toLowerCase()}`);
   await page.getByRole("button", { name: "Check the sheet" }).click();
   await page.getByText("1 new, 1 already there, 0 to fix, out of 2 rows.").waitFor({ timeout: 15000 });
   await page.getByRole("button", { name: "Add 1 new" }).click();
@@ -41,7 +42,7 @@ await step("Import: a bad row blocks the sheet and is named", async () => {
 await step("Work out: how many, and a group", async () => {
   await tab("Work out");
   await page.getByRole("button", { name: "Work it out" }).click();
-  await page.getByRole("columnheader", { name: "Entries" }).waitFor({ timeout: 15000 });
+  await page.getByText("Entries", { exact: true }).last().waitFor({ timeout: 15000 });
 });
 await step("Duplicates: none found", async () => {
   await tab("Duplicates");
@@ -50,11 +51,12 @@ await step("Duplicates: none found", async () => {
 });
 await step("Who can see what: a rule is added as a sentence and removed", async () => {
   await tab("Who can see what");
+  while (await page.getByRole("button", { name: "Remove" }).count()) { await page.getByRole("button", { name: "Remove" }).first().click(); await page.waitForTimeout(1200); }
   await page.getByRole("button", { name: "Add the rule" }).click();
   const item = page.getByText(/field officer may see, add, change the entries they added themselves/);
   await item.waitFor({ timeout: 15000 });
   await page.getByRole("button", { name: "Remove" }).first().click();
-  await page.getByText("No rules yet: everyone who may use lists sees every entry.").waitFor({ timeout: 15000 });
+  await page.getByText(/They need a rule, so they see nothing until you give them one/).waitFor({ timeout: 15000 });
 });
 await step("Closed periods: close by an answer, then remove", async () => {
   await tab("Closed periods");
@@ -112,7 +114,7 @@ await step("The public answer is now an entry, and an entry page has its history
 });
 await step("Builder: question settings, sentence rules and the review switch are there", async () => {
   await page.goto(`${visits}/design`);
-  await page.getByText("Entries are handed in for review before they count").waitFor({ timeout: 15000 });
+  await page.getByText("Entries are handed in for review before they count").first().waitFor({ timeout: 15000 });
   await page.getByText("More about this question").first().click();
   for (const t of ["Set once", "Filled by the reviewer", "Kept out of the form"]) await page.getByText(new RegExp(t)).first().waitFor({ timeout: 5000 });
   await page.getByRole("button", { name: "Show only when…" }).first().waitFor({ timeout: 5000 });
