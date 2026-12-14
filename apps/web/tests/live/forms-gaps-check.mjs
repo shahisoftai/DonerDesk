@@ -90,19 +90,19 @@ await step("designer: a copied answer, a GPS limit, a scanned code and a no-repe
 await step("a visit is sent: the district is copied from the facility, the same facility in the same month is refused with the sentence", async () => {
   await page.goto(state.formUrl); await settle(2500);
   const send = async () => {
-    await page.getByLabel(/^Search Facility/).fill("Mardan");
+    await page.getByLabel(/^Search Facility/).first().fill("Mardan");
     await page.getByRole("listbox").getByRole("button", { name: "Mardan BHU" }).click();
     const shown = await page.getByTestId("lookup-q2").innerText();
     if (!/mardan/i.test(shown)) throw new Error(`copied answer not shown: ${shown}`);
-    await page.getByLabel(/Visit day/).fill("2026-12-05");
-    await page.getByLabel(/Position, Latitude/i).fill("34.2");
-    await page.getByLabel(/Position, Longitude/i).fill("72.0");
-    await page.getByLabel("Kit tag", { exact: true }).fill("KIT-001");
-    await page.getByRole("button", { name: /^Send/ }).last().click();
+    await page.getByLabel(/Visit day/).first().fill("2026-12-05");
+    await page.getByLabel(/Position, Latitude/i).first().fill("34.2");
+    await page.getByLabel(/Position, Longitude/i).first().fill("72.0");
+    await page.getByLabel("Kit tag", { exact: true }).first().fill("KIT-001");
+    await page.getByRole("button", { name: /^Send/ }).first().click();
   };
   await send();
   await settle(4000);
-  if ((await page.getByLabel(/Visit day/).inputValue()) !== "") throw new Error("the form was not sent: the answers are still on the page");
+  if ((await page.getByLabel(/Visit day/).first().inputValue()) !== "") throw new Error("the form was not sent: the answers are still on the page");
   await page.getByRole("tab", { name: /^Records/ }).click(); await settle(2000);
   const rec = await page.locator("main").innerText();
   console.log("RECORDS:", rec.replace(/\s+/g, " ").slice(0, 700));
@@ -138,7 +138,7 @@ await step("an XLSForm is read into a proposal: questions, a group, a range and 
   if (!/Read 6 questions in 1 sections/.test(text)) throw new Error(text.slice(0, 200));
   await r.getByText(/rows could not be read/).click();
   const rows = await r.innerText();
-  if (!/Row 8:/.test(rows) || !/Row 9:/.test(rows)) throw new Error(rows.slice(0, 300));
+  if (!/Row 8:/.test(rows) || !/Row 9:/.test(rows)) throw new Error(rows.replace(/\s+/g," ").slice(0, 600));
 });
 
 await step("an uploaded table's Facility column is matched to the list: unique names match, the one that matches nothing is warned about", async () => {
