@@ -115,6 +115,7 @@ export const es: Record<MessageKey, string> = {
   "collect.unavailableTitle": "Este enlace no está disponible",
   "collect.unavailableBody": "Puede que haya caducado o se haya retirado. Pida uno nuevo a la persona que se lo envió.",
   "collect.noConnection": "Sin conexión. Sus respuestas siguen aquí; vuelva a intentarlo cuando tenga conexión.",
+  "collect.phoneFull": "Este teléfono está lleno y no se pudo guardar la foto. Envíe las respuestas pendientes cuando tenga señal y vuelva a intentarlo.",
   "collect.linkGone": "Este enlace ya no está disponible.",
   "collect.sendFailed": "No se pudo enviar. Revise sus respuestas y vuelva a intentarlo.",
 

@@ -24,7 +24,9 @@ Open the link once with a signal so the phone keeps the page. After that:
 - When the signal returns, the answers are sent by themselves, one at a time. Sending twice never stores two copies.
 - Answers the server refuses (for example the link was withdrawn) stay on the phone and are counted. They are never silently dropped.
 - Up to 200 sets of answers can wait on one phone.
-- **Photos need a signal.** A form with a required photo cannot be sent offline.
+- **Photos and files wait too.** With no signal, a photo question still takes the picture. It is shrunk and kept on the phone beside the answers, and the form says "Saved on this phone". When the signal returns, each photo is sent first and then the answers, so the photos arrive attached to the right record.
+- If the signal drops halfway, the photos already sent are not sent again. A photo can be up to 5 MB, and a phone keeps up to 100 MB of waiting photos. If the phone is full, the form says so and keeps your answers; send the waiting ones first, then try again.
+- Keep the page open or come back to the same link on the same phone: the waiting photos and answers are kept there, and the message at the top of the form counts them. A phone that refuses storage (some private windows) cannot hold a photo offline, and the form says so.
 
 ## What your team sees
 

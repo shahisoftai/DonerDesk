@@ -117,6 +117,7 @@ export const en = {
   "collect.unavailableTitle": "This link is not available",
   "collect.unavailableBody": "It may have expired or been withdrawn. Ask the person who sent it for a new one.",
   "collect.noConnection": "No connection. Your answers are still here; try again when you are online.",
+  "collect.phoneFull": "This phone is full, so the photo could not be kept. Send the waiting answers when you have a signal, then try again.",
   "collect.linkGone": "This link is no longer available.",
   "collect.sendFailed": "That could not be sent. Check your answers and try again.",
 

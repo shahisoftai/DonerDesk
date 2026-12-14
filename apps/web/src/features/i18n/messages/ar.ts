@@ -127,6 +127,7 @@ export const ar: Record<MessageKey, string> & Record<string, string> = {
   "collect.unavailableTitle": "هذا الرابط غير متاح",
   "collect.unavailableBody": "ربما انتهت صلاحيته أو سُحب. اطلب رابطاً جديداً ممن أرسله إليك.",
   "collect.noConnection": "لا يوجد اتصال. إجاباتك ما زالت هنا؛ حاول مرة أخرى عندما تكون متصلاً.",
+  "collect.phoneFull": "هذا الهاتف ممتلئ، لذلك تعذّر حفظ الصورة. أرسل الإجابات المنتظرة عند توفر الإشارة ثم حاول مرة أخرى.",
   "collect.linkGone": "هذا الرابط لم يعد متاحاً.",
   "collect.sendFailed": "تعذّر الإرسال. راجع إجاباتك وحاول مرة أخرى.",
 

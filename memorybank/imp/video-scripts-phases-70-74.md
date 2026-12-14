@@ -143,7 +143,7 @@ _People outside your team answer, even with no signal_ · file `C14-collect-offl
 | 3 | **No signal**: The form still opens and works. | Now the signal is gone. The form still opens, and the person fills it in as normal. Questions marked optional can be left blank, and every other question is needed before sending. |
 | 4 | **Send my answers**: Kept on the phone until there is signal. | Choose Send my answers. With no signal the answers are kept on the phone, not lost, and not sent twice. |
 | 5 | **The signal returns**: Sent by themselves, once. | When the signal returns, the answers are sent by themselves, one at a time. Sending twice never makes two records. Answers the server refuses, for example because the link was withdrawn, stay on the phone and are counted, never silently dropped. |
-| 6 | **Photos need a signal**: A form with a required photo cannot be sent offline. | One honest limit. Photos need a signal, so a form with a required photo cannot be sent offline. For your own staff, the field app does the same job with their forms and jobs. |
+| 6 | **Photos wait too**: The picture is kept on the phone and sent first. | Photos wait too. With no signal, the photo question still takes the picture and keeps it on the phone beside the answers. When the signal returns, each photo is sent first, then the answers, so the photo arrives with the right record. For your own staff, the field app does the same job with their forms and jobs. |
 
 ### C18. A long assessment on a phone
 _Sections, one-tap answers, progress, and Send on the last section_ · file `C18-a-long-assessment-on-a-phone.mp4` · 6 steps
