@@ -1,6 +1,6 @@
 import {
   applyKit, applySteps, columnProblems, detectPersonalData, guessColumns, kindOverrides, kitChecks, kitOf, limitProblem, matchKit,
-  placeColumnOrder, resolvePlaceValues, runChecks, semanticOf, toStoredRows, typeRows, isBlank, detectHeaderRow, stepDef,
+  placeColumnOrder, resolvePlaceValues, applyListMatches, type ListEntryRef, runChecks, semanticOf, toStoredRows, typeRows, isBlank, detectHeaderRow, stepDef,
   type CheckConfig, type ColumnDef, type ColumnProposal, type DatasetRowValues, type Finding, type PiiFinding, type PlaceMatch, type PlaceRegistry, type RawTable, type TidyStep, type Workbook,
 } from "@donordesk/domain";
 
@@ -18,6 +18,8 @@ export interface PipelineInput {
   places?: PlaceRegistry | undefined;
   country?: string | undefined;
   extra?: ReadonlyMap<string, RawTable> | undefined;
+  /** The entries of the lists that "entry of a list" columns name (read as the person running the check). */
+  lists?: ReadonlyMap<string, ReadonlyArray<ListEntryRef>> | undefined;
 }
 
 export interface PipelineResult {
@@ -89,7 +91,8 @@ export function runPipeline(input: PipelineInput): PipelineResult {
   const values = new Set<string>();
   for (const c of placeCols) for (const r of typed.rows) { const v = r.values[c.key]; if (typeof v === "string") values.add(v); }
   const placeMatches = input.places ? resolvePlaceValues(values, input.places, input.country) : new Map<string, PlaceMatch>();
-  const findings = runChecks({ rows: typed.rows, columns, unreadable: typed.unreadable, ...(input.places ? { places: placeMatches } : {}) }, input.checks ?? []);
+  const listed = input.lists ? applyListMatches(typed.rows, columns, input.lists) : undefined;
+  const findings = [...(listed?.findings ?? []), ...runChecks({ rows: typed.rows, columns, unreadable: typed.unreadable, ...(input.places ? { places: placeMatches } : {}) }, input.checks ?? [])];
   const rows = toStoredRows(typed.rows, columns, placeMatches, placeCols);
   return { table, columns, proposals, rows, findings, placeMatches, personal, firstFileRow };
 }

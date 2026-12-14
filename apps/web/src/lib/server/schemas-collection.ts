@@ -7,7 +7,7 @@ import { z } from "zod";
  */
 export const FormFieldViewSchema = z.object({
   key: z.string(), label: z.string(),
-  type: z.enum(["NUMBER", "TEXT", "DATE", "SELECT", "YES_NO", "PLACE", "GPS", "FILE", "MULTI_SELECT", "SIGNATURE", "SECTION", "NOTE", "REPEAT", "GRID", "CALCULATED"]),
+  type: z.enum(["NUMBER", "TEXT", "DATE", "SELECT", "YES_NO", "PLACE", "GPS", "FILE", "MULTI_SELECT", "SIGNATURE", "SECTION", "NOTE", "REPEAT", "GRID", "CALCULATED", "REFERENCE", "MULTI_REFERENCE", "LOOKED_UP", "BARCODE", "SERIAL_NUMBER", "METADATA", "AUDIO", "WEEK", "FORTNIGHT", "MONTH", "USER"]),
 }).passthrough();
 
 export const RecordMappingViewSchema = z.object({
@@ -21,6 +21,10 @@ export const CollectionFormSchema = z.object({
   counts: z.object({ PENDING: z.number(), ACCEPTED: z.number(), REJECTED: z.number() }), updatedAt: z.string(),
   /** Phase 62: rules across answers, what a record is about, how it scores and the languages of its wording (shapes are the domain's). */
   constraints: z.array(z.unknown()).optional(), subject: z.enum(["FACILITY", "PLACE", "NONE"]).optional(), score: z.unknown().optional(), languages: z.array(z.string()).optional(),
+  /** Phase 73: "no repeats" rules and who sees which records (shapes are the domain's). */
+  noRepeats: z.array(z.unknown()).optional(), access: z.array(z.unknown()).optional(),
+  /** Phase 74: question rules, closed periods and "when … tell someone" rules. */
+  readOnlyFields: z.array(z.string()).optional(), fieldAccess: z.array(z.unknown()).optional(), locks: z.array(z.unknown()).optional(), automations: z.array(z.unknown()).optional(),
 });
 export type CollectionFormView = z.infer<typeof CollectionFormSchema>;
 export const CollectionFormListSchema = z.object({ forms: z.array(CollectionFormSchema) });
@@ -33,6 +37,7 @@ export const CollectionRecordSchema = z.object({
   placeId: z.string().optional(), placeName: z.string().optional(), placePath: z.string().optional(), visitNo: z.number().optional(),
   score: z.object({ overall: z.number().nullable(), band: z.string().optional(), tone: z.string().optional(), answered: z.number(), total: z.number() }).optional(),
   flags: z.array(z.object({ code: z.string(), detail: z.string() })).optional(), how: z.record(z.string()).optional(),
+  entryLabels: z.record(z.string()).optional(),
 });
 export type CollectionRecordView = z.infer<typeof CollectionRecordSchema>;
 export const CollectionRecordListSchema = z.object({ records: z.array(CollectionRecordSchema) });

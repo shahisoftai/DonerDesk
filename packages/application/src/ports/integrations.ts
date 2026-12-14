@@ -11,6 +11,8 @@ export interface ApiKeyRecord {
   expiresAt?: Date | undefined;
   revokedAt?: Date | undefined;
   lastUsedAt?: Date | undefined;
+  /** Phase 74.8: stops working after this many days unused (absent = never). */
+  idleDays?: number | undefined;
   createdById: string;
   createdAt: Date;
 }

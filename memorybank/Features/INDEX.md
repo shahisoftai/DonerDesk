@@ -283,3 +283,14 @@ Left in Phase 34: Maps Studio proper, linked forms, finance (34.6), project work
 | # | Feature | Doc |
 |---|---|---|
 | 74 | Organisation Where we work map and plain wording, typed facility registry (details, Facilities list, spreadsheet), guided empty map, reliable drawing, archived/share-link/drill fixes, real PMTiles boundary tiles | [`Features/74-Maps-And-Places-Simple-Phase-67.md`](74-Maps-And-Places-Simple-Phase-67.md); plan `memorybank/imp/phase67-maps-places-simple.md` |
+
+## Phases 70–73 — MEAL completeness, assessment-form polish, records platform, form gaps (2026-12-06 … 2026-12-12)
+
+| # | Feature | Doc |
+|---|---|---|
+| 77 | MEAL completeness: feedback and complaints with case handling, evaluations and learning log, statistics and sample sizes, interview coding (keywords and opt-in model suggestions), data-quality assessments, cohorts followed over time, standards and exports, OData | [`Features/77-MEAL-Completeness-Phase-70.md`](77-MEAL-Completeness-Phase-70.md) |
+| — | Assessment form polish for field workers (Phase 71): section problems shown on leaving, one-tap Yes/No, progress, sticky section bar, photos in Word/PDF | plan and findings: [`imp/phase71-assessment-form-ux.md`](../imp/phase71-assessment-form-ux.md) |
+| 80 | ActivityInfo gaps closed: questions limited by role, values for people, closed periods, duplicates, history and tell-someone rules on forms, form records in the API/OData/MCP, new question types, formulas, saved views, spreadsheet-style entry, import from another system, starter forms, offline collection links | [`Features/80-ActivityInfo-Gaps-Phase-74.md`](80-ActivityInfo-Gaps-Phase-74.md) |
+| 79 | Records platform: lists the organisation keeps once, forms that choose from them, one write path, rules, review, automations, access, API/OData/MCP | [`Features/79-Records-Platform-Phase-72.md`](79-Records-Platform-Phase-72.md) |
+| 78 | Form gaps: no repeats on forms, copied answers from a chosen entry, GPS accuracy, scanned codes, XLSForm into forms, who sees which records, list answers as columns of a form's data and of uploaded tables, list choices offline | [`Features/78-Form-Gaps-Phase-73.md`](78-Form-Gaps-Phase-73.md) |
+

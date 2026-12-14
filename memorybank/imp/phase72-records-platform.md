@@ -1,4 +1,4 @@
-# Phase 72 — Records platform: one simple engine for every list (plan, 2026-12-11, not started)
+# Phase 72 — Records platform: one simple engine for every list (built 2026-12-11/12; see `phase72-pending.md` and `Features/79-Records-Platform-Phase-72.md`)
 
 **DonorDesk Version 4.01** · branch to create: `0027-records-platform`
 

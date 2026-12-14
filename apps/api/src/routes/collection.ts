@@ -103,7 +103,7 @@ export async function registerCollectionRoutes(app: FastifyInstance) {
   });
 
   app.post("/v1/collection-forms/:formId/files", async (req, reply) => {
-    const data = await req.file({ limits: { fileSize: 5 * 1024 * 1024 + 1 } });
+    const data = await req.file({ limits: { fileSize: 10 * 1024 * 1024 + 1 } });
     if (!data) throw new Error("file required");
     const r = await req.container.handlers.uploadCollectionFile.handle(ctx(req), param(req, "formId"), { name: data.filename ?? "file", bytes: await data.toBuffer() });
     if (!r.ok) throw r.error;
@@ -204,7 +204,7 @@ export async function registerPublicCollectionRoutes(app: FastifyInstance, admin
     noStore(reply);
     const link = await admin.resolveCollectionLink.handle((req.params as { token: string }).token);
     if (!link.ok) return unavailable(reply);
-    const data = await req.file({ limits: { fileSize: 5 * 1024 * 1024 + 1 } });
+    const data = await req.file({ limits: { fileSize: 10 * 1024 * 1024 + 1 } });
     if (!data) throw new Error("file required");
     const tenant = createContainer({ tenantId: link.value.tenantId.toString() });
     const r = await tenant.handlers.uploadCollectionFile.handlePublic(link.value.tenantId, link.value.formId, { name: data.filename ?? "file", bytes: await data.toBuffer() });

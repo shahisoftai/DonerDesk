@@ -9,7 +9,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 export const API_KEY_PREFIX = "dd_live_";
 
 /** What a key may read. Every scope is read-only in this version. */
-export const API_SCOPES = ["projects:read", "indicators:read", "places:read", "lists:read"] as const;
+export const API_SCOPES = ["projects:read", "indicators:read", "places:read", "lists:read", "forms:read"] as const;
 export type ApiScope = (typeof API_SCOPES)[number];
 
 export const API_SCOPE_LABEL: Readonly<Record<ApiScope, string>> = {
@@ -17,6 +17,7 @@ export const API_SCOPE_LABEL: Readonly<Record<ApiScope, string>> = {
   "indicators:read": "Indicator values, by period",
   "places:read": "Results by place",
   "lists:read": "The organisation's lists and their entries (a key limited to named projects cannot read these)",
+  "forms:read": "Accepted records of collection forms: figures, choices and dates only",
 };
 
 export function isApiScope(value: unknown): value is ApiScope {
@@ -61,14 +62,26 @@ export interface ApiKeyState {
   projectIds: readonly string[];
   expiresAt?: Date | undefined;
   revokedAt?: Date | undefined;
+  /** Phase 74.8: the key stops working after this many days without use (never when absent). Counted from the last use, or from creation for a key never used. */
+  idleDays?: number | undefined;
+  lastUsedAt?: Date | undefined;
+  createdAt?: Date | undefined;
 }
 
-export type ApiKeyRefusal = "REVOKED" | "EXPIRED" | "SCOPE" | "PROJECT";
+export type ApiKeyRefusal = "REVOKED" | "EXPIRED" | "IDLE" | "SCOPE" | "PROJECT";
+
+/** Whether a key has gone unused for longer than it was allowed. */
+export function isIdle(key: Pick<ApiKeyState, "idleDays" | "lastUsedAt" | "createdAt">, now: Date): boolean {
+  if (!key.idleDays) return false;
+  const since = key.lastUsedAt ?? key.createdAt;
+  return since !== undefined && now.getTime() - since.getTime() > key.idleDays * 86_400_000;
+}
 
 /** Whether a key may do this now. The refusal names why (the route answers 401/403 without leaking more). */
 export function checkApiKey(key: ApiKeyState, need: { scope: ApiScope; projectId?: string }, now: Date): ApiKeyRefusal | null {
   if (key.revokedAt) return "REVOKED";
   if (key.expiresAt && key.expiresAt.getTime() <= now.getTime()) return "EXPIRED";
+  if (isIdle(key, now)) return "IDLE";
   if (!key.scopes.includes(need.scope)) return "SCOPE";
   if (need.projectId && key.projectIds.length > 0 && !key.projectIds.includes(need.projectId)) return "PROJECT";
   return null;

@@ -14,13 +14,14 @@ export interface Semantic {
   unique: boolean;
   kinds: readonly string[];
   /** How a value is resolved at save time: against the places list, as a period, or kept as typed. */
-  resolver: "PLACE" | "PERIOD" | "NONE";
+  resolver: "PLACE" | "PERIOD" | "LIST" | "NONE";
   meaning: string;
 }
 
 const rows = [
   { key: "NONE", label: "Ordinary column", shareable: true, unique: false, kinds: ["TEXT", "COUNT", "NUMBER", "AMOUNT", "RATE", "DATE", "MONTH", "WEEK", "YES_NO"], resolver: "NONE", meaning: "A figure or a label with no special meaning." },
   { key: "PLACE", label: "Place", joinKey: "PLACE", shareable: true, unique: false, kinds: ["TEXT"], resolver: "PLACE", meaning: "A place in your places list (matched by code, then alias, then a unique name; never guessed)." },
+  { key: "LIST_ENTRY", label: "Entry of a list", shareable: false, unique: false, kinds: ["TEXT"], resolver: "LIST", meaning: "An entry of one of your lists, such as a facility (matched by its name; a name that matches none or several is never guessed). Never shown on a share link." },
   { key: "PERIOD", label: "Period", joinKey: "PERIOD", shareable: true, unique: true, kinds: ["MONTH", "WEEK", "DATE"], resolver: "PERIOD", meaning: "When the figures happened." },
   { key: "PARTNER", label: "Partner", shareable: false, unique: false, kinds: ["TEXT"], resolver: "NONE", meaning: "The organisation that did the work. Never shown on a share link." },
   { key: "DONOR", label: "Donor or funding source", joinKey: "DONOR", shareable: false, unique: false, kinds: ["TEXT"], resolver: "NONE", meaning: "Who paid. Never shown on a share link." },

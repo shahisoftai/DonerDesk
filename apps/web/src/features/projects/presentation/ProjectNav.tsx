@@ -58,10 +58,10 @@ export function ProjectNav({ projectId, facts, capabilities, role }: { projectId
       </nav>
       {bar.more.length > 0 && <MoreMenu base={base} pages={bar.more.map((t) => ({ label: t.label, path: (t.pages.find((pg) => canReachProjectPage(role, pg.path)) ?? t.pages[0]!).path }))} />}
     </div>
-      {(sub.shown.length > 1 || sub.more.length > 0) && (
+      {(sub.items.length > 1 || sub.more.length > 0) && (
         <nav aria-label={`${uiLabel(tab.label, tr)}`} className="flex flex-wrap items-center gap-1">
-          {sub.shown.map((p) => {
-            const on = p === page;
+          {sub.items.map((p) => {
+            const on = p === sub.current;
             return (
               <Link
                 key={p.path}
@@ -78,6 +78,15 @@ export function ProjectNav({ projectId, facts, capabilities, role }: { projectId
             );
           })}
           {sub.more.length > 0 && <MoreMenu base={base} pages={sub.more} />}
+        </nav>
+      )}
+      {sub.current && sub.current.pages.length > 1 && (
+        <nav aria-label={uiLabel(sub.current.label, tr)} className="flex flex-wrap items-center gap-1 border-s-2 border-brand-200 ps-3 dark:border-brand-300/20">
+          {sub.current.pages.map((p) => (
+            <Link key={p.path} href={base + p.path} prefetch={false} aria-current={p === page ? "page" : undefined} className={cn("inline-flex min-h-8 items-center rounded-lg px-2.5 text-[13px] transition-colors", p === page ? "font-semibold text-brand-800 underline underline-offset-4 dark:text-brand-200" : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white")}>
+              {uiLabel(p.label, tr)}
+            </Link>
+          ))}
         </nav>
       )}
     </div>

@@ -30,6 +30,7 @@ export const fieldEs: Record<keyof typeof fieldEn, string> = {
   "fa.get.nothing": "Todavía no le han asignado ningún proyecto. Pregunte a su responsable.",
   "fa.get.needsSignal": "Necesita señal para hacer esto.",
   "fa.get.cannotKeep": "Este navegador no puede guardar su trabajo en el teléfono. Abra esta página en un navegador actualizado.",
+  "fa.get.listNotDownloaded": "La lista de esta pregunta no se descargó. Vuelva a descargar este proyecto cuando tenga conexión.",
   "fa.next.title": "Haga esto ahora",
   "fa.next.nothing.title": "Está al día",
   "fa.next.nothing.body": "Cuando su responsable le asigne una visita, aparecerá aquí.",

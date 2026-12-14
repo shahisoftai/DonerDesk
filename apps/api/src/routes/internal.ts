@@ -244,6 +244,11 @@ export async function registerInternalRoutes(app: FastifyInstance) {
       return req.container.handlers.runDateAutomations.handle(ctx, new Date().toISOString().slice(0, 10));
     });
 
+    // Called by the same hourly timer: runs each organisation's "N days before" rules on form records once per record per day (Phase 74.3d).
+    instance.post("/internal/form-automations/run", async (req) => {
+      return req.container.handlers.runFormAutomations.runDate(req.tenant.tenantId, new Date().toISOString().slice(0, 10));
+    });
+
     // Called by the same hourly timer: evaluates people's threshold alerts and tells each owner once when a figure crosses.
     instance.post("/internal/data-alerts/run", async (req) => {
       const r = await req.container.handlers.runDataAlerts.handle(req.tenant.tenantId);

@@ -17,8 +17,14 @@ const text = (v: unknown): string => (v === undefined || v === null ? "" : Strin
 const named = (p: FieldViewProps): string => (p.field.required ? p.field.label : p.ctx.t("common.optional", { label: p.field.label }));
 const dirFor = (language: string | undefined): "rtl" | undefined => (language && ["ar", "ur", "ps", "fa", "he"].includes(language) ? "rtl" : undefined);
 
+/** A number box with its unit beside it. It is the one child `framed` clones the label's id onto, so the box (not a wrapper) is what the label names. */
+function UnitInput({ unit, ...rest }: React.ComponentProps<typeof Input> & { unit: string }) {
+  return <div className="flex items-center gap-2"><Input {...rest} className={`min-w-0 flex-1 ${rest.className ?? ""}`} /><span className="shrink-0 text-sm text-slate-600 dark:text-slate-300">{unit}</span></div>;
+}
+
 export function NumberFieldView(p: FieldViewProps) {
-  return framed(p, <Input inputMode="decimal" value={text(p.value)} disabled={p.ctx.readOnly} onChange={(e) => p.onChange(e.target.value)} />);
+  const common = { inputMode: "decimal" as const, value: text(p.value), disabled: p.ctx.readOnly, onChange: (e: React.ChangeEvent<HTMLInputElement>) => p.onChange(e.target.value) };
+  return framed(p, p.field.unit ? <UnitInput unit={p.field.unit} {...common} /> : <Input {...common} />);
 }
 
 export function DateFieldView(p: FieldViewProps) {
@@ -52,27 +58,6 @@ export function SelectFieldView(p: FieldViewProps) {
 export function YesNoFieldView(p: FieldViewProps) {
   const value = typeof p.value === "boolean" ? (p.value ? "yes" : "no") : text(p.value);
   return framed(p, <ChoiceButtons name={named(p)} options={[{ value: "yes", label: p.ctx.t("common.yes") }, { value: "no", label: p.ctx.t("common.no") }]} value={value} disabled={p.ctx.readOnly} onChange={(v) => p.onChange(v)} />);
-}
-
-export function GpsFieldView(p: FieldViewProps) {
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState("");
-  const g = (p.value ?? {}) as { lat?: unknown; lon?: unknown };
-  const { t } = p.ctx;
-  async function locate() {
-    setBusy(true); setNote("");
-    const r = await p.ctx.locate();
-    setBusy(false);
-    if (r.ok) p.onChange({ lat: r.lat, lon: r.lon }); else setNote(r.message);
-  }
-  return framed(p, (
-    <div className="grid grid-cols-2 gap-2">
-      <div className="col-span-2"><Button type="button" variant="secondary" disabled={p.ctx.readOnly} onClick={() => void locate()} pending={busy}>{t("form.useLocation")}</Button></div>
-      <Input aria-label={`${p.field.label}, ${t("form.latitude")}`} placeholder={t("form.latitude")} inputMode="decimal" value={text(g.lat)} disabled={p.ctx.readOnly} onChange={(e) => p.onChange({ ...g, lat: e.target.value })} />
-      <Input aria-label={`${p.field.label}, ${t("form.longitude")}`} placeholder={t("form.longitude")} inputMode="decimal" value={text(g.lon)} disabled={p.ctx.readOnly} onChange={(e) => p.onChange({ ...g, lon: e.target.value })} />
-      {note && <p role="status" className="col-span-2 text-sm text-danger-600">{note}</p>}
-    </div>
-  ));
 }
 
 export function FileFieldView(p: FieldViewProps) {

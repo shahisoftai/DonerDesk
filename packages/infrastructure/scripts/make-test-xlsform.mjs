@@ -1,0 +1,22 @@
+// Writes a small XLSForm (survey + choices) used by apps/web/tests/live/forms-gaps-check.mjs: node scripts/make-test-xlsform.mjs [out.xlsx]
+import ExcelJS from "exceljs";
+const out = process.argv[2] ?? "/tmp/claude-1000/live/zz-xlsform.xlsx";
+const wb = new ExcelJS.Workbook();
+const s = wb.addWorksheet("survey");
+s.addRow(["type", "name", "label", "required", "relevant", "constraint", "hint", "calculation"]);
+s.addRow(["begin_group", "g1", "ZZ TEST visit"]);
+s.addRow(["text", "zz_name", "Respondent name", "yes"]);
+s.addRow(["integer", "zz_age", "Age", "", "", ". >= 0 and . <= 120"]);
+s.addRow(["geopoint", "zz_gps", "Position"]);
+s.addRow(["barcode", "zz_tag", "Kit tag"]);
+s.addRow(["select_one yn", "zz_sick", "Sick?"]);
+s.addRow(["text", "zz_what", "What is wrong", "", "${zz_sick} = 'yes'"]);
+s.addRow(["select_one_from_file x.csv", "zz_file", "From a file"]);
+s.addRow(["calculate", "zz_calc", "Lookup", "", "", "", "", "pulldata('a','b','c','d')"]);
+s.addRow(["note", "zz_note", "Thank you"]);
+s.addRow(["end_group"]);
+const c = wb.addWorksheet("choices");
+c.addRow(["list_name", "name", "label"]);
+c.addRow(["yn", "yes", "Yes"]); c.addRow(["yn", "no", "No"]);
+await wb.xlsx.writeFile(out);
+console.log("wrote", out);

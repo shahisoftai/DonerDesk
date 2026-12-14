@@ -9,6 +9,7 @@ const label = (f: FormField): string => f.label;
 
 const NUMBER: FieldTypeDef = {
   asks: true, takesRange: true,
+  checkDefinition: (f) => (f.unit !== undefined && (f.unit.trim() === "" || f.unit.length > 30) ? [`"${f.label}": the unit must be a few words (up to 30 characters).`] : []),
   validate(f, raw, ctx) {
     const n = asNumber(raw);
     if (n === null) return bad(at(f, ctx), `${label(f)} must be a number.`, "NUMBER", { label: f.label });
@@ -36,19 +37,8 @@ const YES_NO: FieldTypeDef = {
   },
 };
 
-const GPS: FieldTypeDef = {
-  asks: true,
-  validate(f, raw, ctx) {
-    const g = raw as { lat?: unknown; lon?: unknown };
-    const lat = asNumber(g?.lat);
-    const lon = asNumber(g?.lon);
-    if (lat === null || lon === null || lat < -90 || lat > 90 || lon < -180 || lon > 180) return bad(at(f, ctx), `${label(f)} must be a latitude (−90 to 90) and a longitude (−180 to 180).`, "GPS", { label: f.label });
-    return ok({ lat, lon });
-  },
-};
-
 const FILE: FieldTypeDef = {
-  asks: true,
+  asks: true, files: "MANY",
   // One file is a plain id; several are a list (at most MAX_FILES_PER_QUESTION). A list of one is stored as the plain id.
   validate(f, raw, ctx) {
     const given = Array.isArray(raw) ? raw.map((x) => String(x).trim()) : [String(raw).trim()];
@@ -59,7 +49,7 @@ const FILE: FieldTypeDef = {
 };
 
 const SIGNATURE: FieldTypeDef = {
-  asks: true,
+  asks: true, files: "ONE",
   validate(f, raw, ctx) {
     const t = String(raw).trim();
     return FILE_ID.test(t) ? ok(t) : bad(at(f, ctx), `${label(f)}: sign first.`, "FILE", { label: f.label });
@@ -78,4 +68,15 @@ const text = (): FieldTypeDef => ({
   checkDefinition: (f) => (f.mask ? maskDefinitionProblems(f.mask, f.label) : []),
 });
 
-export const SIMPLE_FIELD_TYPES = { NUMBER, DATE, YES_NO, GPS, FILE, SIGNATURE, TEXT: text(), PLACE: text() } as const;
+/** A recorded clip: answered like a file question (the clip is uploaded first and the answer is its id), so a form checks it belongs to the form the same way. */
+const AUDIO: FieldTypeDef = {
+  asks: true, files: "MANY",
+  validate(f, raw, ctx) {
+    const given = Array.isArray(raw) ? raw.map((x) => String(x).trim()) : [String(raw).trim()];
+    if (given.length === 0 || !given.every((t) => FILE_ID.test(t))) return bad(at(f, ctx), `${label(f)}: record a clip first.`, "FILE", { label: f.label });
+    if (given.length > MAX_FILES_PER_QUESTION) return bad(at(f, ctx), `${label(f)}: attach at most ${MAX_FILES_PER_QUESTION} clips.`, "FILE", { label: f.label });
+    return ok(fileAnswerOf([...new Set(given)]));
+  },
+};
+
+export const SIMPLE_FIELD_TYPES = { NUMBER, DATE, YES_NO, FILE, AUDIO, SIGNATURE, TEXT: text(), PLACE: text() } as const;

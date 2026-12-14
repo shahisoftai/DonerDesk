@@ -23,13 +23,18 @@ The audit of 2026-12-06 found the monitoring and reporting engine strong and the
 - Qualitative quotes are cut from the stored source text by the server, never typed by the browser; text needs stated consent.
 - A person followed over time is a code, never a name; consent is required to enrol.
 
+## Added after the first release (2026-12-07, deployed)
+- **Model suggestions for interview coding** (opt-in, the same gate as Ask): every suggestion must quote the stored text word for word or it is dropped; a person accepts or dismisses each; one small real-model run only, not an evaluation.
+- **Reminders and notices**: an hourly run reminds the person a case was given to (or everyone who may handle it) once per step; a case given to someone tells them; a sensitive case never names its topic in a notice.
+- **OData v4** (`/api/v1/odata`: Projects, Indicators, IndicatorValues; Lists, ListEntries, ListAnswers from Phase 72) for Power BI and Excel, with the API key as a Basic password; unsupported query options are refused by name.
+- **Error bars** on cohort retention and the average change; **cohorts are personal data** (lawful basis, purpose, retention day, named viewers) with erasure when due; a case can be set aside with a reason; a keyword is a whole word.
+
 ## Not built (say so before anyone claims it)
-- No model-written suggestions for coding (only whole-word keyword suggestions, which can be dismissed with "Not this one"); `groundQuote` is ready to check a model's quote against the source when that is added.
-- No notifications or reminders when a case is assigned or past its time limit; no SMS or hotline integration; the sender's contact details are not stored at all (a reply reaches only anonymous senders through the code and others through the team's own channel).
+- No SMS or hotline integration; the sender's contact details are not stored at all (a reply reaches only anonymous senders through the code and others through the team's own channel).
 - Cost per result is the whole project's approved spending over the result (stated on the screen); an activity-level split exists in the domain (`allocateExpense`) but no handler uses it.
-- No OData / Power BI connector; error bars on charts (the intervals now exist), per-widget filters and partner-built dashboards are still open.
-- The new screens are English only (labels in the typed catalogue are not extended). They were used end to end in a signed-in browser on 2026-12-07 (see the plan, section 5), but there is no kept Chromium harness for them yet, and the kept script `apps/web/tests/live/meal-modules.mjs` covers them (see AGENTS.md).
-- Library entries, kits, assumptions and every translation still need people to review them; `scripts/i18n-review-sheet.mjs` produces the sheet. The golden-question run for Ask needs a real model: `scripts/evals/ask-golden.mjs`.
+- Per-widget filters were added in the Visual Studio (a block's own filter); partner-built dashboards stay closed to outside partners by decision.
+- The new screens are in the typed catalogue in English only for most labels; native review of every translation, library entries, kits and assumptions is still owed (`scripts/i18n-review-sheet.mjs`, `scripts/review-sheets.mjs`). The golden-question run for Ask needs a real model: `scripts/evals/ask-golden.mjs`.
+- Kept checks: `apps/web/tests/live/meal-modules.mjs` and `pnpm --filter @donordesk/web test:meal`.
 - No SOC 2 / ISO 27001, no penetration test, point-in-time recovery prepared but not enabled (`memorybank/docs/security-evidence.md`, `runbooks/pitr.md`).
 
 ## Deploy (DONE 2026-12-07, `releaseId=20261207055202`)

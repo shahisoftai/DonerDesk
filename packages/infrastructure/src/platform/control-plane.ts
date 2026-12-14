@@ -1088,6 +1088,8 @@ export class PlatformControlPlane {
     } catch (error) {
       // Users referenced by projects, audit rows etc. cannot be hard-deleted (FK P2003):
       // retire the account instead — blocked from sign-in, email freed, hidden from the list.
+      // Already gone (a second click on a list that had not refreshed): nothing left to delete, so it is done.
+      if ((error as { code?: string }).code === "P2025") return;
       if ((error as { code?: string }).code !== "P2003") throw error;
       const old = await this.prisma.user.findUniqueOrThrow({ where: { id } });
       await this.prisma.user.update({ where: { id }, data: { status: "REMOVED", email: `removed+${id}@removed.invalid`, passwordHash: "!" } });

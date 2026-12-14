@@ -46,13 +46,29 @@ export interface Draft {
   hideFromEntry: boolean;
   mask: string;
   defaultValue: string;
+  /** Phase 73: a looked-up answer (which earlier list question, which of its answers), a GPS accuracy limit, and barcode formats. */
+  lookupFrom: string;
+  lookupField: string;
+  maxAccuracyM: string;
+  allowTyped: boolean;
+  /** Phase 74.5: a number's unit, a serial number's text before the number and its digits, and which fact a metadata question shows. */
+  unit: string;
+  serialPrefix: string;
+  serialDigits: string;
+  metadata: "" | "ADDED_BY" | "LAST_CHANGED_BY";
+  /** Phase 74.6: the three rules written as formulas, and the sentence shown when an answer is not accepted. */
+  relevantFormula: string;
+  requiredFormula: string;
+  validFormula: string;
+  validMessage: string;
 }
 
-export const FIELD_TYPE_ORDER: readonly FormFieldType[] = ["SECTION", "NOTE", "NUMBER", "TEXT", "DATE", "SELECT", "MULTI_SELECT", "YES_NO", "PLACE", "GPS", "FILE", "SIGNATURE", "GRID", "REPEAT", "CALCULATED", "REFERENCE", "MULTI_REFERENCE"];
+export const FIELD_TYPE_ORDER: readonly FormFieldType[] = ["SECTION", "NOTE", "NUMBER", "TEXT", "DATE", "SELECT", "MULTI_SELECT", "YES_NO", "PLACE", "GPS", "FILE", "SIGNATURE", "GRID", "REPEAT", "CALCULATED", "REFERENCE", "MULTI_REFERENCE", "LOOKED_UP", "BARCODE", "AUDIO", "WEEK", "FORTNIGHT", "MONTH", "USER", "SERIAL_NUMBER", "METADATA"];
 export const TYPE_LABEL: Readonly<Record<FormFieldType, string>> = {
   NUMBER: "Number", TEXT: "Text", DATE: "Date", SELECT: "Choice (one)", MULTI_SELECT: "Choices (tick all that apply)", YES_NO: "Yes / No", PLACE: "Place", GPS: "GPS point", FILE: "Photo or document",
   SIGNATURE: "Signature", SECTION: "Section heading", NOTE: "Note (text only)", GRID: "Table of rows and columns", REPEAT: "Repeating group (rows of questions)", CALCULATED: "Calculated figure",
-  REFERENCE: "Choose from a list", MULTI_REFERENCE: "Choose several from a list",
+  REFERENCE: "Choose from a list", MULTI_REFERENCE: "Choose several from a list", LOOKED_UP: "Copied from the chosen entry", BARCODE: "Scanned code (barcode or QR)",
+  AUDIO: "Recorded clip", WEEK: "Week (epidemiological)", FORTNIGHT: "Fortnight (two weeks)", MONTH: "Month", USER: "A person of the organisation", SERIAL_NUMBER: "Serial number (given by the system)", METADATA: "Who added or last reviewed it (given by the system)",
 };
 /** The types a repeat's questions may be (no nesting, no tables). */
 export const CHILD_TYPES: readonly FormFieldType[] = ["NUMBER", "TEXT", "DATE", "SELECT", "MULTI_SELECT", "YES_NO", "GPS", "FILE"];
@@ -91,6 +107,9 @@ export function toDraft(f: FormField): Draft {
     children: (f.fields ?? []).map((c) => ({ key: c.key, label: c.label, type: c.type, required: c.required === true, optionsText: optionsText(c.options) })),
     formula: f.formula ?? "", decimals: text(f.decimals), signer: f.signer ?? "", list: f.list ?? "", maxChoices: text(f.maxChoices),
     setOnce: f.setOnce === true, reviewerOnly: f.reviewerOnly === true, hideFromEntry: f.hideFromEntry === true, mask: f.mask ?? "", defaultValue: f.defaultValue === undefined ? "" : String(f.defaultValue),
+    lookupFrom: f.lookup?.from ?? "", lookupField: f.lookup?.field ?? "", maxAccuracyM: text(f.maxAccuracyM), allowTyped: f.allowTyped === true,
+    unit: f.unit ?? "", serialPrefix: f.serial?.prefix ?? "", serialDigits: text(f.serial?.digits), metadata: f.metadata ?? "",
+    relevantFormula: f.relevantFormula ?? "", requiredFormula: f.requiredFormula ?? "", validFormula: f.validFormula?.formula ?? "", validMessage: f.validFormula?.message ?? "",
   };
 }
 
@@ -157,7 +176,18 @@ export function fieldOf(d: Draft): FormField {
   set("setOnce", d.setOnce ? true : undefined);
   set("reviewerOnly", d.reviewerOnly ? true : undefined);
   set("hideFromEntry", d.hideFromEntry ? true : undefined);
-  set("mask", d.type === "TEXT" ? d.mask.trim() : undefined);
+  set("mask", d.type === "TEXT" || d.type === "BARCODE" ? d.mask.trim() : undefined);
+  set("lookup", d.type === "LOOKED_UP" && d.lookupFrom && d.lookupField ? { from: d.lookupFrom, field: d.lookupField } : undefined);
+  set("relevantFormula", d.relevantFormula.trim());
+  set("requiredFormula", d.requiredFormula.trim());
+  set("validFormula", d.validFormula.trim() !== "" ? { formula: d.validFormula.trim(), message: d.validMessage.trim() } : undefined);
+  set("unit", d.type === "NUMBER" ? d.unit.trim() : undefined);
+  set("serial", d.type === "SERIAL_NUMBER" && (d.serialPrefix.trim() !== "" || number(d.serialDigits) !== undefined) ? { ...(d.serialPrefix.trim() !== "" ? { prefix: d.serialPrefix.trim() } : {}), ...(number(d.serialDigits) !== undefined ? { digits: number(d.serialDigits) } : {}) } : undefined);
+  set("metadata", d.type === "METADATA" && d.metadata !== "" ? d.metadata : undefined);
+  if (d.type === "SERIAL_NUMBER" || d.type === "METADATA") { delete out.required; delete out.requiredWhen; }
+  set("maxAccuracyM", d.type === "GPS" ? number(d.maxAccuracyM) : undefined);
+  set("allowTyped", d.type === "GPS" && number(d.maxAccuracyM) !== undefined && d.allowTyped ? true : undefined);
+  if (d.type === "LOOKED_UP") { delete out.required; delete out.requiredWhen; }
   set("defaultValue", d.defaultValue.trim() === "" ? undefined : d.type === "NUMBER" && Number.isFinite(Number(d.defaultValue)) ? Number(d.defaultValue) : d.defaultValue.trim());
   if (d.type === "SECTION" || d.type === "NOTE") { delete out.required; delete out.requiredWhen; }
   return out as unknown as FormField;

@@ -1,7 +1,7 @@
 import { DomainError, MAX_VERSIONS_KEPT, blocks, figureProblems, planRefresh, type CheckConfig, type ColumnDef, type DatasetFigure, type RefreshMode, type Result, type TidyStep } from "@donordesk/domain";
 import type { AuthenticatedContext } from "../../context.js";
 import type { IDatasetRowStore, IWorkbookReader, StoredDataset, StoredDatasetVersion } from "../../ports/datasets.js";
-import { fail, ok, placeRegistry, type DatasetDeps } from "./dataset-shared.js";
+import { fail, listEntriesFor, ok, placeRegistry, type DatasetDeps } from "./dataset-shared.js";
 import { runPipeline } from "./pipeline.js";
 import { fileHash } from "./upload-handlers.js";
 
@@ -29,7 +29,7 @@ export class VersionBuilder {
   async build(ctx: AuthenticatedContext, dataset: StoredDataset, input: VersionInput): Promise<Result<StoredDatasetVersion, DomainError>> {
     const wb = await this.reader.read(input.bytes, input.fileName);
     if (!wb.ok) return wb;
-    const result = runPipeline({ workbook: wb.value, steps: input.steps, columns: input.columns, checks: input.checks, places: await placeRegistry(this.deps.places, ctx), country: input.projectCountry });
+    const result = runPipeline({ workbook: wb.value, steps: input.steps, columns: input.columns, checks: input.checks, places: await placeRegistry(this.deps.places, ctx), country: input.projectCountry, lists: await listEntriesFor(this.deps, ctx, input.columns ?? []) });
     if (result.problem) return fail(DomainError.validation(result.problem));
     const figProblem = figureProblems(input.figures, result.columns)[0];
     if (figProblem) return fail(DomainError.validation(figProblem));

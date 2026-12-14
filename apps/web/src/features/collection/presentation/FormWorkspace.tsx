@@ -22,6 +22,11 @@ import { FacilitiesTab } from "./FacilitiesTab";
 import { visibleFormTabs, type FormTabKey } from "../domain/form-tabs";
 import { AssessmentRecordsTab } from "./AssessmentRecordsTab";
 import { ConnectorsPanel } from "./ConnectorsPanel";
+import { FormAccessPanel, RepeatCheckPanel } from "./FormAccessPanel";
+import { RecordPage, ViewBar } from "./RecordTools";
+import { RecordGrid } from "./RecordGrid";
+import { applyFormView, type FormViewConfig } from "@donordesk/domain/contexts/collection/index.js";
+import { ApiImportPanel, RecordHistoryButton, ClosedPeriodsPanel, DuplicatesPanel, FieldAccessPanel, FormRulesPanel, MemberValuesPanel } from "./FormGovernancePanels";
 
 type Tab = FormTabKey;
 
@@ -74,13 +79,22 @@ export function FormWorkspace({ form, periods, canEdit, canSubmit, canReview, ca
             ))}
           </div>
           {tab === "fill" && <FillTab form={form} canManage={canEdit || canReview} initialPlaceId={initialPlaceId} />}
+          {tab === "fill" && canEnter && form.status === "PUBLISHED" && !assessment && <RecordGrid formId={form.id} definition={{ ...definitionOf(form), fields: form.fields as never }} />}
           {tab === "facilities" && <FacilitiesTab formId={form.id} projectId={form.projectId} formName={form.name} canEdit={canEdit} />}
           {tab === "records" && (assessment
             ? <AssessmentRecordsTab formId={form.id} projectId={form.projectId} form={{ fields: form.fields as never, definition: definitionOf(form) }} hasScore={form.score !== undefined} canReview={canReview} canAct={canReview} />
-            : <RecordsTab formId={form.id} fields={form.fields} canReview={canReview} />)}
+            : <RecordsTab formId={form.id} fields={form.fields} canReview={canReview} canShare={canEdit} />)}
           {tab === "totals" && <TotalsTab formId={form.id} periods={periods} canApply={canSubmit} />}
           {tab === "share" && <ShareTab formId={form.id} />}
           {tab === "connect" && <ConnectorsPanel form={form} />}
+          {canEdit && (form.noRepeats?.length ?? 0) > 0 && <RepeatCheckPanel formId={form.id} />}
+          {canEdit && <FormAccessPanel formId={form.id} rules={(form.access ?? []) as never} questions={form.fields.filter((f) => f.type !== "SECTION" && f.type !== "NOTE").map((f) => ({ key: f.key, label: f.label }))} />}
+          {canEdit && <FieldAccessPanel formId={form.id} rules={(form.fieldAccess ?? []) as never} recordRules={(form.access ?? []) as never} questions={form.fields.filter((f) => f.type !== "SECTION" && f.type !== "NOTE").map((f) => ({ key: f.key, label: f.label }))} />}
+          {canEdit && <MemberValuesPanel projectId={form.projectId} />}
+          {canEdit && <ClosedPeriodsPanel formId={form.id} locks={(form.locks ?? []) as never} questions={form.fields.filter((f) => f.type !== "SECTION" && f.type !== "NOTE").map((f) => ({ key: f.key, label: f.label }))} />}
+          {canEdit && <FormRulesPanel formId={form.id} rules={(form.automations ?? []) as never} questions={form.fields.filter((f) => f.type !== "SECTION" && f.type !== "NOTE").map((f) => ({ key: f.key, label: f.label }))} />}
+          {canEdit && form.status === "PUBLISHED" && <ApiImportPanel formId={form.id} />}
+          {canReview && <DuplicatesPanel formId={form.id} defaultFields={(form.noRepeats as Array<{ fields: string[] }> | undefined)?.[0]?.fields ?? []} questions={form.fields.filter((f) => f.type !== "SECTION" && f.type !== "NOTE").map((f) => ({ key: f.key, label: f.label }))} />}
         </>
       )}
     </div>
@@ -111,14 +125,16 @@ function FillTab({ form, canManage, initialPlaceId }: { form: CollectionFormView
   const [key, setKey] = useState(newIdempotencyKey);
   const upload = useMemo(() => uploadTo(form.id), [form.id]);
   const definition = definitionOf(form);
+  // Questions this role may see but not change are not asked here (Phase 74.1).
+  const asked = form.fields.filter((f) => !(form.readOnlyFields ?? []).includes(f.key));
   if (form.subject === "FACILITY" || form.subject === "PLACE") {
-    return <OnlineAssessmentFill form={{ id: form.id, projectId: form.projectId, name: form.name, fields: form.fields as never, definition }} uploadFile={upload} canManage={canManage} initialPlaceId={initialPlaceId} />;
+    return <OnlineAssessmentFill form={{ id: form.id, projectId: form.projectId, name: form.name, fields: asked as never, definition }} uploadFile={upload} canManage={canManage} initialPlaceId={initialPlaceId} />;
   }
   return (
     <div className="space-y-8">
       <FormFiller
         key={key}
-        fields={form.fields as never}
+        fields={asked as never}
         definition={definition}
         uploadFile={upload}
         chooseFrom={chooseFromOnline}
@@ -199,12 +215,29 @@ function SheetImport({ formId }: { formId: string }) {
 function answerText(value: unknown): string {
   if (value === undefined || value === null || value === "") return "—";
   if (typeof value === "boolean") return value ? "Yes" : "No";
-  if (typeof value === "object") { const g = value as { lat?: number; lon?: number }; return `${g.lat}, ${g.lon}`; }
+  if (typeof value === "object") {
+    // A copied answer is a snapshot ({ value, entryId, version }); a position carries its accuracy when it was read from the phone.
+    if ("entryId" in value && "value" in value) return answerText((value as { value: unknown }).value);
+    const g = value as { lat?: number; lon?: number; accuracyM?: number; source?: string };
+    if (typeof g.lat === "number" || typeof g.lon === "number" || typeof g.lat === "string") return `${g.lat}, ${g.lon}${typeof g.accuracyM === "number" ? ` (±${Math.round(g.accuracyM)} m${g.source === "BEST_SO_FAR" ? ", best available" : ""})` : g.source === "TYPED" ? " (typed)" : ""}`;
+    if ("na" in value) return "Not applicable";
+    return JSON.stringify(value);
+  }
   return String(value);
 }
 
-function RecordsTab({ formId, fields, canReview }: { formId: string; fields: CollectionFormView["fields"]; canReview: boolean }) {
+/** The names of the chosen list entries, never their ids ("Not available" for one the viewer may not see). */
+function referenceText(value: unknown, labels: Record<string, string> | undefined): string {
+  const ids = (Array.isArray(value) ? value : [value]).filter((x): x is string => typeof x === "string");
+  return ids.length === 0 ? "—" : ids.map((id) => labels?.[id] ?? "Not available").join(", ");
+}
+
+function RecordsTab({ formId, fields: allFields, canReview, canShare }: { formId: string; fields: CollectionFormView["fields"]; canReview: boolean; canShare?: boolean }) {
   const [records, setRecords] = useState<CollectionRecordView[] | null>(null);
+  const [view, setView] = useState<FormViewConfig>({});
+  const [opened, setOpened] = useState<CollectionRecordView | null>(null);
+  // A view narrows and orders what the person may already see; its columns pick from the questions they may see.
+  const fields = view.columns?.length ? allFields.filter((f) => view.columns!.includes(f.key)) : allFields;
   const [filter, setFilter] = useState<"PENDING" | "ACCEPTED" | "REJECTED">("PENDING");
   const [rejecting, setRejecting] = useState<{ id: string; note: string } | null>(null);
   const act = useActionState();
@@ -223,26 +256,30 @@ function RecordsTab({ formId, fields, canReview }: { formId: string; fields: Col
       <Field label="Show"><Select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
         {(Object.keys(REVIEW_LABEL) as Array<keyof typeof REVIEW_LABEL>).map((s) => <option key={s} value={s}>{REVIEW_LABEL[s]}</option>)}
       </Select></Field>
+      <ViewBar formId={formId} questions={allFields.filter((f) => f.type !== "SECTION" && f.type !== "NOTE").map((f) => ({ key: f.key, label: f.label }))} config={view} onChange={setView} canShare={canShare === true} />
+      {opened && <RecordPage title={`Record sent ${opened.submittedOn}`} fields={allFields} answers={opened.answers as Record<string, unknown>} onClose={() => setOpened(null)} />}
       {act.error && <p role="alert" className="text-sm text-danger-600">{act.error}</p>}
       {records === null ? <p className="text-sm text-slate-500">Loading…</p> : records.length === 0 ? <p className="text-sm text-slate-500">Nothing here.</p> : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead><tr className="text-xs text-slate-500"><th className="py-2 pr-3">Sent</th><th className="pr-3">By</th>{fields.map((f) => <th key={f.key} className="pr-3">{f.label}</th>)}<th /></tr></thead>
             <tbody>
-              {records.map((r) => (
+              {applyFormView(records, view, allFields.map((f) => f.key)).map((r) => (
                 <tr key={r.id} className="border-t border-slate-100 align-top dark:border-slate-800">
                   <td className="py-2 pr-3">{r.submittedOn}</td>
                   <td className="pr-3">{r.submitter}{r.source === "LINK" ? " (link)" : r.source === "CONNECTOR" ? " (imported)" : ""}</td>
                   {fields.map((f) => (
                     <td key={f.key} className="pr-3">
-                      {f.type === "FILE" ? <FileLinks files={r.files} fieldKey={f.key} /> : answerText(r.answers[f.key])}
+                      {f.type === "FILE" ? <FileLinks files={r.files} fieldKey={f.key} /> : f.type === "REFERENCE" || f.type === "MULTI_REFERENCE" ? referenceText(r.answers[f.key], r.entryLabels) : answerText(r.answers[f.key])}
                       {f.type === "PLACE" && r.places?.[f.key] && (
                         <span className={`block text-xs ${r.places[f.key]!.status === "RESOLVED" ? "text-slate-500" : "text-amber-700 dark:text-amber-300"}`}>{r.places[f.key]!.status === "RESOLVED" ? r.places[f.key]!.label : `To confirm: ${r.places[f.key]!.label}`}</span>
                       )}
                     </td>
                   ))}
                   <td className="whitespace-nowrap py-2">
-                    {r.status === "REJECTED" && r.reviewNote ? <span className="text-xs text-slate-500">Rejected: {r.reviewNote}</span> : null}
+                    {r.status === "REJECTED" && r.reviewNote ? <span className="text-xs text-slate-500">{r.reviewNote.startsWith("Merged into record ") ? `Set aside: ${r.reviewNote}` : `Rejected: ${r.reviewNote}`}</span> : null}
+                    <button type="button" className="min-h-[44px] pr-3 text-sm font-semibold underline" onClick={() => setOpened(r)}>Open</button>
+                    <RecordHistoryButton recordId={r.id} />
                     {canReview && r.status !== "PENDING" && <Button variant="secondary" onClick={() => void decide(r.id, "REOPEN")}>Return to waiting</Button>}
                     {canReview && r.status === "PENDING" && (rejecting?.id === r.id ? (
                       <span className="flex items-center gap-1">

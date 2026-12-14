@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { INTEGRATIONS_COPY as C, SCOPE_LABEL, WEBHOOK_EVENT_LABEL, WEBHOOK_EVENTS_LIVE } from "../domain/integrations-copy";
 
-const STATUS_LABEL: Record<ApiKeyItem["status"], string> = { ACTIVE: C.statusActive, REVOKED: C.statusRevoked, EXPIRED: C.statusExpired };
+const STATUS_LABEL: Record<ApiKeyItem["status"], string> = { ACTIVE: C.statusActive, REVOKED: C.statusRevoked, EXPIRED: C.statusExpired, IDLE: C.statusIdle };
 const day = (iso: string) => iso.slice(0, 10);
 
 /** API keys and webhooks. A secret is shown once, in the box that appears when it is created, and never again. */
@@ -23,6 +23,7 @@ export function IntegrationsPanel({ keys, webhooks, projects = [] }: { keys: Api
   const [name, setName] = useState("");
   const [scopes, setScopes] = useState<string[]>(["projects:read", "indicators:read"]);
   const [days, setDays] = useState("");
+  const [idle, setIdle] = useState("");
   const [projectIds, setProjectIds] = useState<string[]>([]);
   const [shownKey, setShownKey] = useState<string | null>(null);
   const [url, setUrl] = useState("");
@@ -36,7 +37,7 @@ export function IntegrationsPanel({ keys, webhooks, projects = [] }: { keys: Api
 
   async function createKey(event: React.FormEvent) {
     event.preventDefault();
-    const out = await keyAction.run(() => createApiKeyAction({ name, scopes, projectIds, ...(days ? { expiresInDays: Number(days) } : {}) }));
+    const out = await keyAction.run(() => createApiKeyAction({ name, scopes, projectIds, ...(days ? { expiresInDays: Number(days) } : {}), ...(idle ? { idleDays: Number(idle) } : {}) }));
     if (out) { setShownKey(out.token); setName(""); router.refresh(); }
   }
   async function createHook(event: React.FormEvent) {
@@ -74,6 +75,12 @@ export function IntegrationsPanel({ keys, webhooks, projects = [] }: { keys: Api
             <Select value={days} onChange={(e) => setDays(e.target.value)} disabled={busy}>
               <option value="">{C.expiresNever}</option>
               {[30, 90, 365].map((n) => <option key={n} value={n}>{C.expiresDays(n)}</option>)}
+            </Select>
+          </Field>
+          <Field label={C.idle}>
+            <Select value={idle} onChange={(e) => setIdle(e.target.value)} disabled={busy}>
+              <option value="">{C.idleNever}</option>
+              {[30, 90, 180].map((n) => <option key={n} value={n}>{C.idleDays(n)}</option>)}
             </Select>
           </Field>
           <fieldset className="sm:col-span-2">

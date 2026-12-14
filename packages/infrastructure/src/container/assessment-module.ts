@@ -3,13 +3,15 @@ import {
   ApplyFormKitHandler, AssessmentRecorder, AssignFacilitiesHandler, CompareVisitsHandler, CreateCorrectiveActionHandler, DiscardCollectionDraftHandler, ExpireCollectionDraftsHandler,
   ExportAssessmentHandler, GetAssessmentPrefillHandler, GetCollectionDraftHandler, GetRecordScoreHandler, ListFacilityAssignmentsHandler, ListFormKitsHandler, ListMyAssignmentsHandler,
   ListMyCollectionDraftsHandler, MoveAssignmentHandler, ProposeFormFromFileHandler, SaveCollectionDraftHandler,
-  type IAuditLogger, type IClock, type ICollectionFileRepository, type ICollectionFormRepository, type ICollectionRecordRepository, type IDocumentParser, type IIdGenerator, type IPersonNotifier, type IPlaceRepository, type IProjectRoster, type IStorage,
+  type IAuditLogger, type IClock, type ICollectionFileRepository, type ICollectionFormRepository, type ICollectionRecordRepository, type IDocumentParser, type IIdGenerator, type IMemberParameters, type IPersonNotifier, type IPlaceRepository, type IProjectRoster, type IStorage,
   type SaveCollectionFormHandler,
 } from "@donordesk/application";
 import { AssessmentDocumentFiles } from "../exports/assessment-document-files.js";
 import { PrismaCollectionAssignmentRepository, PrismaCollectionDraftRepository } from "../repositories/collection-assessments.js";
 
 export interface AssessmentModuleDeps {
+  /** Per-person values that access rules compare an answer with (Phase 74.2). */
+  memberParameters?: IMemberParameters;
   prisma: PrismaClient; ids: IIdGenerator; clock: IClock; audits: IAuditLogger;
   files: ICollectionFileRepository; storage: IStorage;
   forms: ICollectionFormRepository; records: ICollectionRecordRepository; places: IPlaceRepository; roster: IProjectRoster; notifier: IPersonNotifier; parser: IDocumentParser;
@@ -39,14 +41,14 @@ export function createAssessmentModule(deps: AssessmentModuleDeps) {
       moveAssignment: new MoveAssignmentHandler(assignments, audits, clock),
       listFacilityAssignments: new ListFacilityAssignmentsHandler(forms, assignments, places),
       listMyAssignments: new ListMyAssignmentsHandler(assignments, forms, places),
-      getAssessmentPrefill: new GetAssessmentPrefillHandler(forms, records),
-      compareVisits: new CompareVisitsHandler(forms, records),
-      getRecordScore: new GetRecordScoreHandler(forms, records),
+      getAssessmentPrefill: new GetAssessmentPrefillHandler(forms, records, deps.memberParameters),
+      compareVisits: new CompareVisitsHandler(forms, records, deps.memberParameters),
+      getRecordScore: new GetRecordScoreHandler(forms, records, deps.memberParameters),
       createCorrectiveAction: new CreateCorrectiveActionHandler(forms, records, places, tasks, risks),
       applyFormKit: new ApplyFormKitHandler(save),
       listFormKits: new ListFormKitsHandler(),
       proposeFormFromFile: new ProposeFormFromFileHandler(parser),
-      exportAssessment: new ExportAssessmentHandler(forms, records, places, new AssessmentDocumentFiles(), files, storage),
+      exportAssessment: new ExportAssessmentHandler(forms, records, places, new AssessmentDocumentFiles(), files, storage, deps.memberParameters),
     },
   };
 }

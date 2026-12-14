@@ -1,9 +1,11 @@
 import { conditionShape, referencedFields } from "./conditions.js";
 import { constraintDefinitionProblems } from "./constraints.js";
+import { formulaRuleProblems } from "./formula-rules.js";
 import { FIELD_TYPE_DEFS } from "./field-types/index.js";
 import type { FormDefinition, FormField, FormProblem } from "./form-model.js";
 import { FORM_FIELD_TYPES } from "./form-model.js";
 import { FORM_LIMITS } from "./form-limits.js";
+import { formSettingProblems } from "./form-no-repeats.js";
 import { scoreRulesProblems } from "./scoring.js";
 
 const KEY = /^[a-z][a-z0-9_]{0,39}$/;
@@ -41,6 +43,10 @@ function checkList(fields: ReadonlyArray<FormField>, earlierOutside: ReadonlySet
         else if (!earlier.has(ref)) problems.push({ field: f.key, message: `${name}: "${ref}" must be an earlier field of the form.` });
       }
     }
+    for (const [name, text] of [["Shown when (formula)", f.relevantFormula], ["Required when (formula)", f.requiredFormula], ["Accepted when (formula)", f.validFormula?.formula]] as const) {
+      if (text !== undefined) for (const message of formulaRuleProblems(text, name, earlier, f.key, name.startsWith("Accepted"))) problems.push({ field: f.key, message });
+    }
+    if (f.validFormula && (!f.validFormula.message.trim() || f.validFormula.message.length > 300)) problems.push({ field: f.key, message: "Accepted when (formula): give a short sentence to show when the answer is not accepted." });
     if (f.verify?.evidenceField) {
       const target = fields.find((x) => x.key === f.verify!.evidenceField);
       if (!target || target.type !== "FILE") problems.push({ field: f.key, message: `The evidence field "${f.verify.evidenceField}" must be a file question of the form.` });
@@ -59,11 +65,14 @@ export function validateFormDefinition(form: FormDefinition): FormProblem[] {
   const sections = form.fields.filter((f) => f.type === "SECTION").length;
   if (sections > FORM_LIMITS.sections) problems.push({ field: "", message: `A form can have at most ${FORM_LIMITS.sections} sections; this one has ${sections}.` });
   const keys = checkList(form.fields, new Set(), false, problems);
+  // A type that may appear once on a form (a serial number) says so in its row.
+  for (const [type, def] of Object.entries(FIELD_TYPE_DEFS)) if (def.onePerForm && form.fields.filter((f) => f.type === type).length > 1) problems.push({ field: "", message: "A form can have only one serial number question." });
   if (form.constraints) {
     if (form.constraints.length > FORM_LIMITS.constraints) problems.push({ field: "", message: `A form can have at most ${FORM_LIMITS.constraints} rules.` });
     for (const message of constraintDefinitionProblems(form.constraints, keys)) problems.push({ field: "", message });
   }
   if (form.score) for (const message of scoreRulesProblems(form.score, keys)) problems.push({ field: "", message });
+  problems.push(...formSettingProblems(form));
   if (form.subject !== undefined && !["FACILITY", "PLACE", "NONE"].includes(form.subject)) problems.push({ field: "", message: `"${String(form.subject)}" is not a subject.` });
   return problems;
 }

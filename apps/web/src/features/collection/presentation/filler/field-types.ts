@@ -11,6 +11,11 @@ export interface FillContext {
   rememberFile(id: string, name: string): void;
   /** The phone's position, for a GPS question; resolves to the two numbers or a sentence. */
   locate(): Promise<{ ok: true; lat: string; lon: string } | { ok: false; message: string }>;
+  /** Watches the phone's position and reports each reading with its accuracy; returns the function that stops watching (Phase 73.3). */
+  watchPosition?: ((onFix: (fix: { lat: number; lon: number; accuracyM: number }) => void, onError: () => void) => () => void) | undefined;
+  /** The answers of entries picked in this visit, by entry id, so a "looked up" question shows its value at once (Phase 73.2). */
+  entryValues?: Readonly<Record<string, Readonly<Record<string, unknown>>>> | undefined;
+  rememberEntry?(id: string, values: Readonly<Record<string, unknown>>): void;
   /** The problem sentence for a path (`blocks[0].name`), when the person has tried to send. */
   problemAt(path: string): string | undefined;
   /** The wording language in use, for right-to-left layout of free text. */

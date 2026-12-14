@@ -60,3 +60,11 @@ export const ProposalSchema = z.object({
   sections: z.number(), unread: z.array(z.string()), problems: z.array(z.string()),
 });
 export type ProposalView = z.infer<typeof ProposalSchema>;
+
+export const XlsFormProposalSchema = z.object({
+  fields: z.array(z.object({ key: z.string(), label: z.string(), type: z.string() }).passthrough()),
+  skipped: z.array(z.object({ row: z.number(), text: z.string(), reason: z.string() })),
+  suggestions: z.array(z.object({ field: z.string(), sentence: z.string() })),
+  problems: z.array(z.string()),
+});
+export type XlsFormProposalView = z.infer<typeof XlsFormProposalSchema>;

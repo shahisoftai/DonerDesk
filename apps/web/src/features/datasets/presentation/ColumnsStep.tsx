@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { listListsAction } from "@/lib/actions/lists";
 import { COLUMN_KINDS, SEMANTICS, type ColumnDef, type TidyStep } from "@donordesk/domain/contexts/datasets/browser.js";
 import { useI18n } from "@/features/i18n/presentation/I18nProvider";
 import { dropColumns, updateColumn } from "../domain/wizard";
@@ -16,6 +17,9 @@ export function ColumnsStep({ check, kits, kitKey, steps, onBack, onApply, onNex
 }) {
   const { t } = useI18n();
   const [cols, setCols] = useState<ColumnDef[]>(check.columns);
+  // The organisation's lists, for a column that names entries of one (such as the facility of each row).
+  const [lists, setLists] = useState<Array<{ id: string; name: string }>>([]);
+  useEffect(() => { let live = true; void listListsAction().then((r) => { if (live && r.ok) setLists(r.value.map((l) => ({ id: l.id, name: l.name }))); }); return () => { live = false; }; }, []);
   const proposal = (key: string) => check.proposals.find((p) => p.key === key);
   const personal = new Set(check.personal.map((p) => p.header));
   const changed = JSON.stringify(cols) !== JSON.stringify(check.columns);
@@ -58,7 +62,13 @@ export function ColumnsStep({ check, kits, kitKey, steps, onBack, onApply, onNex
                   </td>
                   <td className="px-2 py-1 text-xs text-slate-500">{(p?.samples ?? []).join(" · ")}<p className="text-[11px] italic">{p?.reasons.join(" ")}</p></td>
                   <td className="px-2 py-1"><select aria-label={t("ds.columns.holds")} className="rounded border border-slate-300 px-1 dark:border-slate-600 dark:bg-slate-900" value={c.kind} onChange={(e) => setCols(updateColumn(cols, c.key, { kind: e.target.value as ColumnDef["kind"] }))}>{COLUMN_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}</select></td>
-                  <td className="px-2 py-1"><select aria-label={t("ds.columns.means")} className="rounded border border-slate-300 px-1 dark:border-slate-600 dark:bg-slate-900" value={c.semantic} onChange={(e) => { const sem = SEMANTICS.find((s) => s.key === e.target.value); setCols(updateColumn(cols, c.key, { semantic: e.target.value as ColumnDef["semantic"], ...(sem && !sem.shareable ? { hideOnShareLinks: true } : {}) })); }}>{SEMANTICS.filter((s) => s.kinds.includes(c.kind)).map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}</select></td>
+                  <td className="px-2 py-1"><select aria-label={t("ds.columns.means")} className="rounded border border-slate-300 px-1 dark:border-slate-600 dark:bg-slate-900" value={c.semantic} onChange={(e) => { const sem = SEMANTICS.find((s) => s.key === e.target.value); setCols(updateColumn(cols, c.key, { semantic: e.target.value as ColumnDef["semantic"], ...(sem && !sem.shareable ? { hideOnShareLinks: true } : {}) })); }}>{SEMANTICS.filter((s) => s.kinds.includes(c.kind)).map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}</select>
+                    {c.semantic === "LIST_ENTRY" && (
+                      <select aria-label="Which list" className="ms-1 rounded border border-slate-300 px-1 dark:border-slate-600 dark:bg-slate-900" value={c.matchesList ?? ""} onChange={(e) => setCols(updateColumn(cols, c.key, { matchesList: e.target.value || undefined }))}>
+                        <option value="">Choose a list</option>
+                        {lists.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+                      </select>
+                    )}</td>
                   <td className="px-2 py-1 text-center"><input type="checkbox" aria-label={t("ds.columns.hide")} checked={c.hideOnShareLinks} onChange={(e) => setCols(updateColumn(cols, c.key, { hideOnShareLinks: e.target.checked }))} /></td>
                 </tr>
               );

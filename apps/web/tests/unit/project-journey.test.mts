@@ -89,7 +89,10 @@ test("stages: every page is in exactly one place, the first page of a stage is i
   assert.deepEqual(projectCrumbs("p", "P", "/periods").map((c) => c.label), ["Projects", "P", "Plan", "Reporting periods"]);
   const collect = PROJECT_STAGES.find((s) => s.key === "collect")!;
   const sub = subNavFor(collect, { facts: new Set(), capabilities: new Set(["indicator.update"]), current: collect.pages[0]! });
-  assert.ok(sub.shown.some((p) => p.path === "/collect") && sub.more.some((p) => p.path === "/forms"), "forms fold under More until the project has one");
+  assert.ok(sub.items.some((i) => i.path === "/collect") && sub.more.some((p) => p.path === "/forms"), "forms fold under More until the project has one");
+  assert.equal(locateProjectPage("/enter").page.label, "Add data");
+  const groups = (k: string) => PROJECT_STAGES.find((s) => s.key === k)!.pages.filter((p) => p.group).length;
+  assert.ok(groups("collect") > 1 && groups("review") > 1 && groups("report") > 1, "related pages share a tab");
 });
 
 test("home: with no saved arrangement the page opens on few parts; a saved arrangement always wins", () => {

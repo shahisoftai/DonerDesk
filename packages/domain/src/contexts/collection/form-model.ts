@@ -1,3 +1,8 @@
+import type { AccessRule } from "../records/access-rules.js";
+import type { FieldAccessRule } from "./field-gate.js";
+import type { EntryLock } from "../records/locks.js";
+import type { FormAutomation } from "./form-automations.js";
+import type { NoRepeatsRule } from "../records/no-repeats.js";
 import type { ScoreRules } from "./scoring.js";
 
 /**
@@ -7,10 +12,12 @@ import type { ScoreRules } from "./scoring.js";
 export type FormFieldType =
   | "NUMBER" | "TEXT" | "DATE" | "SELECT" | "YES_NO" | "PLACE" | "GPS" | "FILE"
   | "MULTI_SELECT" | "SIGNATURE" | "SECTION" | "NOTE" | "REPEAT" | "GRID" | "CALCULATED"
-  | "REFERENCE" | "MULTI_REFERENCE";
+  | "REFERENCE" | "MULTI_REFERENCE" | "LOOKED_UP" | "BARCODE"
+  | "SERIAL_NUMBER" | "METADATA" | "AUDIO" | "WEEK" | "FORTNIGHT" | "MONTH" | "USER";
 export const FORM_FIELD_TYPES: readonly FormFieldType[] = [
   "NUMBER", "TEXT", "DATE", "SELECT", "YES_NO", "PLACE", "GPS", "FILE", "MULTI_SELECT", "SIGNATURE", "SECTION", "NOTE", "REPEAT", "GRID", "CALCULATED",
-  "REFERENCE", "MULTI_REFERENCE",
+  "REFERENCE", "MULTI_REFERENCE", "LOOKED_UP", "BARCODE",
+  "SERIAL_NUMBER", "METADATA", "AUDIO", "WEEK", "FORTNIGHT", "MONTH", "USER",
 ];
 
 /** The id of an entry in a list (Phase 72): what a "choose from a list" answer stores. Renaming the entry never breaks the link. */
@@ -57,6 +64,11 @@ export interface FormField {
   required?: boolean;
   /** Required only when this holds (ignored when the field is not shown). */
   requiredWhen?: Condition;
+  /** Phase 74.6: the same three rules written as formulas (see `formula/`). A formula whose inputs are missing says nothing: the question is asked, not required, and not refused. */
+  relevantFormula?: string;
+  requiredFormula?: string;
+  /** The answer is accepted only when the formula is TRUE; the message is shown otherwise. */
+  validFormula?: { formula: string; message: string };
   /** The field is asked only when this holds; absent = always. A section that is not asked hides every field up to the next section. */
   relevantWhen?: Condition;
   min?: number;
@@ -106,6 +118,20 @@ export interface FormField {
   maxChoices?: number;
   /** REFERENCE: choices are narrowed to entries whose `field` equals the answer to `by` (a district chosen earlier narrows the facilities). */
   narrowBy?: { field: string; by: string };
+  /** LOOKED_UP (Phase 73.2): the earlier "choose from a list" question whose entry is read, and the list question whose answer is copied. */
+  lookup?: { from: string; field: string };
+  /** GPS (Phase 73.3): the least accurate fix accepted, in metres. Absent = any fix. */
+  maxAccuracyM?: number;
+  /** GPS: a pair typed by hand is accepted (stored as typed). Only meaningful with `maxAccuracyM`. */
+  allowTyped?: boolean;
+  /** NUMBER (Phase 74.5): what the figure is counted in ("children", "kg"), shown beside the box and in tables. Never converted. */
+  unit?: string;
+  /** SERIAL_NUMBER (Phase 74.5): text put before the number, and how many digits the number is padded to. The server gives it when the record is stored. */
+  serial?: { prefix?: string; digits?: number };
+  /** METADATA (Phase 74.5): which fact about the record the server writes: who added it, or who last reviewed it. */
+  metadata?: "ADDED_BY" | "LAST_CHANGED_BY";
+  /** BARCODE: the code formats the camera should read (informational: any text that passes `mask` is accepted). */
+  formats?: ReadonlyArray<string>;
 }
 
 export type ConstraintKind = "LTE" | "GTE" | "SUM_EQUALS" | "ONE_OF_REQUIRED";
@@ -128,6 +154,16 @@ export interface FormDefinition {
   score?: ScoreRules;
   /** The language codes the form carries wording for, besides the default. */
   languages?: ReadonlyArray<string>;
+  /** Phase 73.1: no two records may share these answers (optionally within one period). Enforced by the database. */
+  noRepeats?: ReadonlyArray<NoRepeatsRule>;
+  /** Phase 73.5: who sees which records. Empty/absent = today's policy. Limits viewing only, never what totals report. */
+  access?: ReadonlyArray<AccessRule>;
+  /** Phase 74.1: which questions a role may see or change. Absent = every question for everyone. */
+  fieldAccess?: ReadonlyArray<FieldAccessRule>;
+  /** Phase 74.3: closed periods and closing rules; a record whose answers fall under an active lock is not accepted. Same rule shape as lists. */
+  locks?: ReadonlyArray<EntryLock>;
+  /** Phase 74.3d: "when … then tell someone" rules. */
+  automations?: ReadonlyArray<FormAutomation>;
 }
 
 export type Answers = Readonly<Record<string, unknown>>;
@@ -135,7 +171,7 @@ export type Answers = Readonly<Record<string, unknown>>;
 /** What kind of answer problem it is, so a screen can say it in the person's own language. Design-time problems have none. */
 export type SubmissionProblemCode =
   | "REQUIRED" | "NUMBER" | "MIN" | "MAX" | "DATE" | "OPTION" | "YES_NO" | "GPS" | "TOO_LONG" | "FILE"
-  | "ROWS_MIN" | "ROWS_MAX" | "CONSTRAINT" | "EVIDENCE" | "SHAPE" | "REFERENCE" | "CHOICES_MAX" | "FORMAT";
+  | "ROWS_MIN" | "ROWS_MAX" | "CONSTRAINT" | "EVIDENCE" | "SHAPE" | "REFERENCE" | "CHOICES_MAX" | "FORMAT" | "ACCURACY";
 
 export interface FormProblem {
   /** The field key (a path such as `blocks[2].name` inside a repeat), or "" for the form as a whole. */

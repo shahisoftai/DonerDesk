@@ -4,9 +4,9 @@ import { z } from "zod";
 const key = z.string().regex(/^[a-z][a-z0-9_]{0,63}$/);
 /** Mirrors the domain's `COLUMN_KIND_KEYS` and `SEMANTIC_KEYS` (pinned by the datasets contract test). */
 export const DATASET_COLUMN_KINDS = ["TEXT", "COUNT", "NUMBER", "AMOUNT", "RATE", "DATE", "MONTH", "WEEK", "YES_NO"] as const;
-export const DATASET_SEMANTICS = ["NONE", "PLACE", "PERIOD", "PARTNER", "DONOR", "FACILITY", "SEX", "AGE_GROUP", "PROGRAMME", "CURRENCY"] as const;
+export const DATASET_SEMANTICS = ["NONE", "PLACE", "LIST_ENTRY", "PERIOD", "PARTNER", "DONOR", "FACILITY", "SEX", "AGE_GROUP", "PROGRAMME", "CURRENCY"] as const;
 export const DatasetColumnSchema = z.object({
-  key, label: z.string().trim().min(1).max(120), sourceHeader: z.string().max(200), kind: z.enum(DATASET_COLUMN_KINDS), semantic: z.enum(DATASET_SEMANTICS),
+  key, label: z.string().trim().min(1).max(120), sourceHeader: z.string().max(200), kind: z.enum(DATASET_COLUMN_KINDS), semantic: z.enum(DATASET_SEMANTICS), matchesList: z.string().max(64).optional(),
   unit: z.string().max(40).optional(), hideOnShareLinks: z.boolean(), role: z.string().max(60).optional(),
   rateParts: z.object({ numerator: key, denominator: key, percent: z.boolean() }).optional(),
 });

@@ -33,6 +33,8 @@ export interface AssessmentFlowProps {
   /** Remembers the last facility per device and form. */
   rememberKey: string;
   submitLabel?: string | undefined;
+  /** Where the entries of a list come from for a "choose from a list" question (the server online, the downloaded pack on the field app). */
+  chooseFrom?: import("./filler/field-types").FillContext["chooseFrom"];
 }
 
 /**
@@ -190,6 +192,7 @@ export function AssessmentFlow(props: AssessmentFlowProps) {
         carried={start.carried}
         onChange={changed}
         uploadFile={props.uploadFile}
+        chooseFrom={props.chooseFrom}
         placeNames={props.places.map((p) => p.name)}
         submitLabel={props.submitLabel}
         onSubmit={send}

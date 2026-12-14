@@ -14,6 +14,7 @@ const KeyInput = z.object({
   scopes: z.array(z.string()).min(1),
   projectIds: z.array(z.string()).default([]),
   expiresInDays: z.number().int().min(1).max(730).optional(),
+  idleDays: z.number().int().min(1).max(365).optional(),
 });
 const HookInput = z.object({ url: z.string().trim().min(1).max(500), events: z.array(z.string()).min(1) });
 

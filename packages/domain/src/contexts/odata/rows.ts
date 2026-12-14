@@ -75,3 +75,27 @@ export function odataAnswerRows(list: FeedList, entries: ReadonlyArray<FeedEntry
   }
   return rows;
 }
+
+/* ---------- Phase 74.4: forms ---------- */
+export interface FeedForm { id: string; projectId: string; name: string; columns: ReadonlyArray<{ id: string; label: string; kind: string }> }
+
+export const odataFormRows = (forms: ReadonlyArray<FeedForm>) => forms.map((f) => ({ FormId: f.id, ProjectId: f.projectId, Name: f.name, Columns: f.columns.length }));
+
+const NUMERIC_KINDS = new Set(["COUNT", "AMOUNT", "RATE"]);
+
+/** One row per answered column of each record; `rows` is what the forms API returns (a gap is null or absent, and has no row). */
+export function odataFormAnswerRows(form: Pick<FeedForm, "id" | "name" | "columns">, rows: ReadonlyArray<Readonly<Record<string, unknown>>>, offset = 0) {
+  const out: Array<Record<string, unknown>> = [];
+  rows.forEach((values, i) => {
+    for (const c of form.columns) {
+      const raw = values[c.id];
+      if (raw === undefined || raw === null || raw === "") continue;
+      const row: Record<string, unknown> = { FormId: form.id, Row: offset + i + 1, ColumnId: c.id, FormName: form.name, Question: c.label, Kind: c.kind, Text: null, Number: null, Date: null, YesNo: null };
+      if (NUMERIC_KINDS.has(c.kind)) row.Number = odataNumber(typeof raw === "number" ? raw : String(raw));
+      else if (c.kind === "FLAG") row.YesNo = raw === true || String(raw).toLowerCase() === "yes";
+      else { row.Text = String(raw); if (c.kind === "DATE" && ISO_DAY.test(String(raw))) row.Date = String(raw); }
+      out.push(row);
+    }
+  });
+  return out;
+}

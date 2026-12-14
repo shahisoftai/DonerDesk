@@ -1,3 +1,4 @@
+import type { ListEntryRef } from "@donordesk/domain";
 import { DomainError, PlaceRegistry, Permissions, canContributeToDataset, canManageDataset, canSeeDataset, type DatasetViewer, type Result, type Role } from "@donordesk/domain";
 import type { AuthenticatedContext } from "../../context.js";
 import type { IDatasetCatalog, StoredDataset } from "../../ports/datasets.js";
@@ -15,7 +16,11 @@ export function viewerOf(ctx: AuthenticatedContext, projectManager = false): Dat
   return { userId: ctx.tenant.userId, canManageOrg: can(ctx, "org.manage"), canManage: can(ctx, "dataset.manage"), canContribute: can(ctx, "dataset.contribute"), external: false, isProjectManager: projectManager };
 }
 
-export interface DatasetDeps { catalog: IDatasetCatalog; visible: Pick<VisibleProjects, "for">; audit: IAuditLogger; clock: IClock; ids: IIdGenerator; storage: IStorage; places: IPlaceRepository }
+export interface DatasetDeps { catalog: IDatasetCatalog; visible: Pick<VisibleProjects, "for">; audit: IAuditLogger; clock: IClock; ids: IIdGenerator; storage: IStorage; places: IPlaceRepository;
+  /** The entries of the organisation's lists, as the person may see them (for columns that name entries of a list). Optional. */
+  listEntries?: IListEntryProvider | undefined }
+
+export interface IListEntryProvider { entriesOf(ctx: AuthenticatedContext, listId: string): Promise<ListEntryRef[] | undefined> }
 
 /** The project ids the person can see (organisation datasets are seen by everyone with `project.view`). */
 export async function visibleIds(deps: Pick<DatasetDeps, "visible">, ctx: AuthenticatedContext): Promise<Result<Set<string>, DomainError>> {
@@ -62,3 +67,14 @@ export async function placeRegistry(places: IPlaceRepository, ctx: Authenticated
 /** Where an uploaded file waits until it is saved, and where a version's file is kept (encrypted at rest like evidence). */
 export const uploadKey = (ctx: AuthenticatedContext, id: string): string => `datasets/${ctx.tenant.tenantId.toString()}/uploads/${ctx.tenant.userId}/${id}`;
 export const ownsUpload = (ctx: AuthenticatedContext, key: string): boolean => key.startsWith(`datasets/${ctx.tenant.tenantId.toString()}/uploads/${ctx.tenant.userId}/`);
+
+/** The entries each "entry of a list" column names, read once as the person running the check. A list they may not use gives nothing. */
+export async function listEntriesFor(deps: Pick<DatasetDeps, "listEntries">, ctx: AuthenticatedContext, columns: ReadonlyArray<{ semantic: string; matchesList?: string | undefined }>): Promise<ReadonlyMap<string, ReadonlyArray<ListEntryRef>> | undefined> {
+  if (!deps.listEntries) return undefined;
+  const out = new Map<string, ListEntryRef[]>();
+  for (const id of new Set(columns.filter((c) => c.semantic === "LIST_ENTRY" && c.matchesList).map((c) => c.matchesList!))) {
+    const got = await deps.listEntries.entriesOf(ctx, id);
+    if (got) out.set(id, got);
+  }
+  return out;
+}

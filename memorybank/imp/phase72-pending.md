@@ -20,3 +20,11 @@
 ## Operational
 - `scripts/run-reminders.sh` (calls `/internal/list-automations/run`) is installed by hand on the host; `deploy-fast.sh` does not ship it.
 - nginx: `infra/nginx/donordesk.online.nginx.ssl.conf_apiv1` carries the `/add/` and `/api/entries/` blocks.
+
+## Phase 73 (2026-12-12)
+Form gaps built: no repeats on forms, looked-up answers, GPS accuracy, barcode, XLSForm into forms, who sees which records, lookup columns from lists. Still open: `MATCH_LIST` for uploaded files, lists as independent `list:<id>` sources, offline pack v4 (list entries), "Check existing records" for no-repeats, support articles, native-reviewed translations. Research gate 73.7 (private table across forms) is not started; it needs people, not code.
+
+Closed by Phase 73 (2026-12-12): list choices offline (pack carries list entries), reference questions inside assessment forms (the flow now passes the list source), records show entry names, uploaded tables can name a list's entries. Still open: moving cohorts, feedback, people reached and datasets onto lists, SSO, translations.
+
+## Phase 74 (2026-12-12/13)
+Forms now have closed periods, duplicate merge, history, tell-someone rules, questions limited by role, values for people, saved views, spreadsheet-style entry, import from another system, new question types, formulas and offline collection links (`Features/80`). Still open from this file: translations of the new screens (English only), per-organisation SSO, certifications, moving cohorts / feedback / people reached / datasets onto lists, the Places cutover. New open items are in `pending.md` "ActivityInfo gaps (Phase 74)".

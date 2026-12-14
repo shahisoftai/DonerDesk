@@ -5,7 +5,7 @@ import {
 } from "@donordesk/domain";
 import type { AuthenticatedContext } from "../../context.js";
 import type { IDatasetRowStore, IWorkbookReader } from "../../ports/datasets.js";
-import { can, fail, loadDataset, ok, ownsUpload, placeRegistry, uploadKey, type DatasetDeps } from "./dataset-shared.js";
+import { can, fail, listEntriesFor, loadDataset, ok, ownsUpload, placeRegistry, uploadKey, type DatasetDeps } from "./dataset-shared.js";
 import { placeIssues, runPipeline, withKit } from "./pipeline.js";
 
 /**
@@ -89,7 +89,8 @@ export class CheckDatasetUploadHandler {
     const wb = await this.reader.read(bytes, input.fileKey);
     if (!wb.ok) return wb;
     const places = await placeRegistry(this.deps.places, ctx);
-    const first = runPipeline({ workbook: wb.value, steps: input.steps, columns: input.columns, places, country: input.projectCountry });
+    const lists = await listEntriesFor(this.deps, ctx, input.columns ?? []);
+    const first = runPipeline({ workbook: wb.value, steps: input.steps, columns: input.columns, places, country: input.projectCountry, lists });
     let columns = first.columns, checks = input.checks ?? [];
     let kit: CheckUploadResult["kit"];
     if (input.kitKey && !input.columns?.length) {
@@ -99,7 +100,7 @@ export class CheckDatasetUploadHandler {
       const def = KITS.find((x) => x.key === input.kitKey)!;
       kit = { key: def.key, title: def.title, sentence: match.sentence, matched: match.matched, total: def.columns.length, mapping: k.mapping, reviewState: def.reviewState };
     }
-    const result = kit || checks.length ? runPipeline({ workbook: wb.value, steps: input.steps, columns, checks, places, country: input.projectCountry }) : first;
+    const result = kit || checks.length ? runPipeline({ workbook: wb.value, steps: input.steps, columns, checks, places, country: input.projectCountry, lists }) : first;
     const suggestion = !input.kitKey && !input.columns?.length ? bestKit((k) => matchKit(first.columns, k)) : undefined;
 
     let diff: CheckUploadResult["diff"];
@@ -137,7 +138,7 @@ export class DatasetProblemsSheetHandler {
     try { bytes = await this.deps.storage.read(input.fileKey); } catch { return fail(DomainError.validation("The uploaded file is no longer here. Upload it again.")); }
     const wb = await this.reader.read(bytes, input.fileKey);
     if (!wb.ok) return wb;
-    const r = runPipeline({ workbook: wb.value, steps: input.steps, columns: input.columns, checks: input.checks ?? [], places: await placeRegistry(this.deps.places, ctx) });
+    const r = runPipeline({ workbook: wb.value, steps: input.steps, columns: input.columns, checks: input.checks ?? [], places: await placeRegistry(this.deps.places, ctx), lists: await listEntriesFor(this.deps, ctx, input.columns ?? []) });
     const sheet = problemsSheet(r.table, r.findings, r.firstFileRow, !input.all);
     return ok({ headers: sheet.headers, rows: sheet.rows.map((row) => row.map(cellText)) });
   }

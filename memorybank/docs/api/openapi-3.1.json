@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "DonorDesk Public API",
-    "version": "3.007",
-    "description": "Read-only access to a project's data for systems the organisation trusts. Authenticate with an API key sent as `Authorization: Bearer dd_live_...`. A key has scopes (`projects:read`, `indicators:read`, `places:read`) and may be limited to chosen projects; it can expire or be revoked. Refusals say only \"not allowed\" (401 when the key is missing, revoked or expired; 403 when it lacks the scope or the project). Finance figures are never served. A missing value is absent, never zero. Values marked not verified are drafts. Rate limits: 10 requests a second per key at the proxy, and 120 a minute per key inside the API (429 with `Retry-After`).\n\nThe same keys also work with the Model Context Protocol at `POST /api/v1/mcp` (tag `mcp`).",
+    "version": "4.01",
+    "description": "Read-only access to a project's data for systems the organisation trusts. Authenticate with an API key sent as `Authorization: Bearer dd_live_...`. A key has scopes (`projects:read`, `indicators:read`, `places:read`) and may be limited to chosen projects; it can expire or be revoked. Refusals say only \"not allowed\" (401 when the key is missing, revoked or expired; 403 when it lacks the scope or the project). Finance figures are never served. A missing value is absent, never zero. Values marked not verified are drafts. Rate limits: 10 requests a second per key at the proxy, and 120 a minute per key inside the API (429 with `Retry-After`).\n\nThe same keys also work with the Model Context Protocol at `POST /api/v1/mcp` (tag `mcp`). Also: the organisation's lists (`lists:read`), places (`places:read`) and an OData v4 feed for Power BI and Excel.",
     "contact": {
       "name": "DonorDesk Support",
       "email": "api@donordesk.org"
@@ -307,6 +307,20 @@
               "default": 1
             },
             "description": "0 country, 1 region, 2 district, 3 sub-district, 4 site."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "geojson",
+                "csv"
+              ]
+            },
+            "description": "GeoJSON holds pinned places only and counts the rest; a gap is empty, never 0."
           }
         ],
         "responses": {
@@ -519,6 +533,597 @@
           }
         }
       }
+    },
+    "/places": {
+      "get": {
+        "tags": [
+          "places"
+        ],
+        "operationId": "listPlaces",
+        "summary": "The organisation's places (names, levels, codes and pins; no figures)",
+        "description": "Scope `places:read`. GeoJSON by default; places without a pin are counted, not placed.",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "geojson",
+                "csv"
+              ],
+              "default": "geojson"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "GeoJSON or CSV."
+          },
+          "403": {
+            "description": "Problem details (never the reason beyond \"not allowed\").",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Problem details (never the reason beyond \"not allowed\").",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lists": {
+      "get": {
+        "tags": [
+          "lists"
+        ],
+        "operationId": "listLists",
+        "summary": "The organisation's lists and their questions",
+        "description": "Scope `lists:read`. A key limited to named projects cannot read lists (403).",
+        "responses": {
+          "200": {
+            "description": "The lists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lists": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "noun": {
+                            "type": "string"
+                          },
+                          "questions": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Problem details (never the reason beyond \"not allowed\").",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lists/{listId}/entries": {
+      "get": {
+        "tags": [
+          "lists"
+        ],
+        "operationId": "listEntries",
+        "summary": "The entries of a list the key may see",
+        "description": "Scope `lists:read`. The entries a key sees follow the list's access rules for an outside guest: with no rule naming outside partners or everyone, none.",
+        "parameters": [
+          {
+            "name": "listId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of entries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer"
+                    },
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "answers": {
+                            "type": "object"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Problem details (never the reason beyond \"not allowed\").",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Problem details (never the reason beyond \"not allowed\").",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/odata": {
+      "get": {
+        "tags": [
+          "odata"
+        ],
+        "operationId": "odataServiceDocument",
+        "summary": "OData v4 service document",
+        "security": [
+          {
+            "bearerKey": []
+          },
+          {
+            "basicKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The entity sets this key may read."
+          }
+        }
+      }
+    },
+    "/odata/$metadata": {
+      "get": {
+        "tags": [
+          "odata"
+        ],
+        "operationId": "odataMetadata",
+        "summary": "OData v4 metadata (CSDL, XML)",
+        "security": [
+          {
+            "bearerKey": []
+          },
+          {
+            "basicKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSDL document.",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/odata/{set}": {
+      "get": {
+        "tags": [
+          "odata"
+        ],
+        "operationId": "odataEntitySet",
+        "summary": "Read an entity set",
+        "description": "Sets: Projects, Indicators, IndicatorValues (scopes projects:read / indicators:read) and Lists, ListEntries, ListAnswers (scope lists:read). Only `$top`, `$skip`, `$count`, `$select` and `$filter=ProjectId eq '…'` are honoured; any other option is refused by name with 501, never ignored. A gap is null, never 0. Finance is never included. ListAnswers has one row per answered question (a gap has no row).",
+        "security": [
+          {
+            "bearerKey": []
+          },
+          {
+            "basicKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "set",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Projects",
+                "Indicators",
+                "IndicatorValues",
+                "Lists",
+                "ListEntries",
+                "ListAnswers"
+              ]
+            }
+          },
+          {
+            "name": "$top",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "$skip",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "$count",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "$select",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "$filter",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only `ProjectId eq '<id>'`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OData v4 JSON."
+          },
+          "403": {
+            "description": "Problem details (never the reason beyond \"not allowed\").",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "An unsupported query option, named in the answer."
+          }
+        }
+      }
+    },
+    "/forms": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "operationId": "listForms",
+        "summary": "The collection forms the key may read",
+        "description": "Scope `forms:read`. Published forms of the projects the key may read, with the columns their accepted records offer (figures, choices, dates and periods only; never free text, positions, files, signatures, people or serial numbers). A form that limits who sees which records or questions is not offered. Added in Phase 74.",
+        "responses": {
+          "200": {
+            "description": "The forms.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "forms": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "projectId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "columns": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "description": "COUNT, AMOUNT, RATE, FLAG, DATE, TEXT … as the form's data kinds"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/forms/{formId}/records": {
+      "get": {
+        "tags": [
+          "forms"
+        ],
+        "operationId": "listFormRecords",
+        "summary": "Accepted records of one form",
+        "description": "Scope `forms:read`. The same columns as `/forms`. A question nobody answered is absent, never 0. A form of another project, a draft, or one that limits who sees what answers 404.",
+        "parameters": [
+          {
+            "name": "formId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "form": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "description": "COUNT, AMOUNT, RATE, FLAG, DATE, TEXT … as the form's data kinds"
+                          }
+                        }
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found (also for a form this key may not read)."
+          }
+        }
+      }
     }
   },
   "components": {
@@ -528,6 +1133,11 @@
         "scheme": "bearer",
         "bearerFormat": "dd_live_...",
         "description": "An API key created in Settings → Integrations. Shown once."
+      },
+      "basicKey": {
+        "type": "http",
+        "scheme": "basic",
+        "description": "For Power BI and Excel, which cannot send a Bearer header: any user name, the API key as the password. Used only by the OData paths."
       }
     }
   }

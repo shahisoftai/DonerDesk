@@ -2,7 +2,18 @@
 
 **DonorDesk Version 4.01**
 
-Record of fixes applied to DonorDesk. Last updated: 2026-11-23 (the field officer, Phase 63: see the section of that date); previously 2026-11-15 (the new UX, Version 4.000: see the section of that date); previously 2026-11-03 (dashboards: Phase 39 and live checks); previously 2026-10-18 (demo 9 findings fixed after the Phase 28 deploy); previously 2026-10-19 (work plan bugs found before shipping); previously 2026-10-05 (Education demo: disaggregation and attendance findings).
+Record of fixes applied to DonorDesk. Last updated: 2026-12-13 (Phase 74: see the section of that date); previously 2026-11-23 (the field officer, Phase 63: see the section of that date); previously 2026-11-15 (the new UX, Version 4.000: see the section of that date); previously 2026-11-03 (dashboards: Phase 39 and live checks); previously 2026-10-18 (demo 9 findings fixed after the Phase 28 deploy); previously 2026-10-19 (work plan bugs found before shipping); previously 2026-10-05 (Education demo: disaggregation and attendance findings).
+
+## Phase 74 — defects found while building and while driving production (2026-12-12/13)
+
+- **Hourly reminders had been failing since the morning of 2026-12-12.** `run-reminders.sh` `source`d the whole `api.env`; line 55 (`AI_REPORTER_MODEL= deepseek-flash`) ran `deepseek-flash` as a command, so every job (reminders, list automations, feedback reminders, trial notices, dataset pulls) exited 127. The script now reads only `INTERNAL_TOKEN`, `INTERNAL_HMAC_SECRET` and `PORT`; installed on the host (old copy `run-reminders.sh.prev`). The env line itself is unchanged.
+- **Hidden answers leaked through three readers** found by listing every reader of a form's records: carried-forward answers (`GetAssessmentPrefillHandler`, the offline pack's prefill), the form view itself (all questions were sent to every viewer), and score / comparison / export built from raw answers. All now go through the one gate (`recordsSeenBy` / `fieldGateOf` / `definitionSeenBy`); an architecture test fails a new reader that does not.
+- **A redesign of a draft form dropped its rules.** `SaveCollectionFormHandler` kept only `access`; it now also keeps `fieldAccess`, `locks` and `automations` (test pins it).
+- **The number box and the week box lost their label** when a unit or hint was added: `framed()` puts the label's id on its one child, and a wrapper `div` took it. The box itself is now the cloned child (`UnitInput`, `PeriodBox`). Found by the live check, not by unit tests.
+- **The spreadsheet grid showed "Check this row"** instead of the reason, because the sheet's problems are plain sentences, not objects with a `message`.
+- **The merge confirmation vanished at once**: the refresh that followed it cleared the message.
+- **Test debris:** the first live runs left closed `ZZ TEST P74` forms, their records and five `ZZ TEST` API keys; the keys were switched off, the records remain (records cannot be deleted).
+- **Existing tests that pinned old shapes** were updated, not weakened: the MCP tool list (now includes the forms tools), the OData table list (now includes `Forms` and `FormAnswers`), the Phase 73 call-shape test, and a branch on `LOOKED_UP` in the offline pack moved into the reference types (`listFieldsToCarry`).
 
 ## Phase 57 — defects found by driving production after the deploy (2026-11-16)
 
@@ -1636,3 +1647,11 @@ Found by looking at the baseline pictures, by the browser harnesses, and by driv
 - **Process:** `git add apps/web` swept 7 of the owner's uncommitted canvas files into a commit and two releases. Reverted without rewriting history (`d946bf3b`); from then on explicit paths only, and a file with someone else's edits is staged from the committed version plus only my hunk. A harness that looks broken is worth reading: this one found the tile defect.
 - A test place cannot be deleted, only retired: live checks use a unique name each run (`ZZ TEST camp <n>`).
 
+
+## 2026-12-12: Phase 73 — defects found by driving production
+- **A form question keyed `facility` was overwritten with an empty value in the form's dataset** (the place column of assessment forms shares the key and was filled for every form). It now applies only to a form that is about a place.
+- **The web's form schema did not list `REFERENCE` or `MULTI_REFERENCE`** (Phase 72 types), so the type enum was out of step with the contracts; added with the Phase 73 types.
+- **A chosen list entry showed as its raw id in the records table**, and a copied choice answer as its stored value (`mardan`). Records now show the entry's name ("Not available" when the viewer may not see it) and the copied answer its label.
+- **Assessment forms never passed a list source to the filler**, so a "choose from a list" question inside an assessment said it needed a connection even online; `AssessmentFlow` now takes `chooseFrom` (the server online, the downloaded pack on the field app).
+- **The architecture test caught a third class in one file** while the repeat check was being added (the "one class per file" rule); the handler moved to its own file.
+- **Live-check flakiness**: after saving, a form's page can take a few seconds to show a saved rule; the check waits and reports the page text if the rule really is missing.

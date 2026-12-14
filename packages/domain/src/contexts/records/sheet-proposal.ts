@@ -77,7 +77,7 @@ type Row = Readonly<Record<string, string | undefined>>;
 const XLS_TYPES: Readonly<Record<string, FormField["type"]>> = { text: "TEXT", integer: "NUMBER", decimal: "NUMBER", date: "DATE", geopoint: "GPS", image: "FILE", file: "FILE", audio: "FILE", note: "NOTE", calculate: "CALCULATED" };
 
 /** `${q} = 'yes'` style conditions the form engine understands; anything else is reported, not guessed. */
-function relevantToCondition(expr: string, keys: ReadonlySet<string>): Condition | null {
+export function relevantToCondition(expr: string, keys: ReadonlySet<string>): Condition | null {
   const m = /^\$\{(\w+)\}\s*(=|!=|>=|<=|>|<)\s*'?([^']*)'?$/.exec(expr.trim());
   if (!m || !keys.has(m[1]!)) return null;
   const op = ({ "=": "EQ", "!=": "NEQ", ">": "GT", ">=": "GTE", "<": "LT", "<=": "LTE" } as const)[m[2] as "="]!;

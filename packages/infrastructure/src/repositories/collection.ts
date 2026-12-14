@@ -66,6 +66,12 @@ export class PrismaCollectionFormRepository implements ICollectionFormRepository
     return ok(rows.map(formFrom));
   }
 
+  /** Published forms that carry rules (Phase 74.3d), for the daily date run: the rules live in the definition, so the text is searched. */
+  async formsWithAutomations(tenantId: TenantId): Promise<Result<StoredCollectionForm[]>> {
+    const rows = await this.prisma.collectionForm.findMany({ where: { tenantId: tenantId.toString(), status: "PUBLISHED", definitionJson: { contains: "\"automations\"" } } });
+    return ok(rows.map(formFrom));
+  }
+
   async deleteDraft(id: string, tenantId: TenantId): Promise<Result<boolean>> {
     const removed = await this.prisma.collectionForm.deleteMany({ where: { id, tenantId: tenantId.toString(), status: "DRAFT" } });
     return ok(removed.count > 0);

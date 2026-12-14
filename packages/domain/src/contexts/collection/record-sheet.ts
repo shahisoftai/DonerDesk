@@ -10,7 +10,7 @@ import { validateSubmission, type FormDefinition, type FormField } from "./form-
 export const PROBLEMS_COLUMN = "Problems";
 
 /** The questions that fit one spreadsheet cell. Tables, repeats, files and signatures are filled in the form itself. */
-const SHEET_TYPES: ReadonlySet<string> = new Set(["NUMBER", "TEXT", "DATE", "SELECT", "MULTI_SELECT", "YES_NO", "PLACE", "GPS"]);
+const SHEET_TYPES: ReadonlySet<string> = new Set(["NUMBER", "TEXT", "DATE", "SELECT", "MULTI_SELECT", "YES_NO", "PLACE", "GPS", "WEEK", "FORTNIGHT", "MONTH"]);
 
 /** What a sheet is checked against: the sheet's questions plus the headings and formulas that decide what is asked and worked out. */
 function sheetForm(full: FormDefinition): FormDefinition {

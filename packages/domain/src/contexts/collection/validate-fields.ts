@@ -1,5 +1,6 @@
 import { blank, isNotApplicable, resolvePath } from "./answer-values.js";
 import { conditionHolds } from "./conditions.js";
+import { formulaHolds } from "./formula-rules.js";
 import { FIELD_TYPE_DEFS, type FieldCtx } from "./field-types/index.js";
 import type { Answers, FormField, FormProblem } from "./form-model.js";
 
@@ -19,7 +20,8 @@ export function askedKeys(fields: ReadonlyArray<FormField>, answers: Answers): S
   const shown = new Set<string>();
   let sectionHidden = false;
   for (const f of fields) {
-    const holds = !f.relevantWhen || conditionHolds(f.relevantWhen, answers);
+    // A formula that cannot be worked out (an input is missing) leaves the question asked.
+    const holds = (!f.relevantWhen || conditionHolds(f.relevantWhen, answers)) && (!f.relevantFormula || formulaHolds(f.relevantFormula, answers) !== false);
     if (f.type === "SECTION") { sectionHidden = !holds; if (holds) shown.add(f.key); continue; }
     if (!sectionHidden && holds) shown.add(f.key);
   }
@@ -53,7 +55,7 @@ export function validateFieldList(fields: ReadonlyArray<FormField>, answers: Ans
       if (outcome.value !== undefined) values[f.key] = outcome.value;
       continue;
     }
-    const required = f.required === true || def.requiredByShape?.(f) === true || (f.requiredWhen !== undefined && conditionHolds(f.requiredWhen, context));
+    const required = f.required === true || def.requiredByShape?.(f) === true || (f.requiredWhen !== undefined && conditionHolds(f.requiredWhen, context)) || (f.requiredFormula !== undefined && formulaHolds(f.requiredFormula, context) === true);
     if (isNotApplicable(raw)) {
       if (f.allowNotApplicable) values[f.key] = { na: true, ...(typeof raw.reason === "string" && raw.reason.trim() ? { reason: raw.reason.trim() } : {}) };
       else problems.push({ field: prefix + f.key, message: `${f.label} cannot be marked not applicable.`, code: "SHAPE", params: { label: f.label } });
@@ -65,7 +67,11 @@ export function validateFieldList(fields: ReadonlyArray<FormField>, answers: Ans
     }
     const outcome = def.validate(f, raw, ctx);
     problems.push(...outcome.problems);
-    if (outcome.problems.length === 0 && outcome.value !== undefined) values[f.key] = outcome.value;
+    if (outcome.problems.length === 0 && outcome.value !== undefined) {
+      // A formula that says the answer is not acceptable (and only a clear FALSE does) refuses it with the writer's own sentence.
+      if (f.validFormula && formulaHolds(f.validFormula.formula, { ...context, ...values, [f.key]: outcome.value }) === false) { problems.push({ field: prefix + f.key, message: f.validFormula.message, code: "CONSTRAINT", params: { label: f.label } }); continue; }
+      values[f.key] = outcome.value;
+    }
   }
   return { values, problems, ignored };
 }

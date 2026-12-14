@@ -1,5 +1,6 @@
 "use client";
 
+import { chooseFromOnline } from "./filler/choose-from";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormDefinition, FormField } from "@donordesk/domain/contexts/collection/index.js";
 import { getAssessmentPrefillAction, moveFacilityAssignmentAction } from "@/lib/actions/assessments";
@@ -37,6 +38,7 @@ export function OnlineAssessmentFill({ form, uploadFile, canManage = true, initi
   const mine = (pack.assignments ?? []).filter((a) => a.formId === form.id);
   return (
     <AssessmentFlow
+      chooseFrom={chooseFromOnline}
       form={form}
       places={pack.places}
       assignments={mine}

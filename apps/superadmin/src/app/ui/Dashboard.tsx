@@ -78,7 +78,7 @@ export function Dashboard({ enterprisePriceFloorAnnualUsd = 12000 }: { enterpris
   }
   useEffect(() => { void load(); }, [tab, detailId]);
   function flash(type: "ok" | "error", text: string) { setNotice({ type, text }); window.setTimeout(() => setNotice(null), 5000); }
-  async function action(task: () => Promise<any>, message: string) { setBusy(true); try { await task(); flash("ok", message); setModal(null); await load(); } catch (e) { flash("error", e instanceof Error ? e.message : String(e)); } finally { setBusy(false); } }
+  async function action(task: () => Promise<any>, message: string) { setBusy(true); try { await task(); flash("ok", message); setModal(null); await load(); } catch (e) { flash("error", e instanceof Error ? e.message : String(e)); await load(); } finally { setBusy(false); } }
   function changeTab(next: Tab) { setDetailId(null); setData(null); setModal(null); setTab(next); }
 
   const navigation: Array<[Tab, string, string]> = [

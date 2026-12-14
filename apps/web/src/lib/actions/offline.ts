@@ -28,6 +28,8 @@ const PackSchema = z.object({
   // Pack v4 (Phase 62): the person's own facilities and carried facts.
   assignments: z.array(z.object({ id: z.string(), formId: z.string(), placeId: z.string(), status: z.string(), dueOn: z.string().optional() })).optional(),
   prefill: z.array(z.object({ formId: z.string(), placeId: z.string(), values: z.record(z.unknown()) })).optional(),
+  // Phase 73: the entries of the lists the forms choose from (names and the answers a form copies or narrows by).
+  listEntries: z.array(z.object({ listId: z.string(), entries: z.array(z.object({ id: z.string(), label: z.string(), values: z.record(z.unknown()) })) })).optional(),
 });
 
 /** The projects whose forms the signed-in person can fill, for the "download for offline" list. */
@@ -48,6 +50,6 @@ export async function downloadOfflinePackAction(projectId: string, projectName: 
   if (!result.ok) return result;
   return {
     ok: true,
-    value: packFromServer({ userId: payload.sub, userName: payload.name ?? "", projectId, projectName, generatedAt: result.value.generatedAt, forms: result.value.forms as never, places: result.value.places, indicators: result.value.indicators, periods: result.value.periods, plan: result.value.plan, entryPlaces: result.value.entryPlaces, indicatorPlaces: result.value.indicatorPlaces, placeCells: result.value.placeCells, assignments: result.value.assignments, prefill: result.value.prefill }),
+    value: packFromServer({ userId: payload.sub, userName: payload.name ?? "", projectId, projectName, generatedAt: result.value.generatedAt, forms: result.value.forms as never, places: result.value.places, indicators: result.value.indicators, periods: result.value.periods, plan: result.value.plan, entryPlaces: result.value.entryPlaces, indicatorPlaces: result.value.indicatorPlaces, placeCells: result.value.placeCells, assignments: result.value.assignments, prefill: result.value.prefill, listEntries: result.value.listEntries }),
   };
 }

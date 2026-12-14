@@ -213,3 +213,26 @@ export interface IAssessmentFiles {
   docx(doc: import("@donordesk/domain").AssessmentDocument, options: { rtl: boolean; images?: AssessmentImages }): Promise<Buffer>;
   xlsx(doc: import("@donordesk/domain").AssessmentDocument): Promise<Buffer>;
 }
+
+/** Phase 73.1: the database's own "no repeats" for forms. One narrow port; only `ClaimingCollectionRecords` calls it. */
+export interface FormRepeatKey { ruleId: string; key: string }
+export interface IFormUniqueKeys {
+  /**
+   * Replaces the keys a record holds with these. A key held by another record is a conflict naming the rule and that record; nothing is
+   * written then. Safe to repeat for the same record (a re-sent submission claims what it already holds).
+   */
+  claim(tenantId: TenantId, formId: string, recordId: string, keys: ReadonlyArray<FormRepeatKey>): Promise<Result<{ conflict?: { ruleId: string; otherRecordId: string } }>>;
+  /** Gives up everything a record holds (a rejected record no longer blocks a repeat). */
+  release(tenantId: TenantId, recordId: string): Promise<Result<void>>;
+}
+
+/** Phase 73.2: what the picked entry holds, read as the person asking (the list's access rules apply). Null = not there or not visible. */
+export interface EntrySnapshot { values: Readonly<Record<string, unknown>>; version: number; /** The words of each choice answer (value to label), so a copied choice reads as its label. */ choiceLabels?: Readonly<Record<string, Readonly<Record<string, string>>>> | undefined }
+export interface IEntryValueReader {
+  valuesOf(ctx: { tenantId: TenantId; userId: string; role: string; external?: boolean }, listId: string, entryId: string): Promise<Result<EntrySnapshot | null>>;
+}
+
+/** Reads the sheets of a spreadsheet file into rows keyed by their heading (empty cells are left out). Used to read an XLSForm. */
+export interface IWorkbookSheets {
+  read(bytes: Buffer): Promise<Record<string, Array<Record<string, string>>>>;
+}

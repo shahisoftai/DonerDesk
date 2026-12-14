@@ -51,7 +51,7 @@ export function noRepeatsProblems(rule: NoRepeatsRule, fields: ReadonlyArray<For
   return out;
 }
 
-const SINGLE_ANSWER = new Set<FormField["type"]>(["TEXT", "NUMBER", "DATE", "SELECT", "YES_NO", "PLACE", "REFERENCE", "CALCULATED"]);
+const SINGLE_ANSWER = new Set<FormField["type"]>(["TEXT", "NUMBER", "DATE", "SELECT", "YES_NO", "PLACE", "REFERENCE", "CALCULATED", "BARCODE"]);
 
 /** Folds text the way people expect ("Mardan BHU " = "mardan bhu"); numbers and ids are kept as they are. */
 const fold = (v: unknown): string => String(v).normalize("NFKD").replace(/\p{Diacritic}/gu, "").trim().replace(/\s+/g, " ").toLowerCase();

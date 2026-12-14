@@ -31,6 +31,7 @@ export const fieldEn = {
   "fa.get.nothing": "No project has been given to you yet. Ask your manager.",
   "fa.get.needsSignal": "You need signal to do this.",
   "fa.get.cannotKeep": "This browser cannot keep your work on the phone. Open this page in an up-to-date browser.",
+  "fa.get.listNotDownloaded": "The list for this question was not downloaded. Download this project again when you are online.",
   "fa.next.title": "Do this next",
   "fa.next.nothing.title": "You are all caught up",
   "fa.next.nothing.body": "When your manager gives you a visit, it will appear here.",

@@ -8,15 +8,17 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { useEffect, useState } from "react";
-import { listListsAction } from "@/lib/actions/lists";
+import { getListAction, listListsAction } from "@/lib/actions/lists";
 import { CHILD_TYPES, COLUMN_LABEL, COLUMN_TYPES, TYPE_LABEL, newChild, newColumn, type Draft } from "../../domain/designer-model";
 
-interface DetailProps { draft: Draft; patch(p: Partial<Draft>): void; takenKeys: string[]; /** The questions before this one that hold a figure, for a formula to name. */ earlier: Array<{ key: string; label: string }> }
+interface DetailProps { draft: Draft; patch(p: Partial<Draft>): void; takenKeys: string[]; /** The questions before this one that hold a figure, for a formula to name. */ earlier: Array<{ key: string; label: string }>; /** The earlier "choose from a list" questions, for a copied answer. */ references?: Array<{ key: string; label: string; list: string }> }
 
 const Choices = ({ draft, patch }: DetailProps) => <Field label="Choices, one per line"><Textarea rows={3} value={draft.optionsText} onChange={(e) => patch({ optionsText: e.target.value })} /></Field>;
 
 const Range = ({ draft, patch }: DetailProps) => (
   <div className="mt-2 grid grid-cols-2 gap-3">
+    <Field label="What it counts (optional)" description='For example "children" or "kg". Shown beside the box and in tables; never converted.'><Input value={draft.unit} maxLength={30} onChange={(e) => patch({ unit: e.target.value })} /></Field>
+    <div />
     <Field label="Smallest allowed (optional)"><Input inputMode="decimal" value={draft.min} onChange={(e) => patch({ min: e.target.value })} /></Field>
     <Field label="Largest allowed (optional)"><Input inputMode="decimal" value={draft.max} onChange={(e) => patch({ max: e.target.value })} /></Field>
   </div>
@@ -111,8 +113,70 @@ const ListPick = ({ draft, patch }: DetailProps) => {
 };
 
 /** The extra settings each question type has. A type with none is `null`; the table is typed over every type, so a new type must say. */
+/** A position that must be accurate to some metres (Phase 73.3). Without a limit any reading is accepted, as before. */
+const GpsDetails = ({ draft, patch }: DetailProps) => (
+  <div className="mt-2 grid gap-3 sm:grid-cols-2">
+    <Field label="Least exact position accepted, in metres (optional)" description="Leave empty to accept any reading. With a limit the phone keeps looking until it is accurate enough."><Input inputMode="numeric" value={draft.maxAccuracyM} onChange={(e) => patch({ maxAccuracyM: e.target.value })} /></Field>
+    {draft.maxAccuracyM.trim() !== "" && <label className="flex items-center gap-2 text-sm self-end"><Checkbox checked={draft.allowTyped} onChange={(e) => patch({ allowTyped: e.target.checked })} /> Accept a typed position or the best reading so far (kept as such)</label>}
+  </div>
+);
+
+/** The number the system gives each record when it is sent (Phase 74.5). */
+const SerialDetails = ({ draft, patch }: DetailProps) => (
+  <div className="mt-2 grid gap-3 sm:grid-cols-2">
+    <Field label="Text before the number (optional)" description='For example "VIS-". The number is given when the record is sent, so two people never get the same one.'><Input value={draft.serialPrefix} maxLength={20} onChange={(e) => patch({ serialPrefix: e.target.value })} /></Field>
+    <Field label="Digits in the number (optional)" description="Padded with zeros. Default 6."><Input inputMode="numeric" value={draft.serialDigits} onChange={(e) => patch({ serialDigits: e.target.value })} /></Field>
+  </div>
+);
+
+/** Which fact about the record the system writes. */
+const MetadataDetails = ({ draft, patch }: DetailProps) => (
+  <Field label="Which fact" description="The system writes it; nobody types it. A record sent from a link has no person, so it stays empty.">
+    <Select value={draft.metadata} onChange={(e) => patch({ metadata: e.target.value as Draft["metadata"] })}>
+      <option value="">Choose one</option>
+      <option value="ADDED_BY">Who added the record</option>
+      <option value="LAST_CHANGED_BY">Who last reviewed it</option>
+    </Select>
+  </Field>
+);
+
+const BarcodeDetails = ({ draft, patch }: DetailProps) => (
+  <Field label="How the code must look (optional)" description="0 a digit, L a letter, A a letter or digit, anything else as written. The camera is used where the phone can scan; the code can always be typed.">
+    <Input value={draft.mask} onChange={(e) => patch({ mask: e.target.value })} maxLength={60} />
+  </Field>
+);
+
+/** A read-only answer copied from the entry picked in an earlier "choose from a list" question; stored as it was on the day of the visit. */
+const LookupDetails = ({ draft, patch, references }: DetailProps) => {
+  const source = (references ?? []).find((r) => r.key === draft.lookupFrom);
+  const [fields, setFields] = useState<Array<{ key: string; label: string }>>([]);
+  useEffect(() => {
+    let live = true;
+    if (!source?.list) { setFields([]); return; }
+    void getListAction(source.list).then((r) => { if (live) setFields(r.ok ? r.value.definition.fields.map((f) => ({ key: String(f.key), label: String(f.label ?? f.key) })) : []); });
+    return () => { live = false; };
+  }, [source?.list]);
+  return (
+    <div className="mt-2 grid gap-3 sm:grid-cols-2">
+      <Field label="Copy from the entry chosen in" description={(references ?? []).length ? undefined : 'Add a "Choose from a list" question above this one first.'}>
+        <Select value={draft.lookupFrom} onChange={(e) => patch({ lookupFrom: e.target.value, lookupField: "" })}>
+          <option value="">Choose a question</option>
+          {(references ?? []).map((r) => <option key={r.key} value={r.key}>{r.label || r.key}</option>)}
+        </Select>
+      </Field>
+      <Field label="Which answer to copy">
+        <Select value={draft.lookupField} disabled={!source} onChange={(e) => patch({ lookupField: e.target.value })}>
+          <option value="">{source ? "Choose an answer" : "Choose a question first"}</option>
+          {fields.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
+        </Select>
+      </Field>
+    </div>
+  );
+};
+
 export const TYPE_DETAILS: Readonly<Record<FormFieldType, ((p: DetailProps) => React.ReactNode) | null>> = {
-  NUMBER: Range, TEXT: null, DATE: null, SELECT: Choices, MULTI_SELECT: Choices, YES_NO: null, PLACE: null, GPS: null, FILE: null,
+  NUMBER: Range, TEXT: null, DATE: null, SELECT: Choices, MULTI_SELECT: Choices, YES_NO: null, PLACE: null, GPS: GpsDetails, FILE: null,
   SIGNATURE: Signature, SECTION: null, NOTE: null, GRID: Table, REPEAT: Repeat, CALCULATED: Calculated,
-  REFERENCE: ListPick, MULTI_REFERENCE: ListPick,
+  REFERENCE: ListPick, MULTI_REFERENCE: ListPick, LOOKED_UP: LookupDetails, BARCODE: BarcodeDetails,
+  AUDIO: null, WEEK: null, FORTNIGHT: null, MONTH: null, USER: null, SERIAL_NUMBER: SerialDetails, METADATA: MetadataDetails,
 };

@@ -1,4 +1,4 @@
-import { DomainError, computeScore, qualityFlags, takesAnswer, type Result, type SubmissionResult, type TenantId } from "@donordesk/domain";
+import { DomainError, computeScore, isWeakFix, qualityFlags, takesAnswer, type Result, type SubmissionResult, type TenantId } from "@donordesk/domain";
 import type { IAuditLogger } from "../../ports/core.js";
 import type { ICollectionAssignmentRepository, ICollectionDraftRepository, ICollectionRecordRepository, StoredCollectionForm, StoredCollectionRecord } from "../../ports/collection.js";
 import type { IPlaceRepository } from "../../ports/places.js";
@@ -57,7 +57,7 @@ export class AssessmentRecorder {
 
     const gps = Object.values(checked.values).find((v): v is { lat: number; lon: number } => typeof v === "object" && v !== null && "lat" in v && "lon" in v);
     const asked = def.fields.filter(takesAnswer).length;
-    const flags = qualityFlags({ startedAt: intent.startedAt, submittedAt: intent.now, answered: Object.keys(checked.values).length, asked, gps, facilityPin: pin, sameFacilityInPeriod: earlierInMonth });
+    const flags = qualityFlags({ startedAt: intent.startedAt, submittedAt: intent.now, answered: Object.keys(checked.values).length, asked, gps, facilityPin: pin, sameFacilityInPeriod: earlierInMonth, weakFix: Object.values(checked.values).some(isWeakFix) });
     if (flags.length > 0) extras.flags = flags;
     return ok(extras);
   }

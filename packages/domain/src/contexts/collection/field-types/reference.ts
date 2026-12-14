@@ -46,4 +46,36 @@ const MULTI_REFERENCE: FieldTypeDef = {
   checkDefinition: (f) => listProblems(f),
 };
 
-export const REFERENCE_FIELD_TYPES = { REFERENCE, MULTI_REFERENCE } as const;
+/**
+ * A value copied from the entry a person picked (Phase 73.2). Read-only: the server writes it as a snapshot ({ value, entryId, version })
+ * after validation (`LookupResolver`), so anything sent is ignored and a later change to the entry never rewrites an old record.
+ */
+const LOOKED_UP: FieldTypeDef = {
+  asks: true,
+  computed: true,
+  validate: () => ok(undefined),
+  checkDefinition(f, ctx) {
+    if (!f.lookup) return [`"${f.label}" needs the question it copies from and the answer to copy.`];
+    return ctx.earlier.has(f.lookup.from) ? [] : [`"${f.label}" can only copy from an earlier "choose from a list" question.`];
+  },
+};
+
+export const REFERENCE_FIELD_TYPES = { REFERENCE, MULTI_REFERENCE, LOOKED_UP } as const;
+
+/**
+ * What a phone must carry to fill these forms without a signal: for each list a form chooses from, the list's questions the form narrows
+ * by or copies from. A list a form chooses from with nothing copied still appears (its entries are needed to pick). Lives with the
+ * reference types so no other code branches on a type's name.
+ */
+export function listFieldsToCarry(forms: ReadonlyArray<ReadonlyArray<FormField>>): Map<string, Set<string>> {
+  const wanted = new Map<string, Set<string>>();
+  for (const fields of forms) for (const f of fields) {
+    if (!REFERENCE_KINDS.has(f.type) || !f.list) continue;
+    const set = wanted.get(f.list) ?? new Set<string>();
+    if (f.narrowBy) set.add(f.narrowBy.field);
+    for (const g of fields) if (g.type === "LOOKED_UP" && g.lookup?.from === f.key) set.add(g.lookup.field);
+    wanted.set(f.list, set);
+  }
+  return wanted;
+}
+const REFERENCE_KINDS: ReadonlySet<FormField["type"]> = new Set(["REFERENCE", "MULTI_REFERENCE"]);

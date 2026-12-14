@@ -27,6 +27,12 @@ export const ODATA_SETS = {
   ListAnswers: { name: "ListAnswers", entity: "ListAnswer", scope: "lists:read", perProject: false, props: [
     s("EntryId", true), s("QuestionKey", true), n("Position"), s("ListId"), s("ListName"), s("Question"), s("Type"), s("Text"), n("Number"), d("Date"), b("YesNo"), s("LinkedEntryId"),
   ] },
+  // Phase 74.4: a form's accepted records, as two flat tables (the same columns a share link may draw: figures, choices, dates; never free text, positions, files or people).
+  Forms: { name: "Forms", entity: "CollectionForm", scope: "forms:read", perProject: false, props: [s("FormId", true), s("ProjectId"), s("Name"), n("Columns")] },
+  /** One row per answered column of a record. A question nobody answered has no row: never a row of 0. */
+  FormAnswers: { name: "FormAnswers", entity: "FormAnswer", scope: "forms:read", perProject: false, props: [
+    s("FormId", true), { name: "Row", type: "Edm.Double", key: true }, s("ColumnId", true), s("FormName"), s("Question"), s("Kind"), s("Text"), n("Number"), d("Date"), b("YesNo"),
+  ] },
 } as const satisfies Record<string, ODataSetDef>;
 export type ODataSetName = keyof typeof ODATA_SETS;
 export const ODATA_SET_NAMES = Object.keys(ODATA_SETS) as ODataSetName[];

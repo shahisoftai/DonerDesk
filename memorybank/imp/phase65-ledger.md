@@ -79,9 +79,6 @@ Every project route, stage page, Overview panel, project command, Record kind an
 | stage-page | `/evidence` |  | Collect › Files and evidence | KEPT |
 | stage-page | `/forms` |  | Collect › Forms | KEPT |
 | stage-page | `/datasets` |  | Collect › Data files | KEPT |
-| stage-page | `/beneficiaries` |  | Collect › People reached (More) | KEPT |
-| stage-page | `/enter` |  | Collect › Enter data (More) | KEPT |
-| stage-page | `/import` |  | Collect › Import (More) | KEPT |
 | stage-page | `/review` |  | Review › To review | KEPT |
 | stage-page | `/data` |  | Review › Data Center | KEPT |
 | stage-page | `/reports` |  | Report › Reports | KEPT |

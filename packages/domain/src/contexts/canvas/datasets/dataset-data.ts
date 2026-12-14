@@ -15,6 +15,8 @@ export interface DatasetBlockData {
   notedRows: number;
   /** Filters the viewer chose, as sentences ("Province: Sindh"). */
   filtered: string[];
+  /** Plain sentences about rows the picture could not use ("3 rows chose a facility that is no longer in the list"). */
+  notes?: string[] | undefined;
   /** The places the rows matched and the areas above them, for a map (absent when the dataset has no place column). */
   places?: import("./data-visual-map.js").MapPlace[] | undefined;
   /** The project the dataset belongs to, so a map opens on its country. */
@@ -27,5 +29,6 @@ export const NOT_READ = { state: "unavailable", reason: "The dataset is read whe
 export function rowsNote(data: DatasetBlockData, used: number): string {
   const noted = data.notedRows > 0 ? `; ${data.notedRows.toLocaleString("en")} ${data.notedRows === 1 ? "has" : "have"} a data note` : "";
   const filtered = data.filtered.length ? ` (filtered: ${data.filtered.join("; ")})` : "";
-  return `Drawn from ${used.toLocaleString("en")} ${used === 1 ? "row" : "rows"}${filtered}${noted}.`;
+  const more = (data.notes ?? []).map((n) => ` ${n}`).join("");
+  return `Drawn from ${used.toLocaleString("en")} ${used === 1 ? "row" : "rows"}${filtered}${noted}.${more}`;
 }

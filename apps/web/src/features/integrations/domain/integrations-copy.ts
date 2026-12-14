@@ -24,6 +24,10 @@ export const INTEGRATIONS_COPY = {
   statusActive: "Working",
   statusRevoked: "Switched off",
   statusExpired: "Expired",
+  statusIdle: "Stopped (not used for too long)",
+  idle: "Stop it if it is not used for",
+  idleNever: "Never stop it",
+  idleDays: (n: number) => `${n} days`,
   lastUsed: (when: string) => `Last used ${when}`,
   neverUsed: "Never used",
   howToTitle: "How to use a key",
@@ -51,6 +55,7 @@ export const SCOPE_LABEL: Readonly<Record<string, string>> = {
   "indicators:read": "Indicator values, by period",
   "places:read": "Results by place",
   "lists:read": "Lists and their entries (not for a key limited to named projects)",
+  "forms:read": "Accepted records of collection forms (figures, choices and dates only)",
 };
 
 export const WEBHOOK_EVENT_LABEL: Readonly<Record<string, string>> = {

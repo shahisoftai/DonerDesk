@@ -101,3 +101,26 @@ test("the metadata document and the service document list exactly the entity set
   assert.equal(doc["@odata.context"], "https://x.test/api/v1/odata/$metadata");
   assert.deepEqual(doc.value.map((v) => v.name), ODATA_SET_NAMES);
 });
+
+import { odataFormRows, odataFormAnswerRows } from "../dist/index.js";
+
+test("forms feed: a form is one row; answers are one row per answered column; a gap has no row, never 0", () => {
+  const form = { id: "f1", projectId: "p1", name: "Visit", columns: [{ id: "kids", label: "Children", kind: "COUNT" }, { id: "day", label: "Day", kind: "DATE" }, { id: "lab", label: "Has lab", kind: "FLAG" }, { id: "dist", label: "District", kind: "TEXT" }] };
+  assert.deepEqual(odataFormRows([form]), [{ FormId: "f1", ProjectId: "p1", Name: "Visit", Columns: 4 }]);
+  const rows = odataFormAnswerRows(form, [{ kids: 0, day: "2026-12-01", lab: "yes", dist: "Mardan" }, { kids: null, day: "", lab: "no" }]);
+  assert.equal(rows.filter((r) => r.Row === 1).length, 4);
+  assert.equal(rows.find((r) => r.Row === 1 && r.ColumnId === "kids").Number, 0, "a recorded 0 stays 0");
+  assert.equal(rows.find((r) => r.Row === 1 && r.ColumnId === "day").Date, "2026-12-01");
+  assert.equal(rows.find((r) => r.Row === 1 && r.ColumnId === "lab").YesNo, true);
+  assert.equal(rows.filter((r) => r.Row === 2).map((r) => r.ColumnId).join(), "lab", "nothing answered for the other columns: no rows");
+  assert.equal(rows.find((r) => r.Row === 2 && r.ColumnId === "lab").YesNo, false);
+  assert.equal(odataFormAnswerRows(form, [{ kids: 3 }], 100)[0].Row, 101, "pages continue the row numbers");
+});
+
+test("forms feed: the forms scope exists, is described, and the two sets appear in the service document and metadata", () => {
+  assert.ok(API_SCOPES.includes("forms:read"));
+  assert.equal(ODATA_SETS.Forms.scope, "forms:read");
+  assert.equal(ODATA_SETS.FormAnswers.scope, "forms:read");
+  assert.match(metadataXml(), /EntitySet Name="FormAnswers"/);
+  assert.ok(serviceDocument("https://x/api/v1/odata").value.some((s) => s.name === "Forms"));
+});

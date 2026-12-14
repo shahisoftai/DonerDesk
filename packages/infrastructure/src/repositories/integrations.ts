@@ -8,7 +8,7 @@ type DeliveryRow = NonNullable<Awaited<ReturnType<PrismaClient["webhookDelivery"
 
 const keyFrom = (r: KeyRow): ApiKeyRecord => ({
   id: r.id, tenantId: TenantId.create(r.tenantId), name: r.name, prefix: r.prefix, tokenHash: r.tokenHash, scopes: r.scopes as ApiScope[], projectIds: r.projectIds,
-  expiresAt: r.expiresAt ?? undefined, revokedAt: r.revokedAt ?? undefined, lastUsedAt: r.lastUsedAt ?? undefined, createdById: r.createdById, createdAt: r.createdAt,
+  expiresAt: r.expiresAt ?? undefined, revokedAt: r.revokedAt ?? undefined, lastUsedAt: r.lastUsedAt ?? undefined, idleDays: r.idleDays ?? undefined, createdById: r.createdById, createdAt: r.createdAt,
 });
 const endpointFrom = (r: EndpointRow): WebhookEndpointRecord => ({
   id: r.id, tenantId: TenantId.create(r.tenantId), url: r.url, secret: r.secret, events: r.events as WebhookEvent[], enabled: r.enabled,
@@ -25,7 +25,7 @@ export class PrismaApiKeyRepository implements IApiKeyRepository {
 
   async create(k: ApiKeyRecord): Promise<Result<void>> {
     await this.prisma.apiKey.create({
-      data: { id: k.id, tenantId: k.tenantId.toString(), name: k.name, prefix: k.prefix, tokenHash: k.tokenHash, scopes: k.scopes, projectIds: k.projectIds, expiresAt: k.expiresAt ?? null, createdById: k.createdById },
+      data: { id: k.id, tenantId: k.tenantId.toString(), name: k.name, prefix: k.prefix, tokenHash: k.tokenHash, scopes: k.scopes, projectIds: k.projectIds, expiresAt: k.expiresAt ?? null, idleDays: k.idleDays ?? null, createdById: k.createdById },
     });
     return ok(undefined);
   }

@@ -31,7 +31,7 @@ function projectIdOf(pathname: string): string | null {
  * articles (no AI, open to every plan). "This project" is Ask DonorDesk, shown only on a project page and only when `askAccess` allows it.
  * The panel is closed until opened, hidden offline, and sits above the phone tab bar.
  */
-export function AskAssistant({ access, aboveTabBar }: { access: Access; aboveTabBar: boolean }) {
+export function AskAssistant({ access }: { access: Access; /** Kept for callers; the button is not drawn on a phone. */ aboveTabBar?: boolean }) {
   const hydrated = useHydrated();
   const pathname = usePathname() ?? "";
   const projectId = projectIdOf(pathname);
@@ -59,7 +59,7 @@ export function AskAssistant({ access, aboveTabBar }: { access: Access; aboveTab
   if (!hydrated || !online) return null;
 
   return (
-    <div className={cn("fixed end-4 z-40 print:hidden", aboveTabBar ? "bottom-24 lg:bottom-4" : "bottom-4")}>
+    <div className={cn("fixed end-4 bottom-4 z-40 hidden print:hidden lg:block")}>
       {open && (
         <section role="dialog" aria-label="Ask and help" className="mb-3 flex max-h-[75vh] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-white/15 dark:bg-slate-900">
           <header className="flex items-center justify-between border-b border-slate-200 px-3 py-2 dark:border-white/10">

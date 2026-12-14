@@ -17,6 +17,8 @@ export interface ProjectSubPage {
   also?: readonly string[];
   /** Shown in the bar only when the project has this; otherwise under "More". */
   onlyWhen?: ProjectFact;
+  /** Pages with the same group share one tab in the bar; the others of the group show as chips beneath it. */
+  group?: string;
   /** Always under "More" (rare tools). */
   more?: boolean;
   /** Shown only with one of these capabilities. */
@@ -41,38 +43,35 @@ export const PROJECT_STAGES: readonly ProjectStage[] = [
   },
   {
     key: "collect", label: "Collect", pages: [
-      { label: "Add data", path: "/collect" },
+      { label: "Add data", path: "/collect", also: ["/enter", "/import", "/beneficiaries"] },
       { label: "Activities done", path: "/activities" },
       { label: "Files and evidence", path: "/evidence" },
-      { label: "Forms", path: "/forms", onlyWhen: "FORMS" },
-      { label: "Data files", path: "/datasets", onlyWhen: "DATASETS" },
-      { label: "Feedback", path: "/feedback", needs: ["feedback.log"] },
-      { label: "People reached", path: "/beneficiaries", more: true },
-      { label: "Groups followed", path: "/cohorts", needs: ["cohort.record"], more: true },
-      { label: "Enter data", path: "/enter", needs: ["indicator.update"], more: true },
-      { label: "Import", path: "/import", more: true },
+      { label: "Forms", path: "/forms", onlyWhen: "FORMS", group: "Surveys and feedback" },
+      { label: "Data files", path: "/datasets", onlyWhen: "DATASETS", group: "Surveys and feedback" },
+      { label: "Feedback", path: "/feedback", needs: ["feedback.log"], group: "Surveys and feedback" },
+      { label: "Groups followed", path: "/cohorts", needs: ["cohort.record"], group: "Surveys and feedback" },
     ],
   },
   {
     key: "review", label: "Review", pages: [
       { label: "To review", path: "/review" },
       { label: "Data Center", path: "/data" },
-      { label: "Data quality", path: "/quality", needs: ["results.view"] },
-      { label: "Evaluations", path: "/evaluations", needs: ["results.view"] },
-      { label: "Interviews", path: "/qualitative", needs: ["meal.manage"], more: true },
-      { label: "Sample sizes", path: "/statistics", needs: ["results.view"], more: true },
+      { label: "Data quality", path: "/quality", needs: ["results.view"], group: "Quality and learning" },
+      { label: "Evaluations", path: "/evaluations", needs: ["results.view"], group: "Quality and learning" },
+      { label: "Interviews", path: "/qualitative", needs: ["meal.manage"], group: "Quality and learning" },
+      { label: "Sample sizes", path: "/statistics", needs: ["results.view"], group: "Quality and learning" },
     ],
   },
   {
     key: "report", label: "Report", pages: [
       { label: "Reports", path: "/reports" },
-      { label: "Donor templates", path: "/templates" },
-      { label: "Donor rules", path: "/compliance" },
-      { label: "Visuals", path: "/visuals", more: true },
-      { label: "Management report", path: "/management-report", more: true },
-      { label: "Standards and exports", path: "/standards", needs: ["results.view"], more: true },
-      { label: "Tables", path: "/report-builder", more: true },
-      { label: "Ask DonorDesk", path: "/ask", more: true },
+      { label: "Donor templates", path: "/templates", group: "Donor requirements" },
+      { label: "Donor rules", path: "/compliance", group: "Donor requirements" },
+      { label: "Standards and exports", path: "/standards", needs: ["results.view"], group: "Donor requirements" },
+      { label: "Visuals", path: "/visuals", group: "Visuals and analysis" },
+      { label: "Management report", path: "/management-report", group: "Visuals and analysis" },
+      { label: "Tables", path: "/report-builder", group: "Visuals and analysis" },
+      { label: "Ask DonorDesk", path: "/ask", group: "Visuals and analysis" },
     ],
   },
   { key: "finance", label: "Finance", pages: [{ label: "Finance", path: "/finance" }] },
@@ -102,13 +101,20 @@ export function locateProjectPage(subPath: string): { tab: ProjectStage; page: P
   return best ?? { tab: PROJECT_STAGES[0]!, page: PROJECT_STAGES[0]!.pages[0]! };
 }
 
-export interface SubNavView { shown: ProjectSubPage[]; more: ProjectSubPage[] }
+export interface SubNavItem { label: string; path: string; /** The pages this tab stands for (more than one for a group). */ pages: ProjectSubPage[] }
+export interface SubNavView { items: SubNavItem[]; more: ProjectSubPage[]; /** The current tab: every page of a group, shown as chips beneath the bar. */ current: SubNavItem | undefined }
 
-/** A stage's pages split into the bar and its "More" menu; the page you are on is always in the bar. */
+/** A stage's pages as tabs: pages of one group share one tab, pages that are rare sit under "More", the page you are on is always shown. */
 export function subNavFor(tab: ProjectStage, input: { facts: ReadonlySet<ProjectFact>; capabilities: ReadonlySet<string>; current: ProjectSubPage; /** Pages the role may open at all (see `role-project-pages`); absent = every page. */ reachable?: (path: string) => boolean }): SubNavView {
   const allowed = tab.pages.filter((p) => (!p.needs || p.needs.some((c) => input.capabilities.has(c))) && (input.reachable?.(p.path) ?? true));
   const folded = (p: ProjectSubPage) => p !== input.current && (p.more || (p.onlyWhen !== undefined && !input.facts.has(p.onlyWhen)));
-  return { shown: allowed.filter((p) => !folded(p)), more: allowed.filter(folded) };
+  const items: SubNavItem[] = [];
+  for (const p of allowed.filter((x) => !folded(x))) {
+    const grouped = p.group ? items.find((i) => i.label === p.group) : undefined;
+    if (grouped) grouped.pages.push(p);
+    else items.push({ label: p.group ?? p.label, path: p.path, pages: [p] });
+  }
+  return { items, more: allowed.filter(folded), current: items.find((i) => i.pages.includes(input.current)) };
 }
 
 /** Breadcrumbs for a project page: Projects › project › stage › page (the stage is left out when it has one page or is the page's first). */

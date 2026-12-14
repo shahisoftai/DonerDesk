@@ -1,5 +1,6 @@
 "use client";
 
+import { choicesFromPack } from "../../domain/offline-pack";
 import { useMemo, useRef } from "react";
 import { newIdempotencyKey } from "@/lib/shared/create-retry";
 import { AssessmentFlow } from "@/features/collection/presentation/AssessmentFlow";
@@ -32,6 +33,10 @@ export function FormScreen({ pack, formId, placeId, onBack, onDone }: { pack: Of
       <button type="button" onClick={onBack} className="inline-flex min-h-12 items-center rounded-xl px-2 text-lg font-semibold text-brand-700 dark:text-brand-300">{t("fa.back")}</button>
       <h1 className="break-words text-2xl font-bold">{form.name}</h1>
       <AssessmentFlow
+        chooseFrom={async (listId, search) => {
+          const hit = choicesFromPack(pack, listId, search);
+          return hit ? { ok: true, choices: hit } : { ok: false, message: t("fa.get.listNotDownloaded") };
+        }}
         form={{ id: formId, name: form.name, fields: form.fields, definition }}
         places={pack.places}
         assignments={assignments}

@@ -40,6 +40,7 @@ export function ReferenceFieldView({ field, value, onChange, ctx, scope }: Field
 
   const pick = (c: Choice) => {
     setNames((n) => ({ ...n, [c.id]: c.label }));
+    ctx.rememberEntry?.(c.id, c.values);
     if (many) { if (!chosen.includes(c.id) && (!field.maxChoices || chosen.length < field.maxChoices)) onChange([...chosen, c.id]); }
     else onChange(c.id);
     setSearch("");

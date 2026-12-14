@@ -36,6 +36,12 @@ export interface FieldTypeDef {
   readonly computed?: boolean;
   /** May carry `options`. */
   readonly takesOptions?: boolean;
+  /** The answer holds uploaded file ids: one (a signature) or several (photos, documents, audio). Used to check every file belongs to the form. */
+  readonly files?: "ONE" | "MANY";
+  /** The system writes this answer when the record is stored or reviewed: a serial number, or a fact about the record. */
+  readonly stamp?: "SERIAL" | "METADATA";
+  /** At most one question of this type on a form (a serial number). */
+  readonly onePerForm?: boolean;
   /** May carry `min` / `max`. */
   readonly takesRange?: boolean;
   /** An empty answer is still a problem (a repeat that must have rows). */

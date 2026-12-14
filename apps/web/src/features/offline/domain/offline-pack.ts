@@ -73,6 +73,8 @@ export interface PackIndicatorPlace { indicatorId: string; scope: string; level?
 /** The current figure of one indicator at one place in an open period. "" = nothing recorded (never 0). */
 export interface PackPlaceCell { periodId: string; indicatorId: string; placeId: string; value: string; locked: boolean; lockReason?: string }
 
+export interface PackListEntries { listId: string; entries: Array<{ id: string; label: string; values: Record<string, unknown> }> }
+
 export interface OfflinePack {
   /** 1 = forms and places only (Phase 33.6). 2 adds the parts below. 3 adds place-first entry. A v1 pack still fills forms. */
   version: 1 | 2 | 3 | 4;
@@ -96,6 +98,8 @@ export interface OfflinePack {
   /** v4 parts (Phase 62): the person's own facilities and carried facts. */
   assignments?: PackAssignment[];
   prefill?: PackPrefill[];
+  /** Phase 73: entries of the lists the forms choose from, so a "choose from a list" question works with no signal. */
+  listEntries?: PackListEntries[];
 }
 
 export interface PackStore {
@@ -125,7 +129,7 @@ export function packFromServer(input: {
   userId: string; userName: string; projectId: string; projectName: string; generatedAt: string; forms: PackForm[]; places: PackPlace[];
   indicators?: PackIndicator[] | undefined; periods?: PackPeriod[] | undefined; plan?: PackPlanItem[] | undefined;
   entryPlaces?: PackEntryPlace[] | undefined; indicatorPlaces?: PackIndicatorPlace[] | undefined; placeCells?: PackPlaceCell[] | undefined;
-  assignments?: PackAssignment[] | undefined; prefill?: PackPrefill[] | undefined;
+  assignments?: PackAssignment[] | undefined; prefill?: PackPrefill[] | undefined; listEntries?: PackListEntries[] | undefined;
 }): OfflinePack {
   const at = Date.parse(input.generatedAt);
   const v2 = input.indicators !== undefined || input.periods !== undefined || input.plan !== undefined;
@@ -142,6 +146,7 @@ export function packFromServer(input: {
     ...(input.placeCells !== undefined ? { placeCells: input.placeCells } : {}),
     ...(input.assignments !== undefined ? { assignments: input.assignments } : {}),
     ...(input.prefill !== undefined ? { prefill: input.prefill } : {}),
+    ...(input.listEntries !== undefined ? { listEntries: input.listEntries } : {}),
   };
 }
 
@@ -188,4 +193,13 @@ export function createMemoryPackStore(): PackStore {
     remove: async (projectId) => void packs.delete(projectId),
     clear: async () => packs.clear(),
   };
+}
+
+
+/** The choices of a list from the pack, filtered by the words typed (case, accents and spacing never matter). Null = this pack has nothing for the list: download again. */
+export function choicesFromPack(pack: Pick<OfflinePack, "listEntries">, listId: string, search: string): Array<{ id: string; label: string; values: Record<string, unknown> }> | null {
+  const list = pack.listEntries?.find((l) => l.listId === listId);
+  if (!list) return null;
+  const q = fold(search);
+  return list.entries.filter((e) => q === "" || fold(e.label).includes(q)).slice(0, 50);
 }

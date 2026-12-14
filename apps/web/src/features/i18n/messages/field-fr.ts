@@ -30,6 +30,7 @@ export const fieldFr: Record<keyof typeof fieldEn, string> = {
   "fa.get.nothing": "Aucun projet ne vous a encore été confié. Demandez à votre responsable.",
   "fa.get.needsSignal": "Il faut du réseau pour faire cela.",
   "fa.get.cannotKeep": "Ce navigateur ne peut pas garder votre travail sur le téléphone. Ouvrez cette page dans un navigateur à jour.",
+  "fa.get.listNotDownloaded": "La liste de cette question n'a pas été téléchargée. Téléchargez de nouveau ce projet lorsque vous êtes en ligne.",
   "fa.next.title": "À faire maintenant",
   "fa.next.nothing.title": "Vous êtes à jour",
   "fa.next.nothing.body": "Quand votre responsable vous confiera une visite, elle apparaîtra ici.",

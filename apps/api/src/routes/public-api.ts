@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { createContainer, type Container } from "@donordesk/infrastructure";
-import { RateWindow, type ApiScope } from "@donordesk/domain";
+import { RateWindow, validateFormDefinition, type ApiScope, type FormDefinition } from "@donordesk/domain";
 import { handleMcpPayload, type McpHost } from "@donordesk/application";
 import { registerODataRoutes, type PublicRunner } from "./odata.js";
 
@@ -113,6 +113,25 @@ export async function registerPublicApiRoutes(app: FastifyInstance, admin: Conta
       return { total: r.value.total, entries: r.value.entries.map((e) => ({ id: e.id, label: e.label, answers: e.values, version: e.version, updatedAt: e.updatedAt })) };
     });
 
+    // Phase 74.4: a form's accepted records: the columns a share link may draw (figures, choices, dates), read as an outside guest. A key limited to named projects reads only those projects' forms.
+    api.get("/api/v1/forms", async (req, reply) => {
+      const a = await run(req, reply as never, { scope: "forms:read" });
+      if (!a) return;
+      const projects = await a.container.handlers.listApiProjects.handle(a.principal.tenantId, a.principal.projectIds);
+      if (!projects.ok) throw projects.error;
+      const r = await a.container.handlers.apiForms!.list(a.ctx as never, projects.value.map((p) => p.id));
+      if (!r.ok) throw r.error;
+      return { forms: r.value };
+    });
+    api.get("/api/v1/forms/:formId/records", async (req, reply) => {
+      const a = await run(req, reply as never, { scope: "forms:read" });
+      if (!a) return;
+      const q = z.object({ limit: z.coerce.number().int().min(1).max(500).default(100), offset: z.coerce.number().int().min(0).default(0) }).parse(req.query);
+      const r = await a.container.handlers.apiForms!.records(a.ctx as never, (req.params as { formId: string }).formId, a.principal.projectIds, q);
+      if (!r.ok) return reply.status(404).send({ type: "https://donordesk/problems/not-found", title: "Not found", status: 404 });
+      return r.value;
+    });
+
     // The same read-only API as tools for an AI assistant (Model Context Protocol, JSON-RPC over POST). Same keys, scopes and project limits.
     api.get("/api/v1/mcp", async (_req, reply) => reply.status(405).header("allow", "POST").send({ title: "Send MCP messages with POST", status: 405 }));
     api.post("/api/v1/mcp", async (req, reply) => {
@@ -136,6 +155,25 @@ export async function registerPublicApiRoutes(app: FastifyInstance, admin: Conta
             if (typeof args.listId !== "string") return { ok: false, message: "Give a listId (see list_lists)." };
             const r = await container.handlers.listEntries.handle(ctx as never, args.listId, { ...(typeof args.search === "string" ? { search: args.search } : {}), limit: Math.min(Number(args.limit) || 50, 100) });
             return r.ok ? { ok: true, data: { total: r.value.total, entries: r.value.entries.map((e) => ({ id: e.id, label: e.label, answers: e.values })) } } : { ok: false, message: "That list was not found." };
+          }
+          if (tool.name === "check_form_design") {
+            // Reads nothing and writes nothing: a pure check of a draft form. The person saves the form themselves.
+            const form = args.form as FormDefinition | undefined;
+            if (!form || typeof form !== "object" || !Array.isArray(form.fields) || form.fields.length > 600) return { ok: false, message: "Give the form as { fields: [...] } with at most 600 questions." };
+            const problems = validateFormDefinition(form).map((p) => (p.field ? `${p.field}: ${p.message}` : p.message));
+            return { ok: true, data: { valid: problems.length === 0, problems: problems.slice(0, 50), note: "Nothing was saved. A person saves the form in DonorDesk." } };
+          }
+          if (tool.name === "list_forms" || tool.name === "get_form_records") {
+            const handler = container.handlers.apiForms;
+            if (!handler) return { ok: false, message: "That could not be answered right now." };
+            if (tool.name === "list_forms") {
+              const projects = await container.handlers.listApiProjects.handle(auth.principal.tenantId, auth.principal.projectIds);
+              const r = projects.ok ? await handler.list(ctx as never, projects.value.map((p) => p.id)) : projects;
+              return r.ok ? { ok: true, data: { forms: r.value } } : { ok: false, message: "That could not be answered right now." };
+            }
+            if (typeof args.formId !== "string") return { ok: false, message: "Give a formId (see list_forms)." };
+            const r = await handler.records(ctx as never, args.formId, auth.principal.projectIds, { limit: Math.min(Number(args.limit) || 50, 200), offset: Math.max(Number(args.offset) || 0, 0) });
+            return r.ok ? { ok: true, data: r.value } : { ok: false, message: "That form was not found." };
           }
           if (tool.name === "list_projects") {
             const r = await container.handlers.listApiProjects.handle(auth.principal.tenantId, auth.principal.projectIds);

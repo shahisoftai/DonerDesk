@@ -17,7 +17,7 @@ const GridColumnSchema = z.object({
   required: z.boolean().optional(), allowNotApplicable: z.boolean().optional(), min: z.number().optional(), max: z.number().optional(),
   options: z.array(Option).max(100).optional(), labels: Wording.optional(),
 });
-const FIELD_TYPES = ["NUMBER", "TEXT", "DATE", "SELECT", "YES_NO", "PLACE", "GPS", "FILE", "MULTI_SELECT", "SIGNATURE", "SECTION", "NOTE", "REPEAT", "GRID", "CALCULATED", "REFERENCE", "MULTI_REFERENCE"] as const;
+const FIELD_TYPES = ["NUMBER", "TEXT", "DATE", "SELECT", "YES_NO", "PLACE", "GPS", "FILE", "MULTI_SELECT", "SIGNATURE", "SECTION", "NOTE", "REPEAT", "GRID", "CALCULATED", "REFERENCE", "MULTI_REFERENCE", "LOOKED_UP", "BARCODE", "SERIAL_NUMBER", "METADATA", "AUDIO", "WEEK", "FORTNIGHT", "MONTH", "USER"] as const;
 
 const FieldBase = z.object({
   key: z.string().max(40),
@@ -53,6 +53,16 @@ const FieldBase = z.object({
   list: z.string().min(1).max(64).optional(),
   maxChoices: z.number().int().min(1).max(500).optional(),
   narrowBy: z.object({ field: z.string().min(1).max(64), by: z.string().min(1).max(64) }).optional(),
+  lookup: z.object({ from: z.string().min(1).max(64), field: z.string().min(1).max(64) }).optional(),
+  maxAccuracyM: z.number().positive().max(10000).optional(),
+  allowTyped: z.boolean().optional(),
+  formats: z.array(z.string().max(30)).max(12).optional(),
+  unit: z.string().max(30).optional(),
+  relevantFormula: z.string().max(1024).optional(),
+  requiredFormula: z.string().max(1024).optional(),
+  validFormula: z.object({ formula: z.string().max(1024), message: z.string().max(300) }).optional(),
+  serial: z.object({ prefix: z.string().max(20).optional(), digits: z.number().int().min(1).max(12).optional() }).optional(),
+  metadata: z.enum(["ADDED_BY", "LAST_CHANGED_BY"]).optional(),
 });
 
 /** A question; a repeat holds its own questions one level down. */
@@ -70,6 +80,37 @@ export const ScoreRulesSchema = z.object({
   illustrative: z.boolean().optional(),
   noOverall: z.boolean().optional(),
 });
+
+export const NoRepeatsRuleSchema = z.object({
+  id: z.string().min(1).max(60),
+  fields: z.array(z.string().max(40)).min(1).max(6),
+  per: z.object({ dateField: z.string().max(40), period: z.enum(["DAY", "WEEK", "MONTH", "QUARTER", "YEAR"]) }).optional(),
+  message: z.string().max(300).optional(),
+});
+
+/** Who sees which records (Phase 73.5): the same rule shape lists use. */
+export const FormAccessRuleSchema = z.object({
+  id: z.string().min(1).max(60),
+  roles: z.array(z.string().max(40)).max(10),
+  kind: z.enum(["ALL", "OWN", "FIELD_IS_MY_VALUE", "FIELD_IS_MY_PARAMETER"]),
+  ops: z.array(z.enum(["SEE", "EXPORT"])).min(1).max(2),
+  field: z.string().max(40).optional(),
+  userValues: z.record(z.string().max(100)).optional(),
+  /** Phase 74.2: the person value (such as "partner") the answer is compared with. */
+  parameter: z.string().max(30).optional(),
+});
+/** A person's value for a project (Phase 74.2). */
+export const SetMemberParameterSchema = z.object({ value: z.string().max(200) });
+/** Who sees or changes which questions (Phase 74.1). */
+export const FormFieldAccessRuleSchema = z.object({
+  id: z.string().min(1).max(60),
+  roles: z.array(z.string().max(40)).max(10),
+  op: z.enum(["VIEW", "EDIT"]),
+  mode: z.enum(["ONLY", "ALL_EXCEPT"]),
+  fields: z.array(z.string().max(40)).max(200),
+});
+export const SetFormAccessSchema = z.object({ rules: z.array(FormAccessRuleSchema).max(20), fieldRules: z.array(FormFieldAccessRuleSchema).max(20).optional() });
+export type SetFormAccessInput = z.infer<typeof SetFormAccessSchema>;
 
 export const RecordMappingSchema = z.object({
   indicatorId: z.string().min(1),
@@ -91,6 +132,7 @@ export const SaveCollectionFormSchema = z.object({
   subject: z.enum(["FACILITY", "PLACE", "NONE"]).optional(),
   score: ScoreRulesSchema.optional(),
   languages: z.array(z.string().min(2).max(8)).max(10).optional(),
+  noRepeats: z.array(NoRepeatsRuleSchema).max(5).optional(),
 });
 export type SaveCollectionFormInput = z.infer<typeof SaveCollectionFormSchema>;
 
@@ -135,3 +177,79 @@ export type SaveConnectorInput = z.infer<typeof SaveConnectorSchema>;
 
 export const SyncConnectorSchema = z.object({ apply: z.boolean().default(false) });
 export type SyncConnectorInput = z.infer<typeof SyncConnectorSchema>;
+
+/** Closed periods and closing rules on a form (Phase 74.3a): the same lock shape lists use. */
+export const FormLockSchema = z.object({
+  id: z.string().min(1).max(60),
+  kind: z.enum(["DATE_RANGE", "UNTIL_DATE", "ANSWER_IS"]),
+  active: z.boolean(),
+  dateField: z.string().max(40).optional(),
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  field: z.string().max(40).optional(),
+  equals: z.string().max(200).optional(),
+  reason: z.string().min(1).max(300),
+});
+export const SetFormLocksSchema = z.object({ locks: z.array(FormLockSchema).max(30) });
+export type SetFormLocksInput = z.infer<typeof SetFormLocksSchema>;
+
+/** Finding and merging duplicate records of a form (Phase 74.3b). */
+export const FindFormDuplicatesSchema = z.object({ fields: z.array(z.string().max(40)).min(1).max(6).optional() });
+export type FindFormDuplicatesInput = z.infer<typeof FindFormDuplicatesSchema>;
+export const MergeFormRecordsSchema = z.object({
+  primaryId: z.string().min(1).max(64),
+  mergeIds: z.array(z.string().min(1).max(64)).min(1).max(20),
+  /** For a question where records disagree: the id of the record whose answer to keep. */
+  choices: z.record(z.string().max(64)).optional(),
+});
+export type MergeFormRecordsInput = z.infer<typeof MergeFormRecordsSchema>;
+
+/** "When … then tell someone" on a form (Phase 74.3d): the list rule shape, with notify the only action. */
+const FormConditionSchema: z.ZodType<unknown> = z.lazy(() => z.union([
+  z.object({ field: z.string().max(40), op: z.enum(["EQ", "NEQ", "GT", "GTE", "LT", "LTE", "IN", "FILLED", "EMPTY", "CONTAINS"]), value: z.union([z.string(), z.number(), z.boolean(), z.array(z.union([z.string(), z.number()]))]).optional() }),
+  z.object({ all: z.array(FormConditionSchema).max(10) }),
+  z.object({ any: z.array(FormConditionSchema).max(10) }),
+]));
+export const FormAutomationSchema = z.object({
+  id: z.string().min(1).max(60),
+  name: z.string().min(1).max(120),
+  active: z.boolean(),
+  trigger: z.object({
+    kind: z.enum(["ENTRY_ADDED", "ENTRY_CHANGED", "ANSWER_BECAME", "ENTRY_RETIRED", "DATE_APPROACHES"]),
+    field: z.string().max(40).optional(), equals: z.string().max(200).optional(),
+    dateField: z.string().max(40).optional(), daysBefore: z.number().int().min(0).max(365).optional(),
+  }),
+  filter: FormConditionSchema.optional(),
+  actions: z.array(z.object({ kind: z.literal("NOTIFY"), to: z.string().min(1).max(80), message: z.string().min(1).max(500) })).min(1).max(5),
+});
+export const SetFormAutomationsSchema = z.object({ rules: z.array(FormAutomationSchema).max(20) });
+export type SetFormAutomationsInput = z.infer<typeof SetFormAutomationsSchema>;
+
+/** Bring records in from another system's web address (Phase 74.10). Used for this request only; nothing is saved. */
+export const ImportFromApiSchema = z.object({
+  url: z.string().url().max(1000),
+  auth: z.discriminatedUnion("kind", [
+    z.object({ kind: z.literal("NONE") }),
+    z.object({ kind: z.literal("BEARER"), token: z.string().min(1).max(2000) }),
+    z.object({ kind: z.literal("BASIC"), user: z.string().max(200), password: z.string().max(500) }),
+  ]).default({ kind: "NONE" }),
+  /** Where the list of items is inside the answer, for example data.items. */
+  path: z.string().max(200).optional(),
+  /** Question key -> the column that fills it, to override the automatic match. */
+  mapping: z.record(z.string().max(200)).optional(),
+  apply: z.boolean(),
+});
+export type ImportFromApiInput = z.infer<typeof ImportFromApiSchema>;
+
+/** A saved view of a form's records (Phase 74.7). */
+export const SaveFormViewSchema = z.object({
+  id: z.string().min(1).max(64).optional(),
+  name: z.string().min(1).max(60),
+  shared: z.boolean().default(false),
+  config: z.object({
+    columns: z.array(z.string().max(40)).max(60).optional(),
+    search: z.string().max(100).optional(),
+    sort: z.object({ key: z.string().max(40), dir: z.enum(["ASC", "DESC"]) }).optional(),
+  }),
+});
+export type SaveFormViewInput = z.infer<typeof SaveFormViewSchema>;

@@ -12,6 +12,16 @@ import type { ICollectionAssignmentRepository, ICollectionFormRepository, IColle
 /** Collection forms whose accepted records are offered as datasets (J6); optional so the module works without them. */
 export interface FormRecordsReader { forms: Pick<ICollectionFormRepository, "listByProject" | "findById">; records: Pick<ICollectionRecordRepository, "listByForm">; /** Place names for the facility column. */ places?: Pick<IPlaceRepository, "list">; /** Facilities given to assessors, for the coverage source. */ assignments?: Pick<ICollectionAssignmentRepository, "listByForm"> }
 import { visibleIds, viewerOf, type DatasetDeps } from "./dataset-shared.js";
+import { canAct, entryLabel, lookupGaps, mayUseList, type EntryResolver, type FormDefinition, type ListShapes } from "@donordesk/domain";
+import type { IEntryReader, IListReader } from "../../ports/records.js";
+import type { IAccessRuleStore } from "../../ports/records-extras.js";
+import { actorFor } from "../collection/lookup-resolver.js";
+import { recordsSeenBy, hasAccessRules, definitionSeenBy } from "../collection/form-record-gate.js";
+import { parametersOf } from "../collection/member-parameters.js";
+import type { IMemberParameters } from "../../ports/member-parameters.js";
+
+/** The lists a form may choose from and their entries, read as the viewer (Phase 73.6). Optional: without it a reference column shows nothing extra. */
+export interface ListLookupReader { lists: Pick<IListReader, "findById">; entries: Pick<IEntryReader, "findById">; rules: IAccessRuleStore }
 
 /**
  * Datasets as catalogue sources (§3.2) and as the data of dataset blocks. Versions are immutable, so their rows are cached in memory by
@@ -25,7 +35,45 @@ const MAX_CACHED = 12;
 export class DatasetSources {
   private readonly cache = new Map<string, DatasetRowValues[]>();
 
-  constructor(private readonly deps: DatasetDeps, private readonly rows: IDatasetRowStore, private readonly formsReader?: FormRecordsReader) {}
+  constructor(private readonly deps: DatasetDeps, private readonly rows: IDatasetRowStore, private readonly formsReader?: FormRecordsReader, private readonly listReader?: ListLookupReader, private readonly memberParameters?: IMemberParameters) {}
+
+  /** The shape of each list a form chooses from that this viewer may use; a list they may not use adds no columns and its entries read as hidden. */
+  private async listShapes(ctx: AuthenticatedContext, def: FormDefinition): Promise<ListShapes> {
+    const shapes = new Map<string, ListShapes extends ReadonlyMap<string, infer V> ? V : never>();
+    if (!this.listReader) return shapes;
+    for (const id of new Set(def.fields.filter((f) => (f.type === "REFERENCE" || f.type === "MULTI_REFERENCE") && f.list).map((f) => f.list!))) {
+      const list = await this.listReader.lists.findById(ctx.tenant.tenantId, id);
+      if (!list.ok || !list.value || list.value.retiredAt) continue;
+      const rules = await this.listReader.rules.forList(ctx.tenant.tenantId, id);
+      if (!rules.ok || !mayUseList(rules.value, actorFor({ tenantId: ctx.tenant.tenantId, userId: ctx.tenant.userId, role: ctx.tenant.role, external: ctx.tenant.external === true }))) continue;
+      shapes.set(id, { id, noun: list.value.noun, displayFields: list.value.displayFields, fields: list.value.definition.fields });
+    }
+    return shapes;
+  }
+
+  /** Reads each chosen entry once, as the viewer: an entry they may not see is "hidden", one that is gone is "missing". */
+  private async entryResolver(ctx: AuthenticatedContext, def: FormDefinition, answers: ReadonlyArray<Record<string, unknown>>, shapes: ListShapes): Promise<EntryResolver> {
+    const read = new Map<string, ReturnType<EntryResolver>>();
+    if (!this.listReader) return () => "HIDDEN";
+    const actor = actorFor({ tenantId: ctx.tenant.tenantId, userId: ctx.tenant.userId, role: ctx.tenant.role, external: ctx.tenant.external === true });
+    const rules = new Map<string, Awaited<ReturnType<IAccessRuleStore["forList"]>>>();
+    for (const f of def.fields) {
+      if ((f.type !== "REFERENCE" && f.type !== "MULTI_REFERENCE") || !f.list) continue;
+      const shape = shapes.get(f.list);
+      for (const id of answers.flatMap((a) => (Array.isArray(a[f.key]) ? (a[f.key] as unknown[]) : [a[f.key]]))) {
+        const key = `${f.list}|${String(id)}`;
+        if (typeof id !== "string" || read.has(key)) continue;
+        if (!shape) { read.set(key, "HIDDEN"); continue; }
+        const e = await this.listReader.entries.findById(ctx.tenant.tenantId, id);
+        if (!e.ok || !e.value || e.value.listId !== f.list) { read.set(key, "MISSING"); continue; }
+        if (!rules.has(f.list)) rules.set(f.list, await this.listReader.rules.forList(ctx.tenant.tenantId, f.list));
+        const rs = rules.get(f.list)!;
+        const visible = rs.ok && canAct(rs.value, actor, "SEE", { createdById: e.value.createdById, values: e.value.values });
+        read.set(key, visible ? { label: entryLabel({ displayFields: shape.displayFields, definition: { fields: shape.fields } }, e.value), values: e.value.values } : "HIDDEN");
+      }
+    }
+    return (listId, entryId) => read.get(`${listId}|${entryId}`) ?? "MISSING";
+  }
 
   /** The catalogue rows of the datasets the person can see (organisation ones and those of their projects). */
   async sourcesFor(ctx: AuthenticatedContext, projectId?: string): Promise<DataSourceDef[]> {
@@ -41,9 +89,12 @@ export class DatasetSources {
     if (this.formsReader) {
       for (const pid of projectId ? [projectId] : [...ids.value]) {
         const forms = await this.formsReader.forms.listByProject(pid, ctx.tenant.tenantId);
-        for (const f of forms.ok ? forms.value.filter((x) => x.status !== "DRAFT") : []) {
+        for (const form of forms.ok ? forms.value.filter((x) => x.status !== "DRAFT") : []) {
+          // A question this person may not view is not offered as a column (Phase 74.1).
+          const f = { ...form, definition: definitionSeenBy(ctx, form.definition) };
           const base = { scope: "PROJECT" as const, projectId: f.projectId, restricted: false };
-          out.push(datasetToSource({ id: formDatasetId(f.id), name: `Form: ${f.name}`, description: "Accepted records of a collection form.", ...base }, formColumns(f.definition)));
+          const shapes = await this.listShapes(ctx, f.definition);
+          out.push(datasetToSource({ id: formDatasetId(f.id), name: `Form: ${f.name}`, description: "Accepted records of a collection form.", ...base }, formColumns(f.definition, undefined, shapes)));
           if (f.definition.subject) out.push(datasetToSource({ id: formDatasetId(f.id, COVERAGE_KEY), name: `Form: ${f.name} - Facility coverage`, description: "One row for each facility given to an assessor or assessed: how many of the facilities have been assessed.", ...base }, formColumns(f.definition, COVERAGE_KEY)));
           // Each repeating table (equipment, staff, medicines, findings) is its own source with a row per item.
           for (const repeat of formRepeats(f.definition)) out.push(datasetToSource({ id: formDatasetId(f.id, repeat.key), name: `Form: ${f.name} - ${repeat.label}`, description: "One row for each item of a repeating table, from accepted records.", ...base }, formColumns(f.definition, repeat.key)));
@@ -100,9 +151,14 @@ export class DatasetSources {
     const f = await this.formsReader.forms.findById(formId, ctx.tenant.tenantId);
     if (!f.ok || !f.value) return undefined;
     if (!options.guest) { const ids = await visibleIds(this.deps, ctx); if (!ids.ok || !ids.value.has(f.value.projectId)) return undefined; }
-    const recs = await this.formsReader.records.listByForm(formId, ctx.tenant.tenantId, "ACCEPTED");
-    if (!recs.ok) return undefined;
-    const columns = formColumns(f.value.definition, repeatKey);
+    const accepted = await this.formsReader.records.listByForm(formId, ctx.tenant.tenantId, "ACCEPTED");
+    if (!accepted.ok) return undefined;
+    // Who sees which records (Phase 73.5): a form with rules is never served row by row on a share link, and a viewer reads only what a rule gives them.
+    if (options.guest && hasAccessRules(f.value.definition)) return undefined;
+    const recs = { ok: true as const, value: options.guest ? accepted.value : recordsSeenBy(ctx, f.value.definition, accepted.value, "SEE", await parametersOf(this.memberParameters, ctx, f.value.projectId)) };
+    // What each chosen entry holds becomes columns, read as the viewer; a link (a guest) never reads a list, so its reference columns are empty.
+    const shapes = options.guest || repeatKey ? new Map() as ListShapes : await this.listShapes(ctx, f.value.definition);
+    const columns = formColumns(options.guest ? f.value.definition : definitionSeenBy(ctx, f.value.definition), repeatKey, shapes);
     const source = datasetToSource({ id: formDatasetId(formId, repeatKey), name: `Form: ${f.value.name}${repeatKey === COVERAGE_KEY ? " - Facility coverage" : ""}`, description: "", scope: "PROJECT", projectId: f.value.projectId, restricted: false }, columns);
     const named = f.value.definition.subject && this.formsReader.places ? await this.formsReader.places.list(ctx.tenant.tenantId, { includeArchived: true }) : undefined;
     const tree = new Map((named?.ok ? named.value : []).map((p) => [p.id, p]));
@@ -114,6 +170,7 @@ export class DatasetSources {
       for (let hops = 0; at && hops < 8; hops += 1) { if (at.adminLevel >= 1 && at.adminLevel <= 3 && areas[at.adminLevel - 1] === null) areas[at.adminLevel - 1] = at.name; at = at.parentId ? tree.get(at.parentId) : undefined; }
       return { name, areas };
     };
+    const notes: string[] = [];
     let rows: ReturnType<typeof datasetRowsToVisual>;
     let raw: ReturnType<typeof formRows>;
     if (repeatKey === COVERAGE_KEY) {
@@ -126,13 +183,20 @@ export class DatasetSources {
       rows = datasetRowsToVisual(raw);
     } else {
       const withNames = recs.value.map((r) => { const w = where(r.placeId); return r.placeId && w.name ? { ...r, placeName: w.name, areas: w.areas } : r; });
-      raw = formRows(withNames, columns, repeatKey, f.value.definition);
+      const resolve = repeatKey ? undefined : options.guest ? (() => "HIDDEN" as const) : await this.entryResolver(ctx, f.value.definition, withNames.map((r) => r.answers), shapes);
+      raw = formRows(withNames, columns, repeatKey, f.value.definition, resolve);
       rows = datasetRowsToVisual(raw);
+      if (resolve && !options.guest) {
+        const gaps = lookupGaps(withNames, f.value.definition, resolve);
+        const noun = [...shapes.values()].find((x) => x.noun)?.noun ?? "entry";
+        if (gaps.missing > 0) notes.push(`${gaps.missing} ${gaps.missing === 1 ? "row chose" : "rows chose"} a ${noun} that is no longer in the list, so ${gaps.missing === 1 ? "it has" : "they have"} no details from it.`);
+        if (gaps.hidden > 0) notes.push(`${gaps.hidden} ${gaps.hidden === 1 ? "row points" : "rows point"} at a ${noun} you may not see (not available).`);
+      }
     }
     const mine = filters.filter((x) => x.source === sourceId && x.values.length);
     for (const x of mine) { const want = new Set(x.values.map((v) => v.toLowerCase())); rows = rows.filter((r) => want.has(String(r.values[x.column] ?? "").toLowerCase())); }
     const places = f.value.definition.subject ? await this.mapPlaces(ctx, raw) : [];
-    return { source, rows, totalRows: recs.value.length, notedRows: 0, ...(places.length ? { places } : {}), filtered: mine.map((x) => `${x.column}: ${x.values.join(", ")}`) };
+    return { source, rows, totalRows: recs.value.length, notedRows: 0, ...(notes.length ? { notes } : {}), ...(places.length ? { places } : {}), filtered: mine.map((x) => `${x.column}: ${x.values.join(", ")}`) };
   }
 
   async catalogueFor(ctx: AuthenticatedContext, projectId?: string) { return catalogueWith(await this.sourcesFor(ctx, projectId)); }

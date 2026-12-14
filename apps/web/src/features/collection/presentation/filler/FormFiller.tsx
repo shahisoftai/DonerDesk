@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { localizeForm, validateSubmission, type FormDefinition, type FormField, type HowVerified } from "@donordesk/domain/contexts/collection/index.js";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -56,6 +56,8 @@ export function FormFiller(props: FormFillerProps) {
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [tried, setTried] = useState(false);
   const [fileNames, setFileNames] = useState<Record<string, string>>({});
+  // Answers of the entries picked in this visit, so a "looked up" question shows its value at once (Phase 73.2).
+  const [entryValues, setEntryValues] = useState<Record<string, Readonly<Record<string, unknown>>>>({});
   const [index, setIndex] = useState(0);
   // Sections the person has moved on from: their problems show at once, not only after Send.
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
@@ -88,10 +90,19 @@ export function FormFiller(props: FormFillerProps) {
         { enableHighAccuracy: true, timeout: 20_000, maximumAge: 30_000 },
       );
     }),
+    watchPosition: (onFix, onError) => {
+      if (typeof navigator === "undefined" || !navigator.geolocation) { onError(); return () => undefined; }
+      const id = navigator.geolocation.watchPosition(
+        (pos) => onFix({ lat: Math.round(pos.coords.latitude * 1e6) / 1e6, lon: Math.round(pos.coords.longitude * 1e6) / 1e6, accuracyM: pos.coords.accuracy }),
+        onError, { enableHighAccuracy: true, maximumAge: 0, timeout: 30_000 },
+      );
+      return () => navigator.geolocation.clearWatch(id);
+    },
+    entryValues, rememberEntry: (id, values) => setEntryValues((e) => (e[id] ? e : { ...e, [id]: values })),
     problemAt: (path) => (tried || left.has(sectionOfKey.get(path.split(/[.[]/)[0] ?? "") ?? "") ? byPath.get(path) : undefined), language, how,
     setHow: (key, mode) => setAnswers(answers, mode ? { ...how, [key]: mode } : Object.fromEntries(Object.entries(how).filter(([k]) => k !== key))),
     readOnly: props.readOnly === true,
-  }), [t, props.uploadFile, props.chooseFrom, props.placeNames, props.readOnly, fileNames, tried, left, sectionOfKey, byPath, language, how, answers, setAnswers]);
+  }), [t, props.uploadFile, props.chooseFrom, props.placeNames, props.readOnly, fileNames, entryValues, tried, left, sectionOfKey, byPath, language, how, answers, setAnswers]);
 
   const change = (field: FormField, value: unknown) => {
     const next = { ...answers };
@@ -116,12 +127,20 @@ export function FormFiller(props: FormFillerProps) {
   }
 
   const section = sections[current];
+  // Moving to another section (Next, Back, the contents list, a problem link) starts it at the top, not where the last one ended.
+  const formRef = useRef<HTMLFormElement>(null);
+  const shownSection = useRef(current);
+  useEffect(() => {
+    if (shownSection.current === current) return;
+    shownSection.current = current;
+    formRef.current?.scrollIntoView({ block: "start", behavior: "auto" });
+  }, [current]);
   const several = sections.length > 1;
   // A long form is sent from its last section only, so a stray tap on section 3 cannot try to send it.
   const lastSection = !several || current === sections.length - 1;
   const formWide = tried ? formLevelProblems(checked.problems) : [];
   return (
-    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void send(); }} {...(language && ["ar", "ur", "ps"].includes(language) ? { dir: "rtl" as const } : {})}>
+    <form ref={formRef} className="scroll-mt-2 space-y-4" onSubmit={(e) => { e.preventDefault(); void send(); }} {...(language && ["ar", "ur", "ps"].includes(language) ? { dir: "rtl" as const } : {})}>
       {props.status}
       {!props.readOnly && <p className="text-sm text-slate-600 dark:text-slate-300">{t("assess.legend")}</p>}
       {languages.length > 0 && (

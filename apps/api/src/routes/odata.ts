@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
-  ODATA_SETS, isODataSet, metadataXml, odataIndicatorRows, odataIndicatorValueRows, odataPage, odataProjectRow, parseODataQuery, serviceDocument,
+  ODATA_SETS, isODataSet, metadataXml, odataFormRows, odataFormAnswerRows, odataIndicatorRows, odataIndicatorValueRows, odataPage, odataProjectRow, parseODataQuery, serviceDocument,
   type ApiScope, type ODataSetName,
 } from "@donordesk/domain";
 import type { Container } from "@donordesk/infrastructure";
@@ -18,6 +18,8 @@ export interface PublicRunner {
 
 const JSON_TYPE = "application/json;odata.metadata=minimal;odata.streaming=true;IEEE754Compatible=false;charset=utf-8";
 const MAX_PROJECTS = 100;
+/** Most records of one form a single OData read takes (a form with more is read in pages through the forms API). */
+const MAX_FORM_ROWS = 5000;
 
 /** `Basic base64(user:key)` becomes `Bearer key`; a Bearer header passes through. */
 export function bearerFrom(header: string | undefined): string | undefined {
@@ -66,6 +68,20 @@ export function registerODataRoutes(api: FastifyInstance, runner: PublicRunner, 
       const fed = await a.container.handlers.listsFeed.handle(a.ctx as never, name);
       if (!fed.ok) throw fed.error;
       rows = fed.value;
+    } else if (name === "Forms" || name === "FormAnswers") {
+      // Forms belong to projects: a key limited to named projects reads only those projects' forms. The same columns a share link may draw.
+      const projects = await a.container.handlers.listApiProjects.handle(a.principal.tenantId, a.principal.projectIds);
+      if (!projects.ok) throw projects.error;
+      const handler = a.container.handlers.apiForms;
+      const forms = handler ? await handler.list(a.ctx as never, projects.value.map((p) => p.id)) : { ok: true as const, value: [] };
+      if (!forms.ok) throw forms.error;
+      if (name === "Forms") rows = odataFormRows(forms.value);
+      else {
+        for (const f of forms.value.slice(0, MAX_PROJECTS)) {
+          const read = await handler!.records(a.ctx as never, f.id, a.principal.projectIds, { limit: MAX_FORM_ROWS, offset: 0 });
+          if (read.ok) rows.push(...odataFormAnswerRows(f, read.value.rows));
+        }
+      }
     } else {
     const listed = await a.container.handlers.listApiProjects.handle(a.principal.tenantId, a.principal.projectIds);
     if (!listed.ok) throw listed.error;

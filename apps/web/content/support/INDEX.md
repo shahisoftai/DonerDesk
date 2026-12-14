@@ -56,3 +56,9 @@ Added 2026-11-22 (Phase 62): **run-a-facility-assessment** (facility forms, sect
 Updated 2026-11-23 (Phase 64): do-your-field-work-on-your-phone and use-the-field-app-offline (you land in the field app on a phone; Get my jobs; Today, My week, Waiting, Me; the form sections are a pull-down).
 
 Added 2026-11-30 (Phase 67): **keep-details-about-your-facilities** (the facility registry: choose the details, set a facility's kind, the Facilities list, a spreadsheet out and back). Updated: choose-where-you-work (the organisation's Where we work now has a map, plain level names and a Facilities button), set-up-your-places-list (kind of facility when adding a place; Facility details to keep), see-your-work-on-a-map (the three set-up steps, drilling keeps the map, archived projects, share links), pin-a-place-on-the-map (drawing buttons wait for the drawing layer; Kind of facility).
+
+Added 2026-12-12 (Phase 73): **make-a-form-smarter** (no repeats, copied answers, GPS accuracy, barcode, XLSForm, who sees which records).
+
+Added 2026-12-12: **keep-your-own-lists** (Phase 72) and **follow-up-on-feedback-and-evaluate** (Phase 70 MEAL).
+
+Added 2026-12-12 (Phase 74): **control-who-sees-what-on-a-form** (question rules, values for people, closed periods, tell-someone rules, duplicates, record history) and **connect-power-bi-excel-and-other-tools** (API keys with idle expiry, OData tables incl. Forms and FormAnswers, Tableau, QGIS/ArcGIS, webhooks, what a key never sees).

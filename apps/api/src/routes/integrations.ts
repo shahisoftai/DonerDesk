@@ -7,6 +7,7 @@ const CreateKeySchema = z.object({
   scopes: z.array(z.enum(API_SCOPES)).min(1),
   projectIds: z.array(z.string().min(1)).max(100).default([]),
   expiresInDays: z.number().int().min(1).max(730).optional(),
+  idleDays: z.number().int().min(1).max(365).optional(),
 });
 const CreateWebhookSchema = z.object({ url: z.string().min(1).max(500), events: z.array(z.enum(WEBHOOK_EVENTS)).min(1) });
 const UpdateWebhookSchema = z.object({ events: z.array(z.enum(WEBHOOK_EVENTS)).min(1).optional(), enabled: z.boolean().optional() });

@@ -44,6 +44,21 @@ export const MCP_TOOLS: ReadonlyArray<McpTool> = [
     description: "Entries of one list (see list_lists), optionally narrowed by words. Only entries this key may see are returned. A question that was not answered is absent, never zero.",
     inputSchema: { type: "object", properties: { listId: { type: "string" }, search: { type: "string", description: "Words to look for" }, limit: { type: "integer", minimum: 1, maximum: 100, description: "Default 50" } }, required: ["listId"], additionalProperties: false },
   },
+  {
+    name: "list_forms", scope: "forms:read", needsProject: false,
+    description: "List the collection forms this key may read: id, project, name and the columns each form's accepted records offer (figures, choices, dates; never free text, positions, files or people). A form that limits who sees which records or questions is not offered.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
+    name: "check_form_design", scope: "forms:read", needsProject: false,
+    description: "Check a form an assistant has drafted, without saving anything. Give the form as { fields: [...] } in DonorDesk's own shape; the answer is the list of problems in plain words (or none). A person saves the form themselves in DonorDesk.",
+    inputSchema: { type: "object", properties: { form: { type: "object", description: "The form: { fields: [{ key, label, type, ... }], constraints?, noRepeats? }" } }, required: ["form"], additionalProperties: false },
+  },
+  {
+    name: "get_form_records", scope: "forms:read", needsProject: false,
+    description: "Accepted records of one form (see list_forms), as rows of the form's columns. A question that was not answered is absent, never zero.",
+    inputSchema: { type: "object", properties: { formId: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 200, description: "Default 50" }, offset: { type: "integer", minimum: 0 } }, required: ["formId"], additionalProperties: false },
+  },
 ];
 
 export type ToolOutcome = { ok: true; data: unknown } | { ok: false; message: string };

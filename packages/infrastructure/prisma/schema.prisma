@@ -2298,6 +2298,8 @@ model ApiKey {
   expiresAt   DateTime?
   revokedAt   DateTime?
   lastUsedAt  DateTime?
+  /// Phase 74.8: the key stops working after this many days unused (null = never).
+  idleDays    Int?
   createdById String
   createdAt   DateTime  @default(now())
 
@@ -3173,6 +3175,18 @@ model ListUniqueKey {
   @@index([entryId])
 }
 
+/// Phase 73.1: the database's own "no repeats" for forms: one row per answer set a record holds, UNIQUE per form and rule.
+model FormUniqueKey {
+  tenantId String
+  formId   String
+  ruleId   String
+  keyHash  String
+  recordId String
+
+  @@id([tenantId, formId, ruleId, keyHash])
+  @@index([recordId])
+}
+
 /// Phase 72: an entry chosen in another entry's answer, indexed both ways ("12 visits point at this facility").
 model ListLink {
   tenantId   String
@@ -3252,4 +3266,41 @@ model RecordFormLink {
   revokedAt   DateTime?
 
   @@index([tenantId, listId])
+}
+
+/// Phase 74.2: a named per-person value for a project ("partner" = "care") that access rules compare an answer with.
+model MemberParameter {
+  tenantId  String
+  projectId String
+  userId    String
+  key       String
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@id([tenantId, projectId, userId, key])
+  @@index([tenantId, projectId])
+}
+
+/// Phase 74.5: the last serial number given for a serial-number question on a form (never reused).
+model FormSerial {
+  tenantId String
+  formId   String
+  fieldKey String
+  last     Int
+
+  @@id([tenantId, formId, fieldKey])
+}
+
+/// Phase 74.7: a saved view of a form's records (columns, words, sort). Personal or shared; holds no records and no answers.
+model FormView {
+  id         String   @id
+  tenantId   String
+  formId     String
+  ownerId    String
+  name       String
+  shared     Boolean  @default(false)
+  configJson String
+  updatedAt  DateTime @updatedAt
+
+  @@index([tenantId, formId])
 }

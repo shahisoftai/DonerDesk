@@ -459,3 +459,23 @@ Collapsible rows on the wizard's Indicators and Work plan slides, reused facts w
 
 ## 2026-12-01: Phase 69 — search optimisation (Version 4.01)
 - Audit + plan: [`imp/phase69-seo.md`](imp/phase69-seo.md). Feature: [`Features/76-Search-Optimisation-Phase-69.md`](Features/76-Search-Optimisation-Phase-69.md). Rules: AGENTS.md (Phase 69). Check: `apps/web/scripts/seo-audit.mjs`.
+
+## 2026-12-06/07: Phase 70 — MEAL completeness (Version 4.01)
+- Plan: [`imp/phase70-meal-completeness.md`](imp/phase70-meal-completeness.md). Feature: [`Features/77-MEAL-Completeness-Phase-70.md`](Features/77-MEAL-Completeness-Phase-70.md). Rules: AGENTS.md (Phase 70). Deployed `20261207055202` (fixes `20261207063032`); migration `20261207090000_meal_records`; live check `apps/web/tests/live/meal-modules.mjs`.
+
+## 2026-12-08: Phase 71 — assessment form polish for field workers (Version 4.01)
+- Findings, fixes and what is not built: [`imp/phase71-assessment-form-ux.md`](imp/phase71-assessment-form-ux.md) (a simulated visit on a 240-question form; keeps every "(optional)" tag; coloured section titles).
+
+## 2026-12-11/12: Phase 72 — records platform (Version 4.01)
+- Plan: [`imp/phase72-records-platform.md`](imp/phase72-records-platform.md); what is left: [`imp/phase72-pending.md`](imp/phase72-pending.md). Feature: [`Features/79-Records-Platform-Phase-72.md`](Features/79-Records-Platform-Phase-72.md). Rules: AGENTS.md (Phase 72). Migrations `20261212090000_records_platform`, `20261212100000_records_platform_2`.
+
+## 2026-12-12: Phase 73 — closing the form gaps (Version 4.01)
+- Plan, spike findings and what was built or left: [`imp/phase73-form-gaps.md`](imp/phase73-form-gaps.md). Feature: [`Features/78-Form-Gaps-Phase-73.md`](Features/78-Form-Gaps-Phase-73.md). Support article: [`docs/support/how-to/how-to-make-a-form-smarter.md`](docs/support/how-to/how-to-make-a-form-smarter.md). Rules: AGENTS.md (Phase 73).
+- Deployed `20261212150000` (whole phase; migration `20261220090000_form_unique_keys` and RLS for `FormUniqueKey` applied by hand after a fresh backup), `20261212170000` (copied choice reads as its label), `20261212190000` (list matching for uploaded tables, offline list entries, repeat check, entry names in records). Live check `apps/web/tests/live/forms-gaps-check.mjs` (six steps, passed on the test tenant); generator `packages/infrastructure/scripts/make-test-xlsform.mjs`.
+- Left: lists as independent `list:<id>` sources, the 73.7 research gate, native-reviewed translations, a field-officer live check of the form access rules (unit-tested only).
+- Also 2026-12-12: support articles [`keep-your-own-lists`](docs/support/how-to/how-to-keep-your-own-lists.md) and [`follow-up-on-feedback-and-evaluate`](docs/support/how-to/how-to-follow-up-on-feedback-and-evaluate.md) (ship with the next web release); public API description [`docs/api/openapi-3.1.json`](docs/api/openapi-3.1.json) now 4.01; decision record [`0010-lookup-columns-not-list-sources`](docs/architecture/decisions/0010-lookup-columns-not-list-sources.md); operations [`docs/runbooks/phase72-73-operations.md`](docs/runbooks/phase72-73-operations.md).
+
+## 2026-12-12/13: Phase 74 — closing the ActivityInfo gaps (Version 4.01)
+- Research and ranked plan: [`imp/phase74-activityinfo-parity.md`](imp/phase74-activityinfo-parity.md) (about 60 ActivityInfo pages read). Feature: [`Features/80-ActivityInfo-Gaps-Phase-74.md`](Features/80-ActivityInfo-Gaps-Phase-74.md). Support articles: [`docs/support/how-to/how-to-control-who-sees-what-on-a-form.md`](docs/support/how-to/how-to-control-who-sees-what-on-a-form.md), [`how-to-connect-power-bi-excel-and-other-tools.md`](docs/support/how-to/how-to-connect-power-bi-excel-and-other-tools.md).
+- Deployed: `20261212190237` (whole phase; four additive migrations and RLS for `MemberParameter`, `FormSerial`, `FormView` applied by hand after backup `20261212T190125Z`), then web-only `20261212191443`, `20261212194336`, `20261212195739` (label, grid and merge-message fixes found by the live check). `scripts/run-reminders.sh` installed on the host (also fixes the hourly reminders job that had been failing on a bad `api.env` line). Not committed.
+- Left: [`pending.md`](pending.md) "Phase 74".

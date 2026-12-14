@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { applyFormKitAction, listFormKitsAction, proposeFormFromFileAction } from "@/lib/actions/assessments";
+import { applyFormKitAction, listFormKitsAction, proposeFormFromFileAction, proposeFormFromXlsFormAction } from "@/lib/actions/assessments";
 import { useActionState } from "@/lib/client/action-state";
-import type { KitView, ProposalView } from "@/lib/server/schemas-assessments";
+import type { KitView, ProposalView, XlsFormProposalView } from "@/lib/server/schemas-assessments";
 import { Button } from "@/components/ui/Button";
 import { PROPOSAL_KEY } from "./designer/NewFormDesigner";
 
@@ -16,6 +16,7 @@ export function FormStarters({ projectId }: { projectId: string }) {
   const router = useRouter();
   const [kits, setKits] = useState<KitView[]>([]);
   const [proposal, setProposal] = useState<ProposalView | null>(null);
+  const [xls, setXls] = useState<XlsFormProposalView | null>(null);
   const [applied, setApplied] = useState<{ id: string; notes: string[]; indicators: Array<{ code: string; name: string; plain: string }> } | null>(null);
   const act = useActionState();
   useEffect(() => { void listFormKitsAction().then((r) => { if (r.ok) setKits(r.value); }); }, []);
@@ -30,6 +31,18 @@ export function FormStarters({ projectId }: { projectId: string }) {
     body.set("file", file);
     const r = await act.run(() => proposeFormFromFileAction(body));
     if (r && typeof r === "object") setProposal(r);
+  }
+  async function readXls(file: File | undefined) {
+    if (!file) return;
+    const body = new FormData();
+    body.set("file", file);
+    const r = await act.run(() => proposeFormFromXlsFormAction(body));
+    if (r && typeof r === "object") setXls(r);
+  }
+  function openXls() {
+    if (!xls) return;
+    try { sessionStorage.setItem(PROPOSAL_KEY, JSON.stringify(xls.fields)); } catch { /* the designer then opens empty */ }
+    router.push(`/projects/${projectId}/forms/new?from=proposal`);
   }
   function openProposal() {
     if (!proposal) return;
@@ -67,6 +80,20 @@ export function FormStarters({ projectId }: { projectId: string }) {
             {proposal.problems.length > 0 && <p className="text-amber-700 dark:text-amber-300">Things to fix in the designer: {proposal.problems.slice(0, 3).join(" ")}</p>}
             {proposal.unread.length > 0 && <details><summary className="cursor-pointer">{proposal.unread.length} lines could not be read</summary><ul className="mt-1 max-h-40 list-disc overflow-y-auto ps-5 text-xs">{proposal.unread.slice(0, 60).map((l, i) => <li key={i}>{l}</li>)}</ul></details>}
             <Button onClick={openProposal}>Open in the designer</Button>
+          </div>
+        )}
+      </div>
+      <div className="space-y-2 border-t border-slate-200 pt-4 dark:border-slate-700" data-testid="xlsform-start">
+        <p className="font-medium">Start from an XLSForm</p>
+        <p className="text-sm text-slate-600 dark:text-slate-300">Choose an XLSForm (.xlsx with a survey sheet and a choices sheet, from KoboToolbox, ODK or SurveyCTO). We read its questions, choices, groups, simple rules and limits. Anything we cannot read is listed with its row. Nothing is saved until you open it in the designer and save it.</p>
+        <label className="btn-secondary inline-flex cursor-pointer">Choose an XLSForm<input type="file" accept=".xlsx,.xlsm" className="sr-only" data-testid="xlsform-file" onChange={(e) => { void readXls(e.target.files?.[0]); e.target.value = ""; }} /></label>
+        {xls && (
+          <div role="status" className="space-y-2 text-sm" data-testid="xlsform-result">
+            <p>Read {xls.fields.filter((f) => f.type !== "SECTION" && f.type !== "NOTE").length} questions{xls.fields.some((f) => f.type === "SECTION") ? ` in ${xls.fields.filter((f) => f.type === "SECTION").length} sections` : ""}.</p>
+            {xls.suggestions.length > 0 && <ul className="list-disc ps-5">{xls.suggestions.map((x) => <li key={x.field}>{x.sentence}</li>)}</ul>}
+            {xls.problems.length > 0 && <p className="text-amber-700 dark:text-amber-300">Things to fix in the designer: {xls.problems.slice(0, 3).join(" ")}</p>}
+            {xls.skipped.length > 0 && <details><summary className="cursor-pointer">{xls.skipped.length} rows could not be read</summary><ul className="mt-1 max-h-40 list-disc overflow-y-auto ps-5 text-xs">{xls.skipped.slice(0, 60).map((l) => <li key={`${l.row}-${l.text}`}>Row {l.row}: {l.text}. {l.reason}</li>)}</ul></details>}
+            <Button onClick={openXls}>Open in the designer</Button>
           </div>
         )}
       </div>

@@ -20,3 +20,4 @@ export * from "./facility-convergence.js";
 export * from "./form-convergence.js";
 export * from "./history-replay.js";
 export * from "./workspace-model.js";
+export * from "./member-parameters.js";

@@ -30,6 +30,7 @@ export const fieldAr: Record<keyof typeof fieldEn, string> = {
   "fa.get.nothing": "لم يُسند إليك أي مشروع بعد. اسأل مديرك.",
   "fa.get.needsSignal": "تحتاج إلى إشارة للقيام بهذا.",
   "fa.get.cannotKeep": "لا يستطيع هذا المتصفح حفظ عملك على الهاتف. افتح هذه الصفحة في متصفح حديث.",
+  "fa.get.listNotDownloaded": "لم يتم تنزيل القائمة الخاصة بهذا السؤال. نزّل هذا المشروع مرة أخرى عندما تكون متصلاً.",
   "fa.next.title": "افعل هذا الآن",
   "fa.next.nothing.title": "أنجزت كل شيء",
   "fa.next.nothing.body": "عندما يُسند إليك مديرك زيارة ستظهر هنا.",

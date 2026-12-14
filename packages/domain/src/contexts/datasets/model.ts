@@ -30,6 +30,8 @@ export interface ColumnDef {
   rateParts?: RateParts | undefined;
   /** The kit role this column fills, when the dataset uses a kit. */
   role?: string | undefined;
+  /** Semantic LIST_ENTRY: the list whose entries this column names (matched by name when the data is read). */
+  matchesList?: string | undefined;
 }
 
 /** One stored row: typed values keyed by column key, plus the place and period resolved at save time. */

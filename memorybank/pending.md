@@ -2,7 +2,15 @@
 
 **DonorDesk Version 4.01**
 
-Outstanding and in-progress items for DonorDesk. Last updated: 2026-11-17 (Phase 59 section added) (Version 4.000 section added at the top; the priority board below was audited 2026-10-22).
+Outstanding and in-progress items for DonorDesk. Last updated: 2026-12-13 (Phase 74 section added; Phase 59 section added 2026-11-17) (Version 4.000 section added at the top; the priority board below was audited 2026-10-22).
+
+## ActivityInfo gaps (Phase 74) — deployed 2026-12-12/13; what is left
+- Built, deployed and browser-checked: see `Features/80-ActivityInfo-Gaps-Phase-74.md` (11 of 11 live checks, `apps/web/tests/live/forms-phase74-check.mjs`). Plan with the gap list and the research: `imp/phase74-activityinfo-parity.md`.
+- **Owed by the owner (decisions):** whether to **commit** the Phase 74 work (nothing is committed; the release shipped the whole working tree, including the owner's other uncommitted edits: project navigation, Ask assistant, superadmin); pricing and seat model (a cheaper view-only seat, onboarding packages), ISO 27001, a self-managed licence (business items, decided at the end); an identity provider (a test Okta/Entra/Google tenant) to unblock per-organisation SSO.
+- **Host fix to finish at the source:** `/opt/donordesk/shared/api.env` line 55 (`AI_REPORTER_MODEL= deepseek-flash`, a space after `=`) is written by the app's managed LLM block (`dd-managed:LLM`); the hourly reminders script no longer breaks on it, but the line should be written correctly.
+- **Not built (reasons in `Features/80` and AGENTS.md):** OAuth 2.1 for apps and MCP write tools; per-organisation SSO and identity-provider deprovisioning; permission splits (export / bulk delete / translations / billing) and custom roles (owner: no); translations of answers and native review of every new screen's wording (English only); saved import configurations; malware scanning (owner: skip).
+- **Follow-ups worth doing:** read the 38 unread ActivityInfo pages listed in the plan §0 (record locks, record history, ~70 function signatures, templates) and amend the gap list; a field-officer live check of the question rules (unit-tested and built, checked only as an administrator); run the 73.7 research gate (private table across forms) before building one; look at the leftover `ZZ TEST P74` closed forms and records on the Turkana demo project (records cannot be deleted); the assistant's `check_form_design` has no live check yet; offline collection links were checked in code and unit tests, not on a phone with no signal.
+- **Known limits:** a record merged away is shown as "rejected" with the note `Merged into record <id>`; an offline collection link saves answers but not photos; a rule written for field officers does not cover a project manager (say so in the rule); "Last reviewed by" is the last reviewer, not an editor (a submitted record is never edited in place); `TODAY()` is not available in form formulas.
 
 ## Maps and Places (Phase 67) — deployed 2026-11-30; what is left
 - Built and deployed: see `Features/74-Maps-And-Places-Simple-Phase-67.md`.
@@ -1344,3 +1352,12 @@ Verified in the signed-in test tenant on 2026-11-03 (`demo/verification-2026-11-
 - [ ] Next articles (ideas in the playbook); optional: author byline, RSS feed, "last updated" date.
 - [ ] `Temp/` holds contact lists (`ngo_contacts.csv`, prospects, `outbox_preview.csv`, `send/`): deliberately not committed; decide whether to git-ignore the folder.
 
+
+## Phase 70–73 — what is left (2026-12-12)
+- [ ] **Lists as independent data sources** (`list:<id>` joins in the visual-data catalogue). A form's dataset already shows a chosen list's answers as columns, and an uploaded table can name a list's entries; the query engine itself still cannot join a list to another source.
+- [ ] **Phase 73.7 research gate** (private table across forms): five sessions with M&E officers, decision rule in the plan; no code until it is run. (Still open after Phase 74; the report builder and Data Center cover much of it, and form records now reach Power BI/Excel through OData.)
+- [ ] **Live check of the form access rules as a field officer**: unit-tested (`recordsSeenBy`) but never driven in a browser as a restricted role (needs a throwaway field officer, see `apps/web/tests/live/lists-field-officer-check.mjs` for the pattern).
+- [ ] **Copied-answer preview shows the stored value** (`mardan`) while a form is being filled; the saved record and every table show the label. Needs the list's choice labels in the pack and the picker.
+- [ ] Native-reviewed translations for the new screens (Phases 70, 72, 73 are English only); the support articles `keep-your-own-lists`, `follow-up-on-feedback-and-evaluate` and `make-a-form-smarter` are written but ship with the next web release (not deployed yet).
+- [x] `docs/api/openapi-3.1.json` brought to 4.01 (places, lists, OData, MCP); it still lists no signed-in route (it documents the public key API only).
+- [ ] Test data on the Turkana project (Hope Bridge Relief): `ZZ TEST Facilities/Visit/Schools` lists, published `ZZ TEST Visit` forms (a published form can only be closed) and one uploaded dataset check; close or ignore them.

@@ -5,7 +5,10 @@
  */
 export type AccessOp = "SEE" | "ADD" | "CHANGE" | "RETIRE" | "EXPORT";
 export const ACCESS_OPS: readonly AccessOp[] = ["SEE", "ADD", "CHANGE", "RETIRE", "EXPORT"];
-export type AccessRuleKind = "ALL" | "OWN" | "FIELD_IS_MY_VALUE";
+export type AccessRuleKind = "ALL" | "OWN" | "FIELD_IS_MY_VALUE" | "FIELD_IS_MY_PARAMETER";
+
+/** A named per-person value a project manager sets once ("partner", "field_office") and any number of rules read (Phase 74.2). */
+export const PARAMETER_KEY = /^[a-z][a-z0-9_]{0,29}$/;
 
 export interface AccessRule {
   id: string;
@@ -16,6 +19,8 @@ export interface AccessRule {
   /** FIELD_IS_MY_VALUE: the question compared, and each person's own answer to compare with ("Mardan" for Amina). */
   field?: string | undefined;
   userValues?: Record<string, string> | undefined;
+  /** FIELD_IS_MY_PARAMETER: the parameter whose value for the person is compared with the answer to `field`. */
+  parameter?: string | undefined;
 }
 
 export interface Actor {
@@ -26,6 +31,8 @@ export interface Actor {
   unrestricted: boolean;
   /** A field officer or an outside partner uses a list only when a rule names them, even on a list that has no rules (the platform's least-privilege model). */
   needsGrant: boolean;
+  /** The person's own parameter values for the project the rule's record belongs to. A parameter with no value gives access to nothing. */
+  parameters?: Readonly<Record<string, string>> | undefined;
 }
 export interface EntryFacts { createdById: string; values: Readonly<Record<string, unknown>> }
 
@@ -41,6 +48,11 @@ export const ACCESS_RULE_DEFS: Readonly<Record<AccessRuleKind, {
     allows: (r, a, e) => { const mine = r.userValues?.[a.userId]; return !!r.field && mine !== undefined && String(e.values[r.field] ?? "") === mine; },
     sentence: (r, lab) => `the entries where ${lab[r.field ?? ""] ?? "the answer"} is their own`,
     clause: (r, a) => { const mine = r.userValues?.[a.userId]; return r.field && mine !== undefined ? { field: r.field, equals: mine } : "NONE"; },
+  },
+  FIELD_IS_MY_PARAMETER: {
+    allows: (r, a, e) => { const mine = r.parameter ? a.parameters?.[r.parameter] : undefined; return !!r.field && mine !== undefined && mine !== "" && String(e.values[r.field] ?? "") === mine; },
+    sentence: (r, lab) => `the entries where ${lab[r.field ?? ""] ?? "the answer"} is their own ${(r.parameter ?? "value").replace(/_/g, " ")}`,
+    clause: (r, a) => { const mine = r.parameter ? a.parameters?.[r.parameter] : undefined; return r.field && mine !== undefined && mine !== "" ? { field: r.field, equals: mine } : "NONE"; },
   },
 };
 
@@ -88,6 +100,26 @@ export function accessRuleProblems(rule: AccessRule, fieldKeys: ReadonlySet<stri
   if (rule.kind === "FIELD_IS_MY_VALUE") {
     if (!rule.field || !fieldKeys.has(rule.field)) out.push("Choose the question the rule compares.");
     if (!rule.userValues || Object.keys(rule.userValues).length === 0) out.push("Give each person their own answer.");
+  }
+  if (rule.kind === "FIELD_IS_MY_PARAMETER") {
+    if (!rule.field || !fieldKeys.has(rule.field)) out.push("Choose the question the rule compares.");
+    if (!rule.parameter || !PARAMETER_KEY.test(rule.parameter)) out.push("Choose the person value the rule compares with (such as partner).");
+  }
+  return out;
+}
+
+/**
+ * The answers a person's own parameters fix when they add a record (Phase 74.2): a rule that matches a question to their parameter tags
+ * every record they add with their own value, so a partner cannot file a record under another partner. Only for a role a rule names.
+ */
+export function parameterAnswers(rules: ReadonlyArray<AccessRule>, actor: Actor): Record<string, string> {
+  if (actor.unrestricted) return {};
+  const out: Record<string, string> = {};
+  for (const r of rules) {
+    if (r.kind !== "FIELD_IS_MY_PARAMETER" || !r.field || !r.parameter) continue;
+    if (r.roles.length > 0 && !r.roles.includes(actor.role)) continue;
+    const mine = actor.parameters?.[r.parameter];
+    if (mine !== undefined && mine !== "") out[r.field] = mine;
   }
   return out;
 }

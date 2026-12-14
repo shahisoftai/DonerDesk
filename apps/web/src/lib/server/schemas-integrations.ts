@@ -3,7 +3,7 @@ import { z } from "zod";
 export const ApiKeySchema = z.object({
   id: z.string(), name: z.string(), prefix: z.string(), scopes: z.array(z.string()), projectIds: z.array(z.string()),
   expiresAt: z.string().optional(), revokedAt: z.string().optional(), lastUsedAt: z.string().optional(), createdAt: z.string(),
-  status: z.enum(["ACTIVE", "REVOKED", "EXPIRED"]),
+  status: z.enum(["ACTIVE", "REVOKED", "EXPIRED", "IDLE"]), idleDays: z.number().optional(),
 });
 export type ApiKeyItem = z.infer<typeof ApiKeySchema>;
 export const ApiKeyListSchema = z.object({ keys: z.array(ApiKeySchema) });

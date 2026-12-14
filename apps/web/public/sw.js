@@ -4,7 +4,9 @@
  * storage), so keeping it is safe. It never stores signed-in pages, API responses or anything under /v1, /api or /internal,
  * so no project data is kept by the worker; the offline packs live in the page's own IndexedDB and are removed on sign-out.
  */
-const VERSION = "donordesk-shell-v4";
+const VERSION = "donordesk-shell-v5";
+/** A public collection link (Phase 74.14): its page holds only the form's questions, never signed-in data, so the last copy is kept for use with no signal. */
+const COLLECT_PAGE = /^\/collect\/[A-Za-z0-9_-]+$/;
 const FIELD_PAGE = "/field";
 const SHELL = ["/offline.html"];
 const NEVER_CACHE = ["/api", "/v1", "/internal"];
@@ -40,6 +42,18 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(async () => (await caches.match(FIELD_PAGE)) || caches.match("/offline.html")),
+    );
+    return;
+  }
+
+  if (request.mode === "navigate" && COLLECT_PAGE.test(url.pathname)) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) { const copy = response.clone(); caches.open(VERSION).then((cache) => cache.put(url.pathname, copy)); }
+          return response;
+        })
+        .catch(async () => (await caches.match(url.pathname)) || caches.match("/offline.html")),
     );
     return;
   }

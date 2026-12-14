@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ConstraintKind, FormConstraint } from "@donordesk/domain/contexts/collection/index.js";
+import { PERIOD_LABEL, noRepeatSentence, type NoRepeatDraft, type RepeatPeriodKey } from "../../domain/no-repeat-draft";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
@@ -12,14 +13,17 @@ export type Subject = "NONE" | "FACILITY" | "PLACE";
 const SUBJECT_LABEL: Record<Subject, string> = { NONE: "Nothing in particular", FACILITY: "A facility (one assessment per visit)", PLACE: "A place" };
 const KIND_LABEL: Record<ConstraintKind, string> = { LTE: "is not more than", GTE: "is not less than", SUM_EQUALS: "equals the sum of", ONE_OF_REQUIRED: "at least one of these is given" };
 
-export interface FormSettingsValue { subject: Subject; constraints: FormConstraint[]; scoreText: string; languages: string }
+export type { NoRepeatDraft, RepeatPeriodKey } from "../../domain/no-repeat-draft";
+export { noRepeatSentence } from "../../domain/no-repeat-draft";
+
+export interface FormSettingsValue { subject: Subject; constraints: FormConstraint[]; scoreText: string; languages: string; noRepeats: NoRepeatDraft[] }
 
 /**
  * What a form is about, the rules across answers (functional beds not above sanctioned beds), how it scores, and the languages its wording
  * exists in. The score is edited as its rules (a kit supplies them); a mistake is named when the form is saved.
  */
-export function FormSettings({ value, onChange, questions }: { value: FormSettingsValue; onChange(v: FormSettingsValue): void; questions: Array<{ key: string; label: string }> }) {
-  const [open, setOpen] = useState(value.subject !== "NONE" || value.constraints.length > 0 || value.scoreText.trim() !== "" || value.languages.trim() !== "");
+export function FormSettings({ value, onChange, questions, dates = [], locked = false }: { value: FormSettingsValue; onChange(v: FormSettingsValue): void; questions: Array<{ key: string; label: string }>; dates?: Array<{ key: string; label: string }>; locked?: boolean }) {
+  const [open, setOpen] = useState(value.subject !== "NONE" || value.constraints.length > 0 || value.scoreText.trim() !== "" || value.languages.trim() !== "" || value.noRepeats.length > 0);
   const patch = (p: Partial<FormSettingsValue>) => onChange({ ...value, ...p });
   const label = (k: string) => questions.find((q) => q.key === k)?.label || k;
   const setRule = (i: number, rule: FormConstraint) => patch({ constraints: value.constraints.map((c, j) => (j === i ? rule : c)) });
@@ -42,6 +46,28 @@ export function FormSettings({ value, onChange, questions }: { value: FormSettin
             </div>
           ))}
           <Button variant="secondary" onClick={() => patch({ constraints: [...value.constraints, { kind: "LTE", fields: [questions[0]?.key ?? "", questions[1]?.key ?? ""] }] })} disabled={questions.length < 2}>Add a rule</Button>
+        </div>
+
+        <div className="space-y-2" data-testid="no-repeats">
+          <p className="text-sm font-medium">No repeats</p>
+          <p className="text-sm text-slate-600 dark:text-slate-300">Refuse a record that has the same answers as one already sent, for example one visit per facility per month. It is checked for every way a record arrives, and a rejected record no longer counts.</p>
+          {value.noRepeats.map((r, i) => (
+            <div key={r.id} className="space-y-2 rounded-md border border-slate-200 p-2 dark:border-slate-700">
+              <div className="grid gap-2 sm:grid-cols-[2fr_1.5fr_1fr_auto]">
+                <Input aria-label={`No repeats ${i + 1}: questions (keys, separated by commas)`} placeholder="keys of the questions, comma separated" value={r.fields.join(", ")} disabled={locked} onChange={(e) => patch({ noRepeats: value.noRepeats.map((x, j) => (j === i ? { ...x, fields: e.target.value.split(",").map((k) => k.trim()).filter(Boolean) } : x)) })} />
+                <Select aria-label={`No repeats ${i + 1}: date question`} value={r.dateField} disabled={locked} onChange={(e) => patch({ noRepeats: value.noRepeats.map((x, j) => (j === i ? { ...x, dateField: e.target.value, period: e.target.value ? x.period || "MONTH" : "" } : x)) })}>
+                  <option value="">Any time</option>
+                  {dates.map((q) => <option key={q.key} value={q.key}>{q.label || q.key}</option>)}
+                </Select>
+                <Select aria-label={`No repeats ${i + 1}: period`} value={r.period} disabled={locked || !r.dateField} onChange={(e) => patch({ noRepeats: value.noRepeats.map((x, j) => (j === i ? { ...x, period: e.target.value as RepeatPeriodKey } : x)) })}>
+                  {(Object.keys(PERIOD_LABEL) as Array<Exclude<RepeatPeriodKey, "">>).map((p) => <option key={p} value={p}>per {PERIOD_LABEL[p]}</option>)}
+                </Select>
+                <Button variant="secondary" disabled={locked} onClick={() => patch({ noRepeats: value.noRepeats.filter((_, j) => j !== i) })} aria-label={`Remove no repeats ${i + 1}`}>Remove</Button>
+              </div>
+              <p className="text-sm" data-testid={`no-repeats-sentence-${i}`}>{noRepeatSentence(r, label)}</p>
+            </div>
+          ))}
+          <Button variant="secondary" disabled={locked || questions.length === 0 || value.noRepeats.length >= 5} onClick={() => patch({ noRepeats: [...value.noRepeats, { id: `once_${value.noRepeats.length + 1}_${Math.random().toString(36).slice(2, 6)}`, fields: [questions[0]?.key ?? ""], dateField: "", period: "" }] })}>Add a no-repeats rule</Button>
         </div>
 
         <Field label="Score rules (advanced)" description="How answers become a score: sections, items with points per answer, and bands. A ready-made form comes with its own. Leave empty for no score.">

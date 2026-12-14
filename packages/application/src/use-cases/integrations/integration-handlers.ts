@@ -1,5 +1,5 @@
 import {
-  DomainError, Permissions, WEBHOOK_EVENTS, bearerApiToken, checkApiKey, checkWebhookData, checkWebhookUrl, err, hashApiToken, isApiScope, isWebhookEvent, newApiToken, ok,
+  DomainError, Permissions, WEBHOOK_EVENTS, bearerApiToken, checkApiKey, isIdle, checkWebhookData, checkWebhookUrl, err, hashApiToken, isApiScope, isWebhookEvent, newApiToken, ok,
   type ApiKeyRefusal, type ApiScope, type Result, type Role, type WebhookEvent, type WebhookPayload,
 } from "@donordesk/domain";
 import type { AuthenticatedContext } from "../../context.js";
@@ -24,22 +24,24 @@ export interface ApiKeyDto {
   expiresAt?: string;
   revokedAt?: string;
   lastUsedAt?: string;
+  /** Stops working after this many days unused; absent = never. */
+  idleDays?: number;
   createdAt: string;
-  status: "ACTIVE" | "REVOKED" | "EXPIRED";
+  status: "ACTIVE" | "REVOKED" | "EXPIRED" | "IDLE";
 }
 
 function keyDto(k: ApiKeyRecord, now: Date): ApiKeyDto {
-  const status = k.revokedAt ? "REVOKED" : k.expiresAt && k.expiresAt.getTime() <= now.getTime() ? "EXPIRED" : "ACTIVE";
+  const status = k.revokedAt ? "REVOKED" : k.expiresAt && k.expiresAt.getTime() <= now.getTime() ? "EXPIRED" : isIdle(k, now) ? "IDLE" : "ACTIVE";
   return {
     id: k.id, name: k.name, prefix: k.prefix, scopes: k.scopes, projectIds: k.projectIds, status, createdAt: k.createdAt.toISOString(),
-    ...(k.expiresAt ? { expiresAt: k.expiresAt.toISOString() } : {}), ...(k.revokedAt ? { revokedAt: k.revokedAt.toISOString() } : {}), ...(k.lastUsedAt ? { lastUsedAt: k.lastUsedAt.toISOString() } : {}),
+    ...(k.expiresAt ? { expiresAt: k.expiresAt.toISOString() } : {}), ...(k.revokedAt ? { revokedAt: k.revokedAt.toISOString() } : {}), ...(k.lastUsedAt ? { lastUsedAt: k.lastUsedAt.toISOString() } : {}), ...(k.idleDays ? { idleDays: k.idleDays } : {}),
   };
 }
 
 export class CreateApiKeyHandler {
   constructor(private readonly ids: IIdGenerator, private readonly keys: IApiKeyRepository, private readonly audit: IAuditLogger, private readonly clock: IClock, private readonly randomBytes: (n: number) => Buffer) {}
 
-  async handle(ctx: AuthenticatedContext, input: { name: string; scopes: string[]; projectIds?: string[]; expiresInDays?: number }): Promise<Result<{ key: ApiKeyDto; token: string }, DomainError>> {
+  async handle(ctx: AuthenticatedContext, input: { name: string; scopes: string[]; projectIds?: string[]; expiresInDays?: number; idleDays?: number }): Promise<Result<{ key: ApiKeyDto; token: string }, DomainError>> {
     if (!canManage(ctx)) return forbidden();
     const name = input.name.trim();
     if (!name) return err(DomainError.validation("Name the key after what will use it", { field: "name" }));
@@ -51,6 +53,7 @@ export class CreateApiKeyHandler {
       id: this.ids.generate(), tenantId: ctx.tenant.tenantId, name, prefix: minted.prefix, tokenHash: minted.tokenHash, scopes: scopes as ApiScope[],
       projectIds: [...new Set(input.projectIds ?? [])], createdById: ctx.tenant.userId, createdAt: now,
       ...(input.expiresInDays ? { expiresAt: new Date(now.getTime() + input.expiresInDays * 86_400_000) } : {}),
+      ...(input.idleDays ? { idleDays: input.idleDays } : {}),
     };
     const saved = await this.keys.create(record);
     if (!saved.ok) return saved;
@@ -107,7 +110,7 @@ export class ApiKeyAuthenticator {
     if (!found.ok || !found.value) return { ok: false, status: 401 };
     const key = found.value;
     const now = this.clock.now();
-    if (key.revokedAt || (key.expiresAt && key.expiresAt <= now)) return { ok: false, status: 401 };
+    if (key.revokedAt || (key.expiresAt && key.expiresAt <= now) || isIdle(key, now)) return { ok: false, status: 401 };
     await this.keys.touch(key.id, now);
     return { ok: true, principal: { keyId: key.id, tenantId: key.tenantId, name: key.name, scopes: key.scopes, projectIds: key.projectIds } };
   }
@@ -120,7 +123,7 @@ export class ApiKeyAuthenticator {
     const key = found.value;
     const now = this.clock.now();
     const refusal = checkApiKey(key, need, now);
-    if (refusal === "REVOKED" || refusal === "EXPIRED") return { ok: false, status: 401, reason: refusal };
+    if (refusal === "REVOKED" || refusal === "EXPIRED" || refusal === "IDLE") return { ok: false, status: 401, reason: refusal };
     if (refusal) return { ok: false, status: 403, reason: refusal };
     await this.keys.touch(key.id, now);
     return { ok: true, principal: { keyId: key.id, tenantId: key.tenantId, name: key.name, scopes: key.scopes, projectIds: key.projectIds } };

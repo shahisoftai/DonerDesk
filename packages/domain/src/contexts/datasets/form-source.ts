@@ -62,8 +62,72 @@ const FLATTEN: Readonly<Record<FormFieldType, (f: FormField) => Piece[]>> = {
   })),
   TEXT: (f) => (f.asGroup ? [{ key: f.key, label: f.label, header: f.key, shape: PLAIN.SELECT! }] : []), GPS: () => [], FILE: () => [], SIGNATURE: () => [], SECTION: () => [], NOTE: () => [], REPEAT: () => [],
   // A chosen entry groups like a choice; several chosen entries are kept out until the dataset can read a list (Phase 72.7).
-  REFERENCE: (f) => [{ key: f.key, label: f.label, header: f.key, shape: PLAIN.SELECT! }], MULTI_REFERENCE: () => [],
+  REFERENCE: (f) => [{ key: f.key, label: f.label, header: f.key, shape: PLAIN.SELECT! }, { key: `${f.key}__id`, label: `${f.label} (reference)`, header: `${f.key}__id`, shape: PLAIN.SELECT! }], MULTI_REFERENCE: (f) => [{ key: f.key, label: f.label, header: f.key, shape: PLAIN.SELECT! }],
+  // A scanned code groups like a choice; a copied answer is a snapshot ({ value, entryId, version }) read through its value.
+  BARCODE: (f) => [{ key: f.key, label: f.label, header: f.key, shape: PLAIN.SELECT! }],
+  LOOKED_UP: (f) => [{ key: f.key, label: f.label, header: f.key, shape: PLAIN.SELECT! }],
+  // A week, fortnight or month groups like a choice (it reads "2026-03"). The number, the person facts and a recorded clip identify people or
+  // hold no figure, so a dataset keeps none of them.
+  WEEK: (f) => [{ key: f.key, label: f.label, header: f.key, shape: PLAIN.SELECT! }],
+  FORTNIGHT: (f) => [{ key: f.key, label: f.label, header: f.key, shape: PLAIN.SELECT! }],
+  MONTH: (f) => [{ key: f.key, label: f.label, header: f.key, shape: PLAIN.SELECT! }],
+  SERIAL_NUMBER: () => [], METADATA: () => [], AUDIO: () => [], USER: () => [],
 };
+
+/**
+ * A list a form chooses from (Phase 73.6). What the picked entry holds becomes columns of the form's dataset, one per answer of the list
+ * (the entry's district beside the visit), read live under the viewer's own access. It is a row lookup done before shaping, so every
+ * reader of the dataset (a canvas block, the query service, an export) sees the same columns.
+ */
+export interface ListShape { id: string; noun?: string | undefined; displayFields?: ReadonlyArray<string> | undefined; fields: ReadonlyArray<FormField> }
+export type ListShapes = ReadonlyMap<string, ListShape>;
+export interface EntryLookup { label: string; values: Readonly<Record<string, unknown>> }
+/** An entry the viewer can read, or why not: it does not exist, or they may not see it. */
+export type EntryResolver = (listId: string, entryId: string) => EntryLookup | "MISSING" | "HIDDEN";
+
+const LOOKUP_TYPES = new Set<FormFieldType>(["SELECT", "MULTI_SELECT", "YES_NO", "NUMBER", "DATE", "PLACE"]);
+/** A list's own free text and files are never copied into another dataset (they can identify a person); a grouping text is. */
+const lookupable = (lf: FormField): boolean => LOOKUP_TYPES.has(lf.type) || (lf.type === "TEXT" && lf.asGroup === true);
+
+function lookupPieces(f: FormField, list: ListShape | undefined): Piece[] {
+  if (!list) return [];
+  return list.fields.filter(lookupable).flatMap((lf) => FLATTEN[lf.type](lf).map((p) => ({ ...p, key: `${f.key}__${p.key}`, header: `${f.key}__${p.header}`, label: `${f.label} - ${p.label}` })));
+}
+
+/** The record's answers with each chosen entry read: the question shows the entry's name, and its answers sit under `<question>__<answer>`. */
+export function withLookups(answers: Record<string, unknown>, def: FormDefinition, resolve: EntryResolver): Record<string, unknown> {
+  let out = answers;
+  for (const f of def.fields) {
+    if ((f.type !== "REFERENCE" && f.type !== "MULTI_REFERENCE") || !f.list) continue;
+    const raw = answers[f.key];
+    const ids = (Array.isArray(raw) ? raw : [raw]).filter((x): x is string => typeof x === "string");
+    if (ids.length === 0) continue;
+    out = { ...out };
+    // Several chosen entries read as their names joined; a gap (gone or not visible) is left out of the text, never a blank name.
+    const hits = ids.map((id) => ({ id, hit: resolve(f.list!, id) }));
+    const names = hits.flatMap((h) => (typeof h.hit === "string" ? [] : [h.hit.label]));
+    out[f.key] = names.length ? names.join(", ") : null;
+    if (f.type === "REFERENCE") {
+      out[`${f.key}__id`] = ids[0]!;
+      const first = hits[0]!.hit;
+      if (typeof first !== "string") for (const [k, v] of Object.entries(first.values)) out[`${f.key}__${k}`] = v;
+    }
+  }
+  return out;
+}
+
+/** How many records chose an entry that is gone and how many chose one the viewer may not see: counted and said, never dropped silently. */
+export function lookupGaps(records: ReadonlyArray<{ answers: Record<string, unknown> }>, def: FormDefinition, resolve: EntryResolver): { missing: number; hidden: number } {
+  let missing = 0, hidden = 0;
+  for (const r of records) for (const f of def.fields) {
+    if ((f.type !== "REFERENCE" && f.type !== "MULTI_REFERENCE") || !f.list) continue;
+    for (const id of (Array.isArray(r.answers[f.key]) ? (r.answers[f.key] as unknown[]) : [r.answers[f.key]]).filter((x): x is string => typeof x === "string")) {
+    const hit = resolve(f.list, id);
+    if (hit === "MISSING") missing += 1; else if (hit === "HIDDEN") hidden += 1;
+    }
+  }
+  return { missing, hidden };
+}
 
 const columnOf = (p: Piece): ColumnDef => ({ key: /^[a-z]/.test(p.key) ? p.key : `f_${p.key}`, label: p.label, sourceHeader: p.header, ...p.shape, hideOnShareLinks: false });
 const lead = (key: string, label: string, shape: Shape): ColumnDef => ({ key, label, sourceHeader: label, ...shape, hideOnShareLinks: false });
@@ -77,7 +141,7 @@ const placeColumns = (def: FormDefinition): ColumnDef[] => (aboutAPlace(def)
   : []);
 
 /** The columns of the form's dataset, or of one of its repeats (or of its facility coverage). */
-export function formColumns(def: FormDefinition, repeatKey?: string): ColumnDef[] {
+export function formColumns(def: FormDefinition, repeatKey?: string, lists?: ListShapes): ColumnDef[] {
   if (repeatKey === COVERAGE_KEY) return aboutAPlace(def) ? [...placeColumns(def), lead("assignment_status", "Status", { kind: "TEXT", semantic: "NONE" }), lead("assessed", "Assessed", { kind: "TEXT", semantic: "NONE" }), lead("assessments", "Assessments done", { kind: "NUMBER", semantic: "NONE" })] : [];
   if (repeatKey) {
     const repeat = formRepeats(def).find((f) => f.key === repeatKey);
@@ -91,7 +155,7 @@ export function formColumns(def: FormDefinition, repeatKey?: string): ColumnDef[
   if (aboutAPlace(def)) cols.push(lead(VISIT_KEY, "Visit number", { kind: "NUMBER", semantic: "NONE" }), lead(TREND_KEY, "Change since the previous visit", { kind: "TEXT", semantic: "NONE" }), lead(LATEST_KEY, "Latest visit of the facility", { kind: "TEXT", semantic: "NONE" }));
   if (def.score) cols.push(...(def.score.noOverall ? [] : [lead(SCORE_KEY, "Score (%)", { kind: "NUMBER", semantic: "NONE" }), lead(BAND_KEY, "Score band", { kind: "TEXT", semantic: "NONE" })]), ...def.score.sections.map((x) => lead(`${SECTION_SCORE_PREFIX}${x.key}`, `Score (%): ${x.title}`, { kind: "NUMBER", semantic: "NONE" })));
   const seen = new Set(cols.map((c) => c.key));
-  for (const f of def.fields) for (const piece of FLATTEN[f.type](f)) { const c = columnOf(piece); if (!seen.has(c.key)) { seen.add(c.key); cols.push(c); } }
+  for (const f of def.fields) for (const piece of [...FLATTEN[f.type](f), ...(f.type === "REFERENCE" && f.list ? lookupPieces(f, lists?.get(f.list)) : [])]) { const c = columnOf(piece); if (!seen.has(c.key)) { seen.add(c.key); cols.push(c); } }
   return cols;
 }
 
@@ -115,8 +179,9 @@ const read = (answers: unknown, header: string): unknown => {
   if (hash > 0) { const list = (answers as Record<string, unknown>)[header.slice(0, hash)]; return Array.isArray(list) ? list.includes(header.slice(hash + 1)) : null; }
   let node: unknown = answers;
   for (const part of header.split(".")) { if (typeof node !== "object" || node === null) return null; node = (node as Record<string, unknown>)[part]; }
-  return node;
+  return isSnapshot(node) ? node.value : node;
 };
+const isSnapshot = (v: unknown): v is { value: unknown; entryId: string } => typeof v === "object" && v !== null && !Array.isArray(v) && "entryId" in v && "value" in v;
 
 function cell(c: ColumnDef, v: unknown): CellValue {
   if (typeof v === "object" && v !== null && !Array.isArray(v)) return null; // "not applicable" and any object: no figure, never 0
@@ -150,7 +215,7 @@ export function coverageRows(items: ReadonlyArray<CoverageItem>, columns: readon
 }
 
 /** Records as rows (or, for a repeat, one row per repeated item). A figure that is not a number is not reported (null), never 0. */
-export function formRows(records: ReadonlyArray<FormRecordForDataset>, columns: readonly ColumnDef[], repeatKey?: string, def?: FormDefinition): DatasetRowValues[] {
+export function formRows(records: ReadonlyArray<FormRecordForDataset>, columns: readonly ColumnDef[], repeatKey?: string, def?: FormDefinition, resolve?: EntryResolver): DatasetRowValues[] {
   const out: DatasetRowValues[] = [];
   // Each facility's visits in order, to say whether it improved and which visit is its latest (never for a repeat's items: they carry the record's own place).
   const order = new Map<string, FormRecordForDataset[]>();
@@ -162,7 +227,8 @@ export function formRows(records: ReadonlyArray<FormRecordForDataset>, columns: 
     for (const c of columns) {
       if (c.key in values) continue;
       if (c.key === SCORE_KEY) values[c.key] = record.score?.overall ?? null;
-      else if (c.key === FACILITY_KEY) values[c.key] = record.placeName ?? null;
+      // The facility column is the place a record is about; a form with no subject may have a question of its own with that key.
+      else if (c.key === FACILITY_KEY && (!def || aboutAPlace(def))) values[c.key] = record.placeName ?? null;
       else if ((AREA_KEYS as readonly string[]).includes(c.key)) values[c.key] = record.areas?.[(AREA_KEYS as readonly string[]).indexOf(c.key)] ?? null;
       else if (c.key === RECORD_KEY && !repeatKey) values[c.key] = record.id ?? null;
       else if (c.key === VISIT_KEY || c.key === TREND_KEY || c.key === LATEST_KEY) {
@@ -180,7 +246,7 @@ export function formRows(records: ReadonlyArray<FormRecordForDataset>, columns: 
     out.push({ rowNo: out.length + 1, values, ...(record.placeId ? { placeId: record.placeId } : {}), periodKey: record.submittedOn.slice(0, 7) });
   };
   for (const r of records) {
-    if (!repeatKey) { fill(r, r.answers, {}); continue; }
+    if (!repeatKey) { fill(r, resolve && def ? withLookups(r.answers, def, resolve) : r.answers, {}); continue; }
     const items = r.answers[repeatKey];
     if (Array.isArray(items)) items.forEach((item, i) => fill(r, item, { [RECORD_KEY]: r.id ?? "", [ROW_KEY]: i + 1 }));
   }

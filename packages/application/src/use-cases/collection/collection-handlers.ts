@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import {
-  DomainError, PlaceRegistry, placeIdsWithAncestors, Permissions, formFromIndicator, effectiveIndicatorSemantics, resolvePlace, aggregateRecords, collectFileIds, formTakesFiles, conditionHolds, parseRecordSheet, recordSheetErrorFile, recordSheetTemplate, recordMappingProblems, addDays, toPlainDate, prefillFromLast, validateFormDefinition, validateSubmission, visibleFields,
+  DomainError, PlaceRegistry, placeIdsWithAncestors, Permissions, formFromIndicator, effectiveIndicatorSemantics, resolvePlace, aggregateRecords, collectFileIds, formTakesFiles, conditionHolds, parseRecordSheet, recordSheetErrorFile, recordSheetTemplate, recordMappingProblems, addDays, toPlainDate, prefillFromLast, validateFormDefinition, validateSubmission, visibleFields, listFieldsToCarry, parameterAnswers, dropUneditable, fillGatedDefaults, fieldGate, type FieldGate,
   type FormDefinition, type FormField, type RecordAggregation, type RecordMapping, type RecordMethod, type Result, type Role, type TenantId,
 } from "@donordesk/domain";
 import type { ApplyRecordsInput, CreateCollectionLinkInput, PublicSubmitInput, ReviewRecordInput, SaveCollectionFormInput, SubmitRecordInput } from "@donordesk/contracts";
@@ -16,6 +16,13 @@ import type {
 } from "../../ports/collection.js";
 import type { BulkUpsertIndicatorUpdatesHandler } from "../logframe/bulk-upsert-indicator-updates.js";
 import type { AssessmentRecorder } from "./assessment-recorder.js";
+import type { LookupActor, LookupResolver } from "./lookup-resolver.js";
+import { recordsSeenBy, fieldGateOf, formActorOf } from "./form-record-gate.js";
+import { parametersOf } from "./member-parameters.js";
+import type { IMemberParameters } from "../../ports/member-parameters.js";
+import { entryNamesFor } from "./lookup-resolver.js";
+import type { IEntryReader, IListReader } from "../../ports/records.js";
+import type { IAccessRuleStore } from "../../ports/records-extras.js";
 
 /**
  * Collection forms that feed indicators (Phase 33.5). A form is designed as a draft (`project.edit`), published (its fields are then
@@ -42,6 +49,14 @@ export interface CollectionFormDto {
   subject?: FormDefinition["subject"];
   score?: FormDefinition["score"];
   languages?: FormDefinition["languages"];
+  noRepeats?: FormDefinition["noRepeats"];
+  access?: FormDefinition["access"];
+  /** Phase 74: which questions a role sees or changes, closed periods, and "when … tell someone" rules. */
+  fieldAccess?: FormDefinition["fieldAccess"];
+  /** Questions this person may see but not change (Phase 74.1): the filler leaves them out of what it asks. */
+  readOnlyFields?: string[];
+  locks?: FormDefinition["locks"];
+  automations?: FormDefinition["automations"];
   counts: { PENDING: number; ACCEPTED: number; REJECTED: number };
   updatedAt: string;
 }
@@ -68,14 +83,31 @@ export interface CollectionRecordDto {
   places?: Record<string, { status: "RESOLVED" | "AMBIGUOUS" | "UNRESOLVED"; label: string }>;
   /** Attached photos and documents by question: the id to download and the name it was sent with. */
   files?: Record<string, { id: string; name: string }>;
+  /** The names of the list entries chosen in this record's answers, by entry id. */
+  entryLabels?: Record<string, string>;
 }
 
-function toDto(form: StoredCollectionForm, counts: CollectionFormDto["counts"]): CollectionFormDto {
+/**
+ * The form as this person is shown it (Phase 74.1). Someone who designs forms sees all of it. Everyone else sees the questions their role may
+ * view, and is told which of those they may not change; the rules themselves (who is kept from what) are not sent to them.
+ */
+function viewFor(ctx: AuthenticatedContext, form: StoredCollectionForm, counts: CollectionFormDto["counts"]): [StoredCollectionForm, CollectionFormDto["counts"], string[] | undefined] {
+  if (can(ctx, "project.edit")) return [form, counts, undefined];
+  const gate = fieldGateOf(ctx, form.definition);
+  if (gate.hidden.size === 0 && gate.readOnly.size === 0) return [{ ...form, definition: withoutRules(form.definition) }, counts, undefined];
+  const fields = form.definition.fields.filter((f) => gate.visible(f.key));
+  return [{ ...form, definition: withoutRules({ ...form.definition, fields }) }, counts, [...gate.readOnly]];
+}
+const withoutRules = (def: FormDefinition): FormDefinition => { const { fieldAccess: _f, access: _a, ...rest } = def; return rest; };
+
+function toDto(form: StoredCollectionForm, counts: CollectionFormDto["counts"], readOnly?: string[]): CollectionFormDto {
   return {
     id: form.id, projectId: form.projectId, name: form.name, ...(form.description ? { description: form.description } : {}), status: form.status,
     fields: [...form.definition.fields], mappings: form.mappings, counts, updatedAt: form.updatedAt.toISOString(),
     ...(form.definition.constraints ? { constraints: form.definition.constraints } : {}), ...(form.definition.subject ? { subject: form.definition.subject } : {}),
     ...(form.definition.score ? { score: form.definition.score } : {}), ...(form.definition.languages ? { languages: form.definition.languages } : {}),
+    ...(form.definition.noRepeats?.length ? { noRepeats: form.definition.noRepeats } : {}), ...(form.definition.access?.length ? { access: form.definition.access } : {}),
+    ...(form.definition.fieldAccess?.length ? { fieldAccess: form.definition.fieldAccess } : {}), ...(readOnly && readOnly.length ? { readOnlyFields: readOnly } : {}), ...(form.definition.locks?.length ? { locks: form.definition.locks } : {}), ...(form.definition.automations?.length ? { automations: form.definition.automations } : {}),
   };
 }
 
@@ -95,6 +127,7 @@ function definitionFrom(input: SaveCollectionFormInput): FormDefinition {
     ...(input.subject && input.subject !== "NONE" ? { subject: input.subject } : {}),
     ...(input.score ? { score: input.score as FormDefinition["score"] } : {}),
     ...(input.languages?.length ? { languages: input.languages } : {}),
+    ...(input.noRepeats?.length ? { noRepeats: input.noRepeats as FormDefinition["noRepeats"] } : {}),
   };
 }
 
@@ -124,7 +157,7 @@ export class ListCollectionFormsHandler {
     for (const f of listed.value) {
       const counts = await this.records.countByStatus(f.id, ctx.tenant.tenantId);
       if (!counts.ok) return counts;
-      out.push(toDto(f, counts.value));
+      out.push(toDto(...viewFor(ctx, f, counts.value)));
     }
     return ok(out);
   }
@@ -139,7 +172,7 @@ export class GetCollectionFormHandler {
     if (!form.ok) return form;
     const counts = await this.records.countByStatus(formId, ctx.tenant.tenantId);
     if (!counts.ok) return counts;
-    return ok(toDto(form.value, counts.value));
+    return ok(toDto(...viewFor(ctx, form.value, counts.value)));
   }
 }
 
@@ -170,7 +203,10 @@ export class SaveCollectionFormHandler {
     if (existing.value.projectId !== input.projectId) return fail(DomainError.validation("A form cannot move to another project."));
     if (existing.value.status !== "DRAFT") return fail(DomainError.conflict("A published form cannot be edited. Close it and make a new one so earlier records keep the questions they were answered with."));
     const { description: _drop, ...without } = existing.value;
-    const saved = await this.forms.update({ ...without, ...base, updatedAt: now });
+    // Who sees which records or questions, closed periods and rules are set by their own handlers and survive a redesign.
+    const { access, fieldAccess, locks, automations } = existing.value.definition;
+    const kept = { ...(access?.length ? { access } : {}), ...(fieldAccess?.length ? { fieldAccess } : {}), ...(locks?.length ? { locks } : {}), ...(automations?.length ? { automations } : {}) };
+    const saved = await this.forms.update({ ...without, ...base, definition: { ...base.definition, ...kept }, updatedAt: now });
     if (!saved.ok) return saved;
     await this.audit.record({ tenantId: ctx.tenant.tenantId, actorId: ctx.tenant.userId, eventType: "collection.form.updated", entityType: "collection_form", entityId: formId, projectId: input.projectId });
     return ok({ id: formId });
@@ -230,10 +266,25 @@ async function storeSubmission(
   input: SubmitRecordInput,
   files?: ICollectionFileRepository,
   recorder?: AssessmentRecorder,
+  lookup?: { resolver: LookupResolver; actor: LookupActor },
+  gate?: FieldGate,
+  fixed?: Readonly<Record<string, string>>,
 ): Promise<Result<{ id: string; duplicate: boolean; ignored: string[] }, DomainError>> {
   if (form.status !== "PUBLISHED") return fail(DomainError.conflict("This form is not open for answers."));
-  const checked = validateSubmission(form.definition, input.answers, { how: input.how ?? {} });
+  // Questions this person may not change are ignored and named; ones with a starting answer start there (Phase 74.1).
+  const gated = gate ? dropUneditable(input.answers, gate) : undefined;
+  const gatedAnswers = gate && gated ? fillGatedDefaults(gated.answers, form.definition.fields, gate) : input.answers;
+  // A rule that ties a question to the person's own value fixes that answer on every record they add (Phase 74.2).
+  const sent = fixed && Object.keys(fixed).length > 0 ? { ...gatedAnswers, ...fixed } : gatedAnswers;
+  const checked = validateSubmission(form.definition, sent, { how: input.how ?? {} });
+  if (gated) checked.ignored = [...new Set([...checked.ignored, ...gated.ignored])];
   if (checked.problems.length > 0) return fail(DomainError.validation(checked.problems[0]!.message, { problems: checked.problems }));
+  // A looked-up answer is copied from the entry the person picked, as that person may see it (Phase 73.2).
+  if (lookup) {
+    const resolved = await lookup.resolver.apply(lookup.actor, form.definition, checked.values);
+    if (!resolved.ok) return resolved;
+    checked.values = resolved.value;
+  }
   // An attached file must be one that was uploaded to this very form: an id from anywhere else is refused.
   for (const f of collectFileIds(form.definition, checked.values)) {
     const stored = files ? await files.findById(f.id, form.tenantId) : null;
@@ -257,13 +308,13 @@ async function storeSubmission(
 }
 
 export class SubmitCollectionRecordHandler {
-  constructor(private readonly ids: IIdGenerator, private readonly forms: ICollectionFormRepository, private readonly records: ICollectionRecordRepository, private readonly audit: IAuditLogger, private readonly clock: IClock, private readonly files?: ICollectionFileRepository, private readonly recorder?: AssessmentRecorder) {}
+  constructor(private readonly ids: IIdGenerator, private readonly forms: ICollectionFormRepository, private readonly records: ICollectionRecordRepository, private readonly audit: IAuditLogger, private readonly clock: IClock, private readonly files?: ICollectionFileRepository, private readonly recorder?: AssessmentRecorder, private readonly resolver?: LookupResolver, private readonly memberParameters?: IMemberParameters) {}
 
   async handle(ctx: AuthenticatedContext, formId: string, input: SubmitRecordInput): Promise<Result<{ id: string; duplicate: boolean; ignored: string[] }, DomainError>> {
     if (!can(ctx, "collection.submit")) return fail(DomainError.forbidden("You cannot submit records"));
     const form = await loadForm(this.forms, formId, ctx.tenant.tenantId);
     if (!form.ok) return form;
-    const stored = await storeSubmission(this.records, this.ids, this.clock, form.value, { source: "USER", userId: ctx.tenant.userId }, input, this.files, this.recorder);
+    const stored = await storeSubmission(this.records, this.ids, this.clock, form.value, { source: "USER", userId: ctx.tenant.userId }, input, this.files, this.recorder, this.resolver ? { resolver: this.resolver, actor: { tenantId: ctx.tenant.tenantId, userId: ctx.tenant.userId, role: ctx.tenant.role, external: ctx.tenant.external === true } } : undefined, fieldGateOf(ctx, form.value.definition), parameterAnswers(form.value.definition.access ?? [], formActorOf(ctx, await parametersOf(this.memberParameters, ctx, form.value.projectId))));
     if (stored.ok && !stored.value.duplicate) {
       await this.audit.record({ tenantId: ctx.tenant.tenantId, actorId: ctx.tenant.userId, eventType: "collection.record.submitted", entityType: "collection_record", entityId: stored.value.id, projectId: form.value.projectId });
     }
@@ -278,6 +329,8 @@ export class ListCollectionRecordsHandler {
     private readonly names: (tenantId: TenantId) => Promise<Map<string, string>>,
     private readonly places?: IPlaceRepository,
     private readonly files?: ICollectionFileRepository,
+    private readonly lists?: { entries: IEntryReader; rules: IAccessRuleStore; lists: Pick<IListReader, "findById"> },
+    private readonly memberParameters?: IMemberParameters,
   ) {}
 
   async handle(ctx: AuthenticatedContext, formId: string, status?: "PENDING" | "ACCEPTED" | "REJECTED"): Promise<Result<CollectionRecordDto[], DomainError>> {
@@ -287,7 +340,8 @@ export class ListCollectionRecordsHandler {
     const listed = await this.records.listByForm(formId, ctx.tenant.tenantId, status);
     if (!listed.ok) return listed;
     const names = await this.names(ctx.tenant.tenantId);
-    const dtos = listed.value.map((r) => toRecordDto(r, names));
+    // Who sees which records (Phase 73.5): limits viewing only, never what totals count.
+    const dtos = recordsSeenBy(ctx, form.value.definition, listed.value, "SEE", await parametersOf(this.memberParameters, ctx, form.value.projectId)).map((r) => toRecordDto(r, names));
 
     // A place answer is read against the organisation's list of places, never guessed: a word it cannot tell apart stays "to confirm".
     const placeFields = form.value.definition.fields.filter((f) => f.type === "PLACE");
@@ -311,6 +365,13 @@ export class ListCollectionRecordsHandler {
         }
       }
     }
+    // A chosen list entry reads as its name, as this viewer may see it (never the bare id).
+    const refs = form.value.definition.fields.filter((f) => f.type === "REFERENCE" || f.type === "MULTI_REFERENCE");
+    if (this.lists && refs.length > 0) {
+      const pairs = dtos.flatMap((d) => refs.flatMap((f) => (Array.isArray(d.answers[f.key]) ? (d.answers[f.key] as unknown[]) : [d.answers[f.key]]).filter((x): x is string => typeof x === "string").map((entryId) => ({ listId: f.list ?? "", entryId }))));
+      const names = await entryNamesFor(this.lists, { tenantId: ctx.tenant.tenantId, userId: ctx.tenant.userId, role: ctx.tenant.role, external: ctx.tenant.external === true }, pairs);
+      for (const d of dtos) d.entryLabels = names;
+    }
     if (this.files) {
       for (const dto of dtos) {
         // Photos, signatures and files inside tables or repeats: the question's key (a path inside a table or repeat) points to the file to open.
@@ -325,13 +386,17 @@ export class ListCollectionRecordsHandler {
 }
 
 export class ReviewCollectionRecordHandler {
-  constructor(private readonly records: ICollectionRecordRepository, private readonly audit: IAuditLogger, private readonly clock: IClock) {}
+  constructor(private readonly records: ICollectionRecordRepository, private readonly audit: IAuditLogger, private readonly clock: IClock, private readonly forms?: ICollectionFormRepository, private readonly memberParameters?: IMemberParameters) {}
 
   async handle(ctx: AuthenticatedContext, recordId: string, input: ReviewRecordInput): Promise<Result<void, DomainError>> {
     if (!can(ctx, "indicator.verify")) return fail(DomainError.forbidden("You cannot review collected records"));
     const found = await this.records.findById(recordId, ctx.tenant.tenantId);
     if (!found.ok) return found;
     if (!found.value) return fail(DomainError.notFound("Record", recordId));
+    if (this.forms) {
+      const form = await this.forms.findById(found.value.formId, ctx.tenant.tenantId);
+      if (form.ok && form.value && recordsSeenBy(ctx, form.value.definition, [found.value], "SEE", await parametersOf(this.memberParameters, ctx, form.value.projectId)).length === 0) return fail(DomainError.notFound("Record", recordId));
+    }
     if (input.decision === "REJECT" && !input.note?.trim()) return fail(DomainError.validation("Say why this record is rejected."));
     const record = found.value;
     if (input.decision === "REOPEN") {
@@ -427,20 +492,22 @@ export class PublicCollectionFormHandler {
   async handle(tenantId: TenantId, formId: string): Promise<Result<{ name: string; description?: string; fields: FormField[]; constraints?: FormDefinition["constraints"]; languages?: FormDefinition["languages"] }, DomainError>> {
     const form = await loadForm(this.forms, formId, tenantId);
     if (!form.ok || form.value.status !== "PUBLISHED" || (form.value.definition.subject ?? "NONE") !== "NONE") return fail(DomainError.notFound("Form", "unavailable"));
+    // A person on a link is asked only the questions a rule lets "a person using a link" change (Phase 74.1).
+    const gate = fieldGate(form.value.definition.fieldAccess, { role: "LINK", unrestricted: false }, form.value.definition.fields);
     return ok({
-      name: form.value.name, ...(form.value.description ? { description: form.value.description } : {}), fields: [...form.value.definition.fields],
+      name: form.value.name, ...(form.value.description ? { description: form.value.description } : {}), fields: form.value.definition.fields.filter((f) => gate.editable(f.key)),
       ...(form.value.definition.constraints ? { constraints: form.value.definition.constraints } : {}), ...(form.value.definition.languages ? { languages: form.value.definition.languages } : {}),
     });
   }
 }
 
 export class PublicSubmitCollectionRecordHandler {
-  constructor(private readonly ids: IIdGenerator, private readonly forms: ICollectionFormRepository, private readonly records: ICollectionRecordRepository, private readonly audit: IAuditLogger, private readonly clock: IClock, private readonly files?: ICollectionFileRepository) {}
+  constructor(private readonly ids: IIdGenerator, private readonly forms: ICollectionFormRepository, private readonly records: ICollectionRecordRepository, private readonly audit: IAuditLogger, private readonly clock: IClock, private readonly files?: ICollectionFileRepository, private readonly resolver?: LookupResolver) {}
 
   async handle(tenantId: TenantId, formId: string, linkId: string, input: PublicSubmitInput): Promise<Result<{ id: string; duplicate: boolean }, DomainError>> {
     const form = await loadForm(this.forms, formId, tenantId);
     if (!form.ok || (form.value.definition.subject ?? "NONE") !== "NONE") return fail(DomainError.notFound("Form", "unavailable"));
-    const stored = await storeSubmission(this.records, this.ids, this.clock, form.value, { source: "LINK", ...(input.submitterName ? { name: input.submitterName } : {}) }, input, this.files);
+    const stored = await storeSubmission(this.records, this.ids, this.clock, form.value, { source: "LINK", ...(input.submitterName ? { name: input.submitterName } : {}) }, input, this.files, undefined, this.resolver ? { resolver: this.resolver, actor: { tenantId, userId: `link:${linkId}`, role: "LINK" } } : undefined, fieldGate(form.value.definition.fieldAccess, { role: "LINK", unrestricted: false }, form.value.definition.fields));
     if (!stored.ok) return stored;
     if (!stored.value.duplicate) {
       await this.audit.record({ tenantId, actorId: `link:${linkId}`, eventType: "collection.record.submitted", entityType: "collection_record", entityId: stored.value.id, projectId: form.value.projectId });
@@ -597,7 +664,12 @@ export class ImportCollectionRecordsHandler {
 
 /** What may be attached: photos and documents, small. The type is checked by what it says it is and by its first bytes. */
 export const COLLECTION_FILE_LIMIT_BYTES = 5 * 1024 * 1024;
+/** A recorded clip may be longer than a photo is large (Phase 74.5). */
+export const COLLECTION_AUDIO_LIMIT_BYTES = 10 * 1024 * 1024;
 const FILE_SIGNATURES: Array<{ type: string; starts: number[] }> = [
+  { type: "audio/ogg", starts: [0x4f, 0x67, 0x67, 0x53] },
+  { type: "audio/webm", starts: [0x1a, 0x45, 0xdf, 0xa3] },
+  { type: "audio/mpeg", starts: [0x49, 0x44, 0x33] },
   { type: "image/jpeg", starts: [0xff, 0xd8, 0xff] },
   { type: "image/png", starts: [0x89, 0x50, 0x4e, 0x47] },
   { type: "application/pdf", starts: [0x25, 0x50, 0x44, 0x46] },
@@ -606,6 +678,8 @@ const FILE_SIGNATURES: Array<{ type: string; starts: number[] }> = [
 /** The type of an upload, from its bytes (never from what the sender claimed), or null when it is not an allowed kind. */
 export function collectionFileType(bytes: Buffer): string | null {
   if (bytes.length > 12 && bytes.subarray(0, 4).toString() === "RIFF" && bytes.subarray(8, 12).toString() === "WEBP") return "image/webp";
+  if (bytes.length > 12 && bytes.subarray(0, 4).toString() === "RIFF" && bytes.subarray(8, 12).toString() === "WAVE") return "audio/wav";
+  if (bytes.length > 12 && bytes.subarray(4, 8).toString() === "ftyp") return "audio/mp4";
   return FILE_SIGNATURES.find((s) => s.starts.every((b, i) => bytes[i] === b))?.type ?? null;
 }
 
@@ -616,9 +690,10 @@ async function storeCollectionFile(
   if (form.status !== "PUBLISHED") return fail(DomainError.conflict("This form is not open for answers."));
   if (!formTakesFiles(form.definition)) return fail(DomainError.validation("This form does not ask for a file."));
   if (file.bytes.length === 0) return fail(DomainError.validation("That file is empty."));
-  if (file.bytes.length > COLLECTION_FILE_LIMIT_BYTES) return fail(DomainError.validation("That file is larger than 5 MB."));
   const contentType = collectionFileType(file.bytes);
-  if (!contentType) return fail(DomainError.validation("Attach a photo (JPEG, PNG or WebP) or a PDF."));
+  if (!contentType) return fail(DomainError.validation("Attach a photo (JPEG, PNG or WebP), a PDF or a recording."));
+  const limit = contentType.startsWith("audio/") ? COLLECTION_AUDIO_LIMIT_BYTES : COLLECTION_FILE_LIMIT_BYTES;
+  if (file.bytes.length > limit) return fail(DomainError.validation(`That file is larger than ${limit / (1024 * 1024)} MB.`));
   const id = ids.generate().replace(/[^A-Za-z0-9_-]/g, "");
   const storageKey = `collection/${form.tenantId.toString()}/${form.id}/${id}`;
   await storage.put({ key: storageKey, body: file.bytes, contentType });
@@ -671,6 +746,8 @@ export interface OfflinePackDto {
    */
   assignments?: Array<{ id: string; formId: string; placeId: string; status: string; dueOn?: string }>;
   prefill?: Array<{ formId: string; placeId: string; values: Record<string, unknown> }>;
+  /** Phase 73: the entries of the lists the forms choose from, as this person may see them, with only the answers a form copies or narrows by. */
+  listEntries?: Array<{ listId: string; entries: Array<{ id: string; label: string; values: Record<string, unknown> }> }>;
   /**
    * Pack v2 (Phase 44), present only when the handler was given the readers. The numbers the person may type (calculated ones left
    * out), the project's reporting periods (so a day can be matched to one with no connection) and the person's OWN open planned
@@ -698,6 +775,8 @@ export interface OfflinePackReaders {
   placeSheet?: { handle(ctx: AuthenticatedContext, input: { projectId: string; periodId?: string }): Promise<Result<{ rows: Array<{ placeId: string }>; columns: Array<{ indicatorId: string; lock: string | null }>; cells: Array<Array<{ value: string } | string>> }, DomainError>> };
   /** Pack v4 (Phase 62). */
   assessments?: { assignments: Pick<ICollectionAssignmentRepository, "listForAssignee">; records: Pick<ICollectionRecordRepository, "listByPlace"> };
+  /** Pack v4 (Phase 73): the entries of lists the forms choose from. `fields` are the only answers carried for each list. */
+  listEntries?: { read(ctx: AuthenticatedContext, lists: ReadonlyArray<{ listId: string; fields: ReadonlyArray<string> }>): Promise<Array<{ listId: string; entries: Array<{ id: string; label: string; values: Record<string, unknown> }> }>> };
   planPlaces?: { findFor(kind: "PLANNED_ACTIVITY", recordIds: readonly string[], tenantId: AuthenticatedContext["tenant"]["tenantId"]): Promise<Result<Map<string, Array<{ placeId: string }>>, DomainError>> };
 }
 
@@ -715,7 +794,7 @@ export const PACK_PLAN_DAYS_AHEAD = 14;
  * records get it; it holds no records, no figures and no people, so a lost phone gives away the questions and place names only.
  */
 export class GetOfflinePackHandler {
-  constructor(private readonly forms: ICollectionFormRepository, private readonly places: IPlaceRepository, private readonly clock: IClock, private readonly readers: OfflinePackReaders = {}) {}
+  constructor(private readonly forms: ICollectionFormRepository, private readonly places: IPlaceRepository, private readonly clock: IClock, private readonly readers: OfflinePackReaders = {}, private readonly memberParameters?: IMemberParameters) {}
 
   async handle(ctx: AuthenticatedContext, projectId: string): Promise<Result<OfflinePackDto, DomainError>> {
     // Anyone who can record something may take the pack; what is in it follows what they may record (below).
@@ -732,7 +811,8 @@ export class GetOfflinePackHandler {
       generatedAt: this.clock.now().toISOString(),
       // Forms and numbers are answered with the permission to enter numbers; without it they are simply not carried.
       forms: !mayFillForms ? [] : listed.value.filter((f) => f.status === "PUBLISHED").map((f) => ({
-        id: f.id, name: f.name, ...(f.description ? { description: f.description } : {}), fields: [...f.definition.fields],
+        // A phone is given only the questions this person may change (Phase 74.1): a hidden or read-only one is never sent to it.
+        id: f.id, name: f.name, ...(f.description ? { description: f.description } : {}), fields: f.definition.fields.filter((q) => fieldGateOf(ctx, f.definition).editable(q.key)),
         ...(f.definition.constraints ? { constraints: f.definition.constraints } : {}), ...(f.definition.subject ? { subject: f.definition.subject } : {}),
         ...(f.definition.score ? { score: f.definition.score } : {}), ...(f.definition.languages ? { languages: f.definition.languages } : {}),
       })),
@@ -748,12 +828,20 @@ export class GetOfflinePackHandler {
         const form = listed.value.find((f) => f.id === a.formId);
         if (!form) continue;
         const before = await this.readers.assessments.records.listByPlace(a.formId, a.placeId, ctx.tenant.tenantId);
-        const last = before.ok ? [...before.value].reverse().find((r) => r.status === "ACCEPTED") : undefined;
+        // Only a visit this person may see, with the answers their role may view, goes onto a phone (Phase 74.1).
+        const seen = before.ok ? recordsSeenBy(ctx, form.definition, before.value, "SEE", await parametersOf(this.memberParameters, ctx, form.projectId)) : [];
+        const last = [...seen].reverse().find((r) => r.status === "ACCEPTED");
         if (!last) continue;
         const carried = prefillFromLast(form.definition, last.answers);
         if (carried.carried.length > 0) prefill.push({ formId: a.formId, placeId: a.placeId, values: carried.values });
       }
       dto.prefill = prefill;
+    }
+
+    if (mayFillForms && this.readers.listEntries) {
+      // Only what a form copies from or narrows by travels with the phone (a lost phone gives away names and those answers, nothing more).
+      const wanted = listFieldsToCarry(listed.value.filter((f) => f.status === "PUBLISHED").map((f) => f.definition.fields));
+      if (wanted.size > 0) dto.listEntries = await this.readers.listEntries.read(ctx, [...wanted].map(([listId, fields]) => ({ listId, fields: [...fields] })));
     }
 
     if (this.readers.indicators && mayEnterNumbers) {

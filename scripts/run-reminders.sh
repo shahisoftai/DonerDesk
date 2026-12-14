@@ -14,14 +14,17 @@ ENV_FILE="${ENV_FILE:-/opt/donordesk/shared/api.env}"
 DB="${DB_NAME:-donordesk}"
 FORCE="${FORCE:-false}"   # FORCE=true sends now instead of waiting for 07:00 (the ledger still prevents a second summary the same day)
 
-set -a; . "$ENV_FILE"; set +a
+# Read only the three keys this script needs. Sourcing the whole file runs any line that is not a plain KEY=value (a value with a space in it
+# was once taken for a command, and every job failed), and puts every secret of the API into this script's environment.
+envval() { sed -n "s/^$1=//p" "$ENV_FILE" | tail -n 1 | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"; }
+INTERNAL_TOKEN="$(envval INTERNAL_TOKEN)"; INTERNAL_HMAC_SECRET="$(envval INTERNAL_HMAC_SECRET)"; PORT="$(envval PORT)"
 API="${API_URL:-http://127.0.0.1:${PORT:-4000}}"
 : "${INTERNAL_TOKEN:?INTERNAL_TOKEN is not set in $ENV_FILE}"
 : "${INTERNAL_HMAC_SECRET:?INTERNAL_HMAC_SECRET is not set in $ENV_FILE}"
 
 failed=0
 # Each organisation is called for each job: its reminders, the scheduled copies of its canvases that are due, and the "N days before" rules on its lists.
-JOBS=("/internal/reminders/run|{\"force\":${FORCE}}" "/internal/canvas-snapshots/run|{}" "/internal/data-alerts/run|{}" "/internal/canvas-subscriptions/run|{}" "/internal/datasets/pull|{}" "/internal/collection-drafts/run|{}" "/internal/billing/nonprofit-step-up|{}" "/internal/feedback-reminders/run|{}" "/internal/list-automations/run|{}")
+JOBS=("/internal/reminders/run|{\"force\":${FORCE}}" "/internal/canvas-snapshots/run|{}" "/internal/data-alerts/run|{}" "/internal/canvas-subscriptions/run|{}" "/internal/datasets/pull|{}" "/internal/collection-drafts/run|{}" "/internal/billing/nonprofit-step-up|{}" "/internal/feedback-reminders/run|{}" "/internal/list-automations/run|{}" "/internal/form-automations/run|{}")
 
 mapfile -t TENANTS < <(sudo -u postgres psql -At -d "$DB" -c 'SELECT "tenantId" FROM "Organization" ORDER BY "tenantId"')
 for TENANT in "${TENANTS[@]}"; do

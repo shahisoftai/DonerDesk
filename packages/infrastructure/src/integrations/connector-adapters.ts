@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { lookup } from "node:dns/promises";
-import { checkWebhookUrl, isPrivateAddress, ok, TenantId, type Result } from "@donordesk/domain";
-import type { ConnectorFetch, IConnectorHttp, IConnectorSecrets, IDataConnectorRepository, StoredDataConnector } from "@donordesk/application";
+import { checkWebhookUrl, DomainError, err, isPrivateAddress, ok, TenantId, type Result } from "@donordesk/domain";
+import type { ConnectorFetch, IConnectorFetch, IConnectorHttp, IConnectorSecrets, IDataConnectorRepository, StoredDataConnector } from "@donordesk/application";
 import type { PrismaClient } from "@prisma/client";
 
 /**
@@ -132,5 +132,16 @@ export class PrismaDataConnectorRepository implements IDataConnectorRepository {
   async listByForm(formId: string, tenantId: TenantId): Promise<Result<StoredDataConnector[]>> {
     const rows = await this.prisma.dataConnector.findMany({ where: { formId, tenantId: tenantId.toString() }, orderBy: { createdAt: "desc" } });
     return ok(rows.map(connectorFrom));
+  }
+}
+
+const FAILURE_WORDS: Record<string, string> = { UNSAFE_ADDRESS: "the address is not a public https address", UNREACHABLE: "the server could not be reached", UNAUTHORIZED: "the key was refused", NOT_FOUND: "the address was not found", SERVER_ERROR: "the server had an error", TIMEOUT: "it took too long to answer", TOO_BIG: "the answer was too large", BAD_REPLY: "the answer could not be read" };
+
+/** One https GET as the application port wants it (Phase 74.10): the same safety rules as every connector, and a refusal said in plain words. */
+export class SafeJsonFetch implements IConnectorFetch {
+  constructor(private readonly http: SafeConnectorHttp = new SafeConnectorHttp()) {}
+  async getJson(url: string, headers: Record<string, string>): Promise<Result<unknown>> {
+    const r = await this.http.get(url, headers);
+    return r.ok ? ok(r.json) : err(DomainError.validation(`The other system could not be read: ${FAILURE_WORDS[r.reason] ?? r.reason}.`));
   }
 }
