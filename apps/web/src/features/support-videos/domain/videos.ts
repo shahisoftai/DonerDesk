@@ -11,6 +11,7 @@ export const VIDEO_GROUPS = {
   G: "Money and portfolio",
   H: "A day in your role",
   I: "Account and settings",
+  J: "Learning and accountability",
 } as const;
 export type GroupKey = keyof typeof VIDEO_GROUPS;
 
@@ -81,4 +82,17 @@ export const SUPPORT_VIDEOS: SupportVideo[] = [
   { id: "I4", group: "I", title: "Notifications reminders and alerts", file: "I4-notifications-reminders-and-alerts.mp4", seconds: 75, summary: "Notifications, reminders and threshold alerts." },
   { id: "I5", group: "I", title: "Complete archive and export your data", file: "I5-complete-archive-and-export-your-data.mp4", seconds: 70, summary: "Archive a project and export all your data." },
   { id: "I6", group: "I", title: "Change the language", file: "I6-change-the-language.mp4", seconds: 53, summary: "Change the language of the interface." },
+  { id: "B8", group: "B", title: "The sector library", file: "B8-the-sector-library.mp4", seconds: 103, summary: "Ready-made indicators with references, reviewed and adopted as your own." },
+  { id: "C12", group: "C", title: "Keep your own lists", file: "C12-keep-your-own-lists.mp4", seconds: 231, summary: "Make a list once, choose from it in forms, and see repeats refused." },
+  { id: "C13", group: "C", title: "Work with a form's records", file: "C13-work-with-a-forms-records.mp4", seconds: 179, summary: "Filter, save views, add many records at once, merge duplicates and close a period." },
+  { id: "C14", group: "C", title: "Collect offline with a link", file: "C14-collect-offline-with-a-link.mp4", seconds: 119, summary: "Share a link; answers wait on the phone with no signal and send later." },
+  { id: "C15", group: "C", title: "Make a form smarter", file: "C15-smarter-forms.mp4", seconds: 182, summary: "No repeats, copied answers, exact positions, codes, serial numbers and formulas." },
+  { id: "C16", group: "C", title: "Who sees which answers", file: "C16-who-sees-which-answers.mp4", seconds: 105, summary: "Limit records and questions by role, and give people their own values." },
+  { id: "C17", group: "C", title: "Start a form from something you have", file: "C17-start-a-form-from-something-you-have.mp4", seconds: 120, summary: "Use a starter, an XLSForm, your own tool, a sheet or another system." },
+  { id: "C18", group: "C", title: "A long assessment on a phone", file: "C18-a-long-assessment-on-a-phone.mp4", seconds: 121, summary: "Sections, one-tap answers, progress and Send on the last section." },
+  { id: "F11", group: "F", title: "Data alerts", file: "F11-data-alerts.mp4", seconds: 82, summary: "Be told once when a figure crosses your rule." },
+  { id: "I7", group: "I", title: "Connect Power BI and Excel", file: "I7-connect-power-bi-and-excel.mp4", seconds: 111, summary: "A read-only key and an OData address for your own tools." },
+  { id: "J1", group: "J", title: "Feedback and complaints", file: "J1-feedback-and-complaints.mp4", seconds: 129, summary: "Log what people say, keep to time limits and tell them the outcome." },
+  { id: "J2", group: "J", title: "Evaluations, learning and interviews", file: "J2-evaluations-learning-and-interviews.mp4", seconds: 111, summary: "Plan evaluations, answer recommendations and code what people said." },
+  { id: "J3", group: "J", title: "Data quality, cohorts and sample sizes", file: "J3-data-quality-and-cohorts.mp4", seconds: 105, summary: "Check reported figures, follow the same people and plan surveys." },
 ];
