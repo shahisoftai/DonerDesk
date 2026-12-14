@@ -59,6 +59,7 @@ Added 2026-11-30 (Phase 67): **keep-details-about-your-facilities** (the facilit
 
 Added 2026-12-12 (Phase 73): **make-a-form-smarter** (no repeats, copied answers, GPS accuracy, barcode, XLSForm, who sees which records).
 
+Added 2026-12-14: **work-with-a-forms-records**, **collect-answers-offline-with-a-link**, **start-a-form-from-something-you-have** (Phases 72-74); updated keep-your-own-lists, make-a-form-smarter, collect-answers-with-a-form, run-a-facility-assessment.
 Added 2026-12-12: **keep-your-own-lists** (Phase 72) and **follow-up-on-feedback-and-evaluate** (Phase 70 MEAL).
 
 Added 2026-12-12 (Phase 74): **control-who-sees-what-on-a-form** (question rules, values for people, closed periods, tell-someone rules, duplicates, record history) and **connect-power-bi-excel-and-other-tools** (API keys with idle expiry, OData tables incl. Forms and FormAnswers, Tableau, QGIS/ArcGIS, webhooks, what a key never sees).

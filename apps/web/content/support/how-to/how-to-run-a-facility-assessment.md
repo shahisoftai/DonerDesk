@@ -22,7 +22,12 @@ Open the form and choose the **Facilities** tab. Tick facilities, choose the ass
 
 Assessors open the form from **Given to you** on their Home (or **Work offline** on a phone). An assessor who has facilities given sees **only those**, not every facility, and a tap on one opens it. A manager or reviewer, and a form nobody assigned, chooses from every facility. When everything given is done the page says so. Choose **Start**:
 
-- A long form shows one section at a time with a contents list and how much of each is answered. Problems are named in words beside the question.
+- A long form shows one section at a time. The top line says where you are (for example "Step 2 of 10") with a progress bar and how many sections are done. A line under the title explains that questions marked (optional) can be left blank and every other question is needed before you can send.
+- Yes/No and other short choices are large buttons, one tap each. Longer choices stay a list.
+- Leaving a section shows its problems, and the contents list marks it "to fix" with a count. A problem never stops you moving on.
+- **Send** appears only on the last section, with "Before you send" and a jump link to every section that still needs fixing. Each section title has its own colour so you can find your place.
+- A question that takes photos accepts several (up to 10); a signature shows "Not saved yet" until you choose **Use this signature**.
+- Problems are named in words beside the question.
 - Facts that rarely change are offered from the last visit and marked **From the last visit**. Check them.
 - A **draft is saved while you fill**: on the server when you are online, on the phone when you are not. Come back later and **Continue**. A draft that nobody touches for 60 days is removed.
 - Sign with a finger on the **Signature** question. A photo of a stamp can be attached to a photo question.

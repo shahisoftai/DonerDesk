@@ -31,3 +31,9 @@ On **What it adds up to**, choose a reporting period and **Enter as drafts**. Th
 ## Share with people outside the team
 
 On **Share a link**, write who the link is for and choose **Make a link**. Anyone with it can answer the form without signing in. **Withdraw** stops a link.
+
+## More about forms
+
+- Starting from a starter, an XLSForm or your own tool: [How to start a form from something you have](/support/how-to/start-a-form-from-something-you-have).
+- Reviewing, saving views, adding many at once, merging duplicates and closing a period: [How to work with a form's records](/support/how-to/work-with-a-forms-records).
+- A link that works with no signal: [How to collect answers offline with a link](/support/how-to/collect-answers-offline-with-a-link).

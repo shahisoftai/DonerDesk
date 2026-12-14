@@ -22,3 +22,15 @@ In the form designer add a question of type **Choose from a list** (or **Choose 
 - **When … then ….** A rule can tell someone, fill in an answer or add an entry to another list when an entry changes or a date arrives.
 - **Shared add links** let people without an account add entries; they are not available for lists that hold personal data.
 - **Reading from other tools.** Lists are available to API keys with the lists scope, to Power BI and Excel through the OData feed, and to AI assistants through MCP; the same access rules apply.
+
+## Copy a form's records into a list
+
+On a form's page choose **See what would be copied**. DonorDesk lists what would be added to a list, and which questions are left out (photos, signatures and place questions hold ids that only mean something inside the form). Nothing changes until you confirm, and copying again adds nothing twice. The form stays the source of truth.
+
+## Facilities as a list
+
+An administrator can copy the facilities in your places list into a list so forms can choose from them. The places list stays the source of truth for maps and results by place; the list is a copy that forms can pick from.
+
+## Describe what you track
+
+On **Lists**, **Describe what you track** reads a few sentences and proposes lists and questions, each beside the words it came from. Nothing is made until you press **Make these lists**. It needs Ask DonorDesk to be switched on for your organisation.

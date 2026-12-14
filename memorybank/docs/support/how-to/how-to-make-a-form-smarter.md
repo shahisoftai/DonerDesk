@@ -29,3 +29,20 @@ On the forms page choose **Start from an XLSForm** and pick the `.xlsx` file fro
 ## Decide who sees which records
 
 On a published form, **Who can see which records** lets you add rules such as "Field officers may see the records they sent themselves". With no rule everyone who can open the form sees every record. Administrators are never held to a rule. These rules limit who can look at and export records; the totals that feed indicators still count every accepted record.
+
+## Question types that fill themselves in
+
+Add these in the designer under **Type**:
+
+- **Serial number (given when the record is sent)**: set **Text before the number** (for example `VIS-`) and **Digits in the number**. The number is given when the record is sent, so two people never get the same one. Numbers are never reused and may have gaps. A form has one.
+- **Who added or last reviewed it (given by the system)**: choose **Which fact**, **Who added the record** or **Who last reviewed it**. Nobody types it. A record sent from a link has no person, so it stays empty.
+- **Week (epidemiological)**, **Fortnight (two weeks)** and **Month**: the answer is written one way, for example `2026w7`.
+- **Recorded clip**: a short audio recording, up to 10 MB.
+- **A person of the organisation**: pick a team member.
+- A number question can have **What it counts (optional)**, such as "children" or "kg". It shows beside the box and in tables and is never converted.
+
+## Rules written as formulas
+
+Open **Rules written as formulas** on a question. **Ask this only when (formula)** and **Make it required when (formula)** take an expression that names earlier questions by their key, for example `q2 == 0`. You can use `+ - * /`, brackets, comparisons, and functions such as `IF`, `AND`, `OR`, `NOT`, `ISBLANK`, `ROUND`, `SUM`, `AVERAGE`, `MIN`, `MAX`, `COUNT`, `CONCAT`, `LEN`, `TEXT`, `DAYS` and `ADDDATE`.
+
+A missing input never counts as 0. Arithmetic with a blank gives a missing answer, a comparison with a blank is unknown, and an unknown "ask this only when" asks the question. A formula that is too long or too complex is refused, never guessed. Calculated questions use the same language.
