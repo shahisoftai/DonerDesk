@@ -85,7 +85,7 @@ export const SUPPORT_VIDEOS: SupportVideo[] = [
   { id: "B8", group: "B", title: "The sector library", file: "B8-the-sector-library.mp4", seconds: 103, summary: "Ready-made indicators with references, reviewed and adopted as your own." },
   { id: "C12", group: "C", title: "Keep your own lists", file: "C12-keep-your-own-lists.mp4", seconds: 231, summary: "Make a list once, choose from it in forms, and see repeats refused." },
   { id: "C13", group: "C", title: "Work with a form's records", file: "C13-work-with-a-forms-records.mp4", seconds: 179, summary: "Filter, save views, add many records at once, merge duplicates and close a period." },
-  { id: "C14", group: "C", title: "Collect offline with a link", file: "C14-collect-offline-with-a-link.mp4", seconds: 119, summary: "Share a link; answers wait on the phone with no signal and send later." },
+  { id: "C14", group: "C", title: "Collect offline with a link", file: "C14-collect-offline-with-a-link.mp4", seconds: 124, summary: "Share a link; answers wait on the phone with no signal and send later." },
   { id: "C15", group: "C", title: "Make a form smarter", file: "C15-smarter-forms.mp4", seconds: 182, summary: "No repeats, copied answers, exact positions, codes, serial numbers and formulas." },
   { id: "C16", group: "C", title: "Who sees which answers", file: "C16-who-sees-which-answers.mp4", seconds: 105, summary: "Limit records and questions by role, and give people their own values." },
   { id: "C17", group: "C", title: "Start a form from something you have", file: "C17-start-a-form-from-something-you-have.mp4", seconds: 120, summary: "Use a starter, an XLSForm, your own tool, a sheet or another system." },
