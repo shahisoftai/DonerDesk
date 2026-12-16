@@ -1,11 +1,11 @@
 # Video scripts and storyboards: Section C "Collect data", live narration
 
-**DonorDesk Version 4.01** · written 2026-12-15. Narrator: en-US-AndrewNeural (male). **The voice and the screen run at the same time**: every row is one beat, the narration of that row is spoken while the screen does what the "On screen" column says, and the next row starts when both are done. The same data file drives the recording (`Temp/video-tools/session-kit/roles_day.mjs`, engine `live.mjs`, build `build_live.py`).
+**DonorDesk Version 4.01** · written 2026-12-16. Narrator: en-US-AndrewNeural (male). **The voice and the screen run at the same time**: every row is one beat, the narration of that row is spoken while the screen does what the "On screen" column says, and the next row starts when both are done. The same data file drives the recording (`Temp/video-tools/session-kit/roles_day.mjs`, engine `live.mjs`, build `build_live.py`).
 
 Rules for every take: sign in as that role's own account on the test tenant; open, hover, select and fill, but stop short of the final button on anything that changes records, so a take can be repeated. Each video shows only what the role can really do (permissions table, role navigation, project stages).
 
 ## C1. The Record button
-_One place to enter a number, an activity, a file, an expense or a form_ · file `C1-record-button.mp4` · account `riverbend.a2m0116@example.org`
+_One place to enter a number, an activity, a file, an expense or a form_ · file `C1-record-button.mp4` · account `amina.hassan.584313@example.org`
 
 ### Record: The blue button in the top bar.
 
@@ -52,7 +52,7 @@ _One place to enter a number, an activity, a file, an expense or a form_ · file
 _12 beats, about 592 words, roughly 4.1 minutes of narration._
 
 ## C2. The Entry Sheet
-_Type, paste and fill many indicator values at once_ · file `C2-the-entry-sheet.mp4` · account `riverbend.a2m0116@example.org`
+_Type, paste and fill many indicator values at once_ · file `C2-the-entry-sheet.mp4` · account `amina.hassan.584313@example.org`
 
 ### Report inputs: Reports, open a period.
 
@@ -148,7 +148,7 @@ _Place by place, so the map and the totals fill themselves_ · file `C3-record-f
 _10 beats, about 501 words, roughly 3.5 minutes of narration._
 
 ## C4. Log an activity
-_Tell it in your own words, link it to the plan, and send it for review_ · file `C4-log-something-you-did.mp4` · account `riverbend.a2m0116@example.org`
+_Tell it in your own words, link it to the plan, and send it for review_ · file `C4-log-something-you-did.mp4` · account `amina.hassan.584313@example.org`
 
 ### Completed activities: Plan, Work plan, Activities done.
 
@@ -229,7 +229,7 @@ _Questions, rules, indicator links, and publishing_ · file `C5-build-a-field-fo
 _10 beats, about 515 words, roughly 3.6 minutes of narration._
 
 ## C5b. Collect with a form, and review the records
-_Fill in, review, add up, and share a link_ · file `C5b-collect-with-a-published-form.mp4` · account `riverbend.a2m0116@example.org`
+_Fill in, review, add up, and share a link_ · file `C5b-collect-with-a-published-form.mp4` · account `amina.hassan.584313@example.org`
 
 ### Fill in: Open the form, choose Fill in.
 

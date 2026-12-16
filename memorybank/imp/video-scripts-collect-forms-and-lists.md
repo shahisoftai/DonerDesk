@@ -1,6 +1,6 @@
 # Video scripts and storyboards: C12-C18: lists, form records, smarter forms, access, offline and long assessments, live narration
 
-**DonorDesk Version 4.01** · written 2026-12-15. Narrator: en-US-AndrewNeural (male). **The voice and the screen run at the same time**: every row is one beat, the narration of that row is spoken while the screen does what the "On screen" column says, and the next row starts when both are done. The same data file drives the recording (`Temp/video-tools/session-kit/roles_day.mjs`, engine `live.mjs`, build `build_live.py`).
+**DonorDesk Version 4.01** · written 2026-12-16. Narrator: en-US-AndrewNeural (male). **The voice and the screen run at the same time**: every row is one beat, the narration of that row is spoken while the screen does what the "On screen" column says, and the next row starts when both are done. The same data file drives the recording (`Temp/video-tools/session-kit/roles_day.mjs`, engine `live.mjs`, build `build_live.py`).
 
 Rules for every take: sign in as that role's own account on the test tenant; open, hover, select and fill, but stop short of the final button on anything that changes records, so a take can be repeated. Each video shows only what the role can really do (permissions table, role navigation, project stages).
 
