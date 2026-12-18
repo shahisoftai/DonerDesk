@@ -632,7 +632,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         ],
         who: "Everyone",
         goodToKnow:
-          "French, Spanish and Arabic are complete across the app screens, and Urdu and Pashto cover the field screens.",
+          "The interface is available in English, French, Spanish, Arabic and Urdu, in full.",
         supportHref: "/support/how-to/change-the-interface-language",
       },
     ],

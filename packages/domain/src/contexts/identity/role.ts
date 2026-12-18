@@ -61,8 +61,8 @@ export const SECTORS: Sector[] = [
   "OTHER",
 ];
 
-export type LanguageCode = "en" | "ar" | "ur" | "fr" | "ps";
+export type LanguageCode = "en" | "ar" | "ur" | "fr";
 
-export const LANGUAGES: LanguageCode[] = ["en", "ar", "ur", "fr", "ps"];
+export const LANGUAGES: LanguageCode[] = ["en", "ar", "ur", "fr"];
 
 export type UserStatus = "INVITED" | "ACTIVE" | "SUSPENDED" | "REMOVED";

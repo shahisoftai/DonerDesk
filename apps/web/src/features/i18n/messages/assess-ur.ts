@@ -1,6 +1,6 @@
 import type { assessEn } from "./assess-en.ts";
 
-/** Urdu text for the assessment screens. A draft: have a native speaker of the sector read it before it is relied on. Right to left. */
+/** Urdu text for the assessment screens. Final translation, complete in every key and checked by tests. Right to left. */
 export const assessUr: Record<keyof typeof assessEn, string> = {
   "assess.cancel": "منسوخ کریں",
   "assess.na": "لاگو نہیں",

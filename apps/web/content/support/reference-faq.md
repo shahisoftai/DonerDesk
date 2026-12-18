@@ -88,7 +88,7 @@ Yes. Planned work appears on a [map](/support/how-to/see-your-work-on-a-map), an
 Yes, read-only. See [API keys, webhooks and AI assistants](/support/how-to/connect-api-keys-webhooks-and-ai-assistants).
 
 ### Which languages do the screens come in?
-English, French, Spanish and Arabic across the app screens, and Urdu and Pashto for the field assessor screens. See [Change the language](/support/how-to/change-the-interface-language).
+English, French, Spanish, Arabic and Urdu, in full. See [Change the language](/support/how-to/change-the-interface-language).
 
 ### What file types and sizes?
 Common documents, spreadsheets, images and text, up to 100 MB per file. See [File formats](/support/reference-file-formats).

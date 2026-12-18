@@ -58,7 +58,7 @@ export const ORGANIZATION_TYPE_OPTIONS: readonly string[] = [
   "OTHER",
 ];
 
-export const LANGUAGE_OPTIONS: readonly string[] = ["en", "ar", "ur", "fr", "ps"];
+export const LANGUAGE_OPTIONS: readonly string[] = ["en", "ar", "ur", "fr"];
 
 export const ORGANIZATION_TYPE_LABEL: Record<string, string> = {
   LOCAL_NGO: "Local NGO",

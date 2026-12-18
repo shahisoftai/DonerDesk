@@ -9,7 +9,7 @@ import { parametersOf } from "./member-parameters.js";
 import type { IMemberParameters } from "../../ports/member-parameters.js";
 
 export type AssessmentFileFormat = "PDF" | "DOCX" | "XLSX";
-/** Arabic, Urdu, Pashto and Persian script: the PDF engine cannot shape it, so those go out as Word or Excel. */
+/** Arabic, Urdu and Persian script: the PDF engine cannot shape it, so those go out as Word or Excel. */
 const COMPLEX_SCRIPT = /[؀-ۿݐ-ݿ]/;
 
 /** A completed assessment as a file in the form's own layout, from the stored answers (nothing is recomputed from the browser). */

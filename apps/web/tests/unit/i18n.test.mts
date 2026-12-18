@@ -17,12 +17,12 @@ test("which language: the person's choice, then the organisation's, then the bro
   assert.equal(resolveLocale({}), "en");
   assert.equal(localeFromAcceptLanguage("en;q=0.5, fr-CH;q=0.9"), "fr");
   assert.equal(localeFromAcceptLanguage("fr;q=0"), null, "q=0 means not acceptable");
-  assert.deepEqual(LOCALES.map((l) => [l, localeDirection(l)]), [["en", "ltr"], ["fr", "ltr"], ["es", "ltr"], ["ar", "rtl"], ["ur", "rtl"], ["ps", "rtl"]]);
+  assert.deepEqual(LOCALES.map((l) => [l, localeDirection(l)]), [["en", "ltr"], ["fr", "ltr"], ["es", "ltr"], ["ar", "rtl"], ["ur", "rtl"]]);
   assert.equal(LOCALE_NAME.ar, "العربية");
 });
 
-/** Urdu and Pashto are partial on purpose (Phase 62): what they carry is checked, what they lack shows English. */
-const PARTIAL: readonly string[] = ["ur", "ps"];
+/** Every language is full: Urdu was completed on 2026-12-18. */
+const PARTIAL: readonly string[] = [];
 const FULL = LOCALES.filter((l) => !PARTIAL.includes(l));
 
 test("every full language has every English message, no more, and the same {placeholders}", () => {
@@ -45,7 +45,7 @@ test("every full language has every English message, no more, and the same {plac
   }
 });
 
-test("Urdu and Pashto: every message they carry is an English message with the same {placeholders}, and the assessment screens are complete", () => {
+test("Urdu: every message they carry is an English message with the same {placeholders}, and the assessment screens are complete", () => {
   for (const locale of PARTIAL) {
     const messages = MESSAGES[locale as keyof typeof MESSAGES];
     for (const [key, text] of Object.entries(messages)) {

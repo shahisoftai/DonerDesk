@@ -120,7 +120,6 @@ test("report language normalisation", () => {
   assert.equal(normalizeReportLanguage("Urdu"), "ur");
   assert.equal(normalizeReportLanguage("de"), "en");
   assert.equal(normalizeReportLanguage(undefined), "en");
-  assert.equal(translateBlueprintText("Next Steps", "ps"), "راتلونکي ګامونه");
   assert.equal(translateBlueprintText("Not in catalog", "fr"), "Not in catalog");
 });
 

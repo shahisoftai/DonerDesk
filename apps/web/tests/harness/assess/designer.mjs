@@ -52,7 +52,7 @@ await check("a section, a table with its rows and columns, a repeating group and
 await check("assessment settings: a facility form, a rule across answers, wording languages", async () => {
   await page.getByText("Assessment settings").click();
   await page.getByLabel("What one record is about").selectOption("FACILITY");
-  await page.getByLabel("Languages this form has wording for").fill("ur, ps");
+  await page.getByLabel("Languages this form has wording for").fill("ur, fr");
   await page.getByText("Wording in other languages").click();
   await page.getByLabel("Sanctioned beds in ur").fill("منظور شدہ بستر");
 });
@@ -64,7 +64,7 @@ await check("saving sends the questions in the shape the server enforces, keepin
   const types = payload.fields.map((f) => f.type);
   assert.deepEqual(types, ["SECTION", "NUMBER", "GRID", "REPEAT", "CALCULATED"]);
   assert.equal(payload.subject, "FACILITY");
-  assert.deepEqual(payload.languages, ["ur", "ps"]);
+  assert.deepEqual(payload.languages, ["ur", "fr"]);
   const grid = payload.fields[2];
   assert.deepEqual(grid.rows.map((r) => r.key), ["ms_office", "hr_office"]);
   assert.equal(grid.columns[0].label, "Adequate");

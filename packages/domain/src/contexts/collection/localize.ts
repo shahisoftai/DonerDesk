@@ -27,7 +27,7 @@ export function localizeField(f: FormField, lang: string | undefined): FormField
 export const localizeForm = (form: FormDefinition, lang: string | undefined): FormDefinition => (!lang ? form : { ...form, fields: form.fields.map((f) => localizeField(f, lang)) });
 
 /** Languages whose script runs right to left. */
-export const RTL_FORM_LANGUAGES: ReadonlySet<string> = new Set(["ar", "ur", "ps", "fa", "he"]);
+export const RTL_FORM_LANGUAGES: ReadonlySet<string> = new Set(["ar", "ur", "fa", "he"]);
 export const isRtlLanguage = (lang: string | undefined): boolean => lang !== undefined && RTL_FORM_LANGUAGES.has(lang);
 
 /** Which wording is still missing for a language, so the designer can see what is untranslated. */

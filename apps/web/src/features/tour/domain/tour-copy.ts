@@ -2,7 +2,7 @@ import type { TourStep } from "./tour-steps.ts";
 
 /**
  * The words around the in-app Academy tour in the interface languages. English lives in `tour-steps.ts` (the step copy) and in
- * `TOUR_CHROME.en`; French, Spanish and Arabic are final: complete in every key and checked by tests. The "Good to know" rule text stays English: it
+ * `TOUR_CHROME.en`; French, Spanish, Arabic and Urdu are final: complete in every key and checked by tests. The "Good to know" rule text stays English: it
  * is shared with the "How it works" page (`workflow-rules.ts`), which is English only. Arabic avoids number agreement.
  */
 export interface TourChrome {
@@ -31,12 +31,17 @@ export const TOUR_CHROME: Record<string, TourChrome> = {
     startTitle: "ابدأ جولة المنتج", resumeTitle: "تابع جولة المنتج", settingUp: "جارٍ الإعداد...",
     startLine: "جولة إرشادية من عشر إلى خمس عشرة دقيقة في مشروع تجريبي، من الإعداد إلى التصدير.", resumeLine: "تابع الجولة الإرشادية في المشروع التجريبي من حيث توقفت.",
   },
+  ur: {
+    dialog: "ڈونر ڈیسک اکیڈمی کا رہنمائی دورہ", step: "مرحلہ {n} از {total}", goodToKnow: "جاننے کی بات: {title}", end: "دورہ ختم کریں", skip: "چھوڑیں", next: "آگے", finish: "مکمل",
+    startTitle: "پروڈکٹ کا دورہ کریں", resumeTitle: "پروڈکٹ کا دورہ جاری رکھیں", settingUp: "تیار ہو رہا ہے...",
+    startLine: "ایک نمونہ منصوبے میں 10 سے 15 منٹ کا رہنمائی دورہ، سیٹ اپ سے برآمد تک۔", resumeLine: "نمونہ منصوبے کا رہنمائی دورہ وہیں سے جاری رکھیں جہاں آپ نے چھوڑا تھا۔",
+  },
 };
 
 export type StepWords = { title: string; body: string };
 
 /** Step title and body by language (English is the step itself). Keyed by step id; a test pins that every id is covered. */
-export const TOUR_STEP_WORDS: Record<"fr" | "es" | "ar", Record<string, StepWords>> = {
+export const TOUR_STEP_WORDS: Record<"fr" | "es" | "ar" | "ur", Record<string, StepWords>> = {
   fr: {
     "dashboard-demo-project": { title: "Votre projet d'exemple", body: "Un projet d'exemple autonome : sans risque à explorer, modifier ou supprimer. Il ne compte jamais dans les limites de votre offre. Nous le parcourons de la configuration à l'export." },
     "project-setup": { title: "Configuration : ce dont un projet a besoin", body: "La configuration (sous Paramètres) liste ce qu'il faut avant qu'un projet puisse rapporter : un cadre de résultats avec indicateurs, un modèle de bailleur, un profil de rapport et une équipe. Les nouveaux projets partent de l'assistant, qui lit vos propres documents." },
@@ -82,11 +87,26 @@ export const TOUR_STEP_WORDS: Record<"fr" | "es" | "ar", Record<string, StepWord
     compliance: { title: "قائمة الامتثال", body: "ينبّه DonorDesk إلى الإثباتات الناقصة أو أسئلة الجهة المانحة غير المجابة قبل التسليم." },
     export: { title: "التصدير", body: "صدّر في أي وقت نسخة داخلية بعلامة مائية، أو تسليمًا مختومًا للجهة المانحة بعد اعتماد التقرير." },
   },
+  ur: {
+    "dashboard-demo-project": { title: "آپ کا نمونہ منصوبہ", body: "یہ ایک خود مختار نمونہ منصوبہ ہے: دیکھنے، بدلنے یا حذف کرنے کے لیے محفوظ۔ یہ آپ کے پلان کی حدوں میں کبھی شمار نہیں ہوتا۔ ہم اسے سیٹ اپ سے برآمد تک دکھائیں گے۔" },
+    "project-setup": { title: "سیٹ اپ: منصوبے کو کیا چاہیے", body: "سیٹ اپ (ترتیبات کے تحت) بتاتا ہے کہ رپورٹ کرنے سے پہلے منصوبے کو کیا چاہیے: اشاریوں کے ساتھ نتائج کا فریم ورک، ڈونر ٹیمپلیٹ، رپورٹنگ پروفائل اور ٹیم۔ نئے منصوبے سیٹ اپ وزرڈ سے شروع ہوتے ہیں جو آپ کی اپنی دستاویزات پڑھتا ہے۔" },
+    "logframe-indicators": { title: "نتائج کا فریم ورک اور اشاریے", body: "مقاصد، نتائج، پیداوار اور سرگرمیاں ان اشاریوں کے ساتھ جو انہیں ناپتے ہیں۔ اسے نتائج کے فریم ورک یا لاگ فریم کے طور پر پڑھیں، اپنے ڈونر کے اپنے الفاظ میں۔" },
+    "work-plan": { title: "ورک پلان", body: "کام کی منصوبہ بندی فہرست، ٹائم لائن یا نقشے کے طور پر کریں، قائدین، جگہوں اور تاریخوں کے ساتھ۔ دیر سے والی چیزیں خود نشان زد ہوتی ہیں اور مکمل سرگرمیاں منصوبے سے جڑتی ہیں۔" },
+    "donor-template": { title: "ڈونر ٹیمپلیٹ", body: "ڈونر ڈیسک آپ کے ڈونر کی رپورٹ کا ڈھانچہ جائزے کے لیے نکالتا ہے۔ یہاں ہر سیکشن منظور کریں: یہ آپ کی بنائی ہوئی ہر رپورٹ کا ڈھانچہ بنتا ہے۔" },
+    "reporting-period": { title: "رپورٹنگ ادوار", body: "کسی رپورٹنگ مدت کو کھولیں تاکہ اس کے اعداد درج کریں، کہانی بتائیں اور اس کی رپورٹ بنائیں۔ ہر مدت ان پٹ، کہانی، مسودہ اور جائزے سے گزرتی ہے۔" },
+    "entry-sheet": { title: "مدت کے اعداد درج کریں", body: "ایک ہی گرڈ میں ٹائپ کریں یا ایکسل سے چسپاں کریں، ہر خانے کے ساتھ پچھلی مدت کی قدر۔ جائزہ کار ہر قدر کی تصدیق کرتا ہے؛ تصدیق شدہ قدر مقفل ہو جاتی ہے۔" },
+    evidence: { title: "ثبوت کی لائبریری", body: "کسی سرگرمی یا اشاریے کی قدر کے خلاف تصاویر، رسیدیں اور دستاویزات اپ لوڈ کریں، تاکہ رپورٹیں انہیں ثبوت کے طور پر پیش کر سکیں۔" },
+    "data-center": { title: "ڈیٹا سینٹر", body: "ہر اشاریہ، مدت، ہدف اور قدر ایک شیٹ پر۔ کسی بھی پیمائش کو درآمد، برآمد یا چارٹ کریں؛ خالی جگہ «ناپا نہیں گیا» دکھاتی ہے، کبھی صفر نہیں۔" },
+    "ai-draft": { title: "اے آئی کی مدد سے مسودہ", body: "آپ کے تصدیق شدہ ڈیٹا سے پہلا مسودہ بنائیں۔ ہر عدد کو آپ کے درج کیے ہوئے سے جانچا جاتا ہے، اس لیے جو عدد آپ کے ان پٹ میں نہیں وہ رد ہو جاتا ہے۔" },
+    "report-editor": { title: "جائزہ لیں اور سنواریں", body: "مسودے میں ترمیم کریں، ہر بیان کا ماخذ دیکھیں، وہ دعوے حل کریں جنہیں فیصلہ چاہیے اور برآمد سے پہلے جو لاگو نہیں اسے چھوڑ دیں۔" },
+    compliance: { title: "تعمیل کی چیک لسٹ", body: "جمع کرانے سے پہلے ڈونر ڈیسک غائب ثبوت یا ڈونر کے بے جواب سوالات کی نشاندہی کرتا ہے۔" },
+    export: { title: "برآمد", body: "کسی بھی وقت واٹر مارک والی اندرونی کاپی برآمد کریں، یا رپورٹ کی منظوری کے بعد مہر بند ڈونر جمع بندی۔" },
+  },
 };
 
 /** The step as the person's language reads it; the rule block is not translated (see above). */
 export function localizedStep(step: TourStep, locale: string): TourStep {
-  const words = locale === "fr" || locale === "es" || locale === "ar" ? TOUR_STEP_WORDS[locale][step.id] : undefined;
+  const words = locale === "fr" || locale === "es" || locale === "ar" || locale === "ur" ? TOUR_STEP_WORDS[locale][step.id] : undefined;
   return words ? { ...step, title: words.title, body: words.body } : step;
 }
 

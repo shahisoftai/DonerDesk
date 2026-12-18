@@ -163,6 +163,7 @@ export const PUBLIC_TOUR_EN: PublicTourBundle = {
 import { PUBLIC_TOUR_FR } from "./public-tour-copy-fr.ts";
 import { PUBLIC_TOUR_ES } from "./public-tour-copy-es.ts";
 import { PUBLIC_TOUR_AR } from "./public-tour-copy-ar.ts";
+import { PUBLIC_TOUR_UR } from "./public-tour-copy-ur.ts";
 
 /** The bundle for a locale; anything we do not offer reads English. */
 export function publicTourBundle(locale: string): PublicTourBundle {
@@ -170,6 +171,7 @@ export function publicTourBundle(locale: string): PublicTourBundle {
     case "fr": return PUBLIC_TOUR_FR;
     case "es": return PUBLIC_TOUR_ES;
     case "ar": return PUBLIC_TOUR_AR;
+    case "ur": return PUBLIC_TOUR_UR;
     default: return PUBLIC_TOUR_EN;
   }
 }

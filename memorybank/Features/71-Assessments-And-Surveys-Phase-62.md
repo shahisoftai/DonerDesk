@@ -15,7 +15,7 @@ Facility assessments, school or shelter checklists, needs assessments and monito
 ## Honest limits
 - The health-facility kit is the Foundation's tool read by a program and not reviewed by a health reviewer; its weights and bands are illustrative.
 - The document reader is rule-based (headings, tick options, blanks, header words); a complicated layout needs hand fixing. It is not an AI model.
-- Urdu and Pashto cover the assessor's screens only; other screens show English. All translations are drafts.
+- Urdu was completed in full on 2026-12-18; Pashto was removed. All translations are drafts.
 - A PDF cannot show right-to-left scripts; Word and Excel can.
 - No sampling frame, weighting or statistical tests (see the plan, "not in this phase").
 

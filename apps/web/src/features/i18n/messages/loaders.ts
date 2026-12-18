@@ -10,5 +10,4 @@ export const LOADERS: Readonly<Record<Exclude<Locale, "en">, () => Promise<Messa
   es: () => import("./es.ts").then((m) => m.es),
   ar: () => import("./ar.ts").then((m) => m.ar),
   ur: () => import("./ur.ts").then((m) => m.ur),
-  ps: () => import("./ps.ts").then((m) => m.ps),
 };

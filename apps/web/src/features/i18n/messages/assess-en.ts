@@ -1,7 +1,7 @@
 /**
  * The assessment screens' English text (Phase 62): filling a long form, choosing a facility, drafts, tables and repeats, signing, the score.
  * The main catalogues spread it in, so French, Spanish and Arabic must carry every key (the type check and the i18n test enforce it).
- * Urdu and Pashto carry the same keys; the rest of the interface falls back to English for those two languages until it is translated.
+ * Urdu carries the same keys.
  */
 export const assessEn = {
   "assess.cancel": "Cancel",

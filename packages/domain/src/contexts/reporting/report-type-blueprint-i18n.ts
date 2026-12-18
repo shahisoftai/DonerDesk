@@ -1,6 +1,6 @@
 /**
  * Display titles for the built-in report-type blueprints in the report
- * languages DonorDesk offers (reporting profile: en, fr, ar, ur, ps).
+ * languages DonorDesk offers (reporting profile: en, fr, ar, ur).
  *
  * Only what the reader sees is translated: section titles and the headers of
  * the deterministic participants table. The English title stays on the section
@@ -8,17 +8,17 @@
  * last, challenge/lesson outlines, annex tables) are recognised from English
  * titles by the writer and the AI worker.
  *
- * French is a reviewed translation; Arabic, Urdu and Pashto are first drafts
+ * French is a reviewed translation; Arabic and Urdu are first drafts
  * that need a native speaker's review before they are relied on.
  */
 
-export const BLUEPRINT_LANGUAGES = ["en", "fr", "ar", "ur", "ps"] as const;
+export const BLUEPRINT_LANGUAGES = ["en", "fr", "ar", "ur"] as const;
 export type BlueprintLanguage = (typeof BLUEPRINT_LANGUAGES)[number];
 
 /** Accepts a profile language ("fr", "FR", "fr-FR", "French"); unknown → "en". */
 export function normalizeReportLanguage(language: string | undefined): BlueprintLanguage {
   const l = (language ?? "").trim().toLowerCase();
-  const byName: Record<string, BlueprintLanguage> = { english: "en", french: "fr", francais: "fr", "français": "fr", arabic: "ar", urdu: "ur", pashto: "ps", pushto: "ps" };
+  const byName: Record<string, BlueprintLanguage> = { english: "en", french: "fr", francais: "fr", "français": "fr", arabic: "ar", urdu: "ur" };
   if (byName[l]) return byName[l]!;
   const code = l.slice(0, 2);
   return (BLUEPRINT_LANGUAGES as readonly string[]).includes(code) ? (code as BlueprintLanguage) : "en";
@@ -233,76 +233,8 @@ const UR: Catalog = {
   "As of": "بتاریخ",
 };
 
-const PS: Catalog = {
-  "This Month at a Glance": "د دې میاشتې لنډیز",
-  "Activities Implemented": "پلي شوي فعالیتونه",
-  "Progress Against Indicators": "د شاخصونو پر بنسټ پرمختګ",
-  "Beneficiaries Reached": "رسېدلي ګټه اخیستونکي",
-  "Challenges and Mitigation": "ننګونې او د کمولو تدابیر",
-  "Plan for Next Month": "د راتلونکې میاشتې پلان",
-  "Executive Summary": "اجرایوي لنډیز",
-  "Context and Operating Environment": "شرایط او د کار چاپېریال",
-  "Results Against Targets (Period and Cumulative)": "د موخو په پرتله پایلې (موده او ټولټال)",
-  "Progress Against the Results Framework": "د پایلو د چوکاټ پر بنسټ پرمختګ",
-  "Challenges and Adaptations": "ننګونې او بدلونونه",
-  "Risks and Mitigation": "خطرونه او د کمولو تدابیر",
-  "Lessons Learned": "زده شوي درسونه",
-  "Financial and Procurement Status": "مالي او تدارکاتي وضعیت",
-  "Plan for Next Quarter": "د راتلونکې درې میاشتنۍ پلان",
-  "Annexes": "ضمیمې",
-  "Comparison with the Previous Half-Year": "د تېرې شپږ میاشتنۍ سره پرتله",
-  "Plan for the Next Half-Year": "د راتلونکې شپږ میاشتنۍ پلان",
-  "Results by Outcome": "پایلې د حاصلاتو له مخې",
-  "Cumulative Progress Against Project Targets": "د پروژې د موخو په پرتله ټولټال پرمختګ",
-  "Key Activities and Achievements": "مهم فعالیتونه او لاسته راوړنې",
-  "Sustainability": "دوام",
-  "Lessons Learned and Recommendations": "زده شوي درسونه او سپارښتنې",
-  "Work Plan for Next Year": "د راتلونکي کال کاري پلان",
-  "Project Background": "د پروژې شالید",
-  "Achievement of Objectives": "د موخو ترلاسه کول",
-  "Outcomes and Impact": "حاصلات او اغېز",
-  "Activities Delivered": "سرته رسېدلي فعالیتونه",
-  "Financial Close-out": "مالي تړل",
-  "Sustainability and Exit": "دوام او د وتلو تګلاره",
-  "Challenges and Lessons Learned": "ننګونې او زده شوي درسونه",
-  "Recommendations": "سپارښتنې",
-  "Conclusion": "پایله",
-  "Introduction": "سریزه",
-  "Activity Details": "د فعالیتونو جزئیات",
-  "Participants and Reach": "ګډونوال او لاسرسی",
-  "Next Steps": "راتلونکي ګامونه",
-  "Evidence Annex": "د شواهدو ضمیمه",
-  "Situation at a Glance": "د وضعیت لنډیز",
-  "Developments Since the Last Report": "له تېر راپور راهیسې پرمختګونه",
-  "Background": "شالید",
-  "Affected Population and Needs": "اغېزمن وګړي او اړتیاوې",
-  "Response to Date": "تر اوسه غبرګون",
-  "Access, Security and Constraints": "لاسرسی، امنیت او خنډونه",
-  "Coordination": "همغږي",
-  "Priority Needs and Next Steps": "لومړیتوب لرونکې اړتیاوې او راتلونکي ګامونه",
-  "Background and Purpose": "شالید او موخه",
-  "Findings": "موندنې",
-  "Conclusions and Next Steps": "پایلې او راتلونکي ګامونه",
-  "Activity": "فعالیت",
-  "Total": "ټول",
-  "Male": "نارینه",
-  "Female": "ښځینه",
-  "Children": "ماشومان",
-  "People with disabilities": "معلولیت لرونکي کسان",
-  "Budget line": "د بودیجې کرښه",
-  "Budget": "بودیجه",
-  "Expenditure": "لګښت",
-  "Committed": "ژمنه شوی",
-  "Balance": "پاتې",
-  "Burn rate": "د لګښت کچه",
-  "Group": "ډله",
-  "Figure": "شمېره",
-  "Previously reported": "مخکې راپور شوی",
-  "Source": "سرچینه",
-  "As of": "تر نېټې",
-};
 
-export const BLUEPRINT_CATALOGS: Readonly<Record<Exclude<BlueprintLanguage, "en">, Catalog>> = { fr: FR, ar: AR, ur: UR, ps: PS };
+export const BLUEPRINT_CATALOGS: Readonly<Record<Exclude<BlueprintLanguage, "en">, Catalog>> = { fr: FR, ar: AR, ur: UR };
 
 /** The display form of an English blueprint string; the English itself when untranslated. */
 export function translateBlueprintText(english: string, language: string | undefined): string {

@@ -35,7 +35,7 @@ export const SectorSchema = z.enum([
   "OTHER",
 ]);
 
-export const LanguageCodeSchema = z.enum(["en", "ar", "ur", "fr", "ps"]);
+export const LanguageCodeSchema = z.enum(["en", "ar", "ur", "fr"]);
 
 export const UserStatusSchema = z.enum(["INVITED", "ACTIVE", "SUSPENDED", "REMOVED"]);
 export const DataResidencySchema = z.enum(["EU", "US", "AFRICA", "ASIA", "DEFAULT"]);

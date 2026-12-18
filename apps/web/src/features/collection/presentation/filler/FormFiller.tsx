@@ -140,7 +140,7 @@ export function FormFiller(props: FormFillerProps) {
   const lastSection = !several || current === sections.length - 1;
   const formWide = tried ? formLevelProblems(checked.problems) : [];
   return (
-    <form ref={formRef} className="scroll-mt-2 space-y-4" onSubmit={(e) => { e.preventDefault(); void send(); }} {...(language && ["ar", "ur", "ps"].includes(language) ? { dir: "rtl" as const } : {})}>
+    <form ref={formRef} className="scroll-mt-2 space-y-4" onSubmit={(e) => { e.preventDefault(); void send(); }} {...(language && ["ar", "ur"].includes(language) ? { dir: "rtl" as const } : {})}>
       {props.status}
       {!props.readOnly && <p className="text-sm text-slate-600 dark:text-slate-300">{t("assess.legend")}</p>}
       {languages.length > 0 && (

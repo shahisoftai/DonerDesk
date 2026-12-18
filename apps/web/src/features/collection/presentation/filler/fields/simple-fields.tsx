@@ -15,7 +15,7 @@ import type { FieldViewProps } from "../field-types";
 const text = (v: unknown): string => (v === undefined || v === null ? "" : String(v));
 /** The question as the person reads it above the control, "(optional)" included, so a group of buttons is named the same way a box would be. */
 const named = (p: FieldViewProps): string => (p.field.required ? p.field.label : p.ctx.t("common.optional", { label: p.field.label }));
-const dirFor = (language: string | undefined): "rtl" | undefined => (language && ["ar", "ur", "ps", "fa", "he"].includes(language) ? "rtl" : undefined);
+const dirFor = (language: string | undefined): "rtl" | undefined => (language && ["ar", "ur", "fa", "he"].includes(language) ? "rtl" : undefined);
 
 /** A number box with its unit beside it. It is the one child `framed` clones the label's id onto, so the box (not a wrapper) is what the label names. */
 function UnitInput({ unit, ...rest }: React.ComponentProps<typeof Input> & { unit: string }) {

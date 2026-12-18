@@ -1,5 +1,5 @@
 /**
- * The names of the style options in each language (Phase 47). English is the table's own text (`STYLE_FIELDS`); French, Spanish and Arabic
+ * The names of the style options in each language (Phase 47). English is the table's own text (`STYLE_FIELDS`); French, Spanish, Arabic and Urdu
  * are kept here, keyed by the option's path, so adding an option without its translation fails `chart-style-copy.test.mts`.
  * The translations are final: complete in every key and checked by tests.
  */
@@ -94,7 +94,33 @@ const ar: Copy = {
   help: { "frame.background": "«بلا» يُظهر الصفحة؛ والتظليل طبقة خفيفة.", "axis.interval": "«الكل» يعرض كل تسمية حتى لو تزاحمت.", "axis.truncate": "التسميات الأطول تنتهي بـ …", "axis.tickCount": "اقتراح: يقرّب الرسم إلى قيم مرتبة.", "axis.prefix": "مثل رمز عملة.", "axis.suffix": "مثل وحدة.", "bars.radius": "لا يُطبَّق على الأعمدة المتراصّة.", "lines.smooth": "قد يتجاوز الخط الناعم القيم المسجلة؛ اتركه معطّلًا للأرقام الدقيقة.", "pie.rose": "الوردة تناسب الأعداد فقط.", "pictorial.icon": "تُرسم الأيقونة نفسها على الشاشة وفي الملف.", "points.size": "الرسم الفقاعي يحدد حجم النقاط بالقيمة.", "labels.position": "يُهمَل الموضع الذي لا يناسب نوع الرسم.", "tooltip.trigger": "«المحور» يعرض كل السلاسل عند تلك النقطة.", "effects.decals": "يفيد من لا يميّزون الألوان والطباعة بالأبيض والأسود.", "heat.steps": "0 مقياس متصل؛ وإلا من 3 إلى 9 درجات." },
 };
 
-const COPY: Partial<Record<Locale, Copy>> = { fr, es, ar };
+const ur: Copy = {
+  fields: {
+    "text.size": "بنیادی متن کا سائز", "frame.background": "پس منظر", "title.align": "عنوان کی ترتیب", "title.size": "عنوان کا سائز", "title.weight": "عنوان کی موٹائی", "title.position": "عنوان کی جگہ", "title.subtitleSize": "ذیلی عنوان کا سائز",
+    "grid.left": "بائیں طرف کی جگہ", "grid.right": "دائیں طرف کی جگہ", "grid.top": "اوپر کی جگہ", "grid.bottom": "نیچے کی جگہ", "axisLabels.size": "دونوں محور: لیبل کا سائز", "axisLabels.rotate": "دونوں محور: لیبل کا زاویہ",
+    "bars.width": "بارز کی چوڑائی", "bars.gap": "بارز کے درمیان فاصلہ", "bars.radius": "گول سرے", "bars.gradient": "رنگ کی ڈھلان", "bars.track": "پیچھے پوری پٹی دکھائیں", "bars.borderWidth": "بارز کی حد",
+    "lines.width": "لکیر کی موٹائی", "lines.smooth": "ہموار منحنی", "lines.symbol": "نقطوں کی شکل", "lines.symbolSize": "نقطوں کا سائز", "lines.showSymbols": "نقطے دکھائیں", "lines.roundCaps": "گول لکیر کے سرے",
+    "area.opacity": "بھرائی کی شدت", "area.fade": "رقبے کو نیچے کی طرف مدھم کریں", "pie.innerRadius": "سوراخ کا سائز", "pie.outerRadius": "پائی کا سائز", "pie.startAngle": "شروع کا زاویہ", "pie.clockwise": "گھڑی کی سمت میں", "pie.rose": "گلاب (رداس قدر دکھاتا ہے)",
+    "pie.sliceGap": "حصوں کے درمیان فاصلہ", "pie.sliceRadius": "گول حصے", "pie.minAngle": "کسی حصے کا کم از کم زاویہ", "pie.labelLines": "حصوں اور لیبلز کے درمیان لکیریں", "pictorial.icon": "آئیکن", "points.symbol": "نقطوں کی شکل", "points.size": "نقطوں کا سائز",
+    "labels.size": "لیبل کا سائز", "labels.weight": "لیبل کی موٹائی", "labels.position": "لیبل کی جگہ", "labels.rotate": "لیبل کا زاویہ", "labels.hideOverlap": "ایک دوسرے پر چڑھے لیبل چھپائیں",
+    "legend.icon": "وضاحتی نشان کی علامت", "legend.size": "وضاحتی نشان کے متن کا سائز", "legend.orient": "وضاحتی نشان کی سمت", "legend.gap": "وضاحتی نشان کی چیزوں کے درمیان فاصلہ", "legend.mode": "لمبے وضاحتی نشان", "legend.selectable": "چھپانے کے لیے کسی چیز پر کلک کریں",
+    "tooltip.trigger": "پوائنٹر رکھنے پر دکھاتا ہے", "tooltip.pointer": "پوائنٹر رکھنے پر نشان", "tooltip.size": "پوائنٹر رکھنے پر متن کا سائز", "tooltip.confine": "بلبلے کو چارٹ کے اندر رکھیں",
+    "marks.max": "سب سے زیادہ قدر پر نشان لگائیں", "marks.min": "سب سے کم قدر پر نشان لگائیں", "marks.average": "اوسط کی لکیر کھینچیں", "marks.latest": "آخری قدر پر نشان لگائیں",
+    "effects.shadow": "نرم سایہ", "effects.opacity": "نشانات کی شدت", "effects.hover": "پوائنٹر رکھنے پر نمایاں کریں", "effects.decals": "رنگ کے ساتھ نقوش بھی",
+    "gauge.width": "ڈائل کی موٹائی", "gauge.startAngle": "ڈائل کا شروعاتی زاویہ", "gauge.endAngle": "ڈائل کا اختتامی زاویہ", "gauge.pointer": "سوئی دکھائیں", "gauge.ticks": "نشانات دکھائیں", "gauge.scaleLabels": "پیمانے کے اعداد دکھائیں", "gauge.detailSize": "عدد کا سائز",
+    "heat.ramp": "رنگوں کی ڈھلان", "heat.steps": "رنگ کے درجے", "heat.cellBorder": "خانوں کی حدیں", "heat.showScale": "رنگوں کا پیمانہ دکھائیں", "radar.shape": "جال کی شکل", "radar.areaOpacity": "بھرائی کی شدت",
+    "funnel.gap": "مراحل کے درمیان فاصلہ", "funnel.align": "ترتیب", "flow.nodeWidth": "نوڈز کی چوڑائی", "flow.nodeGap": "نوڈز کے درمیان فاصلہ", "flow.curveness": "بہاؤ کا خم",
+    "map.borders": "علاقوں کی حدیں", "map.borderWidth": "حدوں کی موٹائی", "map.labels": "علاقوں کے نام", "map.opacity": "علامتوں کی شدت", "map.symbolScale": "علامتوں کا سائز", "map.roam": "زوم اور حرکت کی اجازت دیں",
+    "interaction.zoom": "زوم بار (صرف اسکرین پر)", "interaction.toolbox": "تصویر محفوظ کرنے کا بٹن (صرف اسکرین پر)", "animation.enabled": "حرکت دیں", "animation.duration": "حرکت کا دورانیہ (ms)", "animation.easing": "حرکت کا انداز", "animation.stagger": "نشانات کے درمیان تاخیر (ms، صرف اسکرین پر)",
+  },
+  axis: { labelSize: "لیبل کا سائز", rotate: "لیبل کا زاویہ", interval: "کون سے لیبل", truncate: "سب سے لمبا لیبل", tickCount: "نشانات کی تعداد", showTicks: "نشانات کے ٹک", showLine: "محور کی لکیر", gridlines: "گرڈ لائنیں", bands: "باری باری کی پٹیاں", prefix: "ہر قدر سے پہلے", suffix: "ہر قدر کے بعد", nameSize: "عنوان کا سائز", nameGap: "عنوان سے فاصلہ" },
+  axisNames: { x: "افقی محور", y: "عمودی محور" },
+  groups: { text: "متن", frame: "پس منظر", title: "عنوان", grid: "چارٹ کا علاقہ", axisLabels: "محور (دونوں)", xAxis: "افقی محور", yAxis: "عمودی محور", bars: "بارز", lines: "لکیریں", area: "رقبے", pie: "پائی اور حلقہ", pictorial: "آئیکنز", points: "نقطے", labels: "لیبلز", legend: "وضاحتی نشان", tooltip: "ٹول ٹپ", marks: "نشان زد قدریں", effects: "اثرات", gauge: "گیج", heat: "ہیٹ میپ کے رنگ", radar: "ریڈار", funnel: "قیف", flow: "بہاؤ", map: "نقشہ", interaction: "تعامل", animation: "حرکت" },
+  words: { NONE: "کوئی نہیں", SURFACE: "سطح", TINT: "ہلکی رنگت", LEFT: "بائیں", CENTER: "مرکز", RIGHT: "دائیں", NORMAL: "عام", BOLD: "موٹا", TOP: "اوپر", BOTTOM: "نیچے", AUTO: "خودکار", ALL: "سب", DEFAULT: "ڈیفالٹ", SOLID: "ٹھوس", DASHED: "ڈیشز", DOTTED: "نقطے دار", CIRCLE: "دائرہ", RECT: "مستطیل", ROUND_RECT: "گول مستطیل", TRIANGLE: "تکون", DIAMOND: "ہیرا", ALWAYS: "ہمیشہ", NEVER: "کبھی نہیں", RADIUS: "رداس", AREA: "رقبہ", PERSON: "شخص", HOUSE: "گھر", DROP: "قطرہ", SQUARE: "چوکور", INSIDE: "اندر", OUTSIDE: "باہر", HORIZONTAL: "افقی", VERTICAL: "عمودی", PLAIN: "سادہ", SCROLL: "اسکرول", ITEM: "ایک چیز", AXIS: "پورا محور", LINE: "لکیر", SHADOW: "سایہ", CROSS: "صلیب", SERIES: "سیریز", SELF: "چیز", BLUE: "نیلا", GREEN: "سبز", WARM: "گرم", PURPLE: "جامنی", GREY: "سرمئی", POLYGON: "کثیر الاضلاع", SLIDER: "سلائیڈر", BOTH: "دونوں", LINEAR: "خطی", CUBIC_OUT: "نرم", QUINTIC_OUT: "بہت نرم", ELASTIC_OUT: "لچکدار", BOUNCE_OUT: "اچھال" },
+  help: { "frame.background": "«کوئی نہیں» صفحے کو نظر آنے دیتا ہے؛ رنگت ہلکا پردہ ہے۔", "axis.interval": "«سب» ہر لیبل دکھاتا ہے، چاہے وہ تنگ ہوں۔", "axis.truncate": "لمبے لیبل … پر ختم ہوتے ہیں۔", "axis.tickCount": "ایک مشورہ: چارٹ سادہ قدروں پر گول کرتا ہے۔", "axis.prefix": "مثلاً کرنسی کی علامت۔", "axis.suffix": "مثلاً ایک اکائی۔", "bars.radius": "ڈھیر شدہ بارز پر لاگو نہیں ہوتا۔", "lines.smooth": "ہموار لکیر درج شدہ قدروں سے آگے جا سکتی ہے؛ درست اعداد کے لیے اسے بند رکھیں۔", "pie.rose": "گلاب صرف گنتیوں کے لیے موزوں ہیں۔", "pictorial.icon": "وہی آئیکن اسکرین اور فائل میں بنتا ہے۔", "points.size": "بلبلہ چارٹ قدر کے مطابق نقطوں کا سائز رکھتا ہے۔", "labels.position": "چارٹ کی قسم کے لیے نامناسب جگہ نظر انداز کر دی جاتی ہے۔", "tooltip.trigger": "«محور» اس نقطے پر تمام سیریز دکھاتا ہے۔", "effects.decals": "رنگ مشکل سے پہچاننے والے قارئین اور سیاہ و سفید پرنٹ میں مدد دیتا ہے۔", "heat.steps": "0 مسلسل پیمانہ دیتا ہے؛ ورنہ 3 سے 9 درجے۔" },
+};
+
+const COPY: Partial<Record<Locale, Copy>> = { fr, es, ar, ur };
 const AXIS = /^(xAxis|yAxis)\.(.+)$/;
 export const helpKey = (path: string): string => path.replace(AXIS, "axis.$2");
 
@@ -110,6 +136,6 @@ export function styleHelp(locale: Locale, f: Pick<StyleField, "path" | "help">):
 export function styleWord(locale: Locale, word: string, english: string): string { return COPY[locale]?.words[word] ?? english; }
 
 /** What each translated language must hold: every option path outside the axes, the axis parts, every group, word and help key. */
-export const STYLE_COPY_LANGUAGES = ["fr", "es", "ar"] as const;
+export const STYLE_COPY_LANGUAGES = ["fr", "es", "ar", "ur"] as const;
 export const styleCopyOf = (locale: (typeof STYLE_COPY_LANGUAGES)[number]): Copy => COPY[locale]!;
 export const STYLE_GROUP_NAMES: ReadonlyArray<string> = STYLE_GROUPS.map((g) => g.group);

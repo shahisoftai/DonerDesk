@@ -219,7 +219,7 @@ Timing budget for a 2-minute episode: title 4 s, opening 8 s, screen steps about
 1. **Finance role.** Keep Hameed as a Grants Officer in the videos, or add a Finance Officer role to the product?
 2. **Yadav's role.** Yadav is shown as Admin ("Head of programmes" in the roles article). Alternative: Project Manager, which can approve reports but not manage the team.
 3. **Approval mismatch (check before filming).** The domain permission table gives `report.approve` only to Admin and Project Manager. The web capability mirror (`apps/web/src/lib/shared/capabilities.ts`) also gives it to Grants Officer and Compliance Officer. If the UI shows Approve to those roles, the server should refuse it. Approval scenes use Marc or Yadav only until this is checked.
-4. **Languages.** The app supports English, Arabic, Urdu, French and Pashto. Start with English.
+4. **Languages.** The app supports English, Arabic, Urdu, French and Spanish. Start with English.
 
 ## 8. Production notes and findings
 

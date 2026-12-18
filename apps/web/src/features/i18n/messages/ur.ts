@@ -1,9 +1,23 @@
 import type { Messages } from "../domain/translate.ts";
 import { assessUr } from "./assess-ur.ts";
+import { coreUr } from "./ur-core.ts";
+import { mealUr } from "./meal-ur.ts";
+import { recordUr } from "./record-ur.ts";
+import { datasetsUr } from "./datasets-ur.ts";
+import { canvasUr } from "./canvas-ur.ts";
+import { editor50Ur } from "./editor50-ur.ts";
+import { editorUr } from "./editor-ur.ts";
+import { visual61Ur } from "./visual61-ur.ts";
+import { studioUr } from "./studio-ur.ts";
+import { libraryUr } from "./library-ur.ts";
+import { frameworkUr } from "./framework-ur.ts";
+import { fieldUr } from "./field-ur.ts";
+import { placeEntryUr } from "./place-entry-ur.ts";
+import { uiLabelsUr } from "./ui-labels-ur.ts";
 
 /**
- * Urdu (Phase 62). A PARTIAL catalogue on purpose: the screens a field assessor uses (filling a form, choosing a facility, drafts, the field page
- * basics and the answer problems) are translated; every other message falls back to English until it is. A draft without a native reviewer.
+ * Urdu. Final: every message of the English catalogue is present (2026-12-18), checked by tests (same keys, same placeholders, plural forms).
+ * The first screens written were the field assessor's (Phase 62); the rest are split across the `*-ur.ts` files beside it. Right to left.
  */
 export const ur: Messages = {
   "common.loading": "لوڈ ہو رہا ہے…", "common.choose": "منتخب کریں…", "common.yes": "ہاں", "common.no": "نہیں", "common.send": "بھیجیں", "common.saveOnPhone": "اس فون پر محفوظ کریں", "common.optional": "{label} (اختیاری)",
@@ -19,4 +33,18 @@ export const ur: Messages = {
   "problem.DATE": "{label} ایک حقیقی تاریخ ہونی چاہیے جو YYYY-MM-DD میں لکھی ہو۔", "problem.OPTION": "{label}: یہ دیے گئے انتخابات میں سے نہیں۔", "problem.YES_NO": "{label} ہاں یا نہیں ہونا چاہیے۔",
   "problem.GPS": "{label} عرض بلد (−90 سے 90) اور طول بلد (−180 سے 180) ہونا چاہیے۔", "problem.TOO_LONG": "{label} {max} حروف سے لمبا ہے۔", "problem.FILE": "{label}: پہلے تصویر یا دستاویز منسلک کریں۔",
   ...assessUr,
+  ...coreUr,
+  ...mealUr,
+  ...recordUr,
+  ...datasetsUr,
+  ...canvasUr,
+  ...editor50Ur,
+  ...editorUr,
+  ...visual61Ur,
+  ...studioUr,
+  ...libraryUr,
+  ...frameworkUr,
+  ...fieldUr,
+  ...placeEntryUr,
+  ...uiLabelsUr,
 };

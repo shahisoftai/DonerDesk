@@ -42,4 +42,4 @@ The **Assessments** tab lists each visit with its score and anything to look at 
 
 - A missing answer is never counted as 0. A score says how many items it stands on and shows no band until enough were answered.
 - Totals can feed indicators: count the assessments, the share rated **Ready**, or the average score, one current record per facility.
-- Urdu and Pashto are available for the assessor's screens; other screens show English.
+- Urdu is available across the app.

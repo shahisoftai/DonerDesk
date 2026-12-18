@@ -23,7 +23,7 @@ export function TranslationsPanel({ languages, fields, onChange }: { languages: 
           {rows.map(({ f, i }) => (
             <li key={f.key} className="grid gap-2 sm:grid-cols-2">
               <p className="text-sm break-words text-slate-600 dark:text-slate-300">{f.label}</p>
-              <Input dir={["ar", "ur", "ps", "fa", "he"].includes(current) ? "rtl" : undefined} aria-label={`${f.label} in ${current}`} value={f.original?.labels?.[current] ?? ""} onChange={(e) => onChange(i, current, e.target.value, f.original?.helpLabels?.[current] ?? "")} />
+              <Input dir={["ar", "ur", "fa", "he"].includes(current) ? "rtl" : undefined} aria-label={`${f.label} in ${current}`} value={f.original?.labels?.[current] ?? ""} onChange={(e) => onChange(i, current, e.target.value, f.original?.helpLabels?.[current] ?? "")} />
             </li>
           ))}
         </ul>

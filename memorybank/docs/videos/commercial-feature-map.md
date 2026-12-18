@@ -127,7 +127,7 @@ Column "Film value" is my judgement of how strong the feature is on screen (A = 
 ## 11. Works for everyone
 | Sub-feature | Status | Film value |
 |---|---|---|
-| Interface in English, French, Spanish, Arabic (plus partial Urdu, Pashto) | Caveat: translations not reviewed by native readers; do not advertise yet | C |
+| Interface in English, French, Spanish, Arabic, Urdu | Caveat: translations not reviewed by native readers; do not advertise yet | C |
 | Phone-friendly; low-data mode | Live | B |
 | Free plan; nonprofit pricing | Live (welcome price is first year only) | C |
 

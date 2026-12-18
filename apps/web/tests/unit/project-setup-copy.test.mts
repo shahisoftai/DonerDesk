@@ -73,9 +73,10 @@ test("no sentence in any language names a code, an id or a snake_case key", () =
   assert.deepEqual(found, []);
 });
 
-test("the languages are the app's four, Arabic reads right to left, and an unknown language falls back to English", () => {
-  assert.deepEqual([...LOCALES].sort(), ["ar", "en", "es", "fr"]);
+test("the languages are the app's five, Arabic and Urdu read right to left, and an unknown language falls back to English", () => {
+  assert.deepEqual([...LOCALES].sort(), ["ar", "en", "es", "fr", "ur"]);
   assert.equal(localeDirection("ar"), "rtl");
+  assert.equal(localeDirection("ur"), "rtl");
   for (const l of ["en", "fr", "es"] as const) assert.equal(localeDirection(l), "ltr");
   assert.equal(copyFor("xx" as never), en);
 });

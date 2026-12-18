@@ -77,7 +77,7 @@ export interface FormField {
   options?: ReadonlyArray<{ value: string; label: string }>;
   /** Instructions shown under the question, a section's introduction, or a note's text. */
   help?: string;
-  /** The wording in other languages by code ("ur", "ps", "fr"…); the label is the fallback. */
+  /** The wording in other languages by code ("ur", "fr"…); the label is the fallback. */
   labels?: Readonly<Record<string, string>>;
   /** The instructions in other languages, by code. */
   helpLabels?: Readonly<Record<string, string>>;

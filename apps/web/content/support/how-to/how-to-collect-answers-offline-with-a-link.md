@@ -13,7 +13,7 @@ You can **Withdraw** a link at any time. After its days run out it stops working
 
 ## What the person sees
 
-They see only the questions, never your indicators, project or other answers. Under the title there is a language list (English, Français, Español, Arabic, Urdu, Pashto). Questions marked (optional) can be left blank; the others are needed before **Send my answers**.
+They see only the questions, never your indicators, project or other answers. Under the title there is a language list (English, Français, Español, Arabic, Urdu). Questions marked (optional) can be left blank; the others are needed before **Send my answers**.
 
 ## When there is no signal
 

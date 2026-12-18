@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import type { OrganizationReportingDefaults } from "@/lib/server/schemas";
 
 const TONES = ["FORMAL", "CONCISE", "NARRATIVE", "TECHNICAL"] as const;
-const LANGUAGES = ["en", "ar", "ur", "fr", "ps"] as const;
+const LANGUAGES = ["en", "ar", "ur", "fr"] as const;
 
 export function ReportingDefaultsForm({
   initialDefaults,
