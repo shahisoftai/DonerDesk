@@ -9,7 +9,7 @@ export const needDetail = (tr: Translator, item: Pick<NeedsYouItem, "key">): str
 export function headlineText(tr: Translator, needs: ReadonlyArray<NeedsYouItem>): string {
   if (needs.length === 0) return tr.t("home.headline.none");
   const top = needs[0]!;
-  const title = needTitle(tr, top).toLocaleLowerCase(tr.locale);
+  const title = needTitle(tr, top);
   const total = needs.reduce((n, x) => n + x.count, 0);
   return needs.length === 1 ? tr.t("home.headline.one", { count: top.count, title }) : tr.t("home.headline.many", { total, count: top.count, title });
 }
