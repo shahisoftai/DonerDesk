@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/feedback/InlineAlert";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface TemplateChoice {
   id: string;
   name: string;
@@ -52,20 +53,20 @@ export function PeriodTemplateCard({
 
   return (
     <section className="card mt-4" aria-labelledby="period-template-heading">
-      <h3 id="period-template-heading" className="font-medium">Template</h3>
+      <h3 id="period-template-heading" className="font-medium"><Tx s="Template" /></h3>
       <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-        {current ? <>This report follows <strong>{current.name}</strong>{current.approved ? " ✓" : " (not approved yet)"}.</> : "This report uses the built-in structure for its type."}
-        {!templates.length && <> <Link className="underline" href={`/projects/${projectId}/templates`}>Add a template</Link> to use the donor&apos;s own sections.</>}
+        {current ? <><Tx s="This report follows" />{" "}<strong>{current.name}</strong>{current.approved ? " ✓" : " (not approved yet)"}.</> : "This report uses the built-in structure for its type."}
+        {!templates.length && <> <Link className="underline" href={`/projects/${projectId}/templates`}><Tx s="Add a template" /></Link>{" "}<Tx s="to use the donor's own sections." /></>}
       </p>
       {canEdit && templates.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Select aria-label="Template for this report" value={choice} onChange={(e) => setChoice(e.target.value)} disabled={busy || Boolean(lockedReason)} className="max-w-sm">
-            <option value="">Built-in structure (no template)</option>
+            <option value=""><Tx s="Built-in structure (no template)" /></option>
             {templates.map((t) => (
               <option key={t.id} value={t.id} disabled={!t.approved}>{t.name}{t.approved ? "" : " (not approved yet)"}</option>
             ))}
           </Select>
-          <Button variant="secondary" onClick={() => void save()} pending={busy} disabled={busy || Boolean(lockedReason) || choice === (currentTemplateId ?? "")}>Change template</Button>
+          <Button variant="secondary" onClick={() => void save()} pending={busy} disabled={busy || Boolean(lockedReason) || choice === (currentTemplateId ?? "")}><Tx s="Change template" /></Button>
         </div>
       )}
       {lockedReason && <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{lockedReason}</p>}
@@ -73,9 +74,7 @@ export function PeriodTemplateCard({
         ? <div className="mt-3"><InlineAlert tone="danger" title={message.text} /></div>
         : <p role="status" className="mt-3 text-sm text-success-700 dark:text-success-400">{message.text}</p>)}
       {regenerate && (
-        <p role="status" className="mt-2 text-sm">
-          The report was already drafted. <Link className="underline" href={`/projects/${projectId}/reports/${periodId}`}>Open the report</Link> and regenerate it to use the new template.
-        </p>
+        <p role="status" className="mt-2 text-sm"><Tx s="The report was already drafted." />{" "}<Link className="underline" href={`/projects/${projectId}/reports/${periodId}`}><Tx s="Open the report" /></Link>{" "}<Tx s="and regenerate it to use the new template." /></p>
       )}
     </section>
   );

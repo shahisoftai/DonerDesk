@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { suggestEvidenceLinksAction, type EvidenceLinkSuggestion } from "@/lib/actions/evidence";
 import { attachEvidenceAction } from "@/lib/actions/activities";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * On-demand "suggest links" affordance for an evidence file. Report generation
  * only sees evidence that is attached to an ActivityUpdate/IndicatorUpdate
@@ -67,7 +68,7 @@ export function EvidenceLinkSuggestions({ evidenceId, alreadyLinked }: { evidenc
   }
 
   if (suggestions.length === 0) {
-    return <p className="text-xs text-slate-500 dark:text-slate-400">No likely matches found.</p>;
+    return <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="No likely matches found." /></p>;
   }
 
   return (
@@ -78,7 +79,7 @@ export function EvidenceLinkSuggestions({ evidenceId, alreadyLinked }: { evidenc
           <div key={key} className="flex items-center gap-2 text-xs">
             <span className="min-w-0 flex-1 truncate text-slate-700 dark:text-slate-300" title={s.targetLabel}>
               {s.targetType === "activity" ? "Activity" : "Indicator"}: {s.targetLabel}
-              {s.reason && <span className="block truncate text-xs text-slate-500 dark:text-slate-400">Because {s.reason}</span>}
+              {s.reason && <span className="block truncate text-xs text-slate-500 dark:text-slate-400"><Tx s="Because {reason}" v={{ reason: s.reason }} /></span>}
             </span>
             <span className="shrink-0 text-slate-400">{Math.round(s.score * 100)}% match</span>
             <button

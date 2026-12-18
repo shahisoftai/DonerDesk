@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useToast } from "@/components/feedback/Toast";
 import { attachEvidenceAction, detachEvidenceAction } from "@/lib/actions/activities";
 
+import { Tx } from "@/components/i18n/Tx";
 export type LinkTarget = {
   type: "activity" | "indicator";
   /** ActivityUpdate id for "activity", IndicatorUpdate id for "indicator". */
@@ -54,7 +55,7 @@ export function EvidenceLinkManager({ evidenceId, targets }: { evidenceId: strin
   return (
     <div className="space-y-1.5 text-xs">
       {linked.length === 0 ? (
-        <p className="text-slate-500 dark:text-slate-400">Not linked</p>
+        <p className="text-slate-500 dark:text-slate-400"><Tx s="Not linked" /></p>
       ) : (
         <ul className="space-y-1">
           {linked.map((t) => (
@@ -83,7 +84,7 @@ export function EvidenceLinkManager({ evidenceId, targets }: { evidenceId: strin
             onChange={(e) => setChoice(e.target.value)}
             className="w-0 min-w-0 flex-1 truncate rounded-md border border-slate-300 bg-white px-1.5 py-1 dark:border-slate-700 dark:bg-slate-900"
           >
-            <option value="">Link to…</option>
+            <option value=""><Tx s="Link to…" /></option>
             <optgroup label="Activities">
               {available.filter((t) => t.type === "activity").map((t) => <option key={key(t)} value={key(t)}>{t.label}</option>)}
             </optgroup>
@@ -96,9 +97,7 @@ export function EvidenceLinkManager({ evidenceId, targets }: { evidenceId: strin
             disabled={!selected || busy !== null}
             onClick={() => selected && void run(selected, attachEvidenceAction)}
             className="shrink-0 rounded-md border border-brand-300 px-2 py-1 font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-50 dark:border-brand-700 dark:text-brand-400 dark:hover:bg-brand-950"
-          >
-            Link
-          </button>
+          ><Tx s="Link" /></button>
         </div>
       )}
       {error && <p role="alert" className="text-danger-700 dark:text-danger-400">{error}</p>}

@@ -9,6 +9,7 @@ import { EChartFigure } from "@/features/reporting/presentation/ChartFigure";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 
+import { Tx } from "@/components/i18n/Tx";
 const TYPE_LABEL: Record<ChartType, string> = { BAR: "Bar", LINE: "Line", PIE: "Pie", AREA: "Area", RADAR: "Radar", GAUGE: "Gauge" };
 
 /** Quick starts for the combinations people ask for most; each only fills the form. */
@@ -94,13 +95,13 @@ export function DataChartBuilder({
     });
   }
 
-  if (sheet.periods.length === 0) return <p className="card text-sm text-slate-500">Create a reporting period and record values to chart them here.</p>;
+  if (sheet.periods.length === 0) return <p className="card text-sm text-slate-500"><Tx s="Create a reporting period and record values to chart them here." /></p>;
 
   return (
     <div className={stacked ? "grid gap-6" : "grid gap-6 lg:grid-cols-[22rem_1fr]"}>
       <div className="space-y-4">
         <div>
-          <p className="text-xs font-medium text-slate-500">Quick start</p>
+          <p className="text-xs font-medium text-slate-500"><Tx s="Quick start" /></p>
           <div className="mt-2 flex flex-wrap gap-2">
             {PRESETS.filter((p) => sheet.financeEnabled || !p.spec.template.startsWith("FINANCE_")).map((p) => (
               <button key={p.label} type="button" className="rounded-full border border-slate-300 px-3 py-1 text-xs hover:border-brand-400 hover:text-brand-700 dark:border-white/15" onClick={() => applyTemplate(p.spec.template, { measure: p.spec.measure ?? "PERIOD", showTarget: p.spec.showTarget ?? false, ...(p.spec.type ? { type: p.spec.type } : {}) }, true)}>
@@ -110,9 +111,7 @@ export function DataChartBuilder({
           </div>
         </div>
 
-        <label className="block text-xs text-slate-500">
-          Chart
-          <Select className="mt-1" value={spec.template} onChange={(e) => applyTemplate(e.target.value as DataChartTemplate)}>
+        <label className="block text-xs text-slate-500"><Tx s="Chart" /><Select className="mt-1" value={spec.template} onChange={(e) => applyTemplate(e.target.value as DataChartTemplate)}>
             {templates.map((t) => <option key={t} value={t}>{DATA_CHART_TEMPLATES[t].label}</option>)}
           </Select>
           <span className="mt-1 block">{info.description}</span>
@@ -129,49 +128,43 @@ export function DataChartBuilder({
                   <span><span className="font-mono text-xs text-slate-500">{i.code}</span> {i.name}</span>
                 </label>
               ))}
-              {shown.length === 0 && <p className="text-xs text-slate-500">No indicator matches.</p>}
+              {shown.length === 0 && <p className="text-xs text-slate-500"><Tx s="No indicator matches." /></p>}
             </div>
             {info.indicators === "many" && (
               <div className="mt-1 flex gap-3 text-xs">
-                <button type="button" className="text-brand-600 hover:underline" onClick={() => update({ indicatorIds: shown.map((i) => i.id) })}>Choose all shown</button>
-                <button type="button" className="text-brand-600 hover:underline" onClick={() => update({ indicatorIds: [] })}>Clear</button>
+                <button type="button" className="text-brand-600 hover:underline" onClick={() => update({ indicatorIds: shown.map((i) => i.id) })}><Tx s="Choose all shown" /></button>
+                <button type="button" className="text-brand-600 hover:underline" onClick={() => update({ indicatorIds: [] })}><Tx s="Clear" /></button>
               </div>
             )}
           </fieldset>
         )}
 
         {info.usesMeasure && (
-          <label className="block text-xs text-slate-500">
-            Measure
-            <Select className="mt-1" value={spec.measure} onChange={(e) => update({ measure: e.target.value as ChartMeasure })}>
+          <label className="block text-xs text-slate-500"><Tx s="Measure" /><Select className="mt-1" value={spec.measure} onChange={(e) => update({ measure: e.target.value as ChartMeasure })}>
               {CHART_MEASURES.map((m) => <option key={m} value={m}>{PIVOT_MEASURE_LABEL[m]}</option>)}
             </Select>
           </label>
         )}
 
         {(spec.template === "INDICATOR_VS_TARGET" || spec.template === "INDICATORS_PROGRESS") && (
-          <p className="text-xs text-slate-500">Uses the latest recorded value in the period range below.</p>
+          <p className="text-xs text-slate-500"><Tx s="Uses the latest recorded value in the period range below." /></p>
         )}
 
         <div className="grid grid-cols-2 gap-2">
-          <label className="text-xs text-slate-500">
-            From
-            <Select className="mt-1" value={spec.fromPeriodId ?? ""} onChange={(e) => update({ fromPeriodId: e.target.value || undefined })}>
-              <option value="">First period</option>
+          <label className="text-xs text-slate-500"><Tx s="From" /><Select className="mt-1" value={spec.fromPeriodId ?? ""} onChange={(e) => update({ fromPeriodId: e.target.value || undefined })}>
+              <option value=""><Tx s="First period" /></option>
               {sheet.periods.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </Select>
           </label>
-          <label className="text-xs text-slate-500">
-            To
-            <Select className="mt-1" value={spec.toPeriodId ?? ""} onChange={(e) => update({ toPeriodId: e.target.value || undefined })}>
-              <option value="">Last period</option>
+          <label className="text-xs text-slate-500"><Tx s="To" /><Select className="mt-1" value={spec.toPeriodId ?? ""} onChange={(e) => update({ toPeriodId: e.target.value || undefined })}>
+              <option value=""><Tx s="Last period" /></option>
               {sheet.periods.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </Select>
           </label>
         </div>
 
         <div>
-          <p className="text-xs text-slate-500">Chart type</p>
+          <p className="text-xs text-slate-500"><Tx s="Chart type" /></p>
           <div className="mt-1 flex flex-wrap gap-1" role="tablist" aria-label="Chart type">
             {info.types.map((t) => (
               <button key={t} type="button" role="tab" aria-selected={spec.type === t} onClick={() => update({ type: t })} className={`rounded-md px-3 py-1.5 text-sm font-medium ${spec.type === t ? "bg-brand-500/15 text-brand-700 dark:text-brand-300" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"}`}>
@@ -185,13 +178,10 @@ export function DataChartBuilder({
 
         {spec.template === "INDICATOR_OVER_TIME" && spec.measure === "CUMULATIVE" && (
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={spec.showTarget} onChange={(e) => update({ showTarget: e.target.checked })} /> Show the target line
-          </label>
+            <input type="checkbox" checked={spec.showTarget} onChange={(e) => update({ showTarget: e.target.checked })} />{" "}<Tx s="Show the target line" /></label>
         )}
 
-        <label className="block text-xs text-slate-500">
-          Title (optional)
-          <Input className="mt-1" value={spec.title ?? ""} onChange={(e) => update({ title: e.target.value || undefined })} placeholder="Leave empty for an automatic title" />
+        <label className="block text-xs text-slate-500"><Tx s="Title (optional)" /><Input className="mt-1" value={spec.title ?? ""} onChange={(e) => update({ title: e.target.value || undefined })} placeholder="Leave empty for an automatic title" />
         </label>
       </div>
 
@@ -224,7 +214,7 @@ function ColourPicker({ spec, result, onChange }: { spec: DataChartSpec; result:
   const usingPalette = (colors: string[]): boolean => Array.from({ length: slots }, (_, i) => colors[i % colors.length]!.toLowerCase()).join() === Array.from({ length: slots }, (_, i) => current(i).toLowerCase()).join();
   return (
     <fieldset>
-      <legend className="text-xs text-slate-500">Colours</legend>
+      <legend className="text-xs text-slate-500"><Tx s="Colours" /></legend>
       <div className="mt-1 flex flex-wrap gap-2">
         {CHART_PALETTES.map((p) => {
           const active = usingPalette(p.colors);
@@ -251,7 +241,7 @@ function ColourPicker({ spec, result, onChange }: { spec: DataChartSpec; result:
           </label>
         ))}
       </div>
-      {spec.colors && <button type="button" className="mt-1 text-xs text-brand-600 hover:underline" onClick={() => onChange(undefined)}>Back to standard colours</button>}
+      {spec.colors && <button type="button" className="mt-1 text-xs text-brand-600 hover:underline" onClick={() => onChange(undefined)}><Tx s="Back to standard colours" /></button>}
     </fieldset>
   );
 }

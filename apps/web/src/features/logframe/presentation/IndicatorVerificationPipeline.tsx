@@ -2,6 +2,7 @@ import { INDICATOR_VERIFICATION_LABEL } from "@/lib/labels";
 import { indicatorVerificationTone, toneClasses, toneFor } from "@/lib/shared/tone";
 import { cn } from "@/components/ui/cn";
 
+import { Tx } from "@/components/i18n/Tx";
 const FLOW = ["DRAFT", "SUBMITTED", "VERIFIED"] as const;
 const EXITS = ["NEEDS_CORRECTION", "REJECTED"] as const;
 
@@ -12,7 +13,7 @@ export function IndicatorVerificationPipeline({ statuses }: { statuses: readonly
 
   return (
     <section className="card mt-4" aria-label="Verification pipeline">
-      <h3 className="font-medium">Verification pipeline</h3>
+      <h3 className="font-medium"><Tx s="Verification pipeline" /></h3>
       <ol className="mt-4 flex flex-wrap items-center gap-2 text-sm">
         {FLOW.map((status, index) => (
           <li key={status} className="flex items-center gap-2">

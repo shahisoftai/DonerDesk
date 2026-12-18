@@ -41,6 +41,7 @@ import { useOutbox } from "@/features/offline/presentation/OutboxProvider";
 import { indicatorValuesEntry } from "@/features/offline/domain/indicator-values-outbox";
 import { useI18n } from "@/features/i18n/presentation/I18nProvider";
 
+import { Tx } from "@/components/i18n/Tx";
 const VIEW_KEY = "dd-entry-view";
 const PREFS_KEY = "dd-entry-sheet-prefs";
 type EntryView = "sheet" | "form";
@@ -546,7 +547,7 @@ export function IndicatorEntryGrid({
       <AttachAndVerify open={needsFile.length > 0} onClose={() => setNeedsFile([])} projectId={projectId} periodId={periodId} items={needsFile} onChanged={() => router.refresh()} />
       <div className="card flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
-          <p className="text-sm font-medium">Record indicator values for this reporting period</p>
+          <p className="text-sm font-medium"><Tx s="Record indicator values for this reporting period" /></p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {dataStatus?.description ?? "Values are saved as drafts. Submit them for review when they are complete; a reviewer verifies them, which locks the row against further edits."}
             {dirtyCount > 0 && <span className="ml-2 text-xs font-medium text-brand-600 dark:text-brand-400">{dirtyCount} unsaved row{dirtyCount === 1 ? "" : "s"}</span>}
@@ -561,9 +562,7 @@ export function IndicatorEntryGrid({
             </>
           )}
           {canEdit && (
-            <Button variant="secondary" size="sm" onClick={() => setImportOpen((open) => !open)}>
-              Import from Google Sheet
-            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setImportOpen((open) => !open)}><Tx s="Import from Google Sheet" /></Button>
           )}
           {canEdit && (
             <Button size="sm" onClick={() => void saveAll()} pending={saving} disabled={dirtyCount === 0} title={simpleReview ? "This project hands values in when you save them" : undefined}>
@@ -576,14 +575,10 @@ export function IndicatorEntryGrid({
             </Button>
           )}
           {canVerify && waitingCount > 0 && (
-            <Button variant="secondary" size="sm" onClick={() => setReturnOpen((open) => !open)}>
-              Send back ({waitingCount})
-            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setReturnOpen((open) => !open)}><Tx s="Send back ({waitingCount})" v={{ waitingCount }} /></Button>
           )}
           {canVerify && verifiedCount > 0 && (
-            <Button variant="secondary" size="sm" onClick={() => setReopenOpen((open) => !open)}>
-              Reopen verified ({verifiedCount})
-            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setReopenOpen((open) => !open)}><Tx s="Reopen verified ({verifiedCount})" v={{ verifiedCount }} /></Button>
           )}
           {canEdit && canVerify && (
             <Button
@@ -596,9 +591,7 @@ export function IndicatorEntryGrid({
               {dirtyCount > 0 ? "Save & verify all" : `Verify all (${unverifiedCount})`}
             </Button>
           )}
-          <Button variant="secondary" size="sm" onClick={() => router.push(`/projects/${projectId}/reports/${periodId}`)}>
-            Back to the report
-          </Button>
+          <Button variant="secondary" size="sm" onClick={() => router.push(`/projects/${projectId}/reports/${periodId}`)}><Tx s="Back to the report" /></Button>
         </div>
       </div>
 
@@ -614,31 +607,31 @@ export function IndicatorEntryGrid({
           <Field label="Opens on" htmlFor="entry-opens"><Input id="entry-opens" type="date" value={opensOn} onChange={(e) => setOpensOn(e.target.value)} disabled={savingWindow} /></Field>
           <Field label="Closes on" htmlFor="entry-closes"><Input id="entry-closes" type="date" value={closesOn} onChange={(e) => setClosesOn(e.target.value)} disabled={savingWindow} /></Field>
           <div className="flex items-end gap-2">
-            <Button size="sm" onClick={() => void saveWindow()} pending={savingWindow}>Save</Button>
-            <Button size="sm" variant="secondary" onClick={() => { setOpensOn(""); setClosesOn(""); }} disabled={savingWindow}>Clear dates</Button>
+            <Button size="sm" onClick={() => void saveWindow()} pending={savingWindow}><Tx s="Save" /></Button>
+            <Button size="sm" variant="secondary" onClick={() => { setOpensOn(""); setClosesOn(""); }} disabled={savingWindow}><Tx s="Clear dates" /></Button>
           </div>
-          <p className="text-xs text-slate-500 sm:col-span-3 dark:text-slate-400">Outside these days the people who enter values cannot save or submit them. Reviewers can always enter or change values.</p>
+          <p className="text-xs text-slate-500 sm:col-span-3 dark:text-slate-400"><Tx s="Outside these days the people who enter values cannot save or submit them. Reviewers can always enter or change values." /></p>
         </section>
       )}
       {reopenOpen && canVerify && (
         <section className="card space-y-3 p-4" aria-label="Reopen verified values">
           <p className="text-sm font-medium">Reopen {verifiedCount} verified value{verifiedCount === 1 ? "" : "s"}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Every verified value of this period goes back to "needs correction" with this reason, so it can be edited. It has to be verified again afterwards. Not possible once the report is approved.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s={"Every verified value of this period goes back to \"needs correction\" with this reason, so it can be edited. It has to be verified again afterwards. Not possible once the report is approved."} /></p>
           <Textarea rows={3} value={reopenReason} onChange={(e) => setReopenReason(e.target.value)} aria-label="Why the values are being reopened" disabled={reopening} />
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => void reopenVerified()} pending={reopening} disabled={reopenReason.trim() === ""}>Reopen</Button>
-            <Button size="sm" variant="secondary" onClick={() => setReopenOpen(false)} disabled={reopening}>Cancel</Button>
+            <Button size="sm" onClick={() => void reopenVerified()} pending={reopening} disabled={reopenReason.trim() === ""}><Tx s="Reopen" /></Button>
+            <Button size="sm" variant="secondary" onClick={() => setReopenOpen(false)} disabled={reopening}><Tx s="Cancel" /></Button>
           </div>
         </section>
       )}
       {returnOpen && canVerify && (
         <section className="card space-y-3 p-4" aria-label="Send values back">
           <p className="text-sm font-medium">Send {waitingCount} value{waitingCount === 1 ? "" : "s"} back for changes</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Every value waiting for review is returned with this reason. The people who entered them are told; verified values stay as they are.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Every value waiting for review is returned with this reason. The people who entered them are told; verified values stay as they are." /></p>
           <Textarea rows={3} value={returnReason} onChange={(e) => setReturnReason(e.target.value)} aria-label="What needs to change" disabled={returning} />
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => void returnAll()} pending={returning} disabled={returnReason.trim() === ""}>Send back</Button>
-            <Button size="sm" variant="secondary" onClick={() => setReturnOpen(false)} disabled={returning}>Cancel</Button>
+            <Button size="sm" onClick={() => void returnAll()} pending={returning} disabled={returnReason.trim() === ""}><Tx s="Send back" /></Button>
+            <Button size="sm" variant="secondary" onClick={() => setReturnOpen(false)} disabled={returning}><Tx s="Cancel" /></Button>
           </div>
         </section>
       )}
@@ -646,11 +639,8 @@ export function IndicatorEntryGrid({
       {importOpen && canEdit && (
         <section className="card space-y-3 p-4" aria-label="Import indicator data from Google Sheets">
           <div>
-            <p className="text-sm font-medium">Import from Google Sheets</p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Paste a Google Sheets link. The sheet must be shared with the connected Google account and have a header row with the indicator code,
-              period achievement, and optional cumulative / comments / data source columns.
-            </p>
+            <p className="text-sm font-medium"><Tx s="Import from Google Sheets" /></p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400"><Tx s="Paste a Google Sheets link. The sheet must be shared with the connected Google account and have a header row with the indicator code, period achievement, and optional cumulative / comments / data source columns." /></p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Input
@@ -660,9 +650,7 @@ export function IndicatorEntryGrid({
               className="max-w-xl"
               aria-label="Google Sheets URL"
             />
-            <Button variant="secondary" size="sm" onClick={loadPreview} pending={importing}>
-              Load preview
-            </Button>
+            <Button variant="secondary" size="sm" onClick={loadPreview} pending={importing}><Tx s="Load preview" /></Button>
           </div>
           {preview && (
             <div className="space-y-2 text-sm">
@@ -680,10 +668,10 @@ export function IndicatorEntryGrid({
                 <table className="w-full text-xs">
                   <thead className="thead">
                     <tr>
-                      <th className="px-2 py-1.5 text-left">Code</th>
-                      <th className="px-2 py-1.5 text-left">Indicator</th>
-                      <th className="px-2 py-1.5 text-left">Period achievement</th>
-                      <th className="px-2 py-1.5 text-left">Cumulative</th>
+                      <th className="px-2 py-1.5 text-left"><Tx s="Code" /></th>
+                      <th className="px-2 py-1.5 text-left"><Tx s="Indicator" /></th>
+                      <th className="px-2 py-1.5 text-left"><Tx s="Period achievement" /></th>
+                      <th className="px-2 py-1.5 text-left"><Tx s="Cumulative" /></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -691,8 +679,8 @@ export function IndicatorEntryGrid({
                       <tr key={`${parsed.code}-${index}`} className="trow">
                         <td className="px-2 py-1.5 font-mono">
                           {parsed.code}
-                          {!parsed.matched && <span className="ml-2 text-danger-600 dark:text-danger-400">(no match)</span>}
-                          {parsed.locked && <span className="ml-2 text-slate-500">(locked, not applied)</span>}
+                          {!parsed.matched && <span className="ml-2 text-danger-600 dark:text-danger-400"><Tx s="(no match)" /></span>}
+                          {parsed.locked && <span className="ml-2 text-slate-500"><Tx s="(locked, not applied)" /></span>}
                         </td>
                         <td className="px-2 py-1.5">{parsed.name ?? "—"}</td>
                         <td className="px-2 py-1.5">{parsed.periodAchievement || "—"}</td>
@@ -710,12 +698,8 @@ export function IndicatorEntryGrid({
                 </table>
               </div>
               <div className="flex justify-end gap-2">
-                <Button variant="secondary" size="sm" onClick={() => setPreview(null)}>
-                  Cancel
-                </Button>
-                <Button size="sm" onClick={applyPreview} disabled={matchedRows === 0}>
-                  Apply {matchedRows} to grid
-                </Button>
+                <Button variant="secondary" size="sm" onClick={() => setPreview(null)}><Tx s="Cancel" /></Button>
+                <Button size="sm" onClick={applyPreview} disabled={matchedRows === 0}><Tx s="Apply {matchedRows} to grid" v={{ matchedRows }} /></Button>
               </div>
             </div>
           )}
@@ -736,16 +720,10 @@ export function IndicatorEntryGrid({
       {grouped.length === 0 ? (
         <div className="card text-sm text-slate-600 dark:text-slate-300">
           {reportType === "SITUATION" ? (
-            <>A situation report describes an event and the response, so it takes no indicator values. Enter indicator data in the regular reports (monthly, quarterly, final).</>
+            <><Tx s="A situation report describes an event and the response, so it takes no indicator values. Enter indicator data in the regular reports (monthly, quarterly, final)." /></>
           ) : reportType === "ACTIVITY" ? (
-            <>An activity report only uses the indicators its own activities feed. Link an activity to an indicator, or enter values in a regular report.</>
-          ) : (<>
-          No indicators defined yet.{" "}
-          <a className="font-medium text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${projectId}/logframe`}>
-            Add indicators to the logframe
-          </a>{" "}
-          first, then return here to enter their values.
-          </>)}
+            <><Tx s="An activity report only uses the indicators its own activities feed. Link an activity to an indicator, or enter values in a regular report." /></>
+          ) : (<><Tx s="No indicators defined yet." /><a className="font-medium text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${projectId}/logframe`}><Tx s="Add indicators to the logframe" /></a><Tx s="first, then return here to enter their values." /></>)}
         </div>
       ) : showSheet ? (
         <EntrySheet
@@ -773,21 +751,21 @@ export function IndicatorEntryGrid({
       ) : (
         <div className="table-shell overflow-x-auto">
           <table className="w-full text-sm">
-            <caption className="sr-only">Indicator values for this reporting period</caption>
+            <caption className="sr-only"><Tx s="Indicator values for this reporting period" /></caption>
             <thead className="thead">
               <tr>
-                <th className="px-3 py-2 text-left">Level</th>
-                <th className="px-3 py-2 text-left">Code</th>
-                <th className="px-3 py-2 text-left">Indicator</th>
-                <th className="px-3 py-2 text-left">Type</th>
-                <th className="px-3 py-2 text-left">Baseline</th>
-                <th className="px-3 py-2 text-left">Target</th>
-                <th className="px-3 py-2 text-left">Period achievement</th>
-                <th className="px-3 py-2 text-left">Cumulative</th>
-                <th className="px-3 py-2 text-left">Comments</th>
-                <th className="px-3 py-2 text-left">Data source</th>
-                <th className="px-3 py-2 text-left">Status</th>
-                <th className="px-3 py-2 text-left">Actions</th>
+                <th className="px-3 py-2 text-left"><Tx s="Level" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Code" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Indicator" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Type" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Baseline" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Target" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Period achievement" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Cumulative" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Comments" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Data source" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Status" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Actions" /></th>
               </tr>
             </thead>
             <tbody>
@@ -872,7 +850,7 @@ function LevelGroupRows({
               <td className="min-w-[200px] px-3 py-2">
                 <span className="font-medium">{row.name}</span>
                 {row.logframeTitle && <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{row.logframeTitle}</span>}
-                {row.calculation && <span className="mt-1 block text-xs italic text-slate-600 dark:text-slate-300">{row.calculation}. Worked out from the values recorded for those indicators; see it in the Data Center.</span>}
+                {row.calculation && <span className="mt-1 block text-xs italic text-slate-600 dark:text-slate-300"><Tx s="{calculation}. Worked out from the values recorded for those indicators; see it in the Data Center." v={{ calculation: row.calculation }} /></span>}
                 {row.dueThisPeriod === false && (
                   <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
                     Not due this period{row.frequency ? ` (measured ${row.frequency.toLowerCase()})` : ""}. Leave it empty; it is not reported as 0.
@@ -882,15 +860,13 @@ function LevelGroupRows({
                   <span className={`mt-1 block text-xs ${row.collection?.state === "OVERDUE" ? "font-medium text-danger-600" : "text-slate-600 dark:text-slate-300"}`}>
                     {collectionText(row.collection, context.today!, context.userId, context.names)}
                     {context.canAsk && (row.collection?.state === "DUE" || row.collection?.state === "OVERDUE") && (
-                      <> · <Link className="underline" href={`/projects/${context.projectId}/indicators/${row.id}`}>Ask for this value</Link></>
+                      <> · <Link className="underline" href={`/projects/${context.projectId}/indicators/${row.id}`}><Tx s="Ask for this value" /></Link></>
                     )}
                   </span>
                 )}
                 {row.participantsHint && <span role="status" className="mt-1 block text-xs text-slate-600 dark:text-slate-300">{row.participantsHint}</span>}
                 {row.requiresDenominator && (
-                  <span className="mt-1 block text-xs text-warning-700 dark:text-warning-400">
-                    This percentage/ratio indicator has no denominator indicator configured, so its result cannot be independently verified in the report.
-                  </span>
+                  <span className="mt-1 block text-xs text-warning-700 dark:text-warning-400"><Tx s="This percentage/ratio indicator has no denominator indicator configured, so its result cannot be independently verified in the report." /></span>
                 )}
               </td>
               <td className="px-3 py-2 text-xs">{INDICATOR_TYPE_LABEL[row.type] ?? row.type}</td>
@@ -903,7 +879,7 @@ function LevelGroupRows({
                     {row.stoplight.light === "MET" ? "Target met" : "Below target"}{row.stoplight.variance ? ` (${row.stoplight.variance})` : ""}
                   </span>
                 )}
-                {row.stoplight?.light === "NONE" && <span className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400" title={row.stoplight.note}>Not judged</span>}
+                {row.stoplight?.light === "NONE" && <span className="mt-1 block text-[11px] text-slate-500 dark:text-slate-400" title={row.stoplight.note}><Tx s="Not judged" /></span>}
                 {row.reference ? <ReferenceVerdictLine text={row.reference.text} standard={row.reference.standard} value={row.aggregation === "SUM" ? row.update?.cumulativeAchievement : row.update?.periodAchievement} unit={row.unit} /> : null}
               </td>
               <td className="min-w-[140px] px-3 py-2">
@@ -916,8 +892,8 @@ function LevelGroupRows({
                     className="min-h-[38px]"
                   >
                     <option value="">—</option>
-                    <option value="YES">Yes</option>
-                    <option value="NO">No</option>
+                    <option value="YES"><Tx s="Yes" /></option>
+                    <option value="NO"><Tx s="No" /></option>
                   </Select>
                 ) : (
                   <Input
@@ -946,18 +922,14 @@ function LevelGroupRows({
                           onChange(row.id, { notApplicableReason: "" });
                           onToggleNa(row.id, false);
                         }}
-                      >
-                        It applies after all
-                      </button>
+                      ><Tx s="It applies after all" /></button>
                     </div>
                   ) : (
-                    <button type="button" className="mt-1 block text-xs text-slate-600 hover:underline dark:text-slate-300" onClick={() => onToggleNa(row.id, true)}>
-                      Not applicable this period
-                    </button>
+                    <button type="button" className="mt-1 block text-xs text-slate-600 hover:underline dark:text-slate-300" onClick={() => onToggleNa(row.id, true)}><Tx s="Not applicable this period" /></button>
                   )
                 )}
                 {!editable && row.update?.notApplicableReason && (
-                  <span className="mt-1 block text-xs text-slate-600 dark:text-slate-300">Not applicable: {row.update.notApplicableReason}</span>
+                  <span className="mt-1 block text-xs text-slate-600 dark:text-slate-300"><Tx s="Not applicable: {notApplicableReason}" v={{ notApplicableReason: row.update.notApplicableReason }} /></span>
                 )}
                 {row.previous && editable && !notApplicable && v.periodAchievement.trim() === "" && (
                   <button
@@ -965,9 +937,7 @@ function LevelGroupRows({
                     className="mt-1 block text-xs text-brand-600 hover:underline dark:text-brand-400"
                     title={`Last period (to ${row.previous.periodEnd}) you entered ${row.previous.periodAchievement}`}
                     onClick={() => onChange(row.id, { periodAchievement: row.previous!.periodAchievement })}
-                  >
-                    Same as last period ({row.previous.periodAchievement})
-                  </button>
+                  ><Tx s="Same as last period ({periodAchievement})" v={{ periodAchievement: row.previous.periodAchievement }} /></button>
                 )}
                 {showBreakdown && (
                   <button
@@ -978,7 +948,7 @@ function LevelGroupRows({
                     onClick={() => onToggleBreakdown(row.id)}
                   >
                     {open ? "Hide" : "Breakdown"} ({v.disaggregation.length})
-                    {row.disaggregationRequired && v.disaggregation.length === 0 && <span className="ml-1 text-warning-700 dark:text-warning-400">required</span>}
+                    {row.disaggregationRequired && v.disaggregation.length === 0 && <span className="ml-1 text-warning-700 dark:text-warning-400"><Tx s="required" /></span>}
                   </button>
                 )}
               </td>
@@ -1019,20 +989,16 @@ function LevelGroupRows({
                       {INDICATOR_VERIFICATION_LABEL[row.update.verificationStatus] ?? row.update.verificationStatus}
                     </Badge>
                     {row.update.reviewNote && row.update.verificationStatus !== "VERIFIED" ? (
-                      <span className="max-w-[220px] text-xs text-amber-700 dark:text-amber-300">
-                        Reviewer: {row.update.reviewNote}
-                      </span>
+                      <span className="max-w-[220px] text-xs text-amber-700 dark:text-amber-300"><Tx s="Reviewer: {reviewNote}" v={{ reviewNote: row.update.reviewNote }} /></span>
                     ) : null}
                   </div>
                 ) : (
-                  <span className="text-xs text-slate-400">Not entered</span>
+                  <span className="text-xs text-slate-400"><Tx s="Not entered" /></span>
                 )}
               </td>
               <td className="px-3 py-2">
                 {canVerify && row.update && !verified && (
-                  <Button variant="secondary" size="sm" pending={verifyingId === row.update.id} onClick={() => onVerify(row)}>
-                    Submit & verify
-                  </Button>
+                  <Button variant="secondary" size="sm" pending={verifyingId === row.update.id} onClick={() => onVerify(row)}><Tx s="Submit & verify" /></Button>
                 )}
               </td>
             </tr>

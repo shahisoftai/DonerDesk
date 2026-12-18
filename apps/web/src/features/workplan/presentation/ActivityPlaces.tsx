@@ -8,6 +8,7 @@ import { useHydrated } from "@/lib/client/use-hydrated";
 import type { PlanPlaces } from "@/lib/server/schemas-places";
 import { PlacePicker, type PickerPlace } from "@/features/places/presentation/picker/PlacePicker";
 
+import { Tx } from "@/components/i18n/Tx";
 export type PlaceChoice = PickerPlace;
 
 const MAX_PLACES = 25;
@@ -31,10 +32,10 @@ export function ActivityPlaces({ itemId, projectId, linked, choices, projectIds,
   if (linked.length === 0 && !canEdit) return null;
   return (
     <section aria-labelledby="places-title" className="space-y-2">
-      <h2 id="places-title" className="text-sm font-semibold">Places</h2>
-      <p className="text-xs text-slate-500">Where this activity takes place. Several are allowed; this project&apos;s places are offered first.</p>
+      <h2 id="places-title" className="text-sm font-semibold"><Tx s="Places" /></h2>
+      <p className="text-xs text-slate-500"><Tx s="Where this activity takes place. Several are allowed; this project's places are offered first." /></p>
       {linked.length === 0 ? (
-        <p className="text-sm">No places chosen yet.</p>
+        <p className="text-sm"><Tx s="No places chosen yet." /></p>
       ) : (
         <ul className="flex flex-wrap gap-2 text-sm">
           {linked.map((p) => (

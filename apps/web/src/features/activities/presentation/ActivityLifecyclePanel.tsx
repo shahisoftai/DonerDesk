@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Closes out a record that should not count: replaced by another record, or entered by mistake. A withdrawn
  * record leaves the reports and the "not accepted" counts; a manager can bring it back.
@@ -50,19 +51,19 @@ export function ActivityLifecyclePanel({
           <p className="text-sm text-slate-600 dark:text-slate-300">
             It is left out of reports and no longer counts as “not accepted”.{supersededByLabel ? ` It was replaced by ${supersededByLabel}.` : ""}
           </p>
-          {canWithdraw && <Button variant="secondary" onClick={() => void restore()} pending={actionState.busy}>Restore this record</Button>}
+          {canWithdraw && <Button variant="secondary" onClick={() => void restore()} pending={actionState.busy}><Tx s="Restore this record" /></Button>}
         </>
       ) : (
         canWithdraw && (
           <>
-            <p className="text-sm text-slate-600 dark:text-slate-300">Withdraw it so it stops counting. Nothing is deleted, and it can be restored.</p>
+            <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Withdraw it so it stops counting. Nothing is deleted, and it can be restored." /></p>
             <Field label="Replaced by (optional)" htmlFor="supersededBy">
               <Select id="supersededBy" value={replacementId} onChange={(e) => setReplacementId(e.target.value)}>
-                <option value="">Not replaced by another record</option>
+                <option value=""><Tx s="Not replaced by another record" /></option>
                 {replacements.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
               </Select>
             </Field>
-            <Button variant="secondary" onClick={() => setConfirm(true)} disabled={actionState.busy}>Withdraw this record</Button>
+            <Button variant="secondary" onClick={() => setConfirm(true)} disabled={actionState.busy}><Tx s="Withdraw this record" /></Button>
             <ConfirmDialog
               open={confirm}
               onClose={() => setConfirm(false)}

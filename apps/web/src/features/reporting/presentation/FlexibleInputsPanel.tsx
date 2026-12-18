@@ -12,6 +12,7 @@ import {
   type PeriodValuePreviewShape,
 } from "@/lib/actions/reporting";
 
+import { Tx } from "@/components/i18n/Tx";
 function csvToRows(text: string): string[][] {
   return text
     .split(/\r?\n/)
@@ -99,17 +100,17 @@ export function FlexibleInputsPanel({
   return (
     <section className="card space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-slate-700 dark:text-slate-200">Flexible inputs</h3>
+        <h3 className="text-sm font-medium text-slate-700 dark:text-slate-200"><Tx s="Flexible inputs" /></h3>
         <div className="flex gap-1 text-xs">
-          <button type="button" onClick={() => setTab("import")} className={`rounded px-2 py-1 ${tab === "import" ? "bg-brand-500/10 font-medium text-brand-700 dark:text-brand-300" : "text-slate-500"}`}>Import values</button>
-          <button type="button" onClick={() => setTab("extract")} className={`rounded px-2 py-1 ${tab === "extract" ? "bg-brand-500/10 font-medium text-brand-700 dark:text-brand-300" : "text-slate-500"}`}>From field report</button>
+          <button type="button" onClick={() => setTab("import")} className={`rounded px-2 py-1 ${tab === "import" ? "bg-brand-500/10 font-medium text-brand-700 dark:text-brand-300" : "text-slate-500"}`}><Tx s="Import values" /></button>
+          <button type="button" onClick={() => setTab("extract")} className={`rounded px-2 py-1 ${tab === "extract" ? "bg-brand-500/10 font-medium text-brand-700 dark:text-brand-300" : "text-slate-500"}`}><Tx s="From field report" /></button>
         </div>
       </div>
 
       {tab === "import" ? (
         <div className="space-y-2">
           <Textarea rows={3} value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={"Paste CSV:  Indicator code,Period achievement\n  OUT-1,30\n  OUT-2,4500"} />
-          <Button size="sm" variant="secondary" onClick={doPreview} disabled={busy || rows.length === 0} pending={busy}>Preview</Button>
+          <Button size="sm" variant="secondary" onClick={doPreview} disabled={busy || rows.length === 0} pending={busy}><Tx s="Preview" /></Button>
           {preview && (
             <div className="space-y-1 text-xs">
               {preview.rows.slice(0, 10).map((r) => (
@@ -118,19 +119,19 @@ export function FlexibleInputsPanel({
                 </div>
               ))}
               {preview.rows.length > 10 && <div className="text-slate-400">… and {preview.rows.length - 10} more</div>}
-              <Button size="sm" variant="secondary" onClick={doImport} disabled={busy || preview.readyRows === 0} pending={busy}>Import confirmed</Button>
+              <Button size="sm" variant="secondary" onClick={doImport} disabled={busy || preview.readyRows === 0} pending={busy}><Tx s="Import confirmed" /></Button>
             </div>
           )}
         </div>
       ) : (
         <div className="space-y-2">
           <Textarea rows={3} value={report} onChange={(e) => setReport(e.target.value)} placeholder="Paste a field report (DOCX/PDF text). We'll propose inputs you confirm." />
-          <Button size="sm" variant="secondary" onClick={doExtract} disabled={busy || !report.trim()} pending={busy}>Extract</Button>
+          <Button size="sm" variant="secondary" onClick={doExtract} disabled={busy || !report.trim()} pending={busy}><Tx s="Extract" /></Button>
           {proposal && (
             <div className="space-y-1 text-xs">
               {proposal.indicatorAchievements.length > 0 && (
                 <div>
-                  <p className="font-medium text-slate-600 dark:text-slate-300">Proposed indicator values</p>
+                  <p className="font-medium text-slate-600 dark:text-slate-300"><Tx s="Proposed indicator values" /></p>
                   {proposal.indicatorAchievements.map((i) => (
                     <div key={i.indicatorCode} className="text-slate-600 dark:text-slate-300">{i.indicatorCode} = {i.value}</div>
                   ))}
@@ -138,7 +139,7 @@ export function FlexibleInputsPanel({
               )}
               {proposal.story.length > 0 && (
                 <div>
-                  <p className="font-medium text-slate-600 dark:text-slate-300">Proposed context</p>
+                  <p className="font-medium text-slate-600 dark:text-slate-300"><Tx s="Proposed context" /></p>
                   {proposal.story.map((s, i) => (
                     <div key={i} className="text-slate-600 dark:text-slate-300">[{s.field}] {s.text}</div>
                   ))}
@@ -146,13 +147,13 @@ export function FlexibleInputsPanel({
               )}
               {proposal.sectionNotes.length > 0 && (
                 <div>
-                  <p className="font-medium text-slate-600 dark:text-slate-300">Compliance statements (from each section's own heading)</p>
+                  <p className="font-medium text-slate-600 dark:text-slate-300"><Tx s="Compliance statements (from each section's own heading)" /></p>
                   {proposal.sectionNotes.map((n) => (
                     <div key={n.key} className="text-slate-600 dark:text-slate-300"><span className="font-medium">{n.title}:</span> {n.text.slice(0, 200)}{n.text.length > 200 ? "…" : ""}</div>
                   ))}
                 </div>
               )}
-              <Button size="sm" variant="secondary" onClick={doApply} disabled={busy} pending={busy}>Add confirmed to report</Button>
+              <Button size="sm" variant="secondary" onClick={doApply} disabled={busy} pending={busy}><Tx s="Add confirmed to report" /></Button>
             </div>
           )}
         </div>

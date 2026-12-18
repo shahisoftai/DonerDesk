@@ -9,6 +9,7 @@ import { useActionState } from "@/lib/client/action-state";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 
+import { Tx } from "@/components/i18n/Tx";
 type Rule = AutomationRulesResponse["items"][number];
 
 /** The numbers a rule offers, each typed as text until saved. Built from what the server declares for the rule. */
@@ -29,11 +30,11 @@ function RuleNumbers({ projectId, rule, busy, onSaved }: { projectId: string; ru
     <div className="ml-7 mt-2 flex flex-wrap items-end gap-2">
       {rule.settings.map((s) => (
         <div key={s.name} className="space-y-1">
-          <label htmlFor={`rule-${rule.ruleKey}-${s.name}`} className="block text-xs">{s.label} ({s.min} to {s.max})</label>
+          <label htmlFor={`rule-${rule.ruleKey}-${s.name}`} className="block text-xs"><Tx s="{label} ({min} to {max})" v={{ label: s.label, min: s.min, max: s.max }} /></label>
           <Input id={`rule-${rule.ruleKey}-${s.name}`} inputMode="numeric" className="w-24" value={draft[s.name] ?? ""} onChange={(e) => setDraft({ ...draft, [s.name]: e.target.value })} />
         </div>
       ))}
-      <Button size="sm" variant="secondary" onClick={save} pending={state.busy} disabled={busy || invalid || !changed}>Save</Button>
+      <Button size="sm" variant="secondary" onClick={save} pending={state.busy} disabled={busy || invalid || !changed}><Tx s="Save" /></Button>
       {state.error && <p role="alert" className="w-full text-sm text-danger-600">{state.error}</p>}
     </div>
   );
@@ -54,8 +55,8 @@ export function AutomationRulesCard({ projectId, data }: { projectId: string; da
 
   return (
     <section aria-labelledby="automation-title" className="space-y-3">
-      <h3 id="automation-title" className="text-base font-semibold">Automatic reminders</h3>
-      <p className="text-sm text-slate-600 dark:text-slate-300">These are sent once a day, at most once for each thing.</p>
+      <h3 id="automation-title" className="text-base font-semibold"><Tx s="Automatic reminders" /></h3>
+      <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="These are sent once a day, at most once for each thing." /></p>
       {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}
       <ul className="space-y-3">
         {data.items.map((r) => (

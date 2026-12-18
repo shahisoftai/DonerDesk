@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { InlineAlert } from "@/components/feedback/InlineAlert";
 import { PROPOSAL_LABELS, type NarrativeProposal } from "../domain/apply-narrative-proposal";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * "Tell it in your own words": type or dictate the whole story once, and the fields the words state outright are filled
  * in for the person to check. It never overwrites what is already typed and never guesses.
@@ -29,20 +30,15 @@ export function ActivityNarrativeAssist({
   if (!open) {
     return (
       <p className="text-sm">
-        <button type="button" className="min-h-11 text-start text-brand-700 underline dark:text-brand-300" onClick={() => setOpen(true)}>
-          Tell it in your own words (type or speak) and fill the form for me
-        </button>
+        <button type="button" className="min-h-11 text-start text-brand-700 underline dark:text-brand-300" onClick={() => setOpen(true)}><Tx s="Tell it in your own words (type or speak) and fill the form for me" /></button>
       </p>
     );
   }
 
   return (
     <section className="rounded-xl border border-ai-500/30 bg-ai-500/5 p-4" aria-label="Tell it in your own words">
-      <h2 className="text-sm font-medium text-slate-800 dark:text-slate-100">Tell it in your own words</h2>
-      <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-        Say what happened, when, where and who took part. Start a part with &ldquo;Challenges:&rdquo;, &ldquo;Achievements:&rdquo;,
-        &ldquo;Lessons learned:&rdquo; or &ldquo;Next steps:&rdquo; to fill that box. Only what you state is filled in; check it before you submit.
-      </p>
+      <h2 className="text-sm font-medium text-slate-800 dark:text-slate-100"><Tx s="Tell it in your own words" /></h2>
+      <p className="mt-1 text-xs text-slate-600 dark:text-slate-300"><Tx s="Say what happened, when, where and who took part. Start a part with “Challenges:”, “Achievements:”, “Lessons learned:” or “Next steps:” to fill that box. Only what you state is filled in; check it before you submit." /></p>
       <div className="mt-2">
         <Textarea
           dictate
@@ -54,12 +50,8 @@ export function ActivityNarrativeAssist({
         />
       </div>
       <div className="mt-2 flex gap-2">
-        <Button type="button" size="sm" onClick={fill} disabled={!text.trim()}>
-          Fill the form
-        </Button>
-        <Button type="button" size="sm" variant="secondary" onClick={() => setOpen(false)}>
-          Close
-        </Button>
+        <Button type="button" size="sm" onClick={fill} disabled={!text.trim()}><Tx s="Fill the form" /></Button>
+        <Button type="button" size="sm" variant="secondary" onClick={() => setOpen(false)}><Tx s="Close" /></Button>
       </div>
       {result && (
         <div className="mt-3" role="status">

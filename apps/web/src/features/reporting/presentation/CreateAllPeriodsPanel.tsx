@@ -6,6 +6,7 @@ import { createAllPeriodsAction } from "@/lib/actions/reporting";
 import { Button } from "@/components/ui/Button";
 import { planSummary, type PlanLike } from "../domain/periods-plan-copy";
 
+import { Tx } from "@/components/i18n/Tx";
 /** "Create all periods": the preview is the plan the server will execute, one action creates them. */
 export function CreateAllPeriodsPanel({ projectId, plan, note, setupBlocker, setupHref }: { projectId: string; plan: PlanLike; note?: string; setupBlocker?: string; setupHref?: string }) {
   const router = useRouter();
@@ -31,7 +32,7 @@ export function CreateAllPeriodsPanel({ projectId, plan, note, setupBlocker, set
   return (
     <section className="card mt-4 flex flex-wrap items-center justify-between gap-3" aria-label="Create all periods">
       <div className="text-sm">
-        <p className="font-medium">Set up the whole reporting calendar</p>
+        <p className="font-medium"><Tx s="Set up the whole reporting calendar" /></p>
         <p className="text-slate-600 dark:text-slate-300">{planSummary(plan)}</p>
         {result && (
           <div role={result.tone === "error" ? "alert" : "status"} className={result.tone === "error" ? "mt-1 text-danger-700 dark:text-danger-400" : "mt-1 text-success-700 dark:text-success-400"}>
@@ -42,13 +43,13 @@ export function CreateAllPeriodsPanel({ projectId, plan, note, setupBlocker, set
       </div>
       {plan.periods.length > 0 && setupBlocker && (
         <p role="status" className="basis-full text-sm text-amber-800 dark:text-amber-300">
-          Finish the project setup first: {setupBlocker}. {setupHref && <a className="underline" href={setupHref}>Open setup</a>}
+          Finish the project setup first: {setupBlocker}. {setupHref && <a className="underline" href={setupHref}><Tx s="Open setup" /></a>}
         </p>
       )}
       {plan.periods.length > 0 && !setupBlocker && (
         <div className="flex flex-wrap gap-2">
           {plan.periods.length > 1 && (
-            <Button variant="secondary" onClick={() => void createAll(1)} pending={busy}>Create just the next one</Button>
+            <Button variant="secondary" onClick={() => void createAll(1)} pending={busy}><Tx s="Create just the next one" /></Button>
           )}
           <Button onClick={() => void createAll()} pending={busy}>{plan.periods.length === 1 ? "Create the period" : `Create all ${plan.periods.length} periods`}</Button>
         </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { setEvidencePeriodAction } from "@/lib/actions/evidence";
 
+import { Tx } from "@/components/i18n/Tx";
 export type PeriodOption = { id: string; label: string };
 
 /**
@@ -47,7 +48,7 @@ export function EvidencePeriodPicker({
         disabled={busy || periods.length === 0}
         className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs dark:border-white/10 dark:bg-slate-900"
       >
-        <option value="">Not linked</option>
+        <option value=""><Tx s="Not linked" /></option>
         {periods.map((p) => (
           <option key={p.id} value={p.id}>{p.label}</option>
         ))}

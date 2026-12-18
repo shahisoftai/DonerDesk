@@ -18,6 +18,7 @@ import { LogframeItemSelect } from "./LogframeItemSelect";
 import { TargetBreakdownsEditor } from "./TargetBreakdownsEditor";
 import { completeBreakdownRows, type BreakdownTargetRow } from "../domain/target-breakdown-rows";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface ManagedIndicator {
   id: string;
   projectId: string;
@@ -52,24 +53,24 @@ function FormulaEditor({ value, onChange, others, disabled }: { value: NonNullab
   const pick = (index: number, id: string) => set({ terms: Object.assign([...terms, "", ""].slice(0, Math.max(2, terms.length)), { [index]: id }) });
   return (
     <fieldset className="rounded-lg border border-slate-200 p-3 text-sm dark:border-white/10">
-      <legend className="px-1 text-sm font-medium">Calculate this value from other indicators</legend>
+      <legend className="px-1 text-sm font-medium"><Tx s="Calculate this value from other indicators" /></legend>
       <label className="flex items-center gap-2">
         <Checkbox checked={value !== null} onChange={(e) => onChange(e.target.checked ? { op: "RATIO", terms: ["", ""], percent: true } : null)} disabled={disabled} />
-        <span>Nobody types this value; it is worked out from the values recorded for the indicators below.</span>
+        <span><Tx s="Nobody types this value; it is worked out from the values recorded for the indicators below." /></span>
       </label>
       {value && (
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <Field label="How" htmlFor="formula-op">
             <Select id="formula-op" value={value.op} onChange={(e) => set({ op: e.target.value as NonNullable<ManagedIndicator["formula"]>["op"], terms: terms.slice(0, 2) })} disabled={disabled}>
-              <option value="RATIO">One divided by another</option>
-              <option value="SUM">The total of several</option>
-              <option value="DIFFERENCE">One minus another</option>
+              <option value="RATIO"><Tx s="One divided by another" /></option>
+              <option value="SUM"><Tx s="The total of several" /></option>
+              <option value="DIFFERENCE"><Tx s="One minus another" /></option>
             </Select>
           </Field>
           {[0, 1].map((i) => (
             <Field key={i} label={value.op === "RATIO" ? (i === 0 ? "Counted (top)" : "Out of (bottom)") : `Indicator ${i + 1}`} htmlFor={`formula-term-${i}`}>
               <Select id={`formula-term-${i}`} value={terms[i] ?? ""} onChange={(e) => pick(i, e.target.value)} disabled={disabled}>
-                <option value="">Choose…</option>
+                <option value=""><Tx s="Choose…" /></option>
                 {counts.map((o) => <option key={o.id} value={o.id}>{o.code} {o.name}</option>)}
               </Select>
             </Field>
@@ -77,10 +78,10 @@ function FormulaEditor({ value, onChange, others, disabled }: { value: NonNullab
           {value.op === "RATIO" && (
             <label className="flex items-center gap-2 sm:col-span-3">
               <Checkbox checked={value.percent === true} onChange={(e) => set({ percent: e.target.checked })} disabled={disabled} />
-              <span>Show as a percentage (multiply by 100)</span>
+              <span><Tx s="Show as a percentage (multiply by 100)" /></span>
             </label>
           )}
-          <p className="text-xs text-slate-500 sm:col-span-3">The indicator's type must be Percentage or Ratio for a division, Number or Currency for a total or a difference. If a value it needs is missing, the result is left empty, never shown as zero.</p>
+          <p className="text-xs text-slate-500 sm:col-span-3"><Tx s="The indicator's type must be Percentage or Ratio for a division, Number or Currency for a total or a difference. If a value it needs is missing, the result is left empty, never shown as zero." /></p>
         </div>
       )}
     </fieldset>
@@ -167,7 +168,7 @@ export function IndicatorManageCard({ indicator, items, others = [] }: { indicat
 
   return (
     <section className="card mt-4 space-y-4" aria-labelledby="manage-heading">
-      <h3 id="manage-heading" className="font-medium">Edit indicator</h3>
+      <h3 id="manage-heading" className="font-medium"><Tx s="Edit indicator" /></h3>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Code" htmlFor="manage-code"><Input id="manage-code" value={code} onChange={(e) => setCode(e.target.value)} /></Field>
         <Field label="Unit" htmlFor="manage-unit"><Input id="manage-unit" value={unit} onChange={(e) => setUnit(e.target.value)} /></Field>
@@ -186,12 +187,12 @@ export function IndicatorManageCard({ indicator, items, others = [] }: { indicat
       </div>
       <label className="flex items-center gap-2 text-sm">
         <Checkbox checked={breakdown} onChange={(e) => setBreakdown(e.target.checked)} />
-        <span>Record a breakdown by sex, age group and disability</span>
+        <span><Tx s="Record a breakdown by sex, age group and disability" /></span>
       </label>
       {/* Phase 56: where it is measured (by place or not) is set in "Where is this measured?" below, one control for one rule. */}
       <label className="flex items-start gap-2 text-sm">
         <Checkbox checked={countedElsewhere} onChange={(e) => setCountedElsewhere(e.target.checked)} />
-        <span>Another project also counts these people or things. Show it in the portfolio but do not add it to the totals, so nobody is counted twice.</span>
+        <span><Tx s="Another project also counts these people or things. Show it in the portfolio but do not add it to the totals, so nobody is counted twice." /></span>
       </label>
       <Field label="Target schedule (optional)" htmlFor="manage-schedule" description={scheduleMode === "CUMULATIVE" ? "The cumulative target due by each date, one per line, for example 2026-03-31: 250. A period is then judged against what was due by then. Leave empty to judge against the target above." : "The amount to add by each date, one per line, for example 2026-03-31: 250 then 2026-06-30: 150 means 400 by the end of June. It is stored as the running total. Leave empty to judge against the target above."}>
         <Select
@@ -207,8 +208,8 @@ export function IndicatorManageCard({ indicator, items, others = [] }: { indicat
             setScheduleMode(next);
           }}
         >
-          <option value="CUMULATIVE">Running total due by each date</option>
-          <option value="INCREMENTAL">Amount added at each date</option>
+          <option value="CUMULATIVE"><Tx s="Running total due by each date" /></option>
+          <option value="INCREMENTAL"><Tx s="Amount added at each date" /></option>
         </Select>
         <Textarea id="manage-schedule" rows={4} value={scheduleText} onChange={(e) => setScheduleText(e.target.value)} disabled={busy !== null} />
       </Field>
@@ -217,19 +218,19 @@ export function IndicatorManageCard({ indicator, items, others = [] }: { indicat
       <Field label={t("framework.reason.label")} htmlFor="manage-reason" hint={t("framework.reason.hint")}>
         <Input id="manage-reason" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} disabled={busy !== null} />
       </Field>
-      <div><Button onClick={() => void save()} pending={busy === "save"} disabled={busy !== null || !name.trim() || !code.trim()}>Save changes</Button></div>
+      <div><Button onClick={() => void save()} pending={busy === "save"} disabled={busy !== null || !name.trim() || !code.trim()}><Tx s="Save changes" /></Button></div>
 
       <div className="border-t border-slate-200 pt-4 dark:border-white/10">
         <Field label="Measures" htmlFor="manage-item" description="Move this indicator under a different goal, outcome, output or activity.">
           <LogframeItemSelect id="manage-item" items={items} value={itemId} onChange={setItemId} emptyLabel="Choose a logframe item…" />
         </Field>
         <div className="mt-3">
-          <Button variant="secondary" onClick={() => void move()} pending={busy === "move"} disabled={busy !== null || !itemId || itemId === indicator.logframeItemId}>Move indicator</Button>
+          <Button variant="secondary" onClick={() => void move()} pending={busy === "move"} disabled={busy !== null || !itemId || itemId === indicator.logframeItemId}><Tx s="Move indicator" /></Button>
         </div>
       </div>
 
       <div className="border-t border-slate-200 pt-4 dark:border-white/10">
-        <Button variant="danger" onClick={() => setConfirmRemove(true)} disabled={busy !== null}>Remove indicator</Button>
+        <Button variant="danger" onClick={() => setConfirmRemove(true)} disabled={busy !== null}><Tx s="Remove indicator" /></Button>
       </div>
 
       {message && (message.tone === "error"

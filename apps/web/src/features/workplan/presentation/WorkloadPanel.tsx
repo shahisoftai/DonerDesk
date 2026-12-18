@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { formatShortDate } from "@donordesk/domain/contexts/workplan/index.js";
 import { parseCapacity } from "@donordesk/domain/contexts/workplan/index.js";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Open planned activities each person leads, week by week, against the limit set for them. Counted in activities, not hours.
  * A week over the limit is marked in words as well as colour.
@@ -29,15 +30,15 @@ export function WorkloadPanel({ data, names, today, canManage }: { data: Workloa
   if (data.rows.length === 0) return null;
   return (
     <section aria-labelledby="workload-title" className="space-y-3">
-      <h3 id="workload-title" className="text-base font-semibold">Workload by week</h3>
-      <p className="text-sm text-slate-600 dark:text-slate-300">Open planned activities each person leads, per week, each counted by its effort (1 to 5; a normal activity is 1). A limit is optional; over it is flagged in words.</p>
+      <h3 id="workload-title" className="text-base font-semibold"><Tx s="Workload by week" /></h3>
+      <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Open planned activities each person leads, per week, each counted by its effort (1 to 5; a normal activity is 1). A limit is optional; over it is flagged in words." /></p>
       {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}
       <div className="overflow-x-auto">
         <table className="min-w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-slate-500">
-              <th scope="col" className="py-2 pr-3 font-medium">Person</th>
-              <th scope="col" className="py-2 pr-3 font-medium">Limit a week</th>
+              <th scope="col" className="py-2 pr-3 font-medium"><Tx s="Person" /></th>
+              <th scope="col" className="py-2 pr-3 font-medium"><Tx s="Limit a week" /></th>
               {data.weeks.map((w) => <th key={w} scope="col" className="py-2 pr-3 font-medium whitespace-nowrap">{formatShortDate(w, today)}</th>)}
             </tr>
           </thead>
@@ -50,7 +51,7 @@ export function WorkloadPanel({ data, names, today, canManage }: { data: Workloa
                     <div className="flex items-center gap-2">
                       <label htmlFor={`cap-${row.userId}`} className="sr-only">Limit a week for {names[row.userId] ?? "this person"}</label>
                       <Input id={`cap-${row.userId}`} inputMode="numeric" className="w-20" placeholder={row.capacity === null ? "None" : String(row.capacity)} value={draft[row.userId] ?? ""} onChange={(e) => setDraft({ ...draft, [row.userId]: e.target.value })} />
-                      <Button size="sm" variant="secondary" disabled={state.busy || draft[row.userId] === undefined} onClick={() => saveLimit(row.userId)}>Save</Button>
+                      <Button size="sm" variant="secondary" disabled={state.busy || draft[row.userId] === undefined} onClick={() => saveLimit(row.userId)}><Tx s="Save" /></Button>
                     </div>
                   ) : (row.capacity === null ? "No limit" : `${row.capacity}`)}
                 </td>

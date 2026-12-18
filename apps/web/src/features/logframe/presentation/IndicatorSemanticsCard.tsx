@@ -7,6 +7,7 @@ import { SemanticsBadge, type SemanticsSummary } from "./SemanticsBadge";
 import { ConfirmSemanticsButton } from "./ConfirmSemanticsButton";
 import { semanticsIntro } from "@/features/logframe/domain/semantics-copy";
 
+import { Tx } from "@/components/i18n/Tx";
 type Semantics = {
   aggregation: string;
   direction: string;
@@ -85,7 +86,7 @@ export function IndicatorSemanticsCard({
 
   return (
     <section className="card mt-4" aria-labelledby="semantics-heading">
-      <h3 id="semantics-heading" className="font-medium">How this value is calculated</h3>
+      <h3 id="semantics-heading" className="font-medium"><Tx s="How this value is calculated" /></h3>
       <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
         {semanticsIntro({ configured: current?.status === "CONFIGURED", needsReview: description?.needsReview })}
       </p>
@@ -98,38 +99,38 @@ export function IndicatorSemanticsCard({
       )}
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="text-sm">
-          <span className="font-medium">Calculation</span>
+          <span className="font-medium"><Tx s="Calculation" /></span>
           <select className={fieldClass} value={aggregation} onChange={(e) => setAggregation(e.target.value)}>
             {AGGREGATIONS.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
           </select>
           {hint && <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{hint}</span>}
         </label>
         <label className="text-sm">
-          <span className="font-medium">Direction of progress</span>
+          <span className="font-medium"><Tx s="Direction of progress" /></span>
           <select className={fieldClass} value={direction} onChange={(e) => setDirection(e.target.value)}>
             {DIRECTIONS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
           </select>
         </label>
         <label className="text-sm">
-          <span className="font-medium">Reporting basis</span>
+          <span className="font-medium"><Tx s="Reporting basis" /></span>
           <select className={fieldClass} value={basis} onChange={(e) => setBasis(e.target.value)}>
-            <option value="PERIOD">This period’s value</option>
-            <option value="CUMULATIVE">Cumulative to date</option>
+            <option value="PERIOD"><Tx s="This period’s value" /></option>
+            <option value="CUMULATIVE"><Tx s="Cumulative to date" /></option>
           </select>
         </label>
         {needsPair && (
           <>
             <label className="text-sm">
-              <span className="font-medium">Numerator indicator</span>
+              <span className="font-medium"><Tx s="Numerator indicator" /></span>
               <select className={fieldClass} value={numerator} onChange={(e) => setNumerator(e.target.value)}>
-                <option value="">Select…</option>
+                <option value=""><Tx s="Select…" /></option>
                 {candidates.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
               </select>
             </label>
             <label className="text-sm">
-              <span className="font-medium">Denominator indicator</span>
+              <span className="font-medium"><Tx s="Denominator indicator" /></span>
               <select className={fieldClass} value={denominator} onChange={(e) => setDenominator(e.target.value)}>
-                <option value="">Select…</option>
+                <option value=""><Tx s="Select…" /></option>
                 {candidates.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
               </select>
             </label>

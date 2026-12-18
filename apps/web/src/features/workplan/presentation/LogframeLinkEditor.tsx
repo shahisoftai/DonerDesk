@@ -7,6 +7,7 @@ import { useActionState } from "@/lib/client/action-state";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface LogframeActivityOption { id: string; label: string }
 
 /**
@@ -26,19 +27,19 @@ export function LogframeLinkEditor({ itemId, current, options, canEdit }: { item
   const shown = options.find((o) => o.id === current)?.label;
   return (
     <section aria-labelledby="lf-link-title" className="space-y-2">
-      <h2 id="lf-link-title" className="text-sm font-semibold">Logframe activity</h2>
+      <h2 id="lf-link-title" className="text-sm font-semibold"><Tx s="Logframe activity" /></h2>
       {!canEdit ? (
         <p className="text-sm text-slate-600 dark:text-slate-300">{shown ?? "Not linked."}</p>
       ) : (
         <div className="flex flex-wrap items-end gap-2">
           <div className="space-y-1">
-            <label htmlFor="lf-link" className="block text-sm">Belongs to</label>
+            <label htmlFor="lf-link" className="block text-sm"><Tx s="Belongs to" /></label>
             <Select id="lf-link" value={value} onChange={(e) => setValue(e.target.value)}>
-              <option value="">Not linked</option>
+              <option value=""><Tx s="Not linked" /></option>
               {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
             </Select>
           </div>
-          <Button size="sm" onClick={save} pending={state.busy} disabled={value === (current ?? "")}>Save</Button>
+          <Button size="sm" onClick={save} pending={state.busy} disabled={value === (current ?? "")}><Tx s="Save" /></Button>
         </div>
       )}
       {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}

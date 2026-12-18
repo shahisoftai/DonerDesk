@@ -7,6 +7,7 @@ import { useActionState } from "@/lib/client/action-state";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 
+import { Tx } from "@/components/i18n/Tx";
 type EvidenceOption = { id: string; label: string; checked: boolean };
 
 export function ActivityEvidencePanel({
@@ -92,7 +93,7 @@ export function ActivityEvidencePanel({
   return (
     <section className="card" aria-label="Attached evidence">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium text-slate-700 dark:text-slate-200">Attached evidence</h2>
+        <h2 className="text-sm font-medium text-slate-700 dark:text-slate-200"><Tx s="Attached evidence" /></h2>
         <Button
           variant="secondary"
           size="sm"
@@ -103,9 +104,7 @@ export function ActivityEvidencePanel({
       </div>
 
       {selected.size === 0 ? (
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-          No evidence attached yet.
-        </p>
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="No evidence attached yet." /></p>
       ) : (
         <ul className="mt-2 space-y-1">
           {[...selected].map((id) => {
@@ -121,9 +120,7 @@ export function ActivityEvidencePanel({
                     size="sm"
                     onClick={() => detachSingle(id)}
                     pending={actionState.busy}
-                  >
-                    Remove
-                  </Button>
+                  ><Tx s="Remove" /></Button>
                 )}
               </li>
             );
@@ -133,9 +130,7 @@ export function ActivityEvidencePanel({
 
       {showPicker && notAttached.length > 0 && (
         <div className="mt-4 border-t border-slate-200 pt-4 dark:border-white/10">
-          <p className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-            Available evidence to attach
-          </p>
+          <p className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400"><Tx s="Available evidence to attach" /></p>
           <div className="space-y-2">
             {notAttached.map((e) => (
               <div key={e.id} className="flex items-center justify-between text-sm">
@@ -152,9 +147,7 @@ export function ActivityEvidencePanel({
                     size="sm"
                     onClick={() => attachSingle(e.id)}
                     pending={actionState.busy}
-                  >
-                    Attach
-                  </Button>
+                  ><Tx s="Attach" /></Button>
                 )}
               </div>
             ))}
@@ -169,9 +162,7 @@ export function ActivityEvidencePanel({
             size="sm"
             onClick={saveChanges}
             pending={actionState.busy}
-          >
-            Save changes
-          </Button>
+          ><Tx s="Save changes" /></Button>
         </div>
       )}
     </section>

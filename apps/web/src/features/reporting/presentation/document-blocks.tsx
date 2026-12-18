@@ -2,6 +2,7 @@ import type { ReportArtifact } from "@/lib/server/schemas";
 import type { ResolvedChartData } from "@donordesk/domain/contexts/reporting/chart-config.js";
 import { ResolvedChartFigure } from "./ChartFigure";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Shared renderers for report content: markdown-table block splitting, the
  * plain preview table, and the AI Reporter's typed artifacts. Used by the
@@ -99,10 +100,10 @@ function ArtifactView({ artifact }: { artifact: ReportArtifact }) {
       return (
         <div>
           {resolved && <ResolvedChartFigure resolved={resolved} caption={artifact.caption ?? asText(p.title)} />}
-          {truncated?.total ? <p className="-mt-2 mb-2 text-xs text-slate-500 dark:text-slate-400">Showing the first {truncated.shown} of {truncated.total}; the table has them all.</p> : null}
+          {truncated?.total ? <p className="-mt-2 mb-2 text-xs text-slate-500 dark:text-slate-400"><Tx s="Showing the first {shown} of {total}; the table has them all." v={{ shown: truncated.shown, total: truncated.total }} /></p> : null}
           {dataCenterNote(p) ? <p className="-mt-2 mb-2 text-xs text-amber-700 dark:text-amber-300">{dataCenterNote(p)}</p> : null}
           <details className="text-xs">
-            <summary className="cursor-pointer text-slate-500 dark:text-slate-400">Chart data</summary>
+            <summary className="cursor-pointer text-slate-500 dark:text-slate-400"><Tx s="Chart data" /></summary>
             <PreviewTable
               caption={artifact.caption ?? asText(p.title)}
               header={["", ...categories]}

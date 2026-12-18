@@ -7,6 +7,7 @@ import { useActionState } from "@/lib/client/action-state";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 
+import { Tx } from "@/components/i18n/Tx";
 const LEVELS: Array<{ value: number; label: string }> = [
   { value: 1, label: "1 · Light, a normal activity" },
   { value: 2, label: "2 · Some effort" },
@@ -28,18 +29,18 @@ export function EffortEditor({ itemId, current, canEdit }: { itemId: string; cur
 
   return (
     <section aria-labelledby="effort-title" className="space-y-2">
-      <h2 id="effort-title" className="text-sm font-semibold">Effort</h2>
+      <h2 id="effort-title" className="text-sm font-semibold"><Tx s="Effort" /></h2>
       {!canEdit ? (
         <p className="text-sm text-slate-600 dark:text-slate-300">{LEVELS.find((l) => l.value === current)?.label ?? String(current)}</p>
       ) : (
         <div className="flex flex-wrap items-end gap-2">
           <div className="space-y-1">
-            <label htmlFor="effort" className="block text-sm">How heavy is it for the lead?</label>
+            <label htmlFor="effort" className="block text-sm"><Tx s="How heavy is it for the lead?" /></label>
             <Select id="effort" value={String(value)} onChange={(e) => setValue(Number(e.target.value))}>
               {LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
             </Select>
           </div>
-          <Button size="sm" onClick={save} pending={state.busy} disabled={value === current}>Save</Button>
+          <Button size="sm" onClick={save} pending={state.busy} disabled={value === current}><Tx s="Save" /></Button>
         </div>
       )}
       {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}

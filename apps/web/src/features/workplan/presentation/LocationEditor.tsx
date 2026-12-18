@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { PinPicker } from "../../maps/presentation/PinPicker";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Where a planned activity happens, editable after it was created: the typed place (with the map's own spellings suggested)
  * and, for a place the map does not know, a pin dropped by hand. A row the map could not place is fixed here, not by recreating it.
@@ -50,12 +51,12 @@ export function LocationEditor({ itemId, location, latitude, longitude, country,
 
   return (
     <section aria-labelledby="location-title" className="space-y-2">
-      <h2 id="location-title" className="text-sm font-semibold">Where</h2>
+      <h2 id="location-title" className="text-sm font-semibold"><Tx s="Where" /></h2>
       {!canEdit ? (
         <p className="text-sm text-slate-600 dark:text-slate-300">{location ?? "No place set."}</p>
       ) : (
         <div className="space-y-2">
-          <label htmlFor="plan-location" className="block text-sm">Place</label>
+          <label htmlFor="plan-location" className="block text-sm"><Tx s="Place" /></label>
           <Input id="plan-location" list="plan-item-places" value={text} onChange={(e) => setText(e.target.value)} maxLength={200} className="max-w-md" />
           {places.length > 0 && <datalist id="plan-item-places">{places.map((p) => <option key={p} value={p} />)}</datalist>}
           {!pinOpen && !pin && (
@@ -66,7 +67,7 @@ export function LocationEditor({ itemId, location, latitude, longitude, country,
               <PinPicker value={pin} country={country} onChange={(next) => { setPin(next); if (next) setPinOpen(true); }} />
             </div>
           )}
-          <Button size="sm" onClick={save} pending={state.busy} disabled={unchanged}>Save place</Button>
+          <Button size="sm" onClick={save} pending={state.busy} disabled={unchanged}><Tx s="Save place" /></Button>
         </div>
       )}
       {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}

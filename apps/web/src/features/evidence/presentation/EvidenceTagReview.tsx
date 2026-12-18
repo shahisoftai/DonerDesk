@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/data/Badge";
 import { TAG_FIELD_LABEL, TAG_CONFIDENCE_LABEL } from "@/lib/labels";
 
+import { Tx } from "@/components/i18n/Tx";
 type Tag = { field: string; value: string; confidence?: string; accepted?: boolean };
 
 export function EvidenceTagReview({ evidenceId, tags, demoMode }: { evidenceId: string; tags: Tag[]; demoMode: boolean }) {
@@ -35,18 +36,12 @@ export function EvidenceTagReview({ evidenceId, tags, demoMode }: { evidenceId: 
   return (
     <section aria-labelledby="tag-review-title" className="rounded-xl border border-ai-500/30 bg-ai-500/5 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="tag-review-title" className="text-sm font-medium text-slate-800 dark:text-slate-100">
-          AI-suggested tags
-        </h2>
+        <h2 id="tag-review-title" className="text-sm font-medium text-slate-800 dark:text-slate-100"><Tx s="AI-suggested tags" /></h2>
         {demoMode && (
-          <span className="rounded-full border border-ai-500/30 bg-ai-500/10 px-2 py-0.5 text-xs font-medium text-ai-700 dark:text-ai-400">
-            Demo mode
-          </span>
+          <span className="rounded-full border border-ai-500/30 bg-ai-500/10 px-2 py-0.5 text-xs font-medium text-ai-700 dark:text-ai-400"><Tx s="Demo mode" /></span>
         )}
       </div>
-      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-        Review the suggestions and accept the ones you agree with. Suggestions are only applied after you confirm.
-      </p>
+      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400"><Tx s="Review the suggestions and accept the ones you agree with. Suggestions are only applied after you confirm." /></p>
 
       <ul className="mt-3 space-y-2">
         {tags.map((tag, index) => (
@@ -68,7 +63,7 @@ export function EvidenceTagReview({ evidenceId, tags, demoMode }: { evidenceId: 
               </span>
             </label>
             {tag.accepted ? (
-              <Badge tone="success">Accepted</Badge>
+              <Badge tone="success"><Tx s="Accepted" /></Badge>
             ) : (
               <Badge tone={tag.confidence === "HIGH" ? "info" : tag.confidence === "LOW" ? "warning" : "neutral"}>
                 {TAG_CONFIDENCE_LABEL[tag.confidence ?? ""] ?? tag.confidence ?? "Unknown"}
@@ -80,14 +75,12 @@ export function EvidenceTagReview({ evidenceId, tags, demoMode }: { evidenceId: 
 
       {canSubmit && (
         <div className="mt-3">
-          <Button size="sm" onClick={submit} pending={actionState.busy}>
-            Accept {selected.length} selected
-          </Button>
+          <Button size="sm" onClick={submit} pending={actionState.busy}><Tx s="Accept {length} selected" v={{ length: selected.length }} /></Button>
         </div>
       )}
 
       {pendingIndices.length === 0 && (
-        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">All suggestions have been reviewed.</p>
+        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400"><Tx s="All suggestions have been reviewed." /></p>
       )}
 
       {actionState.error && (

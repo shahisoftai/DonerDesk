@@ -5,6 +5,7 @@ import { polishActivityAction } from "@/lib/actions/activities";
 import { useActionState } from "@/lib/client/action-state";
 import { Button } from "@/components/ui/Button";
 
+import { Tx } from "@/components/i18n/Tx";
 type PolishState =
   | { kind: "idle" }
   | { kind: "loading" }
@@ -48,49 +49,38 @@ export function ActivityPolishPanel({
   return (
     <section aria-labelledby="polish-title" className="rounded-xl border border-ai-500/30 bg-ai-500/5 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="polish-title" className="text-sm font-medium text-slate-800 dark:text-slate-100">
-          AI writing assistance
-        </h2>
+        <h2 id="polish-title" className="text-sm font-medium text-slate-800 dark:text-slate-100"><Tx s="AI writing assistance" /></h2>
         {demoMode && (
-          <span className="rounded-full border border-ai-500/30 bg-ai-500/10 px-2 py-0.5 text-xs font-medium text-ai-700 dark:text-ai-400">
-            Demo mode
-          </span>
+          <span className="rounded-full border border-ai-500/30 bg-ai-500/10 px-2 py-0.5 text-xs font-medium text-ai-700 dark:text-ai-400"><Tx s="Demo mode" /></span>
         )}
       </div>
-      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-        An AI suggestion is generated from your field notes and stored on this record. It never overwrites your original
-        summary.
-      </p>
+      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400"><Tx s="An AI suggestion is generated from your field notes and stored on this record. It never overwrites your original summary." /></p>
 
       {state.kind === "idle" && (
-        <Button size="sm" variant="secondary" className="mt-3" onClick={generate} pending={actionState.busy}>
-          Polish with AI
-        </Button>
+        <Button size="sm" variant="secondary" className="mt-3" onClick={generate} pending={actionState.busy}><Tx s="Polish with AI" /></Button>
       )}
 
-      {state.kind === "loading" && <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">Generating…</p>}
+      {state.kind === "loading" && <p className="mt-3 text-xs text-slate-500 dark:text-slate-400"><Tx s="Generating…" /></p>}
 
       {state.kind === "error" && (
         <div className="mt-3">
           <p role="alert" className="text-sm font-medium text-danger-700 dark:text-danger-400">
             {state.message}
           </p>
-          <Button size="sm" variant="secondary" className="mt-2" onClick={generate}>
-            Try again
-          </Button>
+          <Button size="sm" variant="secondary" className="mt-2" onClick={generate}><Tx s="Try again" /></Button>
         </div>
       )}
 
       {state.kind === "suggested" && (
         <div className="mt-3 grid gap-3 lg:grid-cols-2">
           <div>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Your original summary</p>
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400"><Tx s="Your original summary" /></p>
             <p className="mt-1 whitespace-pre-wrap rounded-lg border border-slate-200 bg-white/50 p-3 text-sm text-slate-700 dark:border-white/10 dark:bg-slate-900/40 dark:text-slate-200">
               {originalSummary || "—"}
             </p>
           </div>
           <div>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Suggested narrative</p>
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400"><Tx s="Suggested narrative" /></p>
             <p className="mt-1 whitespace-pre-wrap rounded-lg border border-ai-500/30 bg-ai-500/5 p-3 text-sm text-slate-700 dark:text-slate-200">
               {state.narrative}
             </p>
@@ -98,12 +88,8 @@ export function ActivityPolishPanel({
               <Button size="sm" variant="secondary" onClick={useNarrative}>
                 {copied ? "Copied" : "Copy for your notes"}
               </Button>
-              <Button size="sm" variant="secondary" onClick={generate} pending={actionState.busy}>
-                Try again
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => setState({ kind: "idle" })}>
-                Keep original
-              </Button>
+              <Button size="sm" variant="secondary" onClick={generate} pending={actionState.busy}><Tx s="Try again" /></Button>
+              <Button size="sm" variant="ghost" onClick={() => setState({ kind: "idle" })}><Tx s="Keep original" /></Button>
             </div>
           </div>
         </div>

@@ -7,6 +7,7 @@ import { Select } from "@/components/ui/Select";
 import { verificationStatusTone, confidentialityTone } from "@/lib/shared/tone";
 import { EVIDENCE_TYPE_LABEL, EVIDENCE_VERIFICATION_LABEL, CONFIDENTIALITY_LABEL } from "@/lib/labels";
 
+import { Tx } from "@/components/i18n/Tx";
 export type EvidenceRow = { id: string; projectId?: string; projectTitle: string; title: string; fileName: string; evidenceType: string; verificationStatus: string; confidentialityLevel: string };
 
 type Sort = "TITLE" | "TITLE_DESC" | "PROJECT" | "TYPE" | "VERIFICATION" | "CONFIDENTIALITY";
@@ -43,36 +44,30 @@ export function EvidenceList({ rows }: { rows: EvidenceRow[] }) {
 
   return <div>
     <div className="card mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <label className="text-xs font-medium text-slate-500 sm:col-span-2 lg:col-span-3">Search
-        <input className="input mt-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title or file name" />
+      <label className="text-xs font-medium text-slate-500 sm:col-span-2 lg:col-span-3"><Tx s="Search" /><input className="input mt-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title or file name" />
       </label>
-      <label className="text-xs font-medium text-slate-500">Sort by
-        <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-          <option value="VERIFICATION">Verification (pending first)</option>
-          <option value="TITLE">Title (A–Z)</option>
-          <option value="TITLE_DESC">Title (Z–A)</option>
-          <option value="PROJECT">Project</option>
-          <option value="TYPE">Evidence type</option>
-          <option value="CONFIDENTIALITY">Confidentiality</option>
+      <label className="text-xs font-medium text-slate-500"><Tx s="Sort by" /><Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+          <option value="VERIFICATION"><Tx s="Verification (pending first)" /></option>
+          <option value="TITLE"><Tx s="Title (A–Z)" /></option>
+          <option value="TITLE_DESC"><Tx s="Title (Z–A)" /></option>
+          <option value="PROJECT"><Tx s="Project" /></option>
+          <option value="TYPE"><Tx s="Evidence type" /></option>
+          <option value="CONFIDENTIALITY"><Tx s="Confidentiality" /></option>
         </Select>
       </label>
-      <label className="text-xs font-medium text-slate-500">Verification
-        <Select value={ver} onChange={(e) => setVer(e.target.value)}><option value="">All states</option>{uniq((r) => r.verificationStatus).map((v) => <option key={v} value={v}>{verLabel(v)}</option>)}</Select>
+      <label className="text-xs font-medium text-slate-500"><Tx s="Verification" /><Select value={ver} onChange={(e) => setVer(e.target.value)}><option value=""><Tx s="All states" /></option>{uniq((r) => r.verificationStatus).map((v) => <option key={v} value={v}>{verLabel(v)}</option>)}</Select>
       </label>
-      <label className="text-xs font-medium text-slate-500">Evidence type
-        <Select value={type} onChange={(e) => setType(e.target.value)}><option value="">All types</option>{uniq((r) => r.evidenceType).map((v) => <option key={v} value={v}>{typeLabel(v)}</option>)}</Select>
+      <label className="text-xs font-medium text-slate-500"><Tx s="Evidence type" /><Select value={type} onChange={(e) => setType(e.target.value)}><option value=""><Tx s="All types" /></option>{uniq((r) => r.evidenceType).map((v) => <option key={v} value={v}>{typeLabel(v)}</option>)}</Select>
       </label>
-      <label className="text-xs font-medium text-slate-500">Confidentiality
-        <Select value={conf} onChange={(e) => setConf(e.target.value)}><option value="">All levels</option>{uniq((r) => r.confidentialityLevel).map((v) => <option key={v} value={v}>{confLabel(v)}</option>)}</Select>
+      <label className="text-xs font-medium text-slate-500"><Tx s="Confidentiality" /><Select value={conf} onChange={(e) => setConf(e.target.value)}><option value=""><Tx s="All levels" /></option>{uniq((r) => r.confidentialityLevel).map((v) => <option key={v} value={v}>{confLabel(v)}</option>)}</Select>
       </label>
-      <label className="text-xs font-medium text-slate-500">Project
-        <Select value={projectId} onChange={(e) => setProjectId(e.target.value)}><option value="">All projects</option>{projects.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</Select>
+      <label className="text-xs font-medium text-slate-500"><Tx s="Project" /><Select value={projectId} onChange={(e) => setProjectId(e.target.value)}><option value=""><Tx s="All projects" /></option>{projects.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</Select>
       </label>
     </div>
-    <p className="mt-3 text-xs text-slate-500" aria-live="polite">{visible.length} of {rows.length} files</p>
-    {visible.length === 0 ? <p className="mt-4 text-sm text-slate-500">No evidence matches these filters.</p> : <div className="table-shell mt-3 overflow-x-auto">
-      <table className="w-full text-sm"><caption className="sr-only">Evidence across accessible projects</caption>
-        <thead className="thead"><tr><th className="px-4 py-3 text-left">Evidence</th><th className="px-4 py-3 text-left">Project</th><th className="px-4 py-3 text-left">Type</th><th className="px-4 py-3 text-left">Verification</th><th className="px-4 py-3 text-left">Confidentiality</th></tr></thead>
+    <p className="mt-3 text-xs text-slate-500" aria-live="polite"><Tx s="{length} of {length2} files" v={{ length: visible.length, length2: rows.length }} /></p>
+    {visible.length === 0 ? <p className="mt-4 text-sm text-slate-500"><Tx s="No evidence matches these filters." /></p> : <div className="table-shell mt-3 overflow-x-auto">
+      <table className="w-full text-sm"><caption className="sr-only"><Tx s="Evidence across accessible projects" /></caption>
+        <thead className="thead"><tr><th className="px-4 py-3 text-left"><Tx s="Evidence" /></th><th className="px-4 py-3 text-left"><Tx s="Project" /></th><th className="px-4 py-3 text-left"><Tx s="Type" /></th><th className="px-4 py-3 text-left"><Tx s="Verification" /></th><th className="px-4 py-3 text-left"><Tx s="Confidentiality" /></th></tr></thead>
         <tbody>{visible.map((item) => <tr className="trow" key={item.id}>
           <td className="px-4 py-3">{item.projectId ? <Link className="font-medium text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${item.projectId}/evidence/${item.id}`}>{item.title}</Link> : <span className="font-medium">{item.title}</span>}<span className="block text-xs text-slate-500">{item.fileName}</span></td>
           <td className="px-4 py-3">{item.projectTitle || "—"}</td>

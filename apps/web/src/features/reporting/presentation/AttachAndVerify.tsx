@@ -6,6 +6,7 @@ import { Drawer } from "@/components/feedback/Drawer";
 import { uploadEvidenceAction, verifyEvidenceAction } from "@/lib/actions/evidence";
 import { verifyAllIndicatorUpdatesAction } from "@/lib/actions/indicators";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface NeedsFile { updateId: string; indicatorId: string; code: string; name: string }
 type RowState = { phase: "idle" | "working" | "done" | "error"; note?: string };
 
@@ -63,8 +64,7 @@ export function AttachAndVerify({ open, onClose, projectId, periodId, items, onC
               ) : (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <label className={`btn-secondary btn-sm cursor-pointer ${s.phase === "working" ? "pointer-events-none opacity-50" : ""}`}>
-                    <Upload aria-hidden="true" />Choose a file
-                    <input type="file" className="sr-only" disabled={s.phase === "working"} onChange={(e) => { const f = e.target.files?.[0]; if (f) void attach(item, f); e.target.value = ""; }} />
+                    <Upload aria-hidden="true" /><Tx s="Choose a file" /><input type="file" className="sr-only" disabled={s.phase === "working"} onChange={(e) => { const f = e.target.files?.[0]; if (f) void attach(item, f); e.target.value = ""; }} />
                   </label>
                   {s.note && <span role={s.phase === "error" ? "alert" : "status"} className={`text-xs ${s.phase === "error" ? "text-danger-700 dark:text-danger-400" : "text-slate-500"}`}>{s.note}</span>}
                 </div>

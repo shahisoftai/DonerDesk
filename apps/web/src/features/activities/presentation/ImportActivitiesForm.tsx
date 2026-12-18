@@ -7,6 +7,7 @@ import { Select } from "@/components/ui/Select";
 import { TextImportPanel } from "@/features/imports/presentation/TextImportPanel";
 import type { ImportActivitiesResponse } from "@/lib/server/schemas";
 
+import { Tx } from "@/components/i18n/Tx";
 export function ImportActivitiesForm({
   projectId,
   reportingPeriods,
@@ -45,9 +46,9 @@ export function ImportActivitiesForm({
         description="Each activity is placed in the reporting period that contains its date, so one file can cover several months."
       >
         <Select id="reportingPeriod" value={fallbackPeriodId} onChange={(e) => setFallbackPeriodId(e.target.value)}>
-          <option value="">Skip that row and tell me</option>
+          <option value=""><Tx s="Skip that row and tell me" /></option>
           {reportingPeriods.map((p) => (
-            <option key={p.id} value={p.id}>Use {p.label}</option>
+            <option key={p.id} value={p.id}><Tx s="Use {label}" v={{ label: p.label }} /></option>
           ))}
         </Select>
       </Field>

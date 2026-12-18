@@ -11,6 +11,7 @@ import { formatDate, deadlineUrgency } from "@/lib/shared/dates";
 import { checkCancelPeriod, checkConvertToFinal } from "@donordesk/domain/contexts/reporting/period-lifecycle.js";
 import { PeriodLifecycleActions, type PeriodLifecycleOffer } from "@/features/reporting/presentation/PeriodLifecycleActions";
 
+import { Tx } from "@/components/i18n/Tx";
 const STATUS_ORDER = ["NOT_STARTED", "IN_PROGRESS", "EVIDENCE_COLLECTION", "DRAFT_GENERATED", "UNDER_REVIEW", "APPROVED", "SUBMITTED", "CLOSED"];
 
 /**
@@ -41,8 +42,8 @@ export async function ProjectPeriodsPage({ projectId, variant }: { projectId: st
         <header className="flex items-center justify-between">
           <h1 className="page-title">{heading}</h1>
           <div className="flex gap-2">
-          <Link className="btn-secondary" href={`/projects/${resolvedParams.id}/reports/closing`}>Closing report</Link>
-          <Link className="btn" href={`/projects/${resolvedParams.id}/reports/new`}>Create reporting period</Link>
+          <Link className="btn-secondary" href={`/projects/${resolvedParams.id}/reports/closing`}><Tx s="Closing report" /></Link>
+          <Link className="btn" href={`/projects/${resolvedParams.id}/reports/new`}><Tx s="Create reporting period" /></Link>
         </div>
         </header>
         <div className="mt-6"><InlineError title={result.error.message} referenceId={result.error.referenceId} /></div>
@@ -75,10 +76,10 @@ export async function ProjectPeriodsPage({ projectId, variant }: { projectId: st
       <header className="flex items-center justify-between">
         <h1 className="page-title">{heading}</h1>
         <div className="flex gap-2">
-          {ctx.capabilities.has("reporting.edit") && <Link className="btn-secondary" href={`/projects/${resolvedParams.id}/templates`}>Donor templates</Link>}
-          <Link className="btn-secondary" href={`/projects/${resolvedParams.id}/adaptations`}>Plan changes</Link>
-          <Link className="btn-secondary" href={`/projects/${resolvedParams.id}/management-report`}>Management report</Link>
-          <Link className="btn" href={`/projects/${resolvedParams.id}/reports/new`}>Create reporting period</Link>
+          {ctx.capabilities.has("reporting.edit") && <Link className="btn-secondary" href={`/projects/${resolvedParams.id}/templates`}><Tx s="Donor templates" /></Link>}
+          <Link className="btn-secondary" href={`/projects/${resolvedParams.id}/adaptations`}><Tx s="Plan changes" /></Link>
+          <Link className="btn-secondary" href={`/projects/${resolvedParams.id}/management-report`}><Tx s="Management report" /></Link>
+          <Link className="btn" href={`/projects/${resolvedParams.id}/reports/new`}><Tx s="Create reporting period" /></Link>
         </div>
       </header>
 
@@ -93,9 +94,7 @@ export async function ProjectPeriodsPage({ projectId, variant }: { projectId: st
       )}
 
       {!hasItems ? (
-        <div className="card mt-6 text-sm text-slate-600 dark:text-slate-300">
-          No reporting periods yet. Create one to start generating drafts and running compliance checks.
-        </div>
+        <div className="card mt-6 text-sm text-slate-600 dark:text-slate-300"><Tx s="No reporting periods yet. Create one to start generating drafts and running compliance checks." /></div>
       ) : (
         <div className="mt-6 space-y-6">
           {groups.map((group) => (
@@ -125,7 +124,7 @@ export async function ProjectPeriodsPage({ projectId, variant }: { projectId: st
                       </div>
                       <div className="flex shrink-0 items-center gap-3">
                         <div className="text-right">
-                          <div className="text-xs text-slate-500 dark:text-slate-400">Readiness</div>
+                          <div className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Readiness" /></div>
                           <div className={`font-semibold ${p.readinessScore >= 75 ? "text-success-600 dark:text-success-400" : p.readinessScore >= 40 ? "text-warning-600 dark:text-warning-400" : "text-danger-600 dark:text-danger-400"}`}>
                             {p.readinessScore}%
                           </div>
@@ -134,16 +133,10 @@ export async function ProjectPeriodsPage({ projectId, variant }: { projectId: st
                       </div>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <Link href={`/projects/${resolvedParams.id}/reports/${p.id}`} className="btn-secondary py-1 text-xs">
-                        Open workspace
-                      </Link>
-                      <Link href={`/projects/${resolvedParams.id}/reports/${p.id}/indicators`} className="btn-secondary py-1 text-xs">
-                        Enter indicator data
-                      </Link>
+                      <Link href={`/projects/${resolvedParams.id}/reports/${p.id}`} className="btn-secondary py-1 text-xs"><Tx s="Open workspace" /></Link>
+                      <Link href={`/projects/${resolvedParams.id}/reports/${p.id}/indicators`} className="btn-secondary py-1 text-xs"><Tx s="Enter indicator data" /></Link>
                       {!p.donorTemplateId && (
-                        <Link href={`/projects/${resolvedParams.id}/templates`} className="btn-secondary py-1 text-xs">
-                          Attach template
-                        </Link>
+                        <Link href={`/projects/${resolvedParams.id}/templates`} className="btn-secondary py-1 text-xs"><Tx s="Attach template" /></Link>
                       )}
                     </div>
                     <PeriodLifecycleActions periodId={p.id} offers={offersFor(p)} />
@@ -157,10 +150,9 @@ export async function ProjectPeriodsPage({ projectId, variant }: { projectId: st
 
       {cancelledItems.length > 0 && (
         <section className="mt-8" aria-label="Cancelled periods">
-          <h2 className="text-sm font-medium text-slate-600 dark:text-slate-300">
-            Cancelled periods <span className="ml-1 font-normal text-slate-400">({cancelledItems.length})</span>
+          <h2 className="text-sm font-medium text-slate-600 dark:text-slate-300"><Tx s="Cancelled periods" />{" "}<span className="ml-1 font-normal text-slate-400">({cancelledItems.length})</span>
           </h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">They no longer count in the calendar or the closing report. Their data is kept.</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400"><Tx s="They no longer count in the calendar or the closing report. Their data is kept." /></p>
           <div className="mt-2 space-y-2">
             {cancelledItems.map((p) => (
               <div key={p.id} className="card opacity-80">

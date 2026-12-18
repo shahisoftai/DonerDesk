@@ -23,13 +23,12 @@ import { REPORT_TYPE_LABEL, REPORT_TYPE_OPTIONS } from "@/lib/labels";
 import type { ProjectReadiness } from "@/lib/server/schemas";
 import { blockerHref } from "@/lib/shared/readiness-links";
 
+import { Tx } from "@/components/i18n/Tx";
 function MissingSetupItems({ projectId, readiness }: { projectId: string; readiness: ProjectReadiness }) {
   return (
     <div className="card mt-6 max-w-2xl border-danger-500/40 bg-danger-50/40 dark:border-danger-500/25 dark:bg-danger-500/[0.06]">
-      <h2 className="font-semibold text-danger-800 dark:text-danger-300">Project setup is not complete</h2>
-      <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
-        Reporting periods cannot be created until the following items are complete:
-      </p>
+      <h2 className="font-semibold text-danger-800 dark:text-danger-300"><Tx s="Project setup is not complete" /></h2>
+      <p className="mt-1 text-sm text-slate-700 dark:text-slate-300"><Tx s="Reporting periods cannot be created until the following items are complete:" /></p>
       <ul className="mt-3 space-y-2">
         {readiness.blockers.map((b) => (
           <li key={b.code} className="flex items-start justify-between gap-3 text-sm">
@@ -38,7 +37,7 @@ function MissingSetupItems({ projectId, readiness }: { projectId: string; readin
               <p className="text-slate-800 dark:text-slate-200">{b.label}</p>
             </div>
             {b.href && (
-              <Link className="btn-secondary shrink-0 text-sm" href={blockerHref(projectId, b.href)}>Fix</Link>
+              <Link className="btn-secondary shrink-0 text-sm" href={blockerHref(projectId, b.href)}><Tx s="Fix" /></Link>
             )}
           </li>
         ))}
@@ -234,7 +233,7 @@ export function NewReportingPeriodForm({
         hint={usableTemplates.length === 0 ? `No ${reportType === "ACTIVITY" || reportType === "SITUATION" ? reportType.toLowerCase() + " " : ""}templates. That is fine: a ready-made ${reportType.replace(/_/g, "-").toLowerCase()} report structure is used.` : "Optional. Without a template the report uses a ready-made structure for this report type."}
       >
         <Select id="donorTemplateId" value={donorTemplateId} onChange={(e) => setDonorTemplateId(e.target.value)}>
-          <option value="">Built-in structure (no template)</option>
+          <option value=""><Tx s="Built-in structure (no template)" /></option>
           {usableTemplates.map((t) => (
             <option key={t.id} value={t.id}>{t.templateName}{t.status && t.status !== "REVIEWED" ? " (not approved yet)" : ""}{t.id === defaultTemplateIds[reportType] ? " · default for this type" : ""}</option>
           ))}
@@ -271,9 +270,7 @@ export function NewReportingPeriodForm({
             setEndDate(suggestedDates.endDate);
             setDatesAuto(true);
           }}
-        >
-          Use the suggested dates ({suggestedDates.startDate} – {suggestedDates.endDate})
-        </button>
+        ><Tx s="Use the suggested dates ({startDate} – {endDate})" v={{ startDate: suggestedDates.startDate, endDate: suggestedDates.endDate }} /></button>
       )}
 
       <Field
@@ -297,7 +294,7 @@ export function NewReportingPeriodForm({
       )}
 
       <div className="flex justify-end gap-3">
-        <Button type="button" variant="secondary" onClick={() => router.back()}>Cancel</Button>
+        <Button type="button" variant="secondary" onClick={() => router.back()}><Tx s="Cancel" /></Button>
         <Button type="submit" pending={actionState.busy}>{actionState.waiting ? "Still saving…" : "Create period"}</Button>
       </div>
       </form>

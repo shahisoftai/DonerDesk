@@ -6,6 +6,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface ScopeActivityOption {
   id: string;
   title: string;
@@ -115,13 +116,11 @@ export function ReportScopeFields({
                       <Input aria-label={`Figure ${i + 1}`} placeholder="Figure" value={row.figure} onChange={(e) => update({ figure: e.target.value })} />
                       <Input aria-label={`Source ${i + 1}`} placeholder="Source (optional)" value={row.source ?? ""} onChange={(e) => update({ source: e.target.value })} />
                       <Input aria-label={`As of ${i + 1}`} type="date" value={row.asOf ?? ""} onChange={(e) => update({ asOf: e.target.value })} />
-                      <button type="button" className="text-xs text-danger-700 hover:underline dark:text-danger-400" onClick={() => patchScope({ affectedPopulation: rows.filter((_, j) => j !== i) })}>Remove</button>
+                      <button type="button" className="text-xs text-danger-700 hover:underline dark:text-danger-400" onClick={() => patchScope({ affectedPopulation: rows.filter((_, j) => j !== i) })}><Tx s="Remove" /></button>
                     </div>
                   );
                 })}
-                <button type="button" className="text-sm text-brand-600 hover:underline dark:text-brand-400" onClick={() => patchScope({ affectedPopulation: [...(scope.affectedPopulation ?? []), { group: "", figure: "" }] })}>
-                  + Add figure
-                </button>
+                <button type="button" className="text-sm text-brand-600 hover:underline dark:text-brand-400" onClick={() => patchScope({ affectedPopulation: [...(scope.affectedPopulation ?? []), { group: "", figure: "" }] })}><Tx s="+ Add figure" /></button>
               </div>
             </Field>
           </div>
@@ -158,15 +157,13 @@ export function ReportScopeFields({
                       <Input aria-label={`Section ${i + 1} title`} placeholder={`Section ${i + 1} title`} value={sec.title} onChange={(e) => update({ title: e.target.value })} />
                       <button type="button" className="text-xs text-slate-500 hover:underline disabled:opacity-40" disabled={i === 0} onClick={() => move(i - 1)} aria-label="Move section up">↑</button>
                       <button type="button" className="text-xs text-slate-500 hover:underline disabled:opacity-40" disabled={i === secs.length - 1} onClick={() => move(i + 1)} aria-label="Move section down">↓</button>
-                      <button type="button" className="text-xs text-danger-700 hover:underline dark:text-danger-400" onClick={() => patchScope({ sections: secs.filter((_, j) => j !== i) })}>Remove</button>
+                      <button type="button" className="text-xs text-danger-700 hover:underline dark:text-danger-400" onClick={() => patchScope({ sections: secs.filter((_, j) => j !== i) })}><Tx s="Remove" /></button>
                     </div>
                     <Input className="mt-2" aria-label={`Section ${i + 1} guidance`} placeholder="What should this section cover? (optional)" value={sec.guidance ?? ""} onChange={(e) => update({ guidance: e.target.value })} />
                   </div>
                 );
               })}
-              <button type="button" className="text-sm text-brand-600 hover:underline dark:text-brand-400" onClick={() => patchScope({ sections: [...(scope.sections ?? []), { title: "" }] })}>
-                + Add section
-              </button>
+              <button type="button" className="text-sm text-brand-600 hover:underline dark:text-brand-400" onClick={() => patchScope({ sections: [...(scope.sections ?? []), { title: "" }] })}><Tx s="+ Add section" /></button>
             </div>
           </Field>
         </div>

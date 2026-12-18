@@ -11,6 +11,7 @@ import { monthCells, weekCells } from "../domain/calendar-layout";
 import { PlanStatusControl } from "./PlanStatusControl";
 import { MarkDoneButton } from "./MarkDoneButton";
 
+import { Tx } from "@/components/i18n/Tx";
 const SIGNAL_TONE = { ON_TIME: "success", LATE: "danger", DONE: "neutral", CANCELLED: "neutral" } as const;
 type Layout = "list" | "week" | "month";
 const LAYOUT_LABEL: Record<Layout, string> = { list: "List", week: "Week", month: "Month" };
@@ -47,7 +48,7 @@ export function MyWeekPanel({ week }: { week: MyWeek; /** Kept so existing calle
   return (
     <section aria-labelledby="my-week-title" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="my-week-title" className="text-lg font-semibold tracking-tight">My week</h2>
+        <h2 id="my-week-title" className="text-lg font-semibold tracking-tight"><Tx s="My week" /></h2>
       </div>
 
       {week.sentBack.length > 0 && (
@@ -72,7 +73,7 @@ export function MyWeekPanel({ week }: { week: MyWeek; /** Kept so existing calle
 
       {layout === "list" && (
         groups.length === 0 ? (
-          <p className="text-sm text-slate-500">Nothing planned for you this week or next.</p>
+          <p className="text-sm text-slate-500"><Tx s="Nothing planned for you this week or next." /></p>
         ) : (
           <div className="space-y-5">
             {groups.map((g) => (
@@ -112,7 +113,7 @@ export function MyWeekPanel({ week }: { week: MyWeek; /** Kept so existing calle
           ))}
         </div>
       )}
-      {layout === "month" && <p className="text-sm text-slate-500 sm:hidden">The month view needs a wider screen. Use List or Week.</p>}
+      {layout === "month" && <p className="text-sm text-slate-500 sm:hidden"><Tx s="The month view needs a wider screen. Use List or Week." /></p>}
     </section>
   );
 }

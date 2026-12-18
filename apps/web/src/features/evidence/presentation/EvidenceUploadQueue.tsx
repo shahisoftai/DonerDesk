@@ -22,6 +22,7 @@ import {
   type UploadItem,
 } from "./upload-queue";
 
+import { Tx } from "@/components/i18n/Tx";
 export function EvidenceUploadQueue({
   projectId,
   storageProvider = "LOCAL",
@@ -162,15 +163,13 @@ export function EvidenceUploadQueue({
 
       {(activities.length > 0 || indicators.length > 0) && (
         <fieldset className="space-y-2 rounded-lg border border-slate-200 p-3 dark:border-white/10">
-          <legend className="px-1 text-xs font-medium text-slate-600 dark:text-slate-300">Use as proof for (optional)</legend>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Choosing an activity or indicator attaches the file to it, so reports use it as evidence. You can change this later.
-          </p>
+          <legend className="px-1 text-xs font-medium text-slate-600 dark:text-slate-300"><Tx s="Use as proof for (optional)" /></legend>
+          <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Choosing an activity or indicator attaches the file to it, so reports use it as evidence. You can change this later." /></p>
           <div className="grid gap-4 sm:grid-cols-3">
             {activities.length > 0 && (
               <Field label="Activity">
                 <Select value={activityId} onChange={(e) => setActivityId(e.target.value)}>
-                  <option value="">None</option>
+                  <option value=""><Tx s="None" /></option>
                   {activities.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
                 </Select>
               </Field>
@@ -178,7 +177,7 @@ export function EvidenceUploadQueue({
             {indicators.length > 0 && (
               <Field label="Indicator">
                 <Select value={indicatorId} onChange={(e) => setIndicatorId(e.target.value)}>
-                  <option value="">None</option>
+                  <option value=""><Tx s="None" /></option>
                   {indicators.map((i) => <option key={i.id} value={i.id}>{i.label}</option>)}
                 </Select>
               </Field>
@@ -186,16 +185,14 @@ export function EvidenceUploadQueue({
             {indicatorId && !activityId && periods.length > 0 && (
               <Field label="For reporting period">
                 <Select value={reportingPeriodId} onChange={(e) => setReportingPeriodId(e.target.value)}>
-                  <option value="">Choose a period…</option>
+                  <option value=""><Tx s="Choose a period…" /></option>
                   {periods.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
                 </Select>
               </Field>
             )}
           </div>
           {indicatorId && !activityId && !reportingPeriodId && periods.length > 0 && (
-            <p role="status" className="text-xs text-amber-700 dark:text-amber-300">
-              Choose a reporting period: without one the file supports the indicator in general, and no period's value counts it as proof.
-            </p>
+            <p role="status" className="text-xs text-amber-700 dark:text-amber-300"><Tx s="Choose a reporting period: without one the file supports the indicator in general, and no period's value counts it as proof." /></p>
           )}
           {activityId && activities.find((a) => a.id === activityId)?.periodLabel && (
             <p role="status" className="text-xs text-slate-600 dark:text-slate-300">
@@ -235,9 +232,7 @@ export function EvidenceUploadQueue({
               }}
               placeholder="https://drive.google.com/file/d/…/view"
             />
-            <Button type="button" variant="secondary" onClick={addDriveLink} disabled={!driveLink.trim()}>
-              Add to queue
-            </Button>
+            <Button type="button" variant="secondary" onClick={addDriveLink} disabled={!driveLink.trim()}><Tx s="Add to queue" /></Button>
           </div>
         </Field>
       )}
@@ -260,18 +255,12 @@ export function EvidenceUploadQueue({
               </div>
               <div className="flex shrink-0 gap-2">
                 {item.state === "queued" && (
-                  <Button size="sm" variant="ghost" onClick={() => dispatch({ type: "remove", key: item.key })}>
-                    Remove
-                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => dispatch({ type: "remove", key: item.key })}><Tx s="Remove" /></Button>
                 )}
                 {item.state === "error" && (
                   <>
-                    <Button size="sm" variant="secondary" onClick={() => dispatch({ type: "retry", key: item.key })}>
-                      Retry
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={() => dispatch({ type: "remove", key: item.key })}>
-                      Remove
-                    </Button>
+                    <Button size="sm" variant="secondary" onClick={() => dispatch({ type: "retry", key: item.key })}><Tx s="Retry" /></Button>
+                    <Button size="sm" variant="ghost" onClick={() => dispatch({ type: "remove", key: item.key })}><Tx s="Remove" /></Button>
                   </>
                 )}
               </div>
@@ -289,7 +278,7 @@ export function EvidenceUploadQueue({
             {errors > 0 && `${errors} failed`}
           </p>
           <div className="flex gap-2">
-            <Button variant="secondary" onClick={() => router.back()}>Cancel</Button>
+            <Button variant="secondary" onClick={() => router.back()}><Tx s="Cancel" /></Button>
             <Button onClick={uploadAll} pending={uploading > 0} disabled={queued === 0}>
               {driveMode ? "Save" : "Upload"} {queued > 0 ? `${queued} file${queued > 1 ? "s" : ""}` : "files"}
             </Button>

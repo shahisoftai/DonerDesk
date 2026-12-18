@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface ResubmitInitial {
   summary: string;
   achievements: string;
@@ -55,7 +56,7 @@ export function ActivityResubmitPanel({ activityId, notes, initial, logframeActi
 
   return (
     <section aria-labelledby="resubmit-title" className="card space-y-4">
-      <h2 id="resubmit-title" className="text-sm font-medium text-slate-800 dark:text-slate-100">Answer the revision request</h2>
+      <h2 id="resubmit-title" className="text-sm font-medium text-slate-800 dark:text-slate-100"><Tx s="Answer the revision request" /></h2>
       {notes.length > 0 && (
         <div role="note" className="rounded-lg border border-warning-500/30 bg-warning-500/5 p-3 text-sm">
           <p className="font-medium text-warning-800 dark:text-warning-300">{notes.length === 1 ? "The reviewer asked:" : "The reviewer asked:"}</p>
@@ -72,7 +73,7 @@ export function ActivityResubmitPanel({ activityId, notes, initial, logframeActi
         {logframeActivities.length > 0 && (
           <Field label="Planned activity (logframe)" htmlFor="resubmit-node" hint="Link the record to the activity it delivers, so the logframe and the reports count it.">
             <Select id="resubmit-node" value={form.logframeActivityId} onChange={(e) => set("logframeActivityId")(e.target.value)}>
-              <option value="">Not linked to a planned activity</option>
+              <option value=""><Tx s="Not linked to a planned activity" /></option>
               {logframeActivities.map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
             </Select>
           </Field>
@@ -83,7 +84,7 @@ export function ActivityResubmitPanel({ activityId, notes, initial, logframeActi
         <Field label="Next steps" htmlFor="resubmit-next"><Textarea dictate id="resubmit-next" value={form.nextSteps} onChange={(e) => set("nextSteps")(e.target.value)} maxLength={5000} /></Field>
         {actionState.error && <p role="alert" className="text-sm font-medium text-danger-700 dark:text-danger-400">{actionState.error}</p>}
         <div className="flex justify-end">
-          <Button type="submit" pending={actionState.busy || leaving} disabled={leaving || !form.summary.trim()}>Resubmit for review</Button>
+          <Button type="submit" pending={actionState.busy || leaving} disabled={leaving || !form.summary.trim()}><Tx s="Resubmit for review" /></Button>
         </div>
       </form>
     </section>

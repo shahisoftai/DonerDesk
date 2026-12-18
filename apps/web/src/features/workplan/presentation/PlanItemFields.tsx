@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { fieldDraft, fieldPayload, fieldTypeWords, parseChoiceLines } from "../domain/custom-field-view";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * The project's own fields on one planned activity (phase 28.1-C). Blank stays blank: a field nobody filled is sent as
  * nothing, not as zero. A manager may add a field here; the server checks the name is new and the choices are usable.
@@ -45,14 +46,14 @@ export function PlanItemFields({ itemId, projectId, fields, values, canEdit, can
   if (fields.length === 0 && !canDefine) return null;
   return (
     <section aria-labelledby="plan-fields-title" className="space-y-3">
-      <h2 id="plan-fields-title" className="text-sm font-semibold">Your project&apos;s fields</h2>
-      {fields.length === 0 && <p className="text-sm text-slate-600 dark:text-slate-300">No fields yet.</p>}
+      <h2 id="plan-fields-title" className="text-sm font-semibold"><Tx s="Your project's fields" /></h2>
+      {fields.length === 0 && <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="No fields yet." /></p>}
       {fields.map((f) => (
         <div key={f.id} className="max-w-md space-y-1">
           <label htmlFor={`pf-${f.id}`} className="block text-sm font-medium">{f.label}</label>
           {f.type === "CHOICE" ? (
             <Select id={`pf-${f.id}`} value={draft[f.id] ?? ""} disabled={!canEdit} onChange={(e) => setDraft({ ...draft, [f.id]: e.target.value })}>
-              <option value="">Not recorded</option>
+              <option value=""><Tx s="Not recorded" /></option>
               {f.choices.map((c) => <option key={c} value={c}>{c}</option>)}
             </Select>
           ) : (
@@ -62,25 +63,25 @@ export function PlanItemFields({ itemId, projectId, fields, values, canEdit, can
         </div>
       ))}
       {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}
-      {canEdit && fields.length > 0 && <div><Button size="sm" onClick={save} pending={state.busy} disabled={!hydrated}>Save fields</Button></div>}
+      {canEdit && fields.length > 0 && <div><Button size="sm" onClick={save} pending={state.busy} disabled={!hydrated}><Tx s="Save fields" /></Button></div>}
 
       {canDefine && (
         <details className="max-w-md rounded-xl border border-slate-200 p-3 dark:border-white/10">
-          <summary className="cursor-pointer text-sm font-medium">Add a field to this project</summary>
+          <summary className="cursor-pointer text-sm font-medium"><Tx s="Add a field to this project" /></summary>
           <div className="mt-3 space-y-2">
-            <label htmlFor="pf-new-label" className="block text-sm">Name</label>
+            <label htmlFor="pf-new-label" className="block text-sm"><Tx s="Name" /></label>
             <Input id="pf-new-label" value={label} maxLength={80} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Donor activity code" />
-            <label htmlFor="pf-new-type" className="block text-sm">Kind of answer</label>
+            <label htmlFor="pf-new-type" className="block text-sm"><Tx s="Kind of answer" /></label>
             <Select id="pf-new-type" value={type} onChange={(e) => setType(e.target.value as typeof type)}>
               {(["TEXT", "NUMBER", "DATE", "CHOICE"] as const).map((t) => <option key={t} value={t}>{fieldTypeWords(t)}</option>)}
             </Select>
             {type === "CHOICE" && (
               <>
-                <label htmlFor="pf-new-choices" className="block text-sm">Choices, one per line</label>
+                <label htmlFor="pf-new-choices" className="block text-sm"><Tx s="Choices, one per line" /></label>
                 <textarea id="pf-new-choices" rows={3} value={choices} onChange={(e) => setChoices(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm dark:border-white/15 dark:bg-slate-900" />
               </>
             )}
-            <Button size="sm" onClick={define} pending={state.busy} disabled={!hydrated || !label.trim()}>Add field</Button>
+            <Button size="sm" onClick={define} pending={state.busy} disabled={!hydrated || !label.trim()}><Tx s="Add field" /></Button>
           </div>
         </details>
       )}

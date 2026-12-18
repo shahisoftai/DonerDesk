@@ -15,6 +15,7 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { PinPicker } from "../../maps/presentation/PinPicker";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface PlanFormOption { id: string; label: string }
 
 /** Title · Dates · Repeats · Lead · Logframe activity; the rest under "More details". One date makes a milestone. */
@@ -98,27 +99,27 @@ export function PlanActivityForm({ projectId, leads, activities, country, custom
         <div className="grid grid-cols-2 gap-3">
           <Field label="Repeats" description="Repeating creates one activity for each week or month. Choose the last day in Until.">
             <Select value={repeat} onChange={(e) => setRepeat(e.target.value as "" | "WEEK" | "MONTH")}>
-              <option value="">No</option><option value="WEEK">Every week</option><option value="MONTH">Every month</option>
+              <option value=""><Tx s="No" /></option><option value="WEEK"><Tx s="Every week" /></option><option value="MONTH"><Tx s="Every month" /></option>
             </Select>
           </Field>
           {repeat && <Field label="Until (last repeat)" error={err("repeats.until")}><Input type="date" value={until} min={start} onChange={(e) => setUntil(e.target.value)} required /></Field>}
         </div>
         <Field label="Lead">
           <Select value={lead} onChange={(e) => setLead(e.target.value)}>
-            <option value="">No lead yet</option>
+            <option value=""><Tx s="No lead yet" /></option>
             {leads.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
           </Select>
         </Field>
         {activities.length > 0 && (
           <Field label="Logframe activity">
             <Select value={node} onChange={(e) => setNode(e.target.value)}>
-              <option value="">Not linked</option>
+              <option value=""><Tx s="Not linked" /></option>
               {activities.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
             </Select>
           </Field>
         )}
         <details>
-          <summary className="cursor-pointer text-sm text-slate-600 dark:text-slate-300">More details</summary>
+          <summary className="cursor-pointer text-sm text-slate-600 dark:text-slate-300"><Tx s="More details" /></summary>
           <div className="mt-3 space-y-4">
             <Field label="Location">
               <Input list="plan-places" value={location} onChange={(e) => setLocation(e.target.value)} maxLength={200} />
@@ -152,8 +153,8 @@ export function PlanActivityForm({ projectId, leads, activities, country, custom
             </div>
             <Field label="Notes"><Textarea dictate rows={3} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
             <fieldset className="space-y-1">
-              <legend className="label">Files we will need</legend>
-              <p className="text-xs text-slate-500">Suggested from the activity. Untick any you do not need; nothing is blocked if a file is missing.</p>
+              <legend className="label"><Tx s="Files we will need" /></legend>
+              <p className="text-xs text-slate-500"><Tx s="Suggested from the activity. Untick any you do not need; nothing is blocked if a file is missing." /></p>
               <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
                 {requirableTypes().map((t) => (
                   <label key={t.id} className="flex items-center gap-2 text-sm">

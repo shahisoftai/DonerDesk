@@ -19,6 +19,7 @@ import { SemanticsBadge } from "./SemanticsBadge";
 import { ConfirmSemanticsButton } from "./ConfirmSemanticsButton";
 import Link from "next/link";
 
+import { Tx } from "@/components/i18n/Tx";
 /** Types whose value is usually calculated from two other indicators, so the calculation must be configured. */
 const CALCULATED_TYPES = new Set(["PERCENTAGE", "RATIO"]);
 
@@ -95,8 +96,8 @@ export function NewIndicatorForm({
         </div>
         <div className="flex flex-wrap gap-3">
           {created.needsReview && <ConfirmSemanticsButton indicatorIds={[created.id]} label="Confirm as suggested" size="md" />}
-          <Link className="btn-secondary" href={`/projects/${projectId}/indicators/${encodeURIComponent(created.id)}#semantics-heading`}>Change calculation</Link>
-          <Link className="btn-secondary" href={`/projects/${projectId}/logframe`}>Done</Link>
+          <Link className="btn-secondary" href={`/projects/${projectId}/indicators/${encodeURIComponent(created.id)}#semantics-heading`}><Tx s="Change calculation" /></Link>
+          <Link className="btn-secondary" href={`/projects/${projectId}/logframe`}><Tx s="Done" /></Link>
         </div>
       </section>
     );
@@ -118,9 +119,7 @@ export function NewIndicatorForm({
         </Field>
       </div>
       {CALCULATED_TYPES.has(type) && (
-        <InlineAlert tone="info" title="You'll set how this rate is calculated next">
-          After saving you can confirm that it is reported directly (e.g. a survey result), or choose a numerator and denominator indicator to calculate it from.
-        </InlineAlert>
+        <InlineAlert tone="info" title="You'll set how this rate is calculated next"><Tx s="After saving you can confirm that it is reported directly (e.g. a survey result), or choose a numerator and denominator indicator to calculate it from." /></InlineAlert>
       )}
       <Field label="Indicator name" htmlFor="name">
         <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
@@ -139,7 +138,7 @@ export function NewIndicatorForm({
       <Field label="Record a breakdown" htmlFor="breakdown" description="Enter results split by sex, age group and disability. On by default when the unit counts people.">
         <label className="flex items-center gap-2 text-sm">
           <Checkbox id="breakdown" checked={breakdown} onChange={(e) => setBreakdownChoice(e.target.checked)} />
-          <span>Break results down by sex, age group and disability</span>
+          <span><Tx s="Break results down by sex, age group and disability" /></span>
         </label>
       </Field>
       <Field label="Means of verification (optional)" htmlFor="meansOfVerification">
@@ -153,7 +152,7 @@ export function NewIndicatorForm({
       </Field>
       {save.error && <InlineAlert tone="danger" title={save.error} />}
       <div className="flex justify-end gap-3">
-        <Button type="button" variant="secondary" onClick={() => router.back()}>Cancel</Button>
+        <Button type="button" variant="secondary" onClick={() => router.back()}><Tx s="Cancel" /></Button>
         <Button type="submit" pending={save.busy}>{save.waiting ? "Still saving…" : "Save indicator"}</Button>
       </div>
     </form>

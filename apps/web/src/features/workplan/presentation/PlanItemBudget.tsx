@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { BUDGET_CATEGORY_WORDS, BUDGET_STATE_WORDS, spentBarPercent } from "../domain/budget-view";
 
+import { Tx } from "@/components/i18n/Tx";
 const CATEGORIES = Object.keys(BUDGET_CATEGORY_WORDS) as Array<keyof typeof BUDGET_CATEGORY_WORDS>;
 
 /**
@@ -45,8 +46,8 @@ export function PlanItemBudget({ itemId, lines, canManage, canSpend, today }: { 
   if (lines.length === 0 && !canManage) return null;
   return (
     <section aria-labelledby="budget-title" className="space-y-3">
-      <h2 id="budget-title" className="text-sm font-semibold">Budget</h2>
-      {lines.length === 0 && <p className="text-sm text-slate-600 dark:text-slate-300">No budget lines yet.</p>}
+      <h2 id="budget-title" className="text-sm font-semibold"><Tx s="Budget" /></h2>
+      {lines.length === 0 && <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="No budget lines yet." /></p>}
       {lines.map((l) => {
         const p = l.position;
         const money = (minor: number | null) => (minor === null ? "No budget set" : formatMinor(minor, l.currency));
@@ -57,8 +58,8 @@ export function PlanItemBudget({ itemId, lines, canManage, canSpend, today }: { 
               <p className={`text-sm font-medium ${p.overspent ? "text-danger-600" : ""}`}>{BUDGET_STATE_WORDS[p.state]}</p>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-              <span>Budget <b className="font-mono">{money(p.budgetedMinor)}</b></span>
-              <span>Spent <b className="font-mono">{money(p.spentMinor)}</b></span>
+              <span><Tx s="Budget" />{" "}<b className="font-mono">{money(p.budgetedMinor)}</b></span>
+              <span><Tx s="Spent" />{" "}<b className="font-mono">{money(p.spentMinor)}</b></span>
               {p.remainingMinor !== null && <span>{p.overspent ? "Over by" : "Left"} <b className="font-mono">{money(Math.abs(p.remainingMinor))}</b></span>}
             </div>
             {p.budgetedMinor !== null && (
@@ -77,13 +78,13 @@ export function PlanItemBudget({ itemId, lines, canManage, canSpend, today }: { 
             {l.waiting.length > 0 && (
               <p className="text-xs text-slate-500">Waiting for approval: {l.waiting.map((w) => `${formatMinor(w.amountMinor, l.currency)}${w.description ? ` (${w.description})` : ""}`).join(", ")}. Counts as spent once approved under Finance.</p>
             )}
-            {canSpend && expenseFor !== l.id && <Button size="sm" variant="secondary" onClick={() => { setExpenseFor(l.id); setExpDate(today); }}>Add an expense</Button>}
+            {canSpend && expenseFor !== l.id && <Button size="sm" variant="secondary" onClick={() => { setExpenseFor(l.id); setExpDate(today); }}><Tx s="Add an expense" /></Button>}
             {canSpend && expenseFor === l.id && (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-[auto_1fr_1fr_auto] sm:items-end">
-                <div className="space-y-1"><label htmlFor={`exp-date-${l.id}`} className="block text-xs">Date</label><Input id={`exp-date-${l.id}`} type="date" value={expDate} onChange={(e) => setExpDate(e.target.value)} /></div>
-                <div className="space-y-1"><label htmlFor={`exp-amt-${l.id}`} className="block text-xs">Amount ({l.currency})</label><Input id={`exp-amt-${l.id}`} inputMode="decimal" value={expAmount} onChange={(e) => setExpAmount(e.target.value)} placeholder="e.g. 150" /></div>
-                <div className="space-y-1"><label htmlFor={`exp-note-${l.id}`} className="block text-xs">What it was for</label><Input id={`exp-note-${l.id}`} value={expNote} onChange={(e) => setExpNote(e.target.value)} /></div>
-                <div className="flex gap-2"><Button size="sm" onClick={() => addExpense(l.id)} pending={state.busy} disabled={!hydrated || !expAmount.trim()}>Save</Button><Button size="sm" variant="secondary" onClick={() => setExpenseFor(null)}>Cancel</Button></div>
+                <div className="space-y-1"><label htmlFor={`exp-date-${l.id}`} className="block text-xs"><Tx s="Date" /></label><Input id={`exp-date-${l.id}`} type="date" value={expDate} onChange={(e) => setExpDate(e.target.value)} /></div>
+                <div className="space-y-1"><label htmlFor={`exp-amt-${l.id}`} className="block text-xs"><Tx s="Amount ({currency})" v={{ currency: l.currency }} /></label><Input id={`exp-amt-${l.id}`} inputMode="decimal" value={expAmount} onChange={(e) => setExpAmount(e.target.value)} placeholder="e.g. 150" /></div>
+                <div className="space-y-1"><label htmlFor={`exp-note-${l.id}`} className="block text-xs"><Tx s="What it was for" /></label><Input id={`exp-note-${l.id}`} value={expNote} onChange={(e) => setExpNote(e.target.value)} /></div>
+                <div className="flex gap-2"><Button size="sm" onClick={() => addExpense(l.id)} pending={state.busy} disabled={!hydrated || !expAmount.trim()}><Tx s="Save" /></Button><Button size="sm" variant="secondary" onClick={() => setExpenseFor(null)}><Tx s="Cancel" /></Button></div>
               </div>
             )}
           </article>
@@ -93,15 +94,15 @@ export function PlanItemBudget({ itemId, lines, canManage, canSpend, today }: { 
 
       {canManage && (
         <details className="max-w-2xl rounded-xl border border-slate-200 p-3 dark:border-white/10">
-          <summary className="cursor-pointer text-sm font-medium">Add a budget line</summary>
+          <summary className="cursor-pointer text-sm font-medium"><Tx s="Add a budget line" /></summary>
           <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <div className="space-y-1"><label htmlFor="bl-code" className="block text-sm">Code</label><Input id="bl-code" value={code} maxLength={30} onChange={(e) => setCode(e.target.value)} placeholder="e.g. 2.1-T" /></div>
-            <div className="space-y-1"><label htmlFor="bl-cat" className="block text-sm">Cost category</label>
+            <div className="space-y-1"><label htmlFor="bl-code" className="block text-sm"><Tx s="Code" /></label><Input id="bl-code" value={code} maxLength={30} onChange={(e) => setCode(e.target.value)} placeholder="e.g. 2.1-T" /></div>
+            <div className="space-y-1"><label htmlFor="bl-cat" className="block text-sm"><Tx s="Cost category" /></label>
               <Select id="bl-cat" value={category} onChange={(e) => setCategory(e.target.value as typeof category)}>{CATEGORIES.map((c) => <option key={c} value={c}>{BUDGET_CATEGORY_WORDS[c]}</option>)}</Select></div>
-            <div className="space-y-1"><label htmlFor="bl-amount" className="block text-sm">Budget amount</label><Input id="bl-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 1200 or 12.50" /></div>
-            <div className="space-y-1"><label htmlFor="bl-cur" className="block text-sm">Currency</label><Input id="bl-cur" value={currency} maxLength={3} onChange={(e) => setCurrency(e.target.value.toUpperCase())} /></div>
-            <div className="space-y-1 sm:col-span-2"><label htmlFor="bl-donor" className="block text-sm">Donor (optional)</label><Input id="bl-donor" value={donorName} onChange={(e) => setDonorName(e.target.value)} /></div>
-            <div className="sm:col-span-2"><Button size="sm" onClick={addLine} pending={state.busy} disabled={!hydrated || !code.trim() || !amount.trim()}>Add the line</Button></div>
+            <div className="space-y-1"><label htmlFor="bl-amount" className="block text-sm"><Tx s="Budget amount" /></label><Input id="bl-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 1200 or 12.50" /></div>
+            <div className="space-y-1"><label htmlFor="bl-cur" className="block text-sm"><Tx s="Currency" /></label><Input id="bl-cur" value={currency} maxLength={3} onChange={(e) => setCurrency(e.target.value.toUpperCase())} /></div>
+            <div className="space-y-1 sm:col-span-2"><label htmlFor="bl-donor" className="block text-sm"><Tx s="Donor (optional)" /></label><Input id="bl-donor" value={donorName} onChange={(e) => setDonorName(e.target.value)} /></div>
+            <div className="sm:col-span-2"><Button size="sm" onClick={addLine} pending={state.busy} disabled={!hydrated || !code.trim() || !amount.trim()}><Tx s="Add the line" /></Button></div>
           </div>
         </details>
       )}

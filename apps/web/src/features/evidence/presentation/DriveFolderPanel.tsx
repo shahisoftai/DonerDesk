@@ -11,6 +11,7 @@ import { InlineAlert } from "@/components/feedback/InlineAlert";
 import { REPORT_TYPE_LABEL, REPORT_TYPE_OPTIONS } from "@/lib/labels";
 import type { WorkspaceFile, WorkspaceFilesResponse, ImportedLogframeItem } from "@/lib/server/schemas";
 
+import { Tx } from "@/components/i18n/Tx";
 function formatBytes(size?: number): string {
   if (size === undefined) return "";
   if (size < 1024) return `${size} B`;
@@ -171,27 +172,21 @@ export function DriveFolderPanel({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-medium">{title}</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Files currently in your project&apos;s storage folder. Added directly in Google Drive? Refresh to see them.
-          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Files currently in your project's storage folder. Added directly in Google Drive? Refresh to see them." /></p>
         </div>
-        <Button size="sm" variant="secondary" onClick={() => void load()} pending={loading}>
-          Refresh
-        </Button>
+        <Button size="sm" variant="secondary" onClick={() => void load()} pending={loading}><Tx s="Refresh" /></Button>
       </div>
 
       {error && <div className="mt-3"><InlineAlert tone="danger" title={error} /></div>}
 
       {folders === null && !loading && !error && (
-        <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">Checking storage folder…</p>
+        <p className="mt-3 text-sm text-slate-600 dark:text-slate-300"><Tx s="Checking storage folder…" /></p>
       )}
 
       {folders && (
         <div className="mt-4 space-y-4">
           {folders.deepLink && (
-            <a className="text-sm text-brand-600 hover:underline dark:text-brand-400" href={folders.deepLink} target="_blank" rel="noopener noreferrer">
-              Open project folder in Google Drive
-            </a>
+            <a className="text-sm text-brand-600 hover:underline dark:text-brand-400" href={folders.deepLink} target="_blank" rel="noopener noreferrer"><Tx s="Open project folder in Google Drive" /></a>
           )}
           {folders.folders.map((group) => {
             const kind = importKindForRole(group.role);
@@ -201,7 +196,7 @@ export function DriveFolderPanel({
                   {group.label} <span className="font-normal text-slate-400">({group.files.length})</span>
                 </h3>
                 {group.files.length === 0 ? (
-                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">No files yet.</p>
+                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400"><Tx s="No files yet." /></p>
                 ) : (
                   <ul className="mt-2 divide-y divide-slate-200/70 dark:divide-white/10">
                     {group.files.map((file) => {
@@ -243,9 +238,7 @@ export function DriveFolderPanel({
                                 </Button>
                               )}
                               {file.webViewLink && (
-                                <a className="btn-secondary text-sm" href={file.webViewLink} target="_blank" rel="noopener noreferrer">
-                                  Open
-                                </a>
+                                <a className="btn-secondary text-sm" href={file.webViewLink} target="_blank" rel="noopener noreferrer"><Tx s="Open" /></a>
                               )}
                             </div>
                           </div>
@@ -281,10 +274,8 @@ export function DriveFolderPanel({
                                 </Field>
                               </div>
                               <div className="mt-3 flex justify-end gap-2">
-                                <Button size="sm" variant="ghost" onClick={() => setImporting(null)}>Cancel</Button>
-                                <Button size="sm" pending={busy === `import:${file.id}`} onClick={() => void submitTemplateImport()}>
-                                  Create template
-                                </Button>
+                                <Button size="sm" variant="ghost" onClick={() => setImporting(null)}><Tx s="Cancel" /></Button>
+                                <Button size="sm" pending={busy === `import:${file.id}`} onClick={() => void submitTemplateImport()}><Tx s="Create template" /></Button>
                               </div>
                             </div>
                           )}
@@ -308,9 +299,7 @@ export function DriveFolderPanel({
                                       </p>
                                       <p className="text-xs text-slate-500 dark:text-slate-400">{filePreview.name}</p>
                                     </div>
-                                    <Button size="sm" onClick={() => router.push(`/projects/${projectId}/logframe`)}>
-                                      View logframe
-                                    </Button>
+                                    <Button size="sm" onClick={() => router.push(`/projects/${projectId}/logframe`)}><Tx s="View logframe" /></Button>
                                   </div>
                                   {filePreview.warnings.length > 0 && (
                                     <ul className="mt-2 space-y-1">

@@ -7,6 +7,7 @@ import { Select } from "@/components/ui/Select";
 import { checklistStatusTone, severityTone } from "@/lib/shared/tone";
 import { CHECKLIST_STATUS_LABEL, SEVERITY_LABEL } from "@/lib/labels";
 
+import { Tx } from "@/components/i18n/Tx";
 export type ComplianceRow = { id: string; projectId: string; projectTitle: string; periodId: string; title: string; description?: string; severity: string; status: string; dueDate?: string | null };
 
 type Sort = "SEVERITY" | "DUE" | "PROJECT" | "TITLE" | "STATUS";
@@ -36,27 +37,23 @@ export function ComplianceList({ rows }: { rows: ComplianceRow[] }) {
 
   return <div>
     <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <label className="text-xs text-slate-500">Sort by
-        <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-          <option value="SEVERITY">Risk (most severe first)</option>
-          <option value="DUE">Due date (soonest first)</option>
-          <option value="PROJECT">Project</option>
-          <option value="TITLE">Requirement (A–Z)</option>
-          <option value="STATUS">Status</option>
+      <label className="text-xs text-slate-500"><Tx s="Sort by" /><Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+          <option value="SEVERITY"><Tx s="Risk (most severe first)" /></option>
+          <option value="DUE"><Tx s="Due date (soonest first)" /></option>
+          <option value="PROJECT"><Tx s="Project" /></option>
+          <option value="TITLE"><Tx s="Requirement (A–Z)" /></option>
+          <option value="STATUS"><Tx s="Status" /></option>
         </Select>
       </label>
-      <label className="text-xs text-slate-500">Severity
-        <Select value={severity} onChange={(e) => setSeverity(e.target.value)}><option value="">All severities</option>{severities.map((v) => <option key={v} value={v}>{sevLabel(v)}</option>)}</Select>
+      <label className="text-xs text-slate-500"><Tx s="Severity" /><Select value={severity} onChange={(e) => setSeverity(e.target.value)}><option value=""><Tx s="All severities" /></option>{severities.map((v) => <option key={v} value={v}>{sevLabel(v)}</option>)}</Select>
       </label>
-      <label className="text-xs text-slate-500">Status
-        <Select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All statuses</option>{statuses.map((v) => <option key={v} value={v}>{statusLabel(v)}</option>)}</Select>
+      <label className="text-xs text-slate-500"><Tx s="Status" /><Select value={status} onChange={(e) => setStatus(e.target.value)}><option value=""><Tx s="All statuses" /></option>{statuses.map((v) => <option key={v} value={v}>{statusLabel(v)}</option>)}</Select>
       </label>
-      <label className="text-xs text-slate-500">Project
-        <Select value={projectId} onChange={(e) => setProjectId(e.target.value)}><option value="">All projects</option>{projects.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</Select>
+      <label className="text-xs text-slate-500"><Tx s="Project" /><Select value={projectId} onChange={(e) => setProjectId(e.target.value)}><option value=""><Tx s="All projects" /></option>{projects.map(([id, t]) => <option key={id} value={id}>{t}</option>)}</Select>
       </label>
     </div>
-    <p className="mt-3 text-xs text-slate-500" aria-live="polite">{visible.length} of {rows.length} open requirements</p>
-    {visible.length === 0 ? <p className="mt-4 text-sm text-slate-500">No requirements match these filters.</p> : <div className="mt-3 space-y-3">{visible.map((r) => <Link key={r.id} href={`/projects/${r.projectId}/compliance?period=${r.periodId}`} className="card flex flex-wrap items-center justify-between gap-3 transition hover:border-brand-400/40">
+    <p className="mt-3 text-xs text-slate-500" aria-live="polite"><Tx s="{length} of {length2} open requirements" v={{ length: visible.length, length2: rows.length }} /></p>
+    {visible.length === 0 ? <p className="mt-4 text-sm text-slate-500"><Tx s="No requirements match these filters." /></p> : <div className="mt-3 space-y-3">{visible.map((r) => <Link key={r.id} href={`/projects/${r.projectId}/compliance?period=${r.periodId}`} className="card flex flex-wrap items-center justify-between gap-3 transition hover:border-brand-400/40">
       <div className="min-w-0"><div className="font-medium">{r.title}</div><div className="text-xs text-slate-500">{r.projectTitle}{r.dueDate ? ` · due ${new Date(r.dueDate).toLocaleDateString()}` : ""}{r.description ? ` · ${r.description}` : ""}</div></div>
       <div className="flex gap-2"><Badge tone={severityTone(r.severity)}>{sevLabel(r.severity)}</Badge><Badge tone={checklistStatusTone(r.status)}>{statusLabel(r.status)}</Badge></div>
     </Link>)}</div>}

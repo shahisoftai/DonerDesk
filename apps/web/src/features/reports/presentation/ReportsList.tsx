@@ -8,6 +8,7 @@ import { REPORT_STATUS_LABEL, REPORT_TYPE_LABEL } from "@/lib/labels";
 import { reportStatusTone } from "@/lib/shared/tone";
 import { deadlineUrgency, formatDate } from "@/lib/shared/dates";
 
+import { Tx } from "@/components/i18n/Tx";
 export type ReportDownload = { label: string; href: string };
 export type ReportRow = {
   projectId: string;
@@ -105,39 +106,35 @@ export function ReportsList({ rows }: { rows: ReportRow[] }) {
         className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${filter === value ? "border-brand-500 bg-brand-500/10 text-brand-700 dark:text-brand-300" : "border-slate-300 text-slate-600 hover:border-brand-400/50 dark:border-white/10 dark:text-slate-300"}`}>{label}</button>)}
     </div>
     <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <label className="text-xs text-slate-500">Sort by
-        <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-          <option value="DEADLINE_ASC">Deadline: soonest first</option>
-          <option value="DEADLINE_DESC">Deadline: latest first</option>
-          <option value="READINESS_ASC">Readiness: lowest first</option>
-          <option value="READINESS_DESC">Readiness: highest first</option>
-          <option value="PROJECT">Project name</option>
-          <option value="PERIOD_DESC">Reporting period: newest first</option>
+      <label className="text-xs text-slate-500"><Tx s="Sort by" /><Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+          <option value="DEADLINE_ASC"><Tx s="Deadline: soonest first" /></option>
+          <option value="DEADLINE_DESC"><Tx s="Deadline: latest first" /></option>
+          <option value="READINESS_ASC"><Tx s="Readiness: lowest first" /></option>
+          <option value="READINESS_DESC"><Tx s="Readiness: highest first" /></option>
+          <option value="PROJECT"><Tx s="Project name" /></option>
+          <option value="PERIOD_DESC"><Tx s="Reporting period: newest first" /></option>
         </Select>
       </label>
-      <label className="text-xs text-slate-500">Group by
-        <Select value={group} onChange={(e) => setGroup(e.target.value as Group)}>
-          <option value="PROJECT">Project</option>
-          <option value="STATUS">Due / completed</option>
-          <option value="TYPE">Report type</option>
-          <option value="NONE">No grouping</option>
+      <label className="text-xs text-slate-500"><Tx s="Group by" /><Select value={group} onChange={(e) => setGroup(e.target.value as Group)}>
+          <option value="PROJECT"><Tx s="Project" /></option>
+          <option value="STATUS"><Tx s="Due / completed" /></option>
+          <option value="TYPE"><Tx s="Report type" /></option>
+          <option value="NONE"><Tx s="No grouping" /></option>
         </Select>
       </label>
-      <label className="text-xs text-slate-500">Project
-        <Select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
-          <option value="">All projects</option>
+      <label className="text-xs text-slate-500"><Tx s="Project" /><Select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+          <option value=""><Tx s="All projects" /></option>
           {projects.map(([id, title]) => <option key={id} value={id}>{title}</option>)}
         </Select>
       </label>
-      <label className="text-xs text-slate-500">Report type
-        <Select value={type} onChange={(e) => setType(e.target.value)}>
-          <option value="">All types</option>
+      <label className="text-xs text-slate-500"><Tx s="Report type" /><Select value={type} onChange={(e) => setType(e.target.value)}>
+          <option value=""><Tx s="All types" /></option>
           {types.map((t) => <option key={t} value={t}>{typeLabel(t)}</option>)}
         </Select>
       </label>
     </div>
 
-    {visible.length === 0 ? <p className="mt-6 text-sm text-slate-500">No reports match these filters.</p> : groups.map(([name, items]) => <section key={name || "all"} className="mt-6" aria-label={name || "Reports"}>
+    {visible.length === 0 ? <p className="mt-6 text-sm text-slate-500"><Tx s="No reports match these filters." /></p> : groups.map(([name, items]) => <section key={name || "all"} className="mt-6" aria-label={name || "Reports"}>
       {name && <h2 className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">{name} <span className="font-normal text-slate-400">({items.length})</span></h2>}
       <div className="space-y-3">{items.map((r) => {
         const done = isCompleted(r);
@@ -147,11 +144,11 @@ export function ReportsList({ rows }: { rows: ReportRow[] }) {
             <div className="font-medium">{r.projectTitle}</div>
             <div className="text-xs text-slate-500">{typeLabel(r.reportType)} · {formatDate(r.startDate)} – Deadline {formatDate(r.deadline)}</div>
           </Link>
-          <div><div className="text-xs text-slate-500">Readiness</div><div className="font-medium tabular-nums">{r.readinessScore}%</div></div>
+          <div><div className="text-xs text-slate-500"><Tx s="Readiness" /></div><div className="font-medium tabular-nums">{r.readinessScore}%</div></div>
           <div className="flex flex-wrap items-center gap-2 sm:justify-end">
             {!done && <Badge tone={urgency.tone}>{urgency.label}</Badge>}
             <Badge tone={reportStatusTone(r.status)}>{statusLabel(r.status)}</Badge>
-            {r.downloads.map((d) => <a key={d.href} href={d.href} className="btn-secondary py-1 text-xs" aria-label={`Download ${d.label} for ${r.projectTitle}`}>Download {d.label}</a>)}
+            {r.downloads.map((d) => <a key={d.href} href={d.href} className="btn-secondary py-1 text-xs" aria-label={`Download ${d.label} for ${r.projectTitle}`}><Tx s="Download {label}" v={{ label: d.label }} /></a>)}
           </div>
         </div>;
       })}</div>

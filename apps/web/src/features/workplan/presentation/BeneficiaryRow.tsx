@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 
+import { Tx } from "@/components/i18n/Tx";
 type Person = { id: string; caseCode: string; sex: string; ageGroup: string; location: string; enrolledOn: string };
 
 /** One person in the register: read, correct or remove. Removing asks once and also drops the links to activities. */
@@ -41,8 +42,8 @@ export function BeneficiaryRow({ person, canChange }: { person: Person; canChang
         <td className="py-2 pr-3"><Input aria-label="Location" value={location} onChange={(e) => setLocation(e.target.value)} /></td>
         <td className="py-2 pr-3"><Input aria-label="Day they joined" type="date" value={enrolledOn} onChange={(e) => setEnrolledOn(e.target.value)} /></td>
         <td className="py-2 pr-3 whitespace-nowrap">
-          <Button onClick={save} pending={state.busy} disabled={!caseCode.trim() || !enrolledOn}>Save</Button>{" "}
-          <Button variant="ghost" onClick={() => { setMode("read"); setCaseCode(person.caseCode); }}>Cancel</Button>
+          <Button onClick={save} pending={state.busy} disabled={!caseCode.trim() || !enrolledOn}><Tx s="Save" /></Button>{" "}
+          <Button variant="ghost" onClick={() => { setMode("read"); setCaseCode(person.caseCode); }}><Tx s="Cancel" /></Button>
           {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}
         </td>
       </tr>
@@ -56,10 +57,9 @@ export function BeneficiaryRow({ person, canChange }: { person: Person; canChang
       <td className="py-2 pr-3">{person.location || "—"}</td>
       <td className="py-2 pr-3">{person.enrolledOn}</td>
       <td className="py-2 pr-3 whitespace-nowrap">
-        {canChange && mode === "read" && <><Button variant="ghost" onClick={() => setMode("edit")}>Edit</Button>{" "}<Button variant="ghost" onClick={() => setMode("remove")}>Remove</Button></>}
+        {canChange && mode === "read" && <><Button variant="ghost" onClick={() => setMode("edit")}><Tx s="Edit" /></Button>{" "}<Button variant="ghost" onClick={() => setMode("remove")}><Tx s="Remove" /></Button></>}
         {mode === "remove" && (
-          <span className="text-sm">Remove this person and their activity links?{" "}
-            <Button onClick={remove} pending={state.busy}>Remove</Button>{" "}<Button variant="ghost" onClick={() => setMode("read")}>Keep</Button>
+          <span className="text-sm"><Tx s="Remove this person and their activity links?" /><Button onClick={remove} pending={state.busy}><Tx s="Remove" /></Button>{" "}<Button variant="ghost" onClick={() => setMode("read")}><Tx s="Keep" /></Button>
             {state.error && <span role="alert" className="block text-danger-600">{state.error}</span>}
           </span>
         )}

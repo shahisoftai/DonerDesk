@@ -13,6 +13,7 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import type { PlanFormOption } from "./PlanActivityForm";
 
+import { Tx } from "@/components/i18n/Tx";
 type Panel = "move" | "lead" | "cancel" | null;
 
 export interface PlanItemMenuProps {
@@ -66,10 +67,10 @@ export function PlanItemMenu(p: PlanItemMenuProps) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        {p.canMove && open && <Button size="sm" variant="secondary" onClick={() => setPanel("move")}>Move dates</Button>}
-        {p.canAssign && open && <Button size="sm" variant="secondary" onClick={() => setPanel("lead")}>Change lead</Button>}
-        {p.canCancel && open && <Button size="sm" variant="secondary" onClick={() => setPanel("cancel")}>Cancel activity</Button>}
-        {p.canCancel && p.status === "CANCELLED" && <Button size="sm" variant="secondary" pending={state.busy} onClick={restore}>Restore</Button>}
+        {p.canMove && open && <Button size="sm" variant="secondary" onClick={() => setPanel("move")}><Tx s="Move dates" /></Button>}
+        {p.canAssign && open && <Button size="sm" variant="secondary" onClick={() => setPanel("lead")}><Tx s="Change lead" /></Button>}
+        {p.canCancel && open && <Button size="sm" variant="secondary" onClick={() => setPanel("cancel")}><Tx s="Cancel activity" /></Button>}
+        {p.canCancel && p.status === "CANCELLED" && <Button size="sm" variant="secondary" pending={state.busy} onClick={restore}><Tx s="Restore" /></Button>}
       </div>
 
       {panel && (
@@ -87,31 +88,31 @@ export function PlanItemMenu(p: PlanItemMenuProps) {
                 </div>
               )}
               {p.reasonRequired && whyField(true)}
-              <div className="flex gap-2"><Button size="sm" onClick={move} pending={state.busy}>Save</Button><Button size="sm" variant="secondary" onClick={close}>Undo</Button></div>
+              <div className="flex gap-2"><Button size="sm" onClick={move} pending={state.busy}><Tx s="Save" /></Button><Button size="sm" variant="secondary" onClick={close}><Tx s="Undo" /></Button></div>
             </>
           )}
           {panel === "lead" && (
             <>
               <Field label="Lead">
                 <Select value={lead} onChange={(e) => setLead(e.target.value)}>
-                  <option value="">No lead yet</option>
+                  <option value=""><Tx s="No lead yet" /></option>
                   {p.leads.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
                 </Select>
               </Field>
               {p.inSeries && (
                 <div role="radiogroup" aria-label="Which activities" className="space-y-1 text-sm">
                   <label className="flex items-center gap-2"><input type="radio" className="h-4 w-4" checked={scope === "THIS"} onChange={() => setScope("THIS")} />{WORKPLAN_COPY.onlyThisOne}</label>
-                  <label className="flex items-center gap-2"><input type="radio" className="h-4 w-4" checked={scope === "SERIES_FROM_HERE"} onChange={() => setScope("SERIES_FROM_HERE")} />Change the lead of this and the later ones still open</label>
+                  <label className="flex items-center gap-2"><input type="radio" className="h-4 w-4" checked={scope === "SERIES_FROM_HERE"} onChange={() => setScope("SERIES_FROM_HERE")} /><Tx s="Change the lead of this and the later ones still open" /></label>
                 </div>
               )}
-              <div className="flex gap-2"><Button size="sm" onClick={assign} pending={state.busy}>Save</Button><Button size="sm" variant="secondary" onClick={close}>Cancel</Button></div>
+              <div className="flex gap-2"><Button size="sm" onClick={assign} pending={state.busy}><Tx s="Save" /></Button><Button size="sm" variant="secondary" onClick={close}><Tx s="Cancel" /></Button></div>
             </>
           )}
           {panel === "cancel" && (
             <>
-              <p className="text-sm text-slate-600 dark:text-slate-300">Say why it is cancelled. It stays in the history, and can be restored.</p>
+              <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Say why it is cancelled. It stays in the history, and can be restored." /></p>
               {whyField(true)}
-              <div className="flex gap-2"><Button size="sm" variant="danger" onClick={cancel} pending={state.busy} disabled={!reason.trim()}>Cancel activity</Button><Button size="sm" variant="secondary" onClick={close}>Keep it</Button></div>
+              <div className="flex gap-2"><Button size="sm" variant="danger" onClick={cancel} pending={state.busy} disabled={!reason.trim()}><Tx s="Cancel activity" /></Button><Button size="sm" variant="secondary" onClick={close}><Tx s="Keep it" /></Button></div>
             </>
           )}
           {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}

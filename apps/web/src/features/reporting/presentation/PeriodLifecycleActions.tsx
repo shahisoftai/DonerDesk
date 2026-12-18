@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { cancelReportingPeriodAction, convertPeriodToFinalAction, restoreReportingPeriodAction } from "@/lib/actions/reporting";
 import { Button } from "@/components/ui/Button";
 
+import { Tx } from "@/components/i18n/Tx";
 export type PeriodLifecycleOffer = "cancel" | "convert" | "restore";
 
 const COPY: Record<PeriodLifecycleOffer, { label: string; pending: string; confirm?: string }> = {
@@ -59,18 +60,14 @@ export function PeriodLifecycleActions({ periodId, offers }: { periodId: string;
         <div className="mt-2 space-y-2 rounded-lg border border-slate-200 p-3 text-sm dark:border-white/10" role="group" aria-label={COPY[confirming].label}>
           <p>{COPY[confirming].confirm}</p>
           {confirming === "cancel" && (
-            <label className="block text-xs text-slate-600 dark:text-slate-300">
-              Reason (optional)
-              <input className="input mt-1 w-full" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
+            <label className="block text-xs text-slate-600 dark:text-slate-300"><Tx s="Reason (optional)" /><input className="input mt-1 w-full" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
             </label>
           )}
           <div className="flex gap-2">
             <Button size="sm" pending={pending === confirming} onClick={() => void run(confirming)}>
               {COPY[confirming].label}
             </Button>
-            <Button size="sm" variant="secondary" onClick={() => setConfirming(null)}>
-              Keep it
-            </Button>
+            <Button size="sm" variant="secondary" onClick={() => setConfirming(null)}><Tx s="Keep it" /></Button>
           </div>
         </div>
       )}

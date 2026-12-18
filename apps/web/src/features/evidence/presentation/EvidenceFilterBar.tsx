@@ -21,6 +21,7 @@ import {
   CONFIDENTIALITY_OPTIONS,
 } from "@/lib/labels";
 
+import { Tx } from "@/components/i18n/Tx";
 function toParams(current: string): EvidenceSearchParams {
   const qs = current.startsWith("?") ? current.slice(1) : current;
   return parseEvidenceFilters(new URLSearchParams(qs));
@@ -78,7 +79,7 @@ export function EvidenceFilterBar({ baseUrl, current, options = {} }: { baseUrl:
     <div className="space-y-3">
       <form onSubmit={submitQuery} className="flex flex-wrap items-end gap-3">
         <div className="flex-1">
-          <label className="label" htmlFor="evidence-query">Search</label>
+          <label className="label" htmlFor="evidence-query"><Tx s="Search" /></label>
           <Input
             id="evidence-query"
             value={query}
@@ -87,27 +88,27 @@ export function EvidenceFilterBar({ baseUrl, current, options = {} }: { baseUrl:
           />
         </div>
         <div>
-          <label className="label" htmlFor="evidence-status">Verification</label>
+          <label className="label" htmlFor="evidence-status"><Tx s="Verification" /></label>
           <Select id="evidence-status" value={params.verificationStatus ?? ""} onChange={(e) => update("verificationStatus", e.target.value)}>
-            <option value="">All</option>
+            <option value=""><Tx s="All" /></option>
             {EVIDENCE_VERIFICATION_OPTIONS.map((s) => (
               <option key={s} value={s}>{EVIDENCE_VERIFICATION_LABEL[s] ?? s.replace(/_/g, " ")}</option>
             ))}
           </Select>
         </div>
         <div>
-          <label className="label" htmlFor="evidence-conf">Confidentiality</label>
+          <label className="label" htmlFor="evidence-conf"><Tx s="Confidentiality" /></label>
           <Select id="evidence-conf" value={params.confidentialityLevel ?? ""} onChange={(e) => update("confidentialityLevel", e.target.value)}>
-            <option value="">All</option>
+            <option value=""><Tx s="All" /></option>
             {CONFIDENTIALITY_OPTIONS.map((c) => (
               <option key={c} value={c}>{CONFIDENTIALITY_LABEL[c]}</option>
             ))}
           </Select>
         </div>
         <div>
-          <label className="label" htmlFor="evidence-type">Type</label>
+          <label className="label" htmlFor="evidence-type"><Tx s="Type" /></label>
           <Select id="evidence-type" value={params.evidenceType ?? ""} onChange={(e) => update("evidenceType", e.target.value)}>
-            <option value="">All</option>
+            <option value=""><Tx s="All" /></option>
             {EVIDENCE_TYPE_OPTIONS.map((t) => (
               <option key={t} value={t}>{EVIDENCE_TYPE_LABEL[t] ?? t.replace(/_/g, " ")}</option>
             ))}
@@ -115,47 +116,47 @@ export function EvidenceFilterBar({ baseUrl, current, options = {} }: { baseUrl:
         </div>
         {options.projects && (
           <div>
-            <label className="label" htmlFor="evidence-project">Project</label>
+            <label className="label" htmlFor="evidence-project"><Tx s="Project" /></label>
             <Select id="evidence-project" value={params.projectId ?? ""} onChange={(e) => update("projectId", e.target.value)}>
-              <option value="">All</option>
+              <option value=""><Tx s="All" /></option>
               {options.projects.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </Select>
           </div>
         )}
         {options.periods && (
           <div>
-            <label className="label" htmlFor="evidence-period">Reporting period</label>
+            <label className="label" htmlFor="evidence-period"><Tx s="Reporting period" /></label>
             <Select id="evidence-period" value={params.reportingPeriodId ?? ""} onChange={(e) => update("reportingPeriodId", e.target.value)}>
-              <option value="">All</option>
+              <option value=""><Tx s="All" /></option>
               {options.periods.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </Select>
           </div>
         )}
         {options.donors && options.donors.length > 0 && (
           <div>
-            <label className="label" htmlFor="evidence-donor">Donor</label>
+            <label className="label" htmlFor="evidence-donor"><Tx s="Donor" /></label>
             <Select id="evidence-donor" value={params.donor ?? ""} onChange={(e) => update("donor", e.target.value)}>
-              <option value="">All</option>
+              <option value=""><Tx s="All" /></option>
               {options.donors.map((d) => <option key={d} value={d}>{d}</option>)}
             </Select>
           </div>
         )}
         {options.countries && options.countries.length > 0 && (
           <div>
-            <label className="label" htmlFor="evidence-country">Country</label>
+            <label className="label" htmlFor="evidence-country"><Tx s="Country" /></label>
             <Select id="evidence-country" value={params.country ?? ""} onChange={(e) => update("country", e.target.value)}>
-              <option value="">All</option>
+              <option value=""><Tx s="All" /></option>
               {options.countries.map((c) => <option key={c} value={c}>{c}</option>)}
             </Select>
           </div>
         )}
         {options.location && (
           <div>
-            <label className="label" htmlFor="evidence-location">Collected in</label>
+            <label className="label" htmlFor="evidence-location"><Tx s="Collected in" /></label>
             <Input id="evidence-location" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Village or district" />
           </div>
         )}
-        <Button type="submit" variant="secondary">Apply</Button>
+        <Button type="submit" variant="secondary"><Tx s="Apply" /></Button>
       </form>
 
       <ActiveFilterChips filters={chips} />

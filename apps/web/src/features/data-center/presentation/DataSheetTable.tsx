@@ -12,6 +12,7 @@ import { indicatorVerificationTone } from "@/lib/shared/tone";
 import { INDICATOR_VERIFICATION_LABEL } from "@/lib/labels";
 import { downloadTextFile } from "./download";
 
+import { Tx } from "@/components/i18n/Tx";
 type View = "BY_PERIOD" | "LIST";
 
 const th = "whitespace-nowrap px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500";
@@ -40,7 +41,7 @@ export function DataSheetTable({ projectId, sheet, canEdit }: { projectId: strin
   }
 
   if (sheet.indicators.length === 0) {
-    return <p className="card text-sm text-slate-500">This project has no indicators yet. Add them in the Logframe, then record values to see them here.</p>;
+    return <p className="card text-sm text-slate-500"><Tx s="This project has no indicators yet. Add them in the Logframe, then record values to see them here." /></p>;
   }
 
   return (
@@ -54,39 +55,31 @@ export function DataSheetTable({ projectId, sheet, canEdit }: { projectId: strin
           ))}
         </div>
         {view === "BY_PERIOD" && (
-          <label className="text-xs text-slate-500">
-            Show
-            <Select className="mt-1" value={measure} onChange={(e) => setMeasure(e.target.value as PivotMeasure)}>
+          <label className="text-xs text-slate-500"><Tx s="Show" /><Select className="mt-1" value={measure} onChange={(e) => setMeasure(e.target.value as PivotMeasure)}>
               {(Object.keys(PIVOT_MEASURE_LABEL) as PivotMeasure[]).map((m) => <option key={m} value={m}>{PIVOT_MEASURE_LABEL[m]}</option>)}
             </Select>
           </label>
         )}
-        <label className="text-xs text-slate-500">
-          Find indicator
-          <Input className="mt-1" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Code or name" />
+        <label className="text-xs text-slate-500"><Tx s="Find indicator" /><Input className="mt-1" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Code or name" />
         </label>
         {levels.length > 1 && (
-          <label className="text-xs text-slate-500">
-            Level
-            <Select className="mt-1" value={level} onChange={(e) => setLevel(e.target.value)}>
-              <option value="">All levels</option>
+          <label className="text-xs text-slate-500"><Tx s="Level" /><Select className="mt-1" value={level} onChange={(e) => setLevel(e.target.value)}>
+              <option value=""><Tx s="All levels" /></option>
               {levels.map((l) => <option key={l} value={l}>{l.charAt(0) + l.slice(1).toLowerCase()}</option>)}
             </Select>
           </label>
         )}
         {view === "LIST" && (
-          <label className="text-xs text-slate-500">
-            Period
-            <Select className="mt-1" value={periodId} onChange={(e) => setPeriodId(e.target.value)}>
-              <option value="">All periods</option>
+          <label className="text-xs text-slate-500"><Tx s="Period" /><Select className="mt-1" value={periodId} onChange={(e) => setPeriodId(e.target.value)}>
+              <option value=""><Tx s="All periods" /></option>
               {sheet.periods.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </Select>
           </label>
         )}
         <div className="ml-auto flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={exportCsv}>Download CSV</Button>
-          <a className="btn-secondary" href={`/api/projects/${projectId}/data-sheet/export`}>Download Excel</a>
-          <a className="btn-secondary" href={`/api/projects/${projectId}/data-sheet/export?format=hxl`} title="CSV with a row of HXL hashtags under the headers, ready for the Humanitarian Data Exchange">Download HXL CSV</a>
+          <Button variant="secondary" size="sm" onClick={exportCsv}><Tx s="Download CSV" /></Button>
+          <a className="btn-secondary" href={`/api/projects/${projectId}/data-sheet/export`}><Tx s="Download Excel" /></a>
+          <a className="btn-secondary" href={`/api/projects/${projectId}/data-sheet/export?format=hxl`} title="CSV with a row of HXL hashtags under the headers, ready for the Humanitarian Data Exchange"><Tx s="Download HXL CSV" /></a>
         </div>
       </div>
 
@@ -96,16 +89,16 @@ export function DataSheetTable({ projectId, sheet, canEdit }: { projectId: strin
       </p>
 
       {visibleIndicators.length === 0 ? (
-        <p className="card mt-4 text-sm text-slate-500">No indicator matches the filters.</p>
+        <p className="card mt-4 text-sm text-slate-500"><Tx s="No indicator matches the filters." /></p>
       ) : view === "BY_PERIOD" ? (
         <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
           <table className="w-full text-sm">
             <thead className="bg-slate-50 dark:bg-white/5">
               <tr>
-                <th className={`${th} sticky left-0 z-10 bg-slate-50 dark:bg-slate-900`}>Indicator</th>
-                <th className={th}>Unit</th>
-                <th className={`${th} text-right`}>Baseline</th>
-                <th className={`${th} text-right`}>Target</th>
+                <th className={`${th} sticky left-0 z-10 bg-slate-50 dark:bg-slate-900`}><Tx s="Indicator" /></th>
+                <th className={th}><Tx s="Unit" /></th>
+                <th className={`${th} text-right`}><Tx s="Baseline" /></th>
+                <th className={`${th} text-right`}><Tx s="Target" /></th>
                 {sheet.periods.map((p) => (
                   <th key={p.id} className={`${th} text-right`}>
                     <Link className="hover:text-brand-600 hover:underline" href={entryHref(p.id)} title={p.locked ? "Closed: values cannot be changed" : "Open this period to enter or edit values"}>
@@ -145,13 +138,13 @@ export function DataSheetTable({ projectId, sheet, canEdit }: { projectId: strin
           <table className="w-full text-sm">
             <thead className="bg-slate-50 dark:bg-white/5">
               <tr>
-                <th className={th}>Indicator</th>
-                <th className={th}>Period</th>
-                <th className={`${th} text-right`}>Period value</th>
-                <th className={`${th} text-right`}>Cumulative</th>
-                <th className={`${th} text-right`}>% of target</th>
-                <th className={th}>Status</th>
-                <th className={th}>Data source</th>
+                <th className={th}><Tx s="Indicator" /></th>
+                <th className={th}><Tx s="Period" /></th>
+                <th className={`${th} text-right`}><Tx s="Period value" /></th>
+                <th className={`${th} text-right`}><Tx s="Cumulative" /></th>
+                <th className={`${th} text-right`}><Tx s="% of target" /></th>
+                <th className={th}><Tx s="Status" /></th>
+                <th className={th}><Tx s="Data source" /></th>
                 <th className={th} />
               </tr>
             </thead>
@@ -168,7 +161,7 @@ export function DataSheetTable({ projectId, sheet, canEdit }: { projectId: strin
                       <td className={`${td} text-right tabular-nums`}>{cellPercentOfTarget(i, cell) || <span className="text-slate-300">—</span>}</td>
                       <td className={td}>{cell ? <Badge tone={indicatorVerificationTone(cell.status)}>{INDICATOR_VERIFICATION_LABEL[cell.status] ?? cell.status}</Badge> : ""}</td>
                       <td className={`${td} max-w-[14rem] truncate`} title={cell?.dataSource}>{cell?.dataSource ?? ""}</td>
-                      <td className={td}>{i.calculation ? <span className="text-xs text-slate-400">Calculated</span> : p.locked ? <span className="text-xs text-slate-400">Closed</span> : <Link className="text-xs text-brand-600 hover:underline" href={entryHref(p.id)}>Edit</Link>}</td>
+                      <td className={td}>{i.calculation ? <span className="text-xs text-slate-400"><Tx s="Calculated" /></span> : p.locked ? <span className="text-xs text-slate-400"><Tx s="Closed" /></span> : <Link className="text-xs text-brand-600 hover:underline" href={entryHref(p.id)}><Tx s="Edit" /></Link>}</td>
                     </tr>
                   );
                 }),

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Change several selected activities at once (phase 28.1-L): move them by N days, or give them the same lead. Every change is
  * previewed first; nothing is saved until "Apply". A refusal names the reason and changes nothing.
@@ -38,36 +39,36 @@ export function BulkPlanBar({ projectId, selected, leads, onClear, onApplied }: 
 
   return (
     <section aria-label="Change selected activities" className="space-y-3 rounded-xl border border-brand-300 bg-brand-50 p-3 dark:border-brand-500/40 dark:bg-brand-500/10">
-      <p className="text-sm font-medium">{selected.length} selected</p>
+      <p className="text-sm font-medium"><Tx s="{length} selected" v={{ length: selected.length }} /></p>
       <div className="flex flex-wrap items-end gap-2">
         <div className="space-y-1">
-          <label htmlFor="bulk-days" className="block text-xs">Move by (days, minus to go back)</label>
+          <label htmlFor="bulk-days" className="block text-xs"><Tx s="Move by (days, minus to go back)" /></label>
           <Input id="bulk-days" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} className="w-32" />
         </div>
-        <Button size="sm" variant="secondary" disabled={state.busy || !/^-?\d+$/.test(days.trim())} onClick={() => run({ action: { kind: "SHIFT", days: Number(days) } }, false)}>Preview move</Button>
+        <Button size="sm" variant="secondary" disabled={state.busy || !/^-?\d+$/.test(days.trim())} onClick={() => run({ action: { kind: "SHIFT", days: Number(days) } }, false)}><Tx s="Preview move" /></Button>
         <div className="space-y-1">
-          <label htmlFor="bulk-lead" className="block text-xs">Same lead for all</label>
+          <label htmlFor="bulk-lead" className="block text-xs"><Tx s="Same lead for all" /></label>
           <Select id="bulk-lead" value={lead} onChange={(e) => setLead(e.target.value)}>
-            <option value="">Choose a lead</option>
-            <option value="__none__">No lead</option>
+            <option value=""><Tx s="Choose a lead" /></option>
+            <option value="__none__"><Tx s="No lead" /></option>
             {leads.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
           </Select>
         </div>
-        <Button size="sm" variant="secondary" disabled={state.busy || !lead} onClick={() => run({ action: { kind: "SET_LEAD", leadUserId: lead === "__none__" ? null : lead } }, false)}>Preview lead</Button>
+        <Button size="sm" variant="secondary" disabled={state.busy || !lead} onClick={() => run({ action: { kind: "SET_LEAD", leadUserId: lead === "__none__" ? null : lead } }, false)}><Tx s="Preview lead" /></Button>
         <div className="space-y-1">
-          <label htmlFor="bulk-status" className="block text-xs">Change status</label>
+          <label htmlFor="bulk-status" className="block text-xs"><Tx s="Change status" /></label>
           <Select id="bulk-status" value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
-            <option value="">Choose</option>
-            <option value="START">Start (under way)</option>
-            <option value="CANCEL">Cancel (needs a reason)</option>
+            <option value=""><Tx s="Choose" /></option>
+            <option value="START"><Tx s="Start (under way)" /></option>
+            <option value="CANCEL"><Tx s="Cancel (needs a reason)" /></option>
           </Select>
         </div>
-        <Button size="sm" variant="secondary" disabled={state.busy || !status} onClick={() => run({ action: { kind: "SET_STATUS", status } }, false)}>Preview status</Button>
+        <Button size="sm" variant="secondary" disabled={state.busy || !status} onClick={() => run({ action: { kind: "SET_STATUS", status } }, false)}><Tx s="Preview status" /></Button>
         <div className="space-y-1">
-          <label htmlFor="bulk-reason" className="block text-xs">Why (if a report uses these dates, or to cancel)</label>
+          <label htmlFor="bulk-reason" className="block text-xs"><Tx s="Why (if a report uses these dates, or to cancel)" /></label>
           <Input id="bulk-reason" value={reason} onChange={(e) => setReason(e.target.value)} />
         </div>
-        <Button size="sm" variant="secondary" onClick={onClear}>Clear selection</Button>
+        <Button size="sm" variant="secondary" onClick={onClear}><Tx s="Clear selection" /></Button>
       </div>
 
       {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}
@@ -77,8 +78,8 @@ export function BulkPlanBar({ projectId, selected, leads, onClear, onApplied }: 
             {preview.preview.map((r) => <li key={r.id}>{r.title}: <span className="text-slate-500">{r.before}</span> → <b>{r.after}</b></li>)}
           </ul>
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => pendingInput && run(pendingInput, true)} pending={state.busy}>Apply to {preview.preview.length}</Button>
-            <Button size="sm" variant="secondary" onClick={() => setPreview(null)}>Cancel</Button>
+            <Button size="sm" onClick={() => pendingInput && run(pendingInput, true)} pending={state.busy}><Tx s="Apply to {length}" v={{ length: preview.preview.length }} /></Button>
+            <Button size="sm" variant="secondary" onClick={() => setPreview(null)}><Tx s="Cancel" /></Button>
           </div>
         </div>
       )}

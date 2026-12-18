@@ -15,6 +15,7 @@ import {
   isDirty,
 } from "@/features/reporting/application/autosave-reducer";
 
+import { Tx } from "@/components/i18n/Tx";
 const SAVE_DELAY_MS = 800;
 
 export function SectionEditor({
@@ -163,15 +164,15 @@ export function SectionEditor({
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Mode" htmlFor="rewrite-mode">
               <Select id="rewrite-mode" value={rewriteMode} onChange={(e) => setRewriteMode(e.target.value as "REWRITE" | "SHORTEN")}>
-                <option value="REWRITE">Rewrite for clarity</option>
-                <option value="SHORTEN">Shorten</option>
+                <option value="REWRITE"><Tx s="Rewrite for clarity" /></option>
+                <option value="SHORTEN"><Tx s="Shorten" /></option>
               </Select>
             </Field>
             <Field label="Audience" htmlFor="rewrite-audience">
               <Select id="rewrite-audience" value={rewriteAudience} onChange={(e) => setRewriteAudience(e.target.value as "DONOR" | "INTERNAL" | "GENERAL")}>
-                <option value="DONOR">Donor-friendly</option>
-                <option value="INTERNAL">Internal</option>
-                <option value="GENERAL">General</option>
+                <option value="DONOR"><Tx s="Donor-friendly" /></option>
+                <option value="INTERNAL"><Tx s="Internal" /></option>
+                <option value="GENERAL"><Tx s="General" /></option>
               </Select>
             </Field>
           </div>
@@ -182,24 +183,19 @@ export function SectionEditor({
             <p role="status" className="mt-2 text-sm text-warning-700 dark:text-warning-400">{rewriteNotice}</p>
           )}
           <div className="mt-3 flex justify-end gap-2">
-            <Button size="sm" variant="ghost" onClick={() => setRewriteOpen(false)}>Cancel</Button>
+            <Button size="sm" variant="ghost" onClick={() => setRewriteOpen(false)}><Tx s="Cancel" /></Button>
             <Button size="sm" onClick={runRewrite} pending={rewriting}>
               {rewriting ? "Rewriting…" : "Apply rewrite"}
             </Button>
           </div>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            AI rewriting preserves your facts and source references; it never invents new claims. This can take up to three minutes.
-          </p>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400"><Tx s="AI rewriting preserves your facts and source references; it never invents new claims. This can take up to three minutes." /></p>
         </div>
       )}
 
       {state.status === "conflict" && (
         <div role="alert" className="rounded-lg border border-warning-500/30 bg-warning-500/5 p-3">
           <p className="text-sm font-medium text-warning-700 dark:text-warning-400">{state.error}</p>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-            Your unsaved changes are shown below for recovery. Reload the latest version to continue editing — your
-            draft is never silently overwritten.
-          </p>
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300"><Tx s="Your unsaved changes are shown below for recovery. Reload the latest version to continue editing — your draft is never silently overwritten." /></p>
           {state.recovery !== undefined && (
             <textarea
               aria-label="Recovery copy of unsaved changes"
@@ -209,12 +205,8 @@ export function SectionEditor({
             />
           )}
           <div className="mt-2 flex gap-2">
-            <Button size="sm" variant="secondary" onClick={onReload}>
-              Load latest version
-            </Button>
-            <Button size="sm" variant="ghost" onClick={discardLocal}>
-              Discard my unsaved changes
-            </Button>
+            <Button size="sm" variant="secondary" onClick={onReload}><Tx s="Load latest version" /></Button>
+            <Button size="sm" variant="ghost" onClick={discardLocal}><Tx s="Discard my unsaved changes" /></Button>
           </div>
         </div>
       )}
@@ -222,9 +214,7 @@ export function SectionEditor({
       {state.status === "failed" && (
         <p role="alert" className="text-xs font-medium text-danger-700 dark:text-danger-400">
           {state.error ?? "Save failed."}{" "}
-          <button type="button" className="underline" onClick={saveNow}>
-            Retry
-          </button>
+          <button type="button" className="underline" onClick={saveNow}><Tx s="Retry" /></button>
         </p>
       )}
 

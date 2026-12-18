@@ -28,6 +28,7 @@ import { EditLogframeItemForm } from "./EditLogframeItemForm";
 import { useI18n } from "@/features/i18n/presentation/I18nProvider";
 import { eligibleParents, logframeLevelTone, outlineLogframe } from "@/features/logframe/domain/logframe-outline";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface LogframeTreeItem {
   id: string;
   parentId?: string | null;
@@ -188,18 +189,12 @@ function Node({ node, depth, projectId, indicatorCounts, editable, busy, renderM
           {editable && renderMoveTo(item)}
           {editable && <button type="button" className="text-brand-600 hover:underline dark:text-brand-400" onClick={() => setEditing((open) => !open)} aria-expanded={editing}>{editing ? t("framework.edit.close") : t("framework.edit.open")}</button>}
           {node.level !== "ACTIVITY" && (
-            <Link className="text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${projectId}/logframe/new?parentId=${encodeURIComponent(node.id)}`}>
-              Add child
-            </Link>
+            <Link className="text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${projectId}/logframe/new?parentId=${encodeURIComponent(node.id)}`}><Tx s="Add child" /></Link>
           )}
           {node.level === "ACTIVITY" && (
-            <Link className="text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${projectId}/activities/new?node=${encodeURIComponent(node.id)}`}>
-              Add activity
-            </Link>
+            <Link className="text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${projectId}/activities/new?node=${encodeURIComponent(node.id)}`}><Tx s="Add activity" /></Link>
           )}
-          <Link className="text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${projectId}/logframe/new-indicator?itemId=${encodeURIComponent(node.id)}`}>
-            Add indicator
-          </Link>
+          <Link className="text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${projectId}/logframe/new-indicator?itemId=${encodeURIComponent(node.id)}`}><Tx s="Add indicator" /></Link>
         </div>
       </div>
       {(node.rationale || node.assumptions) && (
@@ -231,14 +226,14 @@ function MoveToSelect({
   const levelName = useLevelName();
   return (
     <label className="flex items-center gap-1 text-slate-500">
-      <span className="sr-only">Move {item.title} to</span>
+      <span className="sr-only"><Tx s="Move {title} to" v={{ title: item.title }} /></span>
       <select
         className="rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs dark:border-slate-700 dark:bg-slate-900"
         value={item.parentId ?? TOP}
         disabled={disabled}
         onChange={(event) => onMove(event.target.value === TOP ? null : event.target.value)}
       >
-        <option value={TOP}>Move to: top level</option>
+        <option value={TOP}><Tx s="Move to: top level" /></option>
         {options.map((option) => (
           <option key={option.id} value={option.id}>
             Move to: {levelName(option.level)} {option.code ? `${option.code} ` : ""}{option.title}

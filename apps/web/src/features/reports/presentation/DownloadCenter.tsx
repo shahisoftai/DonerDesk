@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Select } from "@/components/ui/Select";
 
+import { Tx } from "@/components/i18n/Tx";
 export type DownloadRow = {
   id: string;
   projectId: string;
@@ -37,34 +38,31 @@ export function DownloadCenter({ rows }: { rows: DownloadRow[] }) {
 
   return <div>
     <div className="mt-5 grid gap-3 sm:grid-cols-3">
-      <label className="text-xs text-slate-500">Sort by
-        <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-          <option value="NEWEST">Newest first</option>
-          <option value="OLDEST">Oldest first</option>
-          <option value="PROJECT">Project name</option>
-          <option value="TYPE">File type</option>
+      <label className="text-xs text-slate-500"><Tx s="Sort by" /><Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+          <option value="NEWEST"><Tx s="Newest first" /></option>
+          <option value="OLDEST"><Tx s="Oldest first" /></option>
+          <option value="PROJECT"><Tx s="Project name" /></option>
+          <option value="TYPE"><Tx s="File type" /></option>
         </Select>
       </label>
-      <label className="text-xs text-slate-500">File type
-        <Select value={type} onChange={(e) => setType(e.target.value)}>
-          <option value="">All types</option>
+      <label className="text-xs text-slate-500"><Tx s="File type" /><Select value={type} onChange={(e) => setType(e.target.value)}>
+          <option value=""><Tx s="All types" /></option>
           {types.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </Select>
       </label>
-      <label className="text-xs text-slate-500">Project
-        <Select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
-          <option value="">All projects</option>
+      <label className="text-xs text-slate-500"><Tx s="Project" /><Select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+          <option value=""><Tx s="All projects" /></option>
           {projects.map(([id, t]) => <option key={id} value={id}>{t}</option>)}
         </Select>
       </label>
     </div>
-    <p className="mt-3 text-xs text-slate-500" aria-live="polite">{visible.length} of {rows.length} files</p>
-    {visible.length === 0 ? <p className="mt-4 text-sm text-slate-500">No downloads match these filters.</p> : <ul className="mt-3 space-y-3">{visible.map((r) => <li key={r.id} className="card flex flex-wrap items-center justify-between gap-3">
+    <p className="mt-3 text-xs text-slate-500" aria-live="polite"><Tx s="{length} of {length2} files" v={{ length: visible.length, length2: rows.length }} /></p>
+    {visible.length === 0 ? <p className="mt-4 text-sm text-slate-500"><Tx s="No downloads match these filters." /></p> : <ul className="mt-3 space-y-3">{visible.map((r) => <li key={r.id} className="card flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
         <div className="font-medium">{r.title}</div>
         <div className="text-xs text-slate-500">{r.projectTitle} · {r.typeLabel}{r.reportHref ? <> · <Link className="hover:underline" href={r.reportHref}>{r.reportLabel}</Link></> : null} · Version {r.version ?? "—"} · {r.createdLabel}</div>
       </div>
-      <a className="btn-secondary py-1 text-xs" href={r.href}>Download</a>
+      <a className="btn-secondary py-1 text-xs" href={r.href}><Tx s="Download" /></a>
     </li>)}</ul>}
   </div>;
 }

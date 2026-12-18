@@ -7,6 +7,7 @@ import { Select } from "@/components/ui/Select";
 import { DISAGGREGATION_DIMENSION_LABEL, DISAGGREGATION_PRESETS } from "@/lib/labels";
 import { parseIndicatorNumber } from "@/features/logframe/domain/indicator-progress";
 
+import { Tx } from "@/components/i18n/Tx";
 const DIMENSIONS = DisaggregationDimensionSchema.options;
 
 /** Breakdown of one period value by sex, age group, etc. Summable indicators must add up per dimension (checked on save). */
@@ -54,7 +55,7 @@ export function DisaggregationEditor({
 
   return (
     <fieldset className="space-y-3" aria-label={label}>
-      {entries.length === 0 && <p className="text-xs text-slate-500 dark:text-slate-400">No breakdown yet. Add a dimension below.</p>}
+      {entries.length === 0 && <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="No breakdown yet. Add a dimension below." /></p>}
       {entries.map((entry, index) => (
         <div key={index} className="flex flex-wrap items-center gap-2">
           <div className="w-36">
@@ -90,9 +91,7 @@ export function DisaggregationEditor({
           />
           </div>
           {!disabled && (
-            <Button type="button" variant="ghost" size={touch ? "touch" : "sm"} onClick={() => onChange(entries.filter((_, i) => i !== index))} aria-label={`Remove ${entry.category || "row"}`}>
-              Remove
-            </Button>
+            <Button type="button" variant="ghost" size={touch ? "touch" : "sm"} onClick={() => onChange(entries.filter((_, i) => i !== index))} aria-label={`Remove ${entry.category || "row"}`}><Tx s="Remove" /></Button>
           )}
         </div>
       ))}

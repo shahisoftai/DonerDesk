@@ -9,6 +9,7 @@ import { useHydrated } from "@/lib/client/use-hydrated";
 import { Button } from "@/components/ui/Button";
 import type { DependencyOption } from "../domain/dependency-view";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * "Comes after" on a planned activity (phase 28.1-A): what must finish first, and what waits for this one. Adding or removing
  * a link is one step each; the server refuses a loop, a duplicate or another project, and the message says why.
@@ -64,11 +65,11 @@ export function DependencyEditor({ itemId, after, before, options, canEdit }: {
           <div className="space-y-1">
             <label htmlFor="dep-pick" className="block text-sm font-medium">{WORKPLAN_COPY.addDependency}</label>
             <select id="dep-pick" value={pick} onChange={(e) => setPick(e.target.value)} className="min-h-[38px] rounded-lg border border-slate-300 bg-white px-2 text-sm dark:border-white/15 dark:bg-slate-900">
-              <option value="">Choose an activity</option>
+              <option value=""><Tx s="Choose an activity" /></option>
               {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
             </select>
           </div>
-          <Button size="sm" onClick={add} pending={state.busy} disabled={!hydrated || !pick}>Add</Button>
+          <Button size="sm" onClick={add} pending={state.busy} disabled={!hydrated || !pick}><Tx s="Add" /></Button>
         </div>
       )}
       {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}

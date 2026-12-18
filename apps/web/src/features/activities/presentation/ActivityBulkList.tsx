@@ -12,6 +12,7 @@ import { activityStatusTone } from "@/lib/shared/tone";
 import { ACTIVITY_STATUS_LABEL } from "@/lib/labels";
 import { bulkSummary, reviewableIds, toggleSelection, withWithdrawnLast } from "../domain/bulk-selection";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface ActivityRow {
   id: string;
   activityTitle: string;
@@ -55,7 +56,7 @@ export function ActivityBulkList({ projectId, items, canReview }: { projectId: s
       {canReview && waiting.length > 0 && (
         <div className="card flex flex-wrap items-end gap-3" role="group" aria-label="Review several records">
           <div className="text-sm">
-            <span className="font-medium">{waiting.length} waiting for review.</span>{" "}
+            <span className="font-medium"><Tx s="{length} waiting for review." v={{ length: waiting.length }} /></span>{" "}
             <button type="button" className="underline" onClick={() => setSelected(selected.length === waiting.length ? [] : waiting)}>
               {selected.length === waiting.length ? "Clear selection" : "Select all waiting"}
             </button>
@@ -65,7 +66,7 @@ export function ActivityBulkList({ projectId, items, canReview }: { projectId: s
               <div className="min-w-[14rem] flex-1">
                 <Input aria-label="Note for all selected records (optional)" placeholder="Note for all selected (optional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} />
               </div>
-              <Button onClick={() => void acceptSelected()} pending={busy}>Accept {selected.length} selected</Button>
+              <Button onClick={() => void acceptSelected()} pending={busy}><Tx s="Accept {length} selected" v={{ length: selected.length }} /></Button>
             </>
           )}
         </div>
@@ -76,7 +77,7 @@ export function ActivityBulkList({ projectId, items, canReview }: { projectId: s
           {message.failures.length > 0 && <ul className="mt-1 list-disc pl-5">{message.failures.map((f) => <li key={f}>{f}</li>)}</ul>}
         </div>
       )}
-      {rows.length === 0 && <div className="card text-sm text-slate-600 dark:text-slate-300">No activity updates yet.</div>}
+      {rows.length === 0 && <div className="card text-sm text-slate-600 dark:text-slate-300"><Tx s="No activity updates yet." /></div>}
       {rows.map((a) => (
         <div key={a.id} className={`card flex items-center gap-3 transition hover:border-brand-400/40 dark:hover:border-brand-400/30 ${a.status === "WITHDRAWN" ? "opacity-60" : ""}`}>
           {canReview && (

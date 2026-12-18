@@ -3,6 +3,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 import { computeReportingSteps, type ReportingStepKey, type ReportingStepsInput } from "../application/reporting-steps";
 
+import { Tx } from "@/components/i18n/Tx";
 const STEP: Record<ReportingStepKey, { label: string; next: string; path: string }> = {
   update: { label: "Inputs", next: "Enter and verify the values", path: "/inputs?tab=indicators" },
   story: { label: "Story", next: "Answer the story questions", path: "/inputs?tab=story" },
@@ -45,7 +46,7 @@ export function ReportStepper({ base, input }: { base: string; input: ReportingS
       {current ? (
         <Link href={base + STEP[current].path} className="btn-primary">{STEP[current].next}<ArrowRight aria-hidden="true" className="rtl:rotate-180" /></Link>
       ) : (
-        <span className="tag tag-green">Every stage is done</span>
+        <span className="tag tag-green"><Tx s="Every stage is done" /></span>
       )}
     </div>
   );

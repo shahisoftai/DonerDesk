@@ -14,6 +14,7 @@ import { indicatorVerificationTone } from "@/lib/shared/tone";
 import { formatDate } from "@/lib/shared/dates";
 import { Textarea } from "@/components/ui/Textarea";
 
+import { Tx } from "@/components/i18n/Tx";
 const DECISION_LABEL: Record<IndicatorUpdateReviewDecision, string> = {
   "request-correction": "Request correction",
   reject: "Reject",
@@ -60,22 +61,20 @@ export function IndicatorHistoryPanel({
 
   return (
     <section className="card mt-4" aria-label="Period updates and history">
-      <h3 className="font-medium">Period updates and history</h3>
+      <h3 className="font-medium"><Tx s="Period updates and history" /></h3>
       {rows.length === 0 ? (
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-          No values have been entered for this indicator yet. Values are entered per reporting period on the report inputs page.
-        </p>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300"><Tx s="No values have been entered for this indicator yet. Values are entered per reporting period on the report inputs page." /></p>
       ) : (
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-[11px] font-medium text-slate-500">
-                <th className="py-2 pr-3">Period</th>
-                <th className="py-2 pr-3 text-right">This period</th>
-                <th className="py-2 pr-3 text-right">Cumulative</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2 pr-3">Comment</th>
-                {canReview && <th className="py-2"><span className="sr-only">Actions</span></th>}
+                <th className="py-2 pr-3"><Tx s="Period" /></th>
+                <th className="py-2 pr-3 text-right"><Tx s="This period" /></th>
+                <th className="py-2 pr-3 text-right"><Tx s="Cumulative" /></th>
+                <th className="py-2 pr-3"><Tx s="Status" /></th>
+                <th className="py-2 pr-3"><Tx s="Comment" /></th>
+                {canReview && <th className="py-2"><span className="sr-only"><Tx s="Actions" /></span></th>}
               </tr>
             </thead>
             <tbody>
@@ -95,7 +94,7 @@ export function IndicatorHistoryPanel({
                   </td>
                   <td className="max-w-xs py-2 pr-3 text-slate-600 dark:text-slate-300">{row.comments || (row.reviewNote ? null : "—")}
                     {row.reviewNote && row.verificationStatus !== "VERIFIED" ? (
-                      <div className="text-xs text-amber-700 dark:text-amber-300">Reviewer: {row.reviewNote}</div>
+                      <div className="text-xs text-amber-700 dark:text-amber-300"><Tx s="Reviewer: {reviewNote}" v={{ reviewNote: row.reviewNote }} /></div>
                     ) : null}
                   </td>
                   {canReview && (
@@ -123,9 +122,7 @@ export function IndicatorHistoryPanel({
                             <button type="submit" className="btn-primary" disabled={busyId === row.id || !reason.trim()}>
                               {DECISION_LABEL[pending.decision]}
                             </button>
-                            <button type="button" className="btn-secondary" onClick={() => { setPending(null); setReason(""); }}>
-                              Cancel
-                            </button>
+                            <button type="button" className="btn-secondary" onClick={() => { setPending(null); setReason(""); }}><Tx s="Cancel" /></button>
                           </div>
                         </form>
                       ) : (
@@ -136,9 +133,7 @@ export function IndicatorHistoryPanel({
                               className="btn-secondary"
                               disabled={busyId === row.id}
                               onClick={() => void run(row.id, () => verifyIndicatorUpdateAction(row.id))}
-                            >
-                              Verify
-                            </button>
+                            ><Tx s="Verify" /></button>
                           )}
                           {allowedDecisions(row.verificationStatus).map((decision) => (
                             <button

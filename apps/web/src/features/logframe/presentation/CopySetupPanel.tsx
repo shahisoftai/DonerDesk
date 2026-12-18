@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/feedback/InlineAlert";
 
+import { Tx } from "@/components/i18n/Tx";
 /** Offered on an empty logframe: reuse another project's results framework instead of rebuilding it. */
 export function CopySetupPanel({
   projectId,
@@ -42,10 +43,10 @@ export function CopySetupPanel({
 
   return (
     <div className="card mt-3 space-y-3">
-      <h3 className="text-sm font-medium">Reuse another project&apos;s logframe</h3>
+      <h3 className="text-sm font-medium"><Tx s="Reuse another project's logframe" /></h3>
       <Field label="Copy from" htmlFor="copy-setup-source" description="Copies the results hierarchy and the indicator definitions. Recorded values, evidence and activities are not copied.">
         <Select id="copy-setup-source" value={sourceId} onChange={(e) => setSourceId(e.target.value)}>
-          <option value="">Choose a project…</option>
+          <option value=""><Tx s="Choose a project…" /></option>
           {candidates.map((p) => (
             <option key={p.id} value={p.id}>{p.title}</option>
           ))}
@@ -53,15 +54,11 @@ export function CopySetupPanel({
       </Field>
       {canCopyPlan && (
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" className="h-4 w-4" checked={copyPlan} onChange={(e) => setCopyPlan(e.target.checked)} />
-          Also copy the planned activities (dates move with this project&apos;s start, and the places they name are kept; leads and progress are not copied)
-        </label>
+          <input type="checkbox" className="h-4 w-4" checked={copyPlan} onChange={(e) => setCopyPlan(e.target.checked)} /><Tx s="Also copy the planned activities (dates move with this project's start, and the places they name are kept; leads and progress are not copied)" /></label>
       )}
       {note && <InlineAlert tone="warning" title={note} />}
       {error && <InlineAlert tone="danger" title={error} />}
-      <Button type="button" size="sm" pending={busy} disabled={!sourceId || busy} onClick={() => void copy()}>
-        Copy logframe and indicators
-      </Button>
+      <Button type="button" size="sm" pending={busy} disabled={!sourceId || busy} onClick={() => void copy()}><Tx s="Copy logframe and indicators" /></Button>
     </div>
   );
 }

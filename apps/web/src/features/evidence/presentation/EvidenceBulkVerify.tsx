@@ -9,6 +9,7 @@ import { toggleSelection } from "@/features/activities/domain/bulk-selection";
 import { countOf } from "@donordesk/domain/core/plural.js";
 import { SelectionBar } from "@/components/ui/SelectionBar";
 
+import { Tx } from "@/components/i18n/Tx";
 type Selection = { selected: string[]; toggle: (id: string) => void; set: (ids: string[]) => void; clear: () => void };
 const SelectionContext = createContext<Selection | null>(null);
 
@@ -53,13 +54,11 @@ export function EvidenceBulkBar({ pendingIds, canVerify }: { pendingIds: string[
 
   return (
     <div className="mt-3 flex flex-wrap items-center gap-3 text-sm" role="region" aria-label="Verify several files">
-      <Button size="sm" variant="secondary" disabled={pendingIds.length === 0} onClick={() => set(pendingIds)}>
-        Select all {pendingIds.length} awaiting verification on this page
-      </Button>
+      <Button size="sm" variant="secondary" disabled={pendingIds.length === 0} onClick={() => set(pendingIds)}><Tx s="Select all {length} awaiting verification on this page" v={{ length: pendingIds.length }} /></Button>
       {message && <span role="status">{message}</span>}
       {failures.length > 0 && <ul className="w-full list-disc pl-5 text-danger-700 dark:text-danger-400">{failures.map((f, i) => <li key={i}>{f}</li>)}</ul>}
       <SelectionBar count={selected.length} noun={["file", "files"]} onClear={clear}>
-        <Button size="sm" disabled={busy} pending={busy} onClick={() => void verify()}>Verify</Button>
+        <Button size="sm" disabled={busy} pending={busy} onClick={() => void verify()}><Tx s="Verify" /></Button>
       </SelectionBar>
     </div>
   );

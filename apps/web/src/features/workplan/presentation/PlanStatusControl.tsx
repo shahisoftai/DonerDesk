@@ -12,6 +12,7 @@ import { useOutbox } from "@/features/offline/presentation/OutboxProvider";
 import { planStatusEntry } from "@/features/offline/domain/plan-status-outbox";
 import { Button } from "@/components/ui/Button";
 
+import { Tx } from "@/components/i18n/Tx";
 const STEPS: ReadonlyArray<PlanStatus> = ["PLANNED", "IN_PROGRESS", "DONE"];
 
 /**
@@ -83,7 +84,7 @@ export function PlanStatusControl({ itemId, status, suggested, canChange, queueO
           {suggested === "DONE" ? WORKPLAN_COPY.markDoneQuestion : `Mark ${PLAN_STATUS_LABEL.IN_PROGRESS.toLowerCase()}?`}
         </Button>
       )}
-      {queued && <p role="status" className="text-xs text-slate-600 dark:text-slate-300">Saved on this device. It will be sent when you are back online.</p>}
+      {queued && <p role="status" className="text-xs text-slate-600 dark:text-slate-300"><Tx s="Saved on this device. It will be sent when you are back online." /></p>}
       {state.error && !queued && <p role="alert" className="text-xs text-danger-600">{state.error}</p>}
     </div>
   );

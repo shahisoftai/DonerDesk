@@ -1,6 +1,7 @@
 import { computeIndicatorProgress } from "@/features/logframe/domain/indicator-progress";
 import { DISAGGREGATION_DIMENSION_LABEL, INDICATOR_VERIFICATION_LABEL } from "@/lib/labels";
 
+import { Tx } from "@/components/i18n/Tx";
 /** Baseline → current → target bar for one indicator, using its latest cumulative value. */
 export function IndicatorProgressCard({
   baseline,
@@ -27,7 +28,7 @@ export function IndicatorProgressCard({
 
   return (
     <section className="card mt-4" aria-label="Progress toward target">
-      <h3 className="font-medium">Progress toward target</h3>
+      <h3 className="font-medium"><Tx s="Progress toward target" /></h3>
       {!progress ? (
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
           {latest
@@ -47,11 +48,10 @@ export function IndicatorProgressCard({
             <div className="h-3 rounded-full bg-emerald-500" style={{ width: `${progress.fraction * 100}%` }} />
           </div>
           <div className="mt-2 flex justify-between text-xs text-slate-500">
-            <span>Baseline {progress.baseline}{suffix}</span>
-            <span>Target {progress.target}{suffix}</span>
+            <span><Tx s="Baseline {baseline}{suffix}" v={{ baseline: progress.baseline, suffix }} /></span>
+            <span><Tx s="Target {target}{suffix}" v={{ target: progress.target, suffix }} /></span>
           </div>
-          <p className="mt-3 text-sm">
-            Latest cumulative value <strong className="tabular-nums">{progress.current}{suffix}</strong>
+          <p className="mt-3 text-sm"><Tx s="Latest cumulative value" />{" "}<strong className="tabular-nums">{progress.current}{suffix}</strong>
             {" "}({statusLabel}):{" "}
             {progress.rawFraction > 1
               ? "target exceeded."
@@ -63,7 +63,7 @@ export function IndicatorProgressCard({
       )}
       {breakdown.size > 0 && (
         <div className="mt-4 text-xs">
-          <p className="font-medium text-slate-500 dark:text-slate-400">Latest period breakdown</p>
+          <p className="font-medium text-slate-500 dark:text-slate-400"><Tx s="Latest period breakdown" /></p>
           <dl className="mt-1 grid gap-1">
           {[...breakdown].map(([dimension, parts]) => (
             <div key={dimension} className="flex flex-wrap gap-2">

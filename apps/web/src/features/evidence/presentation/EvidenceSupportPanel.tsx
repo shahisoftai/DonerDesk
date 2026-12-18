@@ -3,6 +3,7 @@ import type { EvidenceSupport } from "@/lib/server/schemas";
 import { Badge } from "@/components/data/Badge";
 import { EVIDENCE_VERIFICATION_LABEL } from "@/lib/labels";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Which files back this activity or indicator, and which report statements rely on each.
  * "Used in reports" = attached as proof; "Tagged only" = linked by tag but not yet attached.
@@ -19,11 +20,9 @@ export function EvidenceSupportPanel({
   return (
     <section className="card mt-4" aria-label={title}>
       <h3 className="font-medium">{title}</h3>
-      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-        Attached files are used as proof when reports are written. Each file shows the report statements that cite it.
-      </p>
+      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400"><Tx s="Attached files are used as proof when reports are written. Each file shows the report statements that cite it." /></p>
       {support.files.length === 0 ? (
-        <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">No files yet. Upload evidence and choose this item to attach it.</p>
+        <p className="mt-3 text-sm text-slate-600 dark:text-slate-300"><Tx s="No files yet. Upload evidence and choose this item to attach it." /></p>
       ) : (
         <ul className="mt-3 space-y-3">
           {support.files.map((f) => (
@@ -51,7 +50,7 @@ export function EvidenceSupportPanel({
                   </ul>
                 </details>
               ) : (
-                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Not cited by any report statement yet.</p>
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400"><Tx s="Not cited by any report statement yet." /></p>
               )}
             </li>
           ))}

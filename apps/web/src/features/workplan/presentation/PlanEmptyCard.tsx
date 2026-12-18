@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { WORKPLAN_COPY } from "@donordesk/domain/contexts/workplan/index.js";
 
+import { Tx } from "@/components/i18n/Tx";
 const KEY = "donordesk.plan-card-dismissed";
 
 /**
@@ -33,7 +34,7 @@ export function PlanEmptyCard({ projectId, canPlan }: { projectId: string; canPl
           <button type="button" className="text-sm text-slate-500 underline" onClick={dismiss}>{WORKPLAN_COPY.notNow}</button>
         </div>
       ) : (
-        <p className="mt-3 text-xs text-slate-500">A project manager can set up the plan.</p>
+        <p className="mt-3 text-xs text-slate-500"><Tx s="A project manager can set up the plan." /></p>
       )}
     </section>
   );

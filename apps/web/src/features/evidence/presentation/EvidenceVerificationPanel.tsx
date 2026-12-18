@@ -7,6 +7,7 @@ import { useActionState } from "@/lib/client/action-state";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
 
+import { Tx } from "@/components/i18n/Tx";
 type Pending = "VERIFY" | "REQUEST_CORRECTION" | "REJECT" | "ARCHIVE" | "RESTORE" | null;
 
 const STATE_TEXT: Record<string, string> = {
@@ -71,13 +72,13 @@ export function EvidenceVerificationPanel({
   const offers = OFFERS[verificationStatus] ?? [];
   return (
     <section aria-labelledby="verify-title" className="rounded-xl border border-slate-200 p-4 dark:border-white/10">
-      <h2 id="verify-title" className="text-sm font-medium text-slate-800 dark:text-slate-100">Verification</h2>
+      <h2 id="verify-title" className="text-sm font-medium text-slate-800 dark:text-slate-100"><Tx s="Verification" /></h2>
       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
         {STATE_TEXT[verificationStatus] ?? "Confirm this evidence is accurate and suitable for reporting."} Every decision is recorded in the audit trail.
         {sensitive && " This file is marked sensitive: check who may open it."}
       </p>
       {reviewNote && (verificationStatus === "NEEDS_CORRECTION" || verificationStatus === "REJECTED") && (
-        <p className="mt-2 rounded-lg bg-amber-50 p-2 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">Reviewer: {reviewNote}</p>
+        <p className="mt-2 rounded-lg bg-amber-50 p-2 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-300"><Tx s="Reviewer: {reviewNote}" v={{ reviewNote }} /></p>
       )}
 
       {!choice ? (
@@ -93,8 +94,8 @@ export function EvidenceVerificationPanel({
             <Textarea className="mt-2" aria-label="Reason" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Say why, so the person who uploaded it knows what to fix." />
           )}
           <div className="mt-2 flex gap-2">
-            <Button size="sm" onClick={confirm} pending={actionState.busy} disabled={NEEDS_NOTE.has(choice) && note.trim() === ""}>Confirm</Button>
-            <Button size="sm" variant="secondary" onClick={() => { setChoice(null); setNote(""); }}>Cancel</Button>
+            <Button size="sm" onClick={confirm} pending={actionState.busy} disabled={NEEDS_NOTE.has(choice) && note.trim() === ""}><Tx s="Confirm" /></Button>
+            <Button size="sm" variant="secondary" onClick={() => { setChoice(null); setNote(""); }}><Tx s="Cancel" /></Button>
           </div>
         </div>
       )}

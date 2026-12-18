@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import type { PlanFormOption } from "./PlanActivityForm";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface WizardActivity { id: string; title: string; outputTitle: string }
 interface Row { ticked: boolean; monthly: boolean; start: string; end: string; lead: string }
 
@@ -85,7 +86,7 @@ export function StartFromLogframeWizard({ projectId, activities, leads }: { proj
               ))}
             </fieldset>
           ))}
-          <Button onClick={showDates} disabled={!hydrated || ticked.length === 0} pending={state.busy}>Next</Button>
+          <Button onClick={showDates} disabled={!hydrated || ticked.length === 0} pending={state.busy}><Tx s="Next" /></Button>
         </div>
       )}
 
@@ -97,19 +98,19 @@ export function StartFromLogframeWizard({ projectId, activities, leads }: { proj
               <div key={a.id} className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end dark:border-white/10">
                 <span className="text-sm font-medium">{a.title}</span>
                 {r.monthly ? (
-                  <span className="text-xs text-slate-500 sm:col-span-2">Repeats every month from the start of the project</span>
+                  <span className="text-xs text-slate-500 sm:col-span-2"><Tx s="Repeats every month from the start of the project" /></span>
                 ) : (
                   <>
-                    <label className="text-xs">Starts<Input type="date" value={r.start} onChange={(e) => set(a.id, { start: e.target.value })} /></label>
-                    <label className="text-xs">Ends<Input type="date" value={r.end} min={r.start} onChange={(e) => set(a.id, { end: e.target.value })} /></label>
+                    <label className="text-xs"><Tx s="Starts" /><Input type="date" value={r.start} onChange={(e) => set(a.id, { start: e.target.value })} /></label>
+                    <label className="text-xs"><Tx s="Ends" /><Input type="date" value={r.end} min={r.start} onChange={(e) => set(a.id, { end: e.target.value })} /></label>
                   </>
                 )}
                 {/* A monthly row takes the server's monthly dates, so its own are cleared (one rule: proposePlanDates). */}
-                <label className="flex items-center gap-2 text-xs"><input type="checkbox" className="h-4 w-4" checked={r.monthly} onChange={(e) => set(a.id, { monthly: e.target.checked, start: "", end: "" })} />Monthly</label>
+                <label className="flex items-center gap-2 text-xs"><input type="checkbox" className="h-4 w-4" checked={r.monthly} onChange={(e) => set(a.id, { monthly: e.target.checked, start: "", end: "" })} /><Tx s="Monthly" /></label>
               </div>
             );
           })}
-          <div className="flex gap-2"><Button variant="secondary" onClick={() => setStep(1)}>Back</Button><Button onClick={() => setStep(3)}>Next</Button></div>
+          <div className="flex gap-2"><Button variant="secondary" onClick={() => setStep(1)}><Tx s="Back" /></Button><Button onClick={() => setStep(3)}><Tx s="Next" /></Button></div>
         </div>
       )}
 
@@ -119,12 +120,12 @@ export function StartFromLogframeWizard({ projectId, activities, leads }: { proj
             <label key={a.id} className="block text-sm">
               <span className="font-medium">{a.title}</span>
               <Select value={rows[a.id]!.lead} onChange={(e) => set(a.id, { lead: e.target.value })}>
-                <option value="">Skip for now</option>
+                <option value=""><Tx s="Skip for now" /></option>
                 {leads.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
               </Select>
             </label>
           ))}
-          <div className="flex gap-2"><Button variant="secondary" onClick={() => setStep(2)}>Back</Button><Button onClick={finish} pending={state.busy}>Review</Button></div>
+          <div className="flex gap-2"><Button variant="secondary" onClick={() => setStep(2)}><Tx s="Back" /></Button><Button onClick={finish} pending={state.busy}><Tx s="Review" /></Button></div>
         </div>
       )}
 
@@ -132,9 +133,9 @@ export function StartFromLogframeWizard({ projectId, activities, leads }: { proj
         <div className="space-y-3">
           <p className="text-sm">
             {countOf(preview.total, "activity", "activities")}
-            {preview.repeating > 0 && <>, {preview.repeating} repeating monthly</>}.
+            {preview.repeating > 0 && <><Tx s=", {repeating} repeating monthly" v={{ repeating: preview.repeating }} /></>}.
           </p>
-          <div className="flex gap-2"><Button variant="secondary" onClick={() => setStep(3)}>Back</Button><Button onClick={create} pending={state.busy}>Create</Button></div>
+          <div className="flex gap-2"><Button variant="secondary" onClick={() => setStep(3)}><Tx s="Back" /></Button><Button onClick={create} pending={state.busy}><Tx s="Create" /></Button></div>
         </div>
       )}
       {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}

@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/Select";
 import { Field } from "@/components/ui/Field";
 import { useActionState } from "@/lib/client/action-state";
 
+import { Tx } from "@/components/i18n/Tx";
 type ChartIndicator = {
   code: string;
   name: string;
@@ -147,11 +148,9 @@ export function ReportChartPanel({
 
   const tablesNote = (
     <div className="mt-3 border-t border-slate-200 pt-3 text-xs text-slate-600 dark:border-white/10 dark:text-slate-300">
-      <p>Charts for the tables in this section (indicators, finance, participants) are drawn automatically beside each table and follow it when you edit it.</p>
+      <p><Tx s="Charts for the tables in this section (indicators, finance, participants) are drawn automatically beside each table and follow it when you edit it." /></p>
       {!readOnly && (
-        <Button size="sm" variant="secondary" className="mt-2" disabled={saving} onClick={() => void rebuildFromTables()}>
-          Rebuild charts from tables
-        </Button>
+        <Button size="sm" variant="secondary" className="mt-2" disabled={saving} onClick={() => void rebuildFromTables()}><Tx s="Rebuild charts from tables" /></Button>
       )}
       {refreshNote && <p role="status" className="mt-1.5 text-slate-500 dark:text-slate-400">{refreshNote}</p>}
       {actionState.error && <p role="alert" className="mt-1.5 font-medium text-danger-700 dark:text-danger-400">{actionState.error}</p>}
@@ -161,7 +160,7 @@ export function ReportChartPanel({
   if (bindings.length === 0) {
     return (
       <div className="rounded-lg border border-slate-200 p-3 dark:border-white/10">
-        <p className="text-xs font-medium text-slate-600 dark:text-slate-300">This section has no indicator data to chart by hand.</p>
+        <p className="text-xs font-medium text-slate-600 dark:text-slate-300"><Tx s="This section has no indicator data to chart by hand." /></p>
         {tablesNote}
       </div>
     );
@@ -170,7 +169,7 @@ export function ReportChartPanel({
   if (!config) {
     return (
       <div className="rounded-lg border border-slate-200 p-3 dark:border-white/10">
-        <p className="mb-2 text-xs font-medium text-slate-600 dark:text-slate-300">Add an indicator chart to this section</p>
+        <p className="mb-2 text-xs font-medium text-slate-600 dark:text-slate-300"><Tx s="Add an indicator chart to this section" /></p>
         <div className="flex flex-wrap gap-2">
           {typesFor(bindings[0]!).map((type) => (
             <Button key={type} size="sm" variant="secondary" disabled={readOnly || saving} onClick={() => setType(type)}>
@@ -217,9 +216,7 @@ export function ReportChartPanel({
         <div className="flex items-center gap-2">
           {actionState.error && <span role="alert" className="text-xs font-medium text-danger-700 dark:text-danger-400">{actionState.error}</span>}
           {!readOnly && (
-            <Button size="sm" variant="ghost" disabled={saving} onClick={removeChart}>
-              Remove chart
-            </Button>
+            <Button size="sm" variant="ghost" disabled={saving} onClick={removeChart}><Tx s="Remove chart" /></Button>
           )}
         </div>
       </div>

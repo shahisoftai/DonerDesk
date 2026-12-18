@@ -9,6 +9,7 @@ import { useActionState } from "@/lib/client/action-state";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 
+import { Tx } from "@/components/i18n/Tx";
 const FIELD_WORDS: Record<string, string> = {
   case_code: "Case code", sex: "Sex", age_group: "Age group", location: "Location (optional)", date: "Day they joined", consent: "Consent given",
 };
@@ -67,8 +68,8 @@ export function SubmissionImport({ projectId, savedMapping, canManage }: { proje
 
   return (
     <section aria-labelledby="sub-import" className="max-w-2xl space-y-3">
-      <h2 id="sub-import" className="text-base font-semibold">Import an export</h2>
-      <p className="text-sm text-slate-600 dark:text-slate-300">From KoboToolbox or ODK, as CSV. Choose which column holds each answer. Nothing is added unless every row is right.</p>
+      <h2 id="sub-import" className="text-base font-semibold"><Tx s="Import an export" /></h2>
+      <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="From KoboToolbox or ODK, as CSV. Choose which column holds each answer. Nothing is added unless every row is right." /></p>
       <input id="sub-file" type="file" accept=".csv,text/csv" onChange={(e) => pick(e.target.files?.[0])} className="text-sm" aria-label="CSV file from KoboToolbox or ODK" />
       {fileName && <p className="text-xs text-slate-500">{fileName}</p>}
 
@@ -89,15 +90,15 @@ export function SubmissionImport({ projectId, savedMapping, canManage }: { proje
 
       {headers.length > 0 && !missing.length && text && (
         <div className="space-y-2">
-          <Button variant="secondary" onClick={check} disabled={state.busy}>Check the file first</Button>
+          <Button variant="secondary" onClick={check} disabled={state.busy}><Tx s="Check the file first" /></Button>
           {review && (
             <div role="region" aria-label="Check before importing" className="space-y-2 rounded-lg border border-slate-200 p-3 text-sm dark:border-white/10">
               <p>{review.ready} ready to add{review.problems.length ? `, ${review.problems.length} row${review.problems.length === 1 ? "" : "s"} to fix` : ""}.</p>
               {review.problems.map((p) => <p key={p.line} className="text-danger-600">{p.message}</p>)}
-              {review.clashes.map((c) => <p key={c.line} className="text-danger-600">Line {c.line}: case code {c.caseCode} is already used here. It will not be added.</p>)}
+              {review.clashes.map((c) => <p key={c.line} className="text-danger-600"><Tx s="Line {line}: case code {caseCode} is already used here. It will not be added." v={{ line: c.line, caseCode: c.caseCode }} /></p>)}
               {review.likely.length > 0 && (
                 <div>
-                  <p className="font-medium">These may be people already on the register. They are not merged; check them:</p>
+                  <p className="font-medium"><Tx s="These may be people already on the register. They are not merged; check them:" /></p>
                   <ul className="list-disc pl-5">{review.likely.map((l) => <li key={l.line}>Line {l.line} ({l.caseCode}) looks like {l.looksLike.join(", ")}</li>)}</ul>
                 </div>
               )}
@@ -107,10 +108,10 @@ export function SubmissionImport({ projectId, savedMapping, canManage }: { proje
       )}
       {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}
       {added !== null && <p role="status" className="text-sm">Added {added} {added === 1 ? "person" : "people"}.</p>}
-      {saved && <p role="status" className="text-sm">Saved as this project&apos;s column mapping.</p>}
+      {saved && <p role="status" className="text-sm"><Tx s="Saved as this project's column mapping." /></p>}
       <div className="flex flex-wrap gap-2">
-        <Button onClick={run} pending={state.busy} disabled={!text || missing.length > 0}>Import the file</Button>
-        {canManage && headers.length > 0 && <Button variant="secondary" onClick={saveForProject} disabled={state.busy || missing.length > 0}>Use this mapping for future files</Button>}
+        <Button onClick={run} pending={state.busy} disabled={!text || missing.length > 0}><Tx s="Import the file" /></Button>
+        {canManage && headers.length > 0 && <Button variant="secondary" onClick={saveForProject} disabled={state.busy || missing.length > 0}><Tx s="Use this mapping for future files" /></Button>}
       </div>
     </section>
   );

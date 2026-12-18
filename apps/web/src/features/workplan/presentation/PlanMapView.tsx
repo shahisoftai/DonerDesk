@@ -8,6 +8,7 @@ import type { DeliverySignal } from "@donordesk/domain/contexts/workplan/index.j
 import { SITE_SIGNAL_COLOR, groupUnplaced, siteMapData, siteMapSummary, type SiteRiskInput } from "../domain/site-map";
 import { SiteMap } from "@/features/maps/presentation/SiteMap";
 
+import { Tx } from "@/components/i18n/Tx";
 const SIGNALS: readonly DeliverySignal[] = ["LATE", "ON_TIME", "DONE", "CANCELLED"];
 
 /**
@@ -46,7 +47,7 @@ export default function PlanMapView({ projectId, rows, risks, country, mapLayerU
       {data.unplaced.length > 0 && (
         <div className="text-sm text-slate-600 dark:text-slate-300">
           <p>{WORKPLAN_COPY.mapUnplaced}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Type the place the way the suggestions spell it, or open the activity and drop a pin by hand.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Type the place the way the suggestions spell it, or open the activity and drop a pin by hand." /></p>
           <ul className="mt-1 list-disc pl-5">
             {groupUnplaced(data.unplaced).map((item) => (
               <li key={item.id}>

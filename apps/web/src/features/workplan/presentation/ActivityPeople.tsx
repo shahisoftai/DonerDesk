@@ -10,6 +10,7 @@ import { useHydrated } from "@/lib/client/use-hydrated";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * The people an activity reached, by case code. Each person counts once however many times they are added. Paste case codes to
  * add people; a code that is not in this project is listed back, never guessed. This count is the starting point for "unique people"
@@ -41,8 +42,8 @@ export function ActivityPeople({ itemId, data, canEdit }: { itemId: string; data
   const byAge = Object.entries(data.counts.byAgeGroup).map(([k, n]) => `${BENEFICIARY_AGE_LABEL[k as keyof typeof BENEFICIARY_AGE_LABEL] ?? k} ${n}`).join(" · ");
   return (
     <section aria-labelledby="people-title" className="space-y-2">
-      <h2 id="people-title" className="text-sm font-semibold">People reached (by case code)</h2>
-      <p className="text-sm">{data.counts.total === 0 ? "No one linked yet." : <><b className="font-mono">{data.counts.total}</b> people, each counted once.</>}</p>
+      <h2 id="people-title" className="text-sm font-semibold"><Tx s="People reached (by case code)" /></h2>
+      <p className="text-sm">{data.counts.total === 0 ? "No one linked yet." : <><b className="font-mono">{data.counts.total}</b>{" "}<Tx s="people, each counted once." /></>}</p>
       {data.counts.total > 0 && <p className="text-xs text-slate-500">{bySex}{byAge ? ` — ${byAge}` : ""}</p>}
       {data.people.length > 0 && (
         <ul className="flex flex-wrap gap-2 text-sm">
@@ -56,11 +57,11 @@ export function ActivityPeople({ itemId, data, canEdit }: { itemId: string; data
       )}
       {canEdit && (
         <div className="max-w-md space-y-2">
-          <label htmlFor="people-codes" className="block text-sm font-medium">Add by case code</label>
+          <label htmlFor="people-codes" className="block text-sm font-medium"><Tx s="Add by case code" /></label>
           <Textarea id="people-codes" rows={2} value={codes} placeholder="NG-0001, NG-0002 (commas, spaces or new lines)" onChange={(e) => setCodes(e.target.value)} />
           {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}
           {note && <p role="status" className="text-sm">{note}</p>}
-          <Button size="sm" onClick={add} pending={state.busy} disabled={!hydrated || !codes.trim()}>Add people</Button>
+          <Button size="sm" onClick={add} pending={state.busy} disabled={!hydrated || !codes.trim()}><Tx s="Add people" /></Button>
         </div>
       )}
     </section>

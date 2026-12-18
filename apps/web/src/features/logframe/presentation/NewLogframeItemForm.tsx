@@ -16,6 +16,7 @@ import { eligibleParents, logframeLevelRank, type OutlineSource } from "@/featur
 import { LogframeItemSelect } from "./LogframeItemSelect";
 import { Textarea } from "@/components/ui/Textarea";
 
+import { Tx } from "@/components/i18n/Tx";
 const LEVELS = LogframeLevelSchema.options;
 
 function levelBelow(level: string | undefined): string {
@@ -113,7 +114,7 @@ export function NewLogframeItemForm({
       </details>
       {save.error && <InlineAlert tone="danger" title={save.error} />}
       <div className="flex justify-end gap-3">
-        <Button type="button" variant="secondary" onClick={() => router.back()}>Cancel</Button>
+        <Button type="button" variant="secondary" onClick={() => router.back()}><Tx s="Cancel" /></Button>
         <Button type="submit" pending={save.busy}>{save.waiting ? "Still saving…" : "Save item"}</Button>
       </div>
     </form>

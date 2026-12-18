@@ -14,6 +14,7 @@ import type { BulkPlanResult } from "@/lib/server/schemas";
 import { MarkDoneButton } from "./MarkDoneButton";
 import { PlanStatusControl } from "./PlanStatusControl";
 
+import { Tx } from "@/components/i18n/Tx";
 const SIGNAL_TONE = { ON_TIME: "success", LATE: "danger", DONE: "neutral", CANCELLED: "neutral" } as const;
 
 function dates(row: WorkPlanRow, today: string): string {
@@ -48,12 +49,10 @@ export function PlanListView({ projectId, rows, today, userId, names, defaultMin
 
   return (
     <div className="space-y-6">
-      {canExport && <a href={`/projects/${projectId}/activities/plan/export`} className="float-right text-sm text-brand-700 underline dark:text-brand-300">Download as a spreadsheet (CSV)</a>}
+      {canExport && <a href={`/projects/${projectId}/activities/plan/export`} className="float-right text-sm text-brand-700 underline dark:text-brand-300"><Tx s="Download as a spreadsheet (CSV)" /></a>}
       <div className="flex flex-wrap gap-4">
         <label className="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
-          <input type="checkbox" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} className="h-4 w-4" />
-          Only mine
-        </label>
+          <input type="checkbox" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} className="h-4 w-4" /><Tx s="Only mine" /></label>
         <label className="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
           <input type="checkbox" checked={completedOnly} onChange={(e) => setCompletedOnly(e.target.checked)} className="h-4 w-4" />
           {WORKPLAN_COPY.tabCompleted}

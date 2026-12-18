@@ -16,6 +16,7 @@ import { applyDrag, confirmQuestion, isDraggable, keyboardDrag, pixelsToDays, ty
 import { chartWidthPx, fullRange, layoutTimeline, TIMELINE_ZOOMS, TIMELINE_ZOOM_LABEL, type DateRange, type TimelineBar, type TimelineDeadline, type TimelineLane, type TimelineZoom } from "../domain/timeline-layout";
 import { LANE_ROW_PX, NO_FILTER, filterRows, flattenLayout, groupKey, isFiltering, linesHeight, type TimelineFilter } from "../domain/timeline-rows";
 
+import { Tx } from "@/components/i18n/Tx";
 const ZOOM_KEY = "donordesk.timeline-zoom";
 const ACTUALS_KEY = "donordesk.timeline-actuals";
 const HANDLE_PX = 8;
@@ -301,19 +302,19 @@ export function PlanTimeline({ projectId, rows, deadlines, project, today, outpu
         </div>
         <div role="group" aria-label="Move along the plan" className="inline-flex overflow-hidden rounded-lg border border-slate-300 dark:border-white/15">
           <button type="button" onClick={() => panBy(-1)} aria-label="Earlier" className="min-h-[32px] bg-white px-2.5 text-xs dark:bg-slate-900/40">◀</button>
-          <button type="button" onClick={() => scrollToDate(today, true)} className="min-h-[32px] border-x border-slate-300 bg-white px-3 text-xs font-medium dark:border-white/15 dark:bg-slate-900/40">Today</button>
+          <button type="button" onClick={() => scrollToDate(today, true)} className="min-h-[32px] border-x border-slate-300 bg-white px-3 text-xs font-medium dark:border-white/15 dark:bg-slate-900/40"><Tx s="Today" /></button>
           <button type="button" onClick={() => panBy(1)} aria-label="Later" className="min-h-[32px] bg-white px-2.5 text-xs dark:bg-slate-900/40">▶</button>
         </div>
-        {viewing && <span className="text-xs text-slate-500" aria-live="polite">Showing {viewing}</span>}
+        {viewing && <span className="text-xs text-slate-500" aria-live="polite"><Tx s="Showing {viewing}" v={{ viewing }} /></span>}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <input type="search" value={filter.query} onChange={(e) => setFilter({ ...filter, query: e.target.value })} placeholder="Find an activity or person"
             aria-label="Find an activity or person" className="min-h-[32px] w-48 rounded-lg border border-slate-300 bg-white px-2 text-xs dark:border-white/15 dark:bg-slate-900/40" />
-          {userId && <FilterChip on={mineOn} onClick={() => setFilter({ ...filter, ...(mineOn ? { mineUserId: undefined } : { mineUserId: userId }) })}>Mine</FilterChip>}
-          <FilterChip on={filter.lateOnly} onClick={() => setFilter({ ...filter, lateOnly: !filter.lateOnly })}>Late</FilterChip>
+          {userId && <FilterChip on={mineOn} onClick={() => setFilter({ ...filter, ...(mineOn ? { mineUserId: undefined } : { mineUserId: userId }) })}><Tx s="Mine" /></FilterChip>}
+          <FilterChip on={filter.lateOnly} onClick={() => setFilter({ ...filter, lateOnly: !filter.lateOnly })}><Tx s="Late" /></FilterChip>
           <FilterChip on={filter.completedOnly} onClick={() => setFilter({ ...filter, completedOnly: !filter.completedOnly })}>{WORKPLAN_COPY.tabCompleted}</FilterChip>
-          <FilterChip on={filter.hideFinished} onClick={() => setFilter({ ...filter, hideFinished: !filter.hideFinished })}>Hide done</FilterChip>
+          <FilterChip on={filter.hideFinished} onClick={() => setFilter({ ...filter, hideFinished: !filter.hideFinished })}><Tx s="Hide done" /></FilterChip>
           <FilterChip on={actuals} title="Show where moved activities were first planned" onClick={() => chooseActuals(!actuals)}>{WORKPLAN_COPY.originalDates}</FilterChip>
-          {filtering && <button type="button" className="text-xs text-brand-700 underline dark:text-brand-300" onClick={() => setFilter(NO_FILTER)}>Clear</button>}
+          {filtering && <button type="button" className="text-xs text-brand-700 underline dark:text-brand-300" onClick={() => setFilter(NO_FILTER)}><Tx s="Clear" /></button>}
           <button type="button" className="min-h-[32px] rounded-lg border border-slate-300 bg-white px-2.5 text-xs dark:border-white/15 dark:bg-slate-900/40"
             onClick={() => setCollapsed(collapsed.size === allKeys.length ? new Set() : new Set(allKeys))}>
             {collapsed.size === allKeys.length && allKeys.length > 0 ? "Expand all" : "Collapse all"}
@@ -325,9 +326,7 @@ export function PlanTimeline({ projectId, rows, deadlines, project, today, outpu
         <div className="relative" style={{ width: LABEL_PX + chartPx }}>
           {/* Header: months, weeks and the report deadlines; it stays at the top while you scroll down */}
           <div className="sticky top-0 z-30 flex">
-            <div className="sticky left-0 z-40 flex shrink-0 items-end border-b border-r border-slate-200 bg-white px-3 pb-1 text-[11px] font-semibold text-slate-600 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300" style={{ width: LABEL_PX, height: HEADER_PX }}>
-              Activity
-              <span className="ml-auto font-normal text-slate-500">{visibleRows.length}{filtering ? ` of ${rows.length}` : ""}</span>
+            <div className="sticky left-0 z-40 flex shrink-0 items-end border-b border-r border-slate-200 bg-white px-3 pb-1 text-[11px] font-semibold text-slate-600 dark:border-white/10 dark:bg-slate-900 dark:text-slate-300" style={{ width: LABEL_PX, height: HEADER_PX }}><Tx s="Activity" /><span className="ml-auto font-normal text-slate-500">{visibleRows.length}{filtering ? ` of ${rows.length}` : ""}</span>
             </div>
             <div className="relative shrink-0 border-b border-slate-200 bg-white dark:border-white/10 dark:bg-slate-900" style={{ width: chartPx, height: HEADER_PX }} aria-hidden="true">
               {layout.months.map((m, i) => (
@@ -345,7 +344,7 @@ export function PlanTimeline({ projectId, rows, deadlines, project, today, outpu
                     {d.kind === "DEADLINE" ? "▼" : "▽"}
                   </span>
                 ))}
-                {layout.todayPct !== null && <span className="absolute top-0 -translate-x-1/2 rounded bg-brand-600 px-1 text-[10px] font-medium leading-4 text-white" style={{ left: `${layout.todayPct}%` }}>Today</span>}
+                {layout.todayPct !== null && <span className="absolute top-0 -translate-x-1/2 rounded bg-brand-600 px-1 text-[10px] font-medium leading-4 text-white" style={{ left: `${layout.todayPct}%` }}><Tx s="Today" /></span>}
               </div>
             </div>
           </div>
@@ -360,7 +359,7 @@ export function PlanTimeline({ projectId, rows, deadlines, project, today, outpu
                   <div key={`g:${l.key}`} role="listitem" className="flex items-center gap-2 border-b border-slate-200 bg-slate-100 px-2 dark:border-white/10 dark:bg-slate-800" style={{ height: l.height }}>
                     <button type="button" onClick={() => toggleGroup(l.key)} aria-expanded={!l.collapsed} aria-label={`${l.collapsed ? "Expand" : "Collapse"} ${l.title}`} className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] text-slate-600 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-white/10">{l.collapsed ? "▶" : "▼"}</button>
                     <span className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100" title={l.title}>{l.title}</span>
-                    <span className="ml-auto shrink-0 text-[10px] text-slate-500">{l.count} · {l.donePct}% done{l.lateCount > 0 ? <span className="ml-1 font-medium text-red-600">{l.lateCount} late</span> : null}</span>
+                    <span className="ml-auto shrink-0 text-[10px] text-slate-500">{l.count} · {l.donePct}% done{l.lateCount > 0 ? <span className="ml-1 font-medium text-red-600"><Tx s="{lateCount} late" v={{ lateCount: l.lateCount }} /></span> : null}</span>
                   </div>
                 ) : (
                   <LaneName key={`n:${l.key}`} projectId={projectId} lane={l.lane} names={names} today={today} />
@@ -403,7 +402,7 @@ export function PlanTimeline({ projectId, rows, deadlines, project, today, outpu
           <p className="text-sm font-medium">{pendingRow.title}: {confirmQuestion({ start: pending.start, end: pending.end }, today)}</p>
           {cascade && cascade.moves.length > 0 && (
             <div className="text-sm">
-              <p className="font-medium">These move too, because they wait for it:</p>
+              <p className="font-medium"><Tx s="These move too, because they wait for it:" /></p>
               <ul className="list-disc pl-5">
                 {cascade.moves.map((m) => <li key={m.id}>{m.title}: {formatShortDate(m.from.start, today)} → {formatShortDate(m.to.start, today)}{m.to.end !== m.to.start ? ` to ${formatShortDate(m.to.end, today)}` : ""}</li>)}
               </ul>
@@ -426,8 +425,8 @@ export function PlanTimeline({ projectId, rows, deadlines, project, today, outpu
             </Field>
           )}
           <div className="flex gap-2">
-            <Button size="sm" onClick={save} pending={state.busy} disabled={pendingRow.reasonRequired && !reason.trim()}>Save</Button>
-            <Button size="sm" variant="secondary" onClick={() => setPending(null)}>Undo</Button>
+            <Button size="sm" onClick={save} pending={state.busy} disabled={pendingRow.reasonRequired && !reason.trim()}><Tx s="Save" /></Button>
+            <Button size="sm" variant="secondary" onClick={() => setPending(null)}><Tx s="Undo" /></Button>
           </div>
           {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}
         </div>
@@ -471,9 +470,9 @@ function Legend({ original }: { original: boolean }) {
   return (
     <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500" aria-label="What the colours mean">
       {item("bg-emerald-500/80", "On time")}{item("bg-red-500/85", "Late")}{item("bg-slate-400/80", "Done")}{item("bg-slate-300/70", "Cancelled")}
-      <span>◆ one-day activity</span><span>⧗ waiting for another</span>
-      {original && <span><span className="inline-block h-2.5 w-4 rounded-sm border border-dashed border-slate-400" aria-hidden="true" /> where it was first planned</span>}
-      <span><span className="text-red-600">▼</span> report due</span><span>Drag a bar to move it, its ends to change the dates, or the empty chart to scroll.</span>
+      <span><Tx s="◆ one-day activity" /></span><span><Tx s="⧗ waiting for another" /></span>
+      {original && <span><span className="inline-block h-2.5 w-4 rounded-sm border border-dashed border-slate-400" aria-hidden="true" />{" "}<Tx s="where it was first planned" /></span>}
+      <span><span className="text-red-600">▼</span>{" "}<Tx s="report due" /></span><span><Tx s="Drag a bar to move it, its ends to change the dates, or the empty chart to scroll." /></span>
     </p>
   );
 }

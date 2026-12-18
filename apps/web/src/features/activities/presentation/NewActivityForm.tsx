@@ -39,6 +39,7 @@ import { createFileSettingsMemory } from "@/features/activities/domain/file-sett
 import { activityEvidenceFormData, applyBatchSettings, defaultFileSettings, defaultIndicatorForActivity, failedUploads, type FileSettings, type FileUploadOutcome } from "@/features/activities/domain/activity-evidence";
 import type { OutlineSource } from "@/features/logframe/domain/logframe-outline";
 
+import { Tx } from "@/components/i18n/Tx";
 type PeriodOption = { id: string; label: string; reportType: string; startDate: string; endDate: string };
 type EvidenceOption = { id: string; label: string };
 
@@ -403,8 +404,8 @@ function NewActivityFormInner({
         <InlineAlert tone="info" title={`You have an unfinished activity from ${formatDateTime(new Date(pendingDraft.savedAt))}`}>
           <p>{pendingDraft.value.activityTitle ? `“${pendingDraft.value.activityTitle}”` : "Untitled activity"}. Continue where you left off?</p>
           <div className="mt-2 flex gap-2">
-            <Button type="button" size="sm" onClick={() => resumeDraft(pendingDraft.value)}>Restore draft</Button>
-            <Button type="button" size="sm" variant="secondary" onClick={() => { drafts.clear(); setPendingDraft(null); }}>Start fresh</Button>
+            <Button type="button" size="sm" onClick={() => resumeDraft(pendingDraft.value)}><Tx s="Restore draft" /></Button>
+            <Button type="button" size="sm" variant="secondary" onClick={() => { drafts.clear(); setPendingDraft(null); }}><Tx s="Start fresh" /></Button>
           </div>
         </InlineAlert>
       )}
@@ -447,7 +448,7 @@ function NewActivityFormInner({
       </Field>
 
       <fieldset className="space-y-2" disabled={leaving}>
-        <legend className="label">Photos and files (optional)</legend>
+        <legend className="label"><Tx s="Photos and files (optional)" /></legend>
         <FileCapture
           files={files}
           onAdd={addProofFiles}
@@ -465,21 +466,21 @@ function NewActivityFormInner({
 
       <details className="group rounded-2xl border border-slate-300 bg-white dark:border-white/15 dark:bg-slate-900/40" open={Boolean(participantErrorsOpen(fields))}>
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-4">
-          <span><span className="font-bold">Add detail</span><span className="text-sm text-slate-600 dark:text-slate-300"> · who came, plan link, more about it</span></span>
+          <span><span className="font-bold"><Tx s="Add detail" /></span><span className="text-sm text-slate-600 dark:text-slate-300">{" "}<Tx s="· who came, plan link, more about it" /></span></span>
           <span aria-hidden="true" className="transition group-open:rotate-90">▸</span>
         </summary>
         <div className="grid gap-5 border-t border-slate-200 p-4 dark:border-white/10">
           {earlierRecords.length > 0 && (
             <Field label="Start from an earlier record (optional)" htmlFor="start-from">
               <Select id="start-from" defaultValue="" onChange={(e) => startFrom(e.target.value)}>
-                <option value="">Blank record</option>
+                <option value=""><Tx s="Blank record" /></option>
                 {earlierRecords.map((r) => <option key={r.id} value={r.id}>{r.title}{r.location ? ` (${r.location})` : ""}</option>)}
               </Select>
             </Field>
           )}
 
           <fieldset className="rounded-xl border border-slate-200 p-4 dark:border-white/10">
-            <legend className="px-1 text-sm font-medium text-slate-700 dark:text-slate-200">Who came (optional)</legend>
+            <legend className="px-1 text-sm font-medium text-slate-700 dark:text-slate-200"><Tx s="Who came (optional)" /></legend>
             <div className="grid gap-4 sm:grid-cols-2">
               {([
                 ["participantsTotal", "Total participants", participantsTotal, setParticipantsTotal],
@@ -532,27 +533,25 @@ function NewActivityFormInner({
                 // Last day of the month of the activity date.
                 const [y, m] = activityDate.split("-").map(Number);
                 if (y && m) setActivityEndDate(new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10));
-              }}>End of month</Button>
+              }}><Tx s="End of month" /></Button>
             </div>
           </Field>
 
           {(!periodIsDerived || changingPeriod) && (
             <Field label="Reporting period" htmlFor="reportingPeriodId" error={fields.reportingPeriodId?.[0]} hint={activityDate && !dateInsidePeriodId ? "No reporting period contains this date yet. Open it above, or choose the period this record belongs to." : undefined}>
               <Select id="reportingPeriodId" name="reportingPeriodId" value={reportingPeriodId} onChange={(e) => { setPeriodChosenByUser(true); setReportingPeriodId(e.target.value); }} invalid={Boolean(fields.reportingPeriodId)} required>
-                <option value="">Choose a reporting period…</option>
+                <option value=""><Tx s="Choose a reporting period…" /></option>
                 {reportingPeriods.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
               </Select>
             </Field>
           )}
           {periodIsDerived && !changingPeriod && (
-            <p className="text-sm text-slate-600 dark:text-slate-300">
-              Reporting period: <strong className="font-medium">{periodLabel}</strong> (from the activity date){" "}
-              <button type="button" className="min-h-11 text-brand-700 underline dark:text-brand-300" onClick={() => setChangingPeriod(true)}>Change</button>
+            <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Reporting period:" />{" "}<strong className="font-medium">{periodLabel}</strong>{" "}<Tx s="(from the activity date)" /><button type="button" className="min-h-11 text-brand-700 underline dark:text-brand-300" onClick={() => setChangingPeriod(true)}><Tx s="Change" /></button>
             </p>
           )}
 
           <details className="rounded-xl border border-slate-200 dark:border-white/10">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center px-3 text-sm font-semibold">More about it (optional)</summary>
+            <summary className="flex min-h-12 cursor-pointer list-none items-center px-3 text-sm font-semibold"><Tx s="More about it (optional)" /></summary>
             <div className="grid gap-4 border-t border-slate-200 p-3 dark:border-white/10">
               {([
                 ["achievements", "Achievements", achievements, setAchievements],
@@ -569,8 +568,8 @@ function NewActivityFormInner({
 
           {evidenceOptions.length > 0 && (
             <fieldset className="rounded-xl border border-slate-200 p-4 dark:border-white/10">
-              <legend className="px-1 text-sm font-medium text-slate-700 dark:text-slate-200">Attach evidence (optional)</legend>
-              <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">Link files already in this project&apos;s evidence library.</p>
+              <legend className="px-1 text-sm font-medium text-slate-700 dark:text-slate-200"><Tx s="Attach evidence (optional)" /></legend>
+              <p className="mb-2 text-xs text-slate-500 dark:text-slate-400"><Tx s="Link files already in this project's evidence library." /></p>
               <div className="grid max-h-56 gap-2 overflow-y-auto">
                 {evidenceOptions.map((e) => (
                   <label key={e.id} className="flex min-h-11 items-center gap-2 text-sm">
@@ -593,9 +592,9 @@ function NewActivityFormInner({
             setLeaving(true);
             router.push(`/projects/${projectId}/activities`);
             router.refresh();
-          }}>Finish without these files</Button>
+          }}><Tx s="Finish without these files" /></Button>
         ) : !embedded ? (
-          <Button type="button" variant="secondary" className="min-h-[52px]" disabled={Boolean(createdActivityId)} onClick={() => router.back()}>Cancel</Button>
+          <Button type="button" variant="secondary" className="min-h-[52px]" disabled={Boolean(createdActivityId)} onClick={() => router.back()}><Tx s="Cancel" /></Button>
         ) : null}
         <Button type="submit" className="min-h-[52px] flex-1 text-base sm:flex-none" pending={actionState.busy || uploading} disabled={leaving}>
           {uploadFailures.length > 0 ? "Retry failed uploads" : embedded ? t("record.value.save") : "Submit activity"}
@@ -624,7 +623,7 @@ export function NewActivityForm(props: NewActivityFormProps) {
   if (queuedTitle !== null) {
     return (
       <div className="card mt-6 max-w-3xl space-y-3" role="status">
-        <h2 className="text-base font-semibold">Saved on this device</h2>
+        <h2 className="text-base font-semibold"><Tx s="Saved on this device" /></h2>
         <p className="text-sm text-slate-600 dark:text-slate-300">
           &ldquo;{queuedTitle || "Your activity"}&rdquo; will be sent as soon as you are back online. You can leave this page; the status shows at the bottom of the screen.
         </p>
@@ -635,10 +634,8 @@ export function NewActivityForm(props: NewActivityFormProps) {
               setQueuedTitle(null);
               setSession((n) => n + 1);
             }}
-          >
-            Record another activity
-          </Button>
-          <a className="btn-secondary" href={`/projects/${props.projectId}/activities`}>Back to activities</a>
+          ><Tx s="Record another activity" /></Button>
+          <a className="btn-secondary" href={`/projects/${props.projectId}/activities`}><Tx s="Back to activities" /></a>
         </div>
       </div>
     );
