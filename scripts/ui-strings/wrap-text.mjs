@@ -61,7 +61,8 @@ function process_(file){
     // import
     const imp='import { Tx } from "@/components/i18n/Tx";\n';
     const m=[...out.matchAll(/^import[^;]*;\s*$/gm)]; const at=m.length?m[m.length-1].index+m[m.length-1][0].length:0;
-    out=at?out.slice(0,at)+"\n"+imp.trimEnd()+out.slice(at):imp+out;
+    const dir=out.match(/^("use client"|'use client');?\n/);
+    out=at?out.slice(0,at)+"\n"+imp.trimEnd()+out.slice(at):dir?out.slice(0,dir[0].length)+imp+out.slice(dir[0].length):imp+out;
     fs.writeFileSync(file,out);
   }
 }

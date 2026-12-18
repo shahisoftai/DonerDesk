@@ -1,5 +1,5 @@
-import { Tx } from "@/components/i18n/Tx";
 "use client";
+import { Tx } from "@/components/i18n/Tx";
 
 const RADIUS = 11;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
