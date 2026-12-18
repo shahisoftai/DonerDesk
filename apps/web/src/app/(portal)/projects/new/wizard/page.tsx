@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { ClientRedirect } from "@/components/ui/ClientRedirect";
 import { requireSession } from "@/lib/server/auth-context";
 import { getDraftAction, startDraftAction } from "@/lib/actions/project-setup-draft";
 import { listSetupProposalsAction } from "@/lib/actions/project-setup";
@@ -16,10 +16,10 @@ export default async function WizardPage({ searchParams }: { searchParams: Promi
     if (!startNew) {
       const listed = await listSetupProposalsAction();
       const open = listed.ok ? latestOpenBlankDraft(listed.value.proposals) : null;
-      if (open) redirect(`/projects/new/wizard?id=${encodeURIComponent(open.id)}`);
+      if (open) return <ClientRedirect href={`/projects/new/wizard?id=${encodeURIComponent(open.id)}`} />;
     }
     const started = await startDraftAction({});
-    if (started.ok) redirect(`/projects/new/wizard?id=${encodeURIComponent(started.value.proposalId)}`);
+    if (started.ok) return <ClientRedirect href={`/projects/new/wizard?id=${encodeURIComponent(started.value.proposalId)}`} />;
     return <p role="alert" className="mx-auto max-w-xl p-6 text-sm">{started.error.message}</p>;
   }
   const view = await getDraftAction(id);
