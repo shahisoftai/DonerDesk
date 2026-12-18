@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/data/Badge";
+import { getTranslator } from "@/lib/server/locale";
 import type { NeedsYouItem } from "../domain/home-derive";
+import { needDetail, needTitle } from "./home-text";
 
 const NEED_BORDER = { danger: "border-l-danger-500", warning: "border-l-warning-500", info: "border-l-brand-500" } as const;
 
@@ -18,20 +20,22 @@ export function HomeHeader({ eyebrow, title, subtitle, actions }: { eyebrow: str
   );
 }
 
-export function NeedsYouStrip({ items }: { items: ReadonlyArray<NeedsYouItem> }) {
+export async function NeedsYouStrip({ items }: { items: ReadonlyArray<NeedsYouItem> }) {
+  const tr = await getTranslator();
+  const { t } = tr;
   return (
-    <section aria-label="Needs you">
-      <h2 className="panel-title text-[10px] font-medium uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">Needs you</h2>
+    <section aria-label={t("home.needsYou")}>
+      <h2 className="panel-title text-[10px] font-medium uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">{t("home.needsYou")}</h2>
       {items.length === 0 ? (
-        <p className="mt-2 rounded-lg border border-slate-200/70 bg-white px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">Nothing is waiting for you.</p>
+        <p className="mt-2 rounded-lg border border-slate-200/70 bg-white px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">{t("home.needsYou.empty")}</p>
       ) : (
         <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {items.slice(0, 4).map((n) => (
             <Link key={n.key} href={n.href} className={`flex min-w-0 items-start gap-3 rounded-lg border border-l-4 border-slate-200/70 bg-white px-3 py-3 transition hover:border-brand-400/40 dark:border-white/10 dark:bg-white/[0.03] ${NEED_BORDER[n.tone]}`}>
               <span className="text-2xl font-semibold tabular-nums leading-none">{n.count}</span>
               <span className="min-w-0">
-                <span className="block break-words text-sm font-medium leading-5">{n.title}</span>
-                <span className="block break-words text-xs leading-4 text-slate-500 dark:text-slate-400">{n.detail}</span>
+                <span className="block break-words text-sm font-medium leading-5">{needTitle(tr, n)}</span>
+                <span className="block break-words text-xs leading-4 text-slate-500 dark:text-slate-400">{needDetail(tr, n)}</span>
               </span>
             </Link>
           ))}
@@ -51,12 +55,13 @@ export function HomeCard({ label, value, hint, href }: { label: string; value: s
   );
 }
 
-export function Panel({ title, href, linkLabel, children }: { title: string; href?: string; linkLabel?: string; children: ReactNode }) {
+export async function Panel({ title, href, linkLabel, children }: { title: string; href?: string; linkLabel?: string; children: ReactNode }) {
+  const { t } = await getTranslator();
   return (
     <section className="min-w-0">
       <div className="panel-title flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium">{title}</h2>
-        {href && <Link href={href} className="inline-flex items-center py-2 text-xs font-medium text-brand-600 hover:underline dark:text-brand-400 [@media(pointer:coarse)]:min-h-11">{linkLabel ?? "View all →"}</Link>}
+        {href && <Link href={href} className="inline-flex items-center py-2 text-xs font-medium text-brand-600 hover:underline dark:text-brand-400 [@media(pointer:coarse)]:min-h-11">{linkLabel ?? t("home.panel.viewAll")}</Link>}
       </div>
       <div className="panel-body mt-3">{children}</div>
     </section>
@@ -75,10 +80,11 @@ export function CollapsedPanel({ title, message, href, linkLabel }: { title: str
 
 export type QuickLink = { href: string; label: string; hint?: string };
 
-export function QuickLinks({ links }: { links: ReadonlyArray<QuickLink> }) {
+export async function QuickLinks({ links }: { links: ReadonlyArray<QuickLink> }) {
   if (links.length === 0) return null;
+  const { t } = await getTranslator();
   return (
-    <Panel title="Quick links">
+    <Panel title={t("home.quickLinks")}>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {links.map((l) => (
           <Link key={l.href + l.label} href={l.href} className="min-h-11 rounded-lg border border-slate-200/70 bg-white px-3 py-2.5 transition hover:border-brand-400/40 dark:border-white/10 dark:bg-white/[0.03]">
@@ -91,15 +97,16 @@ export function QuickLinks({ links }: { links: ReadonlyArray<QuickLink> }) {
   );
 }
 
-export function NotificationsList({ items }: { items: ReadonlyArray<{ id: string; title: string; message: string; read: boolean }> }) {
-  if (items.length === 0) return <p className="text-sm text-slate-500 dark:text-slate-400">No notifications yet.</p>;
+export async function NotificationsList({ items }: { items: ReadonlyArray<{ id: string; title: string; message: string; read: boolean }> }) {
+  const { t } = await getTranslator();
+  if (items.length === 0) return <p className="text-sm text-slate-500 dark:text-slate-400">{t("home.notifications.empty")}</p>;
   return (
     <ul className="space-y-2">
       {items.slice(0, 4).map((n) => (
         <li key={n.id} className="rounded-lg border border-slate-200/60 bg-white px-4 py-3 dark:border-white/10 dark:bg-white/[0.03]">
           <div className="flex items-center justify-between gap-3">
             <span className="min-w-0 break-words text-sm font-medium leading-5">{n.title}</span>
-            <Badge tone={n.read ? "neutral" : "info"} className="shrink-0">{n.read ? "Read" : "New"}</Badge>
+            <Badge tone={n.read ? "neutral" : "info"} className="shrink-0">{n.read ? t("home.notifications.read") : t("home.notifications.new")}</Badge>
           </div>
           {n.message && <p className="mt-1 break-words text-xs leading-4 text-slate-500 dark:text-slate-400">{n.message}</p>}
         </li>

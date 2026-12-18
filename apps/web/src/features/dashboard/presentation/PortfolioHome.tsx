@@ -2,7 +2,8 @@ import Link from "next/link";
 import { InlineError } from "@/components/feedback/PageState";
 import { loadHomeLayout } from "../application/home-layout-read-model";
 import { loadPortfolioHome, type PortfolioVariant, type SessionContext } from "../application/portfolio-home-model";
-import { homeHeadline } from "../domain/home-derive";
+import { getTranslator } from "@/lib/server/locale";
+import { headlineText } from "./home-text";
 import { gridPanelsFor, resolveGrid } from "../domain/home-grid";
 import { HomeCanvas, type HomeCanvasPanel } from "./HomeCanvas";
 import { HomeHeader } from "./HomeParts";
@@ -14,6 +15,8 @@ import type { HomeFilter } from "./ProjectBreakdown";
  * them to the free grid (`HomeCanvas`), which places them where the person put them (or the default).
  */
 export async function PortfolioHome({ ctx, variant, filter = {} }: { ctx: SessionContext; variant: PortfolioVariant; filter?: HomeFilter }) {
+  const tr = await getTranslator();
+  const { t } = tr;
   const [data, saved] = await Promise.all([loadPortfolioHome(ctx, variant, filter), loadHomeLayout(ctx.token, variant)]);
   const { overview, totals, needs, firstName, director } = data;
   const layout = resolveGrid(variant, saved.layout);
@@ -24,10 +27,10 @@ export async function PortfolioHome({ ctx, variant, filter = {} }: { ctx: Sessio
   return (
     <div className="animate-fade-in space-y-6">
       <HomeHeader
-        eyebrow={director ? "Portfolio home" : "Project home"}
-        title={`Welcome back${firstName ? `, ${firstName}` : ""}. ${homeHeadline(needs)}`}
-        subtitle={totals ? `${totals.projects} live project${totals.projects === 1 ? "" : "s"} you can see. Missing data is shown as unavailable, never as zero.` : "Portfolio figures are unavailable right now."}
-        actions={<><Link className="btn-secondary" href="/portfolio">Open portfolio</Link><Link className="btn-secondary" href="/inbox">Open Inbox</Link></>}
+        eyebrow={director ? t("home.eyebrow.portfolio") : t("home.eyebrow.project")}
+        title={`${firstName ? t("home.welcome.name", { name: firstName }) : t("home.welcome.anon")} ${headlineText(tr, needs)}`}
+        subtitle={totals ? t("home.subtitle.projects", { count: totals.projects }) : t("home.subtitle.unavailable")}
+        actions={<><Link className="btn-secondary" href="/portfolio">{t("home.action.portfolio")}</Link><Link className="btn-secondary" href="/inbox">{t("home.action.inbox")}</Link></>}
       />
 
       {!overview.ok && <InlineError title={overview.error.message} referenceId={overview.error.referenceId} />}

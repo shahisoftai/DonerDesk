@@ -1,3 +1,4 @@
+import { homeEn } from "./home-en.ts";
 /**
  * The English interface text (Phase 33.10): the source every other language is translated from. A key is `area.name`; a message that
  * depends on a number has `.one` / `.other` forms; `{name}` is filled in at run time. Every other language must have every key here
@@ -963,6 +964,7 @@ export const en = {
   ...frameworkEn,
   ...uiLabelsEn,
   ...mealEn,
+  ...homeEn,
 } as const;
 
 export type MessageKey = keyof typeof en;

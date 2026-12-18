@@ -1,3 +1,4 @@
+import { homeUr } from "./home-ur.ts";
 import type { Messages } from "../domain/translate.ts";
 import { assessUr } from "./assess-ur.ts";
 import { coreUr } from "./ur-core.ts";
@@ -47,4 +48,5 @@ export const ur: Messages = {
   ...fieldUr,
   ...placeEntryUr,
   ...uiLabelsUr,
+  ...homeUr,
 };
