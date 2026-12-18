@@ -2,7 +2,10 @@ import type { Translator } from "@/features/i18n/domain/translate";
 import type { NeedsYouItem } from "../domain/home-derive";
 
 /** What the Home page says, in the person's language. The domain keeps its English sentences (tests and the API read them); the screen words come from here. */
-export const needTitle = (tr: Translator, item: Pick<NeedsYouItem, "key">): string => tr.t(`home.need.${item.key}.title`);
+export const needTitle = (tr: Translator, item: Pick<NeedsYouItem, "key">): string => {
+  const text = tr.t(`home.need.${item.key}.title`);
+  return text.charAt(0).toLocaleUpperCase(tr.locale) + text.slice(1);
+};
 export const needDetail = (tr: Translator, item: Pick<NeedsYouItem, "key">): string => tr.t(`home.need.${item.key}.detail`);
 
 /** The headline under the greeting: the single most useful sentence. */
