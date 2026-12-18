@@ -29,7 +29,7 @@ const GROUPS: { title: string; items: { name: string; text: string }[] }[] = [
     { name: "Data Processing Addendum", text: "Our terms for handling personal data on your behalf, with standard contractual clauses for transfers." },
     { name: "Named sub-processors", text: "We publish who processes data for us and why." },
     { name: "Your choice on cookies", text: "Analytics runs only on public pages and only after you say yes." },
-    { name: "Payments handled by a specialist", text: "Card payments are processed by our merchant of record, Creem." },
+    { name: "Payments handled by a specialist", text: "Card payments are processed by our merchant of record, Creem. We never see or store your card number." },
   ]},
 ];
 
