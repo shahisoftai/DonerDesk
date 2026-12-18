@@ -19,6 +19,7 @@ import { MAP_METRIC_INFO, NUMBER_SOURCE_INFO, ROUNDING_INFO } from "../../domain
 import { AssetLibrary } from "./AssetLibrary";
 import { AssetThumb, Check, Group, IconPicker, ListEditor } from "./primitives";
 
+import { Tx } from "@/components/i18n/Tx";
 type Patch = (changes: Partial<InfographicSectionConfig>) => void;
 
 interface Props {
@@ -38,7 +39,7 @@ function IndicatorChecklist({ sheet, value, onChange, max, disabled, label = "In
     <fieldset className="space-y-1">
       <legend className="label">{label}</legend>
       <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border border-slate-200 p-2 dark:border-white/10">
-        {sheet.indicators.length === 0 && <p className="text-xs text-slate-500">This project has no indicators yet.</p>}
+        {sheet.indicators.length === 0 && <p className="text-xs text-slate-500"><Tx s="This project has no indicators yet." /></p>}
         {sheet.indicators.map((indicator) => {
           const checked = value.includes(indicator.id);
           return <Check key={indicator.id} checked={checked} disabled={disabled || (!checked && value.length >= max)} onChange={(on) => toggle(indicator.id, on)} label={`${indicator.code} ${indicator.name}`} />;
@@ -54,15 +55,13 @@ function ImageChoice({ section, patch, canEdit, withDetails }: { section: Infogr
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-3">
-        {section.assetId ? <AssetThumb id={section.assetId} className="h-16 w-24 rounded-md" alt="" /> : <div className="flex h-16 w-24 items-center justify-center rounded-md border border-dashed border-slate-300 text-xs text-slate-400">No picture</div>}
+        {section.assetId ? <AssetThumb id={section.assetId} className="h-16 w-24 rounded-md" alt="" /> : <div className="flex h-16 w-24 items-center justify-center rounded-md border border-dashed border-slate-300 text-xs text-slate-400"><Tx s="No picture" /></div>}
         <div className="flex flex-col gap-1">
           <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
             {section.assetId ? "Change picture" : "Choose a picture"}
           </Button>
           {section.assetId && canEdit && (
-            <Button size="sm" variant="ghost" onClick={() => patch({ assetId: undefined, consentConfirmed: undefined, altText: undefined })}>
-              Remove picture
-            </Button>
+            <Button size="sm" variant="ghost" onClick={() => patch({ assetId: undefined, consentConfirmed: undefined, altText: undefined })}><Tx s="Remove picture" /></Button>
           )}
         </div>
       </div>
@@ -127,7 +126,7 @@ function BigNumbersEditor({ section, patch, sheet, canEdit, scope = "PROJECT" }:
             {item.source === "INDICATOR" && (
               <Field label="Indicator">
                 <Select value={item.indicatorId ?? ""} disabled={!canEdit} onChange={(event) => update({ indicatorId: event.target.value || undefined })}>
-                  <option value="">Choose…</option>
+                  <option value=""><Tx s="Choose…" /></option>
                   {sheet.indicators.map((i) => (
                     <option key={i.id} value={i.id}>
                       {i.code} {i.name}
@@ -150,7 +149,7 @@ function BigNumbersEditor({ section, patch, sheet, canEdit, scope = "PROJECT" }:
               <Input value={item.caption ?? ""} maxLength={80} disabled={!canEdit} onChange={(event) => update({ caption: event.target.value })} />
             </Field>
             <details>
-              <summary className="cursor-pointer text-xs text-slate-500">Icon</summary>
+              <summary className="cursor-pointer text-xs text-slate-500"><Tx s="Icon" /></summary>
               <div className="mt-2">
                 <IconPicker value={item.iconId} disabled={!canEdit} onChange={(id) => update({ iconId: id })} />
               </div>
@@ -190,9 +189,9 @@ function FunnelEditor({ section, patch, canEdit }: Props) {
             </Field>
             <Field label="Figure">
               <Select value={mode} disabled={!canEdit} onChange={(event) => update(event.target.value === "TYPED" ? { bind: undefined } : { bind: event.target.value as FunnelStage["bind"], value: undefined })}>
-                <option value="TYPED">A figure I type</option>
-                <option value="REACH_UNIQUE">People reached (unique), from my records</option>
-                <option value="REACH_REGISTERED">People registered, from my records</option>
+                <option value="TYPED"><Tx s="A figure I type" /></option>
+                <option value="REACH_UNIQUE"><Tx s="People reached (unique), from my records" /></option>
+                <option value="REACH_REGISTERED"><Tx s="People registered, from my records" /></option>
               </Select>
             </Field>
             {mode === "TYPED" && (
@@ -228,7 +227,7 @@ function SectorEditor({ section, patch, sheet, canEdit }: Props) {
             <Input value={sector.label} maxLength={40} disabled={!canEdit} onChange={(event) => update({ label: event.target.value })} />
           </Field>
           <details>
-            <summary className="cursor-pointer text-xs text-slate-500">Icon</summary>
+            <summary className="cursor-pointer text-xs text-slate-500"><Tx s="Icon" /></summary>
             <div className="mt-2">
               <IconPicker value={sector.iconId} disabled={!canEdit} onChange={(id) => update({ iconId: id })} />
             </div>
@@ -257,7 +256,7 @@ function PresenceEditor({ section, patch, canEdit, scope, data }: Props) {
     <div className="space-y-3">
       {canEdit && scope !== "PORTFOLIO" && (
         <div className="space-y-1">
-          <Button size="sm" variant="secondary" pending={busy} onClick={() => void draftFromPlan()}>Draft rows from my plan</Button>
+          <Button size="sm" variant="secondary" pending={busy} onClick={() => void draftFromPlan()}><Tx s="Draft rows from my plan" /></Button>
           {note && <p role="status" className="text-xs text-slate-600 dark:text-slate-300">{note}</p>}
         </div>
       )}
@@ -331,7 +330,7 @@ function MessagesEditor({ section, patch, canEdit }: Props) {
         <div className="space-y-2">
           <Textarea rows={2} maxLength={160} aria-label="Message" value={message.text} disabled={!canEdit} onChange={(event) => update({ text: event.target.value })} />
           <details>
-            <summary className="cursor-pointer text-xs text-slate-500">Icon</summary>
+            <summary className="cursor-pointer text-xs text-slate-500"><Tx s="Icon" /></summary>
             <div className="mt-2">
               <IconPicker value={message.iconId} disabled={!canEdit} onChange={(id) => update({ iconId: id })} />
             </div>
@@ -377,9 +376,9 @@ function ChartEditor({ section, patch, sheet, canEdit }: Props) {
       {info.indicators !== "none" && <IndicatorChecklist sheet={sheet} value={chart.indicatorIds} max={info.indicators === "one" ? 1 : 30} disabled={!canEdit} onChange={(ids) => setChart({ indicatorIds: ids })} label={info.indicators === "one" ? "Indicator (choose one)" : "Indicators"} />}
       <Field label="Figures shown">
         <Select value={chart.measure} disabled={!canEdit} onChange={(event) => setChart({ measure: event.target.value as typeof chart.measure })}>
-          <option value="PERIOD">This period's value</option>
-          <option value="CUMULATIVE">Total to date</option>
-          <option value="PERCENT_OF_TARGET">Percent of target</option>
+          <option value="PERIOD"><Tx s="This period's value" /></option>
+          <option value="CUMULATIVE"><Tx s="Total to date" /></option>
+          <option value="PERCENT_OF_TARGET"><Tx s="Percent of target" /></option>
         </Select>
       </Field>
       <Check checked={Boolean(chart.showTarget)} disabled={!canEdit} onChange={(on) => setChart({ showTarget: on })} label="Draw the target as a line" />
@@ -442,8 +441,8 @@ export function BlockEditor(props: Props) {
           <ImageChoice section={section} patch={patch} canEdit={canEdit} withDetails />
           <Field label="How the picture fits">
             <Select value={section.fit ?? "COVER"} disabled={!canEdit} onChange={(event) => patch({ fit: event.target.value as "COVER" | "CONTAIN" })}>
-              <option value="COVER">Fill the space (crops the edges)</option>
-              <option value="CONTAIN">Show all of it</option>
+              <option value="COVER"><Tx s="Fill the space (crops the edges)" /></option>
+              <option value="CONTAIN"><Tx s="Show all of it" /></option>
             </Select>
           </Field>
         </>
@@ -476,7 +475,7 @@ export function BlockEditor(props: Props) {
       )}
       {(kind === "LOCATION_RESULTS" || kind === "LOCATION_COMPARISON") && locations.length > 0 && (
         <fieldset className="space-y-1">
-          <legend className="label">Only these locations</legend>
+          <legend className="label"><Tx s="Only these locations" /></legend>
           <div className="flex flex-wrap gap-1.5">
             {locations.map(([key, name]) => {
               const on = (section.locationKeys ?? []).includes(key);

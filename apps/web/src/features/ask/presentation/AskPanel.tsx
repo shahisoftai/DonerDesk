@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Textarea } from "@/components/ui/Textarea";
 
+import { Tx } from "@/components/i18n/Tx";
 const KIND_LABEL = { PROJECT: "Project", INDICATOR: "Indicator values", ACTIVITY: "Activity record", EVIDENCE: "Evidence file" } as const;
 
 const EXAMPLES = ["How many households received kits so far?", "Which indicators are behind their target?", "What did the hygiene sessions in Gulu cover?"];
@@ -33,7 +34,7 @@ export function AskPanel({ projectId }: { projectId: string }) {
           <Textarea rows={3} value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={500} />
         </Field>
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" pending={act.busy} disabled={act.busy || question.trim().length < 3}>Ask</Button>
+          <Button type="submit" pending={act.busy} disabled={act.busy || question.trim().length < 3}><Tx s="Ask" /></Button>
           {EXAMPLES.map((example) => (
             <button key={example} type="button" className="rounded-full border border-slate-300 px-3 py-1 text-xs hover:border-brand-400 dark:border-white/15" onClick={() => { setQuestion(example); void ask(example); }} disabled={act.busy}>{example}</button>
           ))}
@@ -41,13 +42,13 @@ export function AskPanel({ projectId }: { projectId: string }) {
       </form>
 
       {act.error && <p role="alert" className="text-sm text-danger-600">{act.error}</p>}
-      {act.busy && <p role="status" className="text-sm text-slate-500">Reading the records…</p>}
+      {act.busy && <p role="status" className="text-sm text-slate-500"><Tx s="Reading the records…" /></p>}
 
       {outcome && !outcome.available && <p role="status" className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700 dark:bg-white/5 dark:text-slate-200">{outcome.reason}</p>}
 
       {outcome && outcome.available && (
         <section className="space-y-4" aria-label="Answer">
-          <p className="text-xs text-slate-500">You asked: {asked}</p>
+          <p className="text-xs text-slate-500"><Tx s="You asked: {asked}" v={{ asked }} /></p>
           {outcome.status === "ANSWERED" ? (
             <ol className="space-y-3">
               {outcome.sentences.map((s, i) => (
@@ -68,7 +69,7 @@ export function AskPanel({ projectId }: { projectId: string }) {
           )}
           {outcome.status === "ANSWERED" && outcome.missing.length > 0 && (
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm dark:border-amber-500/30 dark:bg-amber-500/10">
-              <p className="font-medium">What the records do not tell</p>
+              <p className="font-medium"><Tx s="What the records do not tell" /></p>
               <ul className="mt-1 list-disc pl-5">{outcome.missing.map((m, i) => <li key={i}>{m}</li>)}</ul>
             </div>
           )}

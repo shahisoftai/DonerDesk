@@ -10,6 +10,7 @@ import { AiDraftControl } from "./AiDraftControl";
 import { MotionControl } from "./MotionControl";
 import { FieldWidget, type IndicatorOption } from "./FieldWidget";
 
+import { Tx } from "@/components/i18n/Tx";
 interface Props {
   block: BlockInstance;
   label: string;
@@ -50,21 +51,21 @@ export function Inspector({ block, label, projects, indicatorsByProject, fallbac
 
   return (
     <aside aria-label={`Settings for ${label}`} className="space-y-4 rounded-lg border border-slate-200 p-3 text-sm dark:border-slate-700" data-testid="inspector">
-      <header className="flex items-center justify-between"><h3 className="font-semibold">{label}</h3>{locked && <span className="text-xs text-slate-500">Locked</span>}</header>
+      <header className="flex items-center justify-between"><h3 className="font-semibold">{label}</h3>{locked && <span className="text-xs text-slate-500"><Tx s="Locked" /></span>}</header>
       {mine.length > 0 && <ul className="space-y-1 rounded bg-amber-50 p-2 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-100" role="status">{mine.map((p, i) => <li key={i}>{p.message}</li>)}</ul>}
 
       {needsProject && (
         <div className="space-y-1">
-          <label htmlFor="insp-project" className="block text-xs font-medium text-slate-600 dark:text-slate-300">Project this block reads</label>
+          <label htmlFor="insp-project" className="block text-xs font-medium text-slate-600 dark:text-slate-300"><Tx s="Project this block reads" /></label>
           <select id="insp-project" className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm dark:border-slate-600 dark:bg-slate-900" value={projectId ?? ""} disabled={locked} onChange={(e) => e.target.value && onProject(e.target.value)}>
-            <option value="">Choose a project</option>
+            <option value=""><Tx s="Choose a project" /></option>
             {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </div>
       )}
 
       <fieldset disabled={locked} className="space-y-3">
-        {fields.length === 0 && <p className="text-xs text-slate-500">This block has no settings of its own. Use Advanced to see all it holds.</p>}
+        {fields.length === 0 && <p className="text-xs text-slate-500"><Tx s="This block has no settings of its own. Use Advanced to see all it holds." /></p>}
         {fields.map((f) => <FieldWidget key={f.path} field={f} settings={block.props} indicators={indicators} onChange={change} />)}
         {def?.aiDraft && <AiDraftControl style={def.aiDraft} projectId={projectId} instruction={(block.props as { instruction?: string } | undefined)?.instruction} language={language} disabled={locked} onDraft={(text) => onProps({ ...(block.props as object), text, accepted: false })} />}
       </fieldset>
@@ -105,7 +106,7 @@ export function Inspector({ block, label, projects, indicatorsByProject, fallbac
 
       <MotionControl block={block} disabled={locked} onMotion={onMotion} />
       <details open={advanced} onToggle={(e) => setAdvanced((e.target as HTMLDetailsElement).open)}>
-        <summary className="cursor-pointer text-xs font-medium text-slate-600 dark:text-slate-300">Advanced: all settings as text</summary>
+        <summary className="cursor-pointer text-xs font-medium text-slate-600 dark:text-slate-300"><Tx s="Advanced: all settings as text" /></summary>
         <textarea aria-label="All settings as text" rows={10} spellCheck={false} disabled={locked} className="mt-2 w-full rounded border border-slate-300 bg-white p-2 font-mono text-xs dark:border-slate-600 dark:bg-slate-900" value={jsonText}
           onChange={(e) => {
             const text = e.target.value;

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 
+import { Tx } from "@/components/i18n/Tx";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /**
@@ -45,29 +46,19 @@ export function InputsChangedBanner({
       </span>
       <span className="flex gap-2">
         {canRecheck && (
-          <Button size="sm" variant="secondary" pending={pending} onClick={onRecheck}>
-            Re-check statements only
-          </Button>
+          <Button size="sm" variant="secondary" pending={pending} onClick={onRecheck}><Tx s="Re-check statements only" /></Button>
         )}
         {canRewrite && onRewrite && !confirming && (
-          <Button size="sm" variant="primary" pending={rewriting} onClick={() => setConfirming(true)}>
-            Rewrite affected sections
-          </Button>
+          <Button size="sm" variant="primary" pending={rewriting} onClick={() => setConfirming(true)}><Tx s="Rewrite affected sections" /></Button>
         )}
         {canRewrite && onRewrite && confirming && (
           <>
-            <span className="self-center text-xs">Rewrites the text and tables from the current data; the old text stays in history.</span>
-            <Button size="sm" variant="primary" pending={rewriting} onClick={() => { setConfirming(false); onRewrite(); }}>
-              Yes, rewrite
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>
-              Cancel
-            </Button>
+            <span className="self-center text-xs"><Tx s="Rewrites the text and tables from the current data; the old text stays in history." /></span>
+            <Button size="sm" variant="primary" pending={rewriting} onClick={() => { setConfirming(false); onRewrite(); }}><Tx s="Yes, rewrite" /></Button>
+            <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}><Tx s="Cancel" /></Button>
           </>
         )}
-        <Button size="sm" variant="ghost" onClick={onDismiss}>
-          Dismiss
-        </Button>
+        <Button size="sm" variant="ghost" onClick={onDismiss}><Tx s="Dismiss" /></Button>
       </span>
     </div>
   );

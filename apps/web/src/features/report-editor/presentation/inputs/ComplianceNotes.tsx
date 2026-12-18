@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { saveSectionNoteAction, setStandingStatementAction, type ComplianceNotesShape } from "@/lib/actions/reporting";
 import { agree, countOf } from "@donordesk/domain/core/plural.js";
 
+import { Tx } from "@/components/i18n/Tx";
 type Row = ComplianceNotesShape["sections"][number];
 
 /**
@@ -59,7 +60,7 @@ export function ComplianceNotes({ periodId, projectId, initial, canEdit }: { per
   return (
     <section aria-labelledby="compliance-heading" className="card space-y-4">
       <div>
-        <h2 id="compliance-heading" className="text-base font-semibold">Compliance statements</h2>
+        <h2 id="compliance-heading" className="text-base font-semibold"><Tx s="Compliance statements" /></h2>
         <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
           The donor's template asks for a statement on each of these. They have no indicator behind them, so the report says what you write.
           {missing > 0 ? ` ${countOf(missing, "statement")} ${agree(missing, "is", "are")} still to do.` : " Every statement is written."}
@@ -68,7 +69,7 @@ export function ComplianceNotes({ periodId, projectId, initial, canEdit }: { per
       {rows.map((row) => (
         <div key={row.key}>
           <label htmlFor={`note-${row.key}`} className="block text-sm font-medium text-slate-800 dark:text-slate-100">
-            {row.title}{!row.note.trim() && <span className="ml-2 text-xs font-normal text-warning-700 dark:text-warning-400">To do</span>}
+            {row.title}{!row.note.trim() && <span className="ml-2 text-xs font-normal text-warning-700 dark:text-warning-400"><Tx s="To do" /></span>}
           </label>
           <Textarea dictate
             id={`note-${row.key}`}
@@ -81,26 +82,18 @@ export function ComplianceNotes({ periodId, projectId, initial, canEdit }: { per
           />
           <div className="mt-1 flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
             {canEdit && row.previousNote && row.previousNote !== row.note && (
-              <Button size="sm" variant="ghost" onClick={() => { setCopied((c) => ({ ...c, [row.key]: row.previousNote ?? "" })); change(row.key, row.previousNote ?? ""); void save(row.key, row.previousNote ?? ""); }}>
-                Same as last month
-              </Button>
+              <Button size="sm" variant="ghost" onClick={() => { setCopied((c) => ({ ...c, [row.key]: row.previousNote ?? "" })); change(row.key, row.previousNote ?? ""); void save(row.key, row.previousNote ?? ""); }}><Tx s="Same as last month" /></Button>
             )}
             {canEdit && row.standingStatement && row.standingStatement !== row.note && (
-              <Button size="sm" variant="ghost" onClick={() => { change(row.key, row.standingStatement ?? ""); void save(row.key, row.standingStatement ?? ""); }}>
-                Use the standing statement
-              </Button>
+              <Button size="sm" variant="ghost" onClick={() => { change(row.key, row.standingStatement ?? ""); void save(row.key, row.standingStatement ?? ""); }}><Tx s="Use the standing statement" /></Button>
             )}
             {canEdit && row.note.trim() && row.note !== row.standingStatement && (
-              <Button size="sm" variant="ghost" onClick={() => void saveStanding(row.key, row.note)}>
-                Save as standing statement
-              </Button>
+              <Button size="sm" variant="ghost" onClick={() => void saveStanding(row.key, row.note)}><Tx s="Save as standing statement" /></Button>
             )}
             {copied[row.key] !== undefined && copied[row.key] === row.note && (
-              <span role="status" className="text-warning-700 dark:text-warning-400">
-                Copied from last month. Check every date and figure: they may describe last month, not this one.
-              </span>
+              <span role="status" className="text-warning-700 dark:text-warning-400"><Tx s="Copied from last month. Check every date and figure: they may describe last month, not this one." /></span>
             )}
-            {busyKey === row.key && <span role="status">Saving…</span>}
+            {busyKey === row.key && <span role="status"><Tx s="Saving…" /></span>}
           </div>
         </div>
       ))}

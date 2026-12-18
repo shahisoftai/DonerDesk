@@ -13,6 +13,7 @@ import { updateTemplateRequirementsAction } from "@/lib/actions/templates";
 import type { TemplateRequirementsView } from "@/lib/server/schemas";
 import { ListEditor } from "./ListEditor";
 
+import { Tx } from "@/components/i18n/Tx";
 const FREQUENCIES = [
   { value: "", label: "Not specified" },
   { value: "MONTHLY", label: "Monthly" },
@@ -93,8 +94,8 @@ export function RequirementsEditor({
     <fieldset disabled={readOnly} className="space-y-4">
       <UnsavedChangesGuard dirty={dirty} />
       <div className="flex items-center justify-between">
-        <p className="text-sm text-slate-600 dark:text-slate-400">Report-wide requirements apply to every section and are sent to the AI writer.</p>
-        {!readOnly && <Button type="button" size="sm" onClick={save} pending={saving} disabled={!dirty || saving}>Save requirements</Button>}
+        <p className="text-sm text-slate-600 dark:text-slate-400"><Tx s="Report-wide requirements apply to every section and are sent to the AI writer." /></p>
+        {!readOnly && <Button type="button" size="sm" onClick={save} pending={saving} disabled={!dirty || saving}><Tx s="Save requirements" /></Button>}
       </div>
       {message && <InlineAlert tone={message.tone} title={message.text} />}
 
@@ -151,12 +152,11 @@ export function RequirementsEditor({
             <Input aria-label="Annex name" className="min-w-[12rem] flex-1" value={a.name} onChange={(e) => update({ annexes: req.annexes.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />
             <Input aria-label="Annex description" className="min-w-[12rem] flex-1" placeholder="Description (optional)" value={a.description ?? ""} onChange={(e) => update({ annexes: req.annexes.map((x, j) => (j === i ? { ...x, description: e.target.value || undefined } : x)) })} />
             <label className="flex items-center gap-1 text-xs">
-              <Switch checked={a.required} onCheckedChange={(v) => update({ annexes: req.annexes.map((x, j) => (j === i ? { ...x, required: v } : x)) })} label={`${a.name} required`} /> Required
-            </label>
+              <Switch checked={a.required} onCheckedChange={(v) => update({ annexes: req.annexes.map((x, j) => (j === i ? { ...x, required: v } : x)) })} label={`${a.name} required`} />{" "}<Tx s="Required" /></label>
             <Button type="button" size="sm" variant="ghost" aria-label="Remove annex" onClick={() => update({ annexes: req.annexes.filter((_, j) => j !== i) })}>✕</Button>
           </div>
         ))}
-        <Button type="button" size="sm" variant="secondary" onClick={() => update({ annexes: [...req.annexes, { name: "", required: true }] })}>Add annex</Button>
+        <Button type="button" size="sm" variant="secondary" onClick={() => update({ annexes: [...req.annexes, { name: "", required: true }] })}><Tx s="Add annex" /></Button>
       </Section>
 
       <Section title="Indicator reporting" description="How the donor wants indicators reported, including disaggregation.">
@@ -173,7 +173,7 @@ export function RequirementsEditor({
             <Button type="button" size="sm" variant="ghost" aria-label="Remove requirement" onClick={() => update({ indicatorRequirements: req.indicatorRequirements.filter((_, j) => j !== i) })}>✕</Button>
           </div>
         ))}
-        <Button type="button" size="sm" variant="secondary" onClick={() => update({ indicatorRequirements: [...req.indicatorRequirements, { text: "", disaggregation: [] }] })}>Add requirement</Button>
+        <Button type="button" size="sm" variant="secondary" onClick={() => update({ indicatorRequirements: [...req.indicatorRequirements, { text: "", disaggregation: [] }] })}><Tx s="Add requirement" /></Button>
       </Section>
 
       <Section title="Compliance" description="Rules the report must respect. Blocking rules must be confirmed before submission.">
@@ -181,14 +181,14 @@ export function RequirementsEditor({
           <div key={c.id ?? i} className="flex flex-wrap items-center gap-2">
             <Input aria-label="Compliance rule" className="min-w-[16rem] flex-1" value={c.text} onChange={(e) => update({ compliance: req.compliance.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)) })} />
             <Select aria-label="Severity" value={c.severity} onChange={(e) => update({ compliance: req.compliance.map((x, j) => (j === i ? { ...x, severity: e.target.value as typeof c.severity } : x)) })}>
-              <option value="INFO">Info</option>
-              <option value="WARN">Warning</option>
-              <option value="BLOCK">Blocking</option>
+              <option value="INFO"><Tx s="Info" /></option>
+              <option value="WARN"><Tx s="Warning" /></option>
+              <option value="BLOCK"><Tx s="Blocking" /></option>
             </Select>
             <Button type="button" size="sm" variant="ghost" aria-label="Remove rule" onClick={() => update({ compliance: req.compliance.filter((_, j) => j !== i) })}>✕</Button>
           </div>
         ))}
-        <Button type="button" size="sm" variant="secondary" onClick={() => update({ compliance: [...req.compliance, { text: "", severity: "WARN" }] })}>Add rule</Button>
+        <Button type="button" size="sm" variant="secondary" onClick={() => update({ compliance: [...req.compliance, { text: "", severity: "WARN" }] })}><Tx s="Add rule" /></Button>
       </Section>
     </fieldset>
   );

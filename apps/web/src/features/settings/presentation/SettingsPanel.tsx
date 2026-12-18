@@ -21,6 +21,7 @@ import {
 } from "@/lib/labels";
 import type { OrganizationProfile } from "@/lib/server/schemas";
 
+import { Tx } from "@/components/i18n/Tx";
 export function SettingsPanel({
   org,
   capabilities,
@@ -124,7 +125,7 @@ export function SettingsPanel({
       </div>
 
       <fieldset className="rounded-xl border border-slate-200 p-4 dark:border-white/10">
-        <legend className="px-1 text-sm font-medium text-slate-700 dark:text-slate-200">Sectors</legend>
+        <legend className="px-1 text-sm font-medium text-slate-700 dark:text-slate-200"><Tx s="Sectors" /></legend>
         <div className="flex flex-wrap gap-2">
           {SECTOR_OPTIONS.map((s) => (
             <label key={s} className="flex items-center gap-1.5 text-sm">
@@ -144,13 +145,9 @@ export function SettingsPanel({
       <div className="rounded-xl border border-slate-200 p-4 dark:border-white/10">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-              AI-assisted reporting <InlineHelp help="When AI is enabled, report drafts are generated with AI assistance. When disabled, generation creates a blank draft for manual writing. Disabling AI never blocks manual editing." />
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-200"><Tx s="AI-assisted reporting" />{" "}<InlineHelp help="When AI is enabled, report drafts are generated with AI assistance. When disabled, generation creates a blank draft for manual writing. Disabling AI never blocks manual editing." />
             </p>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              When AI is enabled, report drafts are generated with AI assistance. When disabled, generation creates a
-              blank draft for manual writing.
-            </p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400"><Tx s="When AI is enabled, report drafts are generated with AI assistance. When disabled, generation creates a blank draft for manual writing." /></p>
           </div>
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -159,9 +156,7 @@ export function SettingsPanel({
               checked={aiEnabled}
               disabled={!canEdit}
               onChange={(e) => setAiEnabled(e.target.checked)}
-            />
-            AI enabled
-          </label>
+            /><Tx s="AI enabled" /></label>
         </div>
       </div>
 
@@ -171,12 +166,10 @@ export function SettingsPanel({
 
       {canEdit ? (
         <div className="flex justify-end">
-          <Button type="submit" pending={actionState.busy}>Save settings</Button>
+          <Button type="submit" pending={actionState.busy}><Tx s="Save settings" /></Button>
         </div>
       ) : (
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          You do not have permission to edit organization settings.
-        </p>
+        <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="You do not have permission to edit organization settings." /></p>
       )}
     </form>
   );

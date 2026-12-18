@@ -13,6 +13,7 @@ import { useActionState } from "@/lib/client/action-state";
 import { InlineAlert } from "@/components/feedback/InlineAlert";
 import { Button } from "@/components/ui/Button";
 
+import { Tx } from "@/components/i18n/Tx";
 const CATEGORY_LABELS: Record<string, string> = {
   TONE: "Tone",
   STRUCTURE: "Structure",
@@ -66,12 +67,8 @@ export function AgentMemorySettingsPanel({ initialEnabled }: { initialEnabled: b
     <div className="space-y-6">
       <div className="card flex items-start justify-between gap-4">
         <div>
-          <div className="font-medium text-slate-900 dark:text-slate-100">Learn from reviewer edits</div>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            When on, DonorDesk watches for consistent wording or structure changes your team makes to AI-drafted
-            sections and proposes them as reusable style guidance. Numbers, dates, and facts are never learned this
-            way — every suggestion is reviewed by a report manager before it can influence future drafts.
-          </p>
+          <div className="font-medium text-slate-900 dark:text-slate-100"><Tx s="Learn from reviewer edits" /></div>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300"><Tx s="When on, DonorDesk watches for consistent wording or structure changes your team makes to AI-drafted sections and proposes them as reusable style guidance. Numbers, dates, and facts are never learned this way — every suggestion is reviewed by a report manager before it can influence future drafts." /></p>
           {toggleState.error && <div className="mt-2"><InlineAlert tone="danger" title={toggleState.error} /></div>}
         </div>
         <label className="flex shrink-0 items-center gap-2 pt-1 text-sm">
@@ -94,11 +91,9 @@ export function AgentMemorySettingsPanel({ initialEnabled }: { initialEnabled: b
               Suggestions waiting for you {pending ? `(${pending.length})` : ""}
             </h2>
             {pending === null ? (
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Loading…</p>
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="Loading…" /></p>
             ) : pending.length === 0 ? (
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                No suggestions yet. They appear here as the team&apos;s edits to AI-drafted sections accumulate.
-              </p>
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="No suggestions yet. They appear here as the team's edits to AI-drafted sections accumulate." /></p>
             ) : (
               <ul className="mt-3 space-y-3">
                 {pending.map((m) => (
@@ -117,17 +112,13 @@ export function AgentMemorySettingsPanel({ initialEnabled }: { initialEnabled: b
                         type="button"
                         pending={busyId === m.id}
                         onClick={() => void act(m.id, () => approveAgentMemoryAction(m.id))}
-                      >
-                        Approve
-                      </Button>
+                      ><Tx s="Approve" /></Button>
                       <button
                         type="button"
                         disabled={busyId === m.id}
                         onClick={() => void act(m.id, () => rejectAgentMemoryAction(m.id))}
                         className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-red-400 hover:text-red-700 disabled:opacity-50 dark:border-white/15 dark:text-slate-200"
-                      >
-                        Reject
-                      </button>
+                      ><Tx s="Reject" /></button>
                     </div>
                   </li>
                 ))}
@@ -140,9 +131,9 @@ export function AgentMemorySettingsPanel({ initialEnabled }: { initialEnabled: b
               Active style preferences {active ? `(${active.length})` : ""}
             </h2>
             {active === null ? (
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Loading…</p>
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="Loading…" /></p>
             ) : active.length === 0 ? (
-              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">No approved style preferences yet.</p>
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="No approved style preferences yet." /></p>
             ) : (
               <ul className="mt-3 space-y-3">
                 {active.map((m) => (
@@ -158,9 +149,7 @@ export function AgentMemorySettingsPanel({ initialEnabled }: { initialEnabled: b
                       disabled={busyId === m.id}
                       onClick={() => void act(m.id, () => deactivateAgentMemoryAction(m.id))}
                       className="shrink-0 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-brand-400 hover:text-brand-700 disabled:opacity-50 dark:border-white/15 dark:text-slate-200"
-                    >
-                      Pause
-                    </button>
+                    ><Tx s="Pause" /></button>
                   </li>
                 ))}
               </ul>

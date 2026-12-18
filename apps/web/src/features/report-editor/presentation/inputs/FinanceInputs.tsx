@@ -16,6 +16,7 @@ import {
 import type { FinanceImportPreviewShape, FinanceLineShape, PeriodFinanceShape } from "@/lib/actions/_schemas";
 import { agree, countOf } from "@donordesk/domain/core/plural.js";
 
+import { Tx } from "@/components/i18n/Tx";
 type Entry = "lines" | "totals";
 
 const emptyLine = (): FinanceLineShape => ({ budgetLine: "", budget: "", expenditure: "", committed: "" });
@@ -69,16 +70,14 @@ export function FinanceInputs({
   if (initial.mode === "DISABLED") {
     return (
       <section className="card max-w-2xl space-y-2">
-        <h2 className="font-semibold">Financial figures are switched off</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-300">
-          Reports say that financial figures are reported separately. To put budget and expenditure in the report, turn this on in the project&rsquo;s reporting settings.
-        </p>
-        <Link className="btn-secondary inline-flex" href={`/projects/${projectId}/setup/profile`}>Open reporting settings</Link>
+        <h2 className="font-semibold"><Tx s="Financial figures are switched off" /></h2>
+        <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Reports say that financial figures are reported separately. To put budget and expenditure in the report, turn this on in the project’s reporting settings." /></p>
+        <Link className="btn-secondary inline-flex" href={`/projects/${projectId}/setup/profile`}><Tx s="Open reporting settings" /></Link>
       </section>
     );
   }
   if (!initial.appliesToReportType) {
-    return <p className="card max-w-2xl text-sm text-slate-600 dark:text-slate-300">This kind of report has no financial section, so there is nothing to enter here.</p>;
+    return <p className="card max-w-2xl text-sm text-slate-600 dark:text-slate-300"><Tx s="This kind of report has no financial section, so there is nothing to enter here." /></p>;
   }
 
   async function run<T>(work: () => Promise<{ ok: true; value: T } | { ok: false; error: { message: string } }>, done: (value: T) => string) {
@@ -109,7 +108,7 @@ export function FinanceInputs({
       {summary && (
         <section className="card space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-semibold">Figures for this period</h2>
+            <h2 className="font-semibold"><Tx s="Figures for this period" /></h2>
             <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${summary.verified ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300" : "bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200"}`}>
               {summary.verified ? "Verified" : "Not verified"}
             </span>
@@ -131,7 +130,7 @@ export function FinanceInputs({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="text-xs text-slate-500 dark:text-slate-400">
-                  <tr><th className="py-1 pr-3">Budget line</th><th className="pr-3">Budget</th><th className="pr-3">Expenditure</th><th className="pr-3">Balance</th><th>Burn rate</th></tr>
+                  <tr><th className="py-1 pr-3"><Tx s="Budget line" /></th><th className="pr-3"><Tx s="Budget" /></th><th className="pr-3"><Tx s="Expenditure" /></th><th className="pr-3"><Tx s="Balance" /></th><th><Tx s="Burn rate" /></th></tr>
                 </thead>
                 <tbody>
                   {summary.view.lines.map((l) => (
@@ -149,7 +148,7 @@ export function FinanceInputs({
             </p>
           )}
           {!summary.verified && canVerify && !lockedReason && (
-            <Button pending={busy} onClick={() => void run(() => verifyPeriodFinanceAction(periodId), () => "Verified. The financial section will now use these figures.")}>Verify these figures</Button>
+            <Button pending={busy} onClick={() => void run(() => verifyPeriodFinanceAction(periodId), () => "Verified. The financial section will now use these figures.")}><Tx s="Verify these figures" /></Button>
           )}
         </section>
       )}
@@ -159,17 +158,15 @@ export function FinanceInputs({
       {!readOnly && initial.mode === "TYPED" && (
         <form onSubmit={submitTyped} className="card space-y-4" noValidate>
           <h2 className="font-semibold">{summary ? "Change the figures" : "Enter the figures"}</h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            Enter <strong className="font-medium">expenditure to date</strong>: everything spent from the project start to the end of this report&apos;s period, against the whole budget. The balance and burn rate are worked out from it, and the report says &ldquo;to date&rdquo;.
-          </p>
+          <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Enter" />{" "}<strong className="font-medium"><Tx s="expenditure to date" /></strong><Tx s=": everything spent from the project start to the end of this report's period, against the whole budget. The balance and burn rate are worked out from it, and the report says “to date”." /></p>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Currency" htmlFor="financeCurrency" hint="3-letter code, e.g. USD">
               <Input id="financeCurrency" value={currency} maxLength={3} onChange={(e) => setCurrency(e.target.value)} />
             </Field>
             <div className="sm:col-span-2">
               <fieldset className="flex gap-4 text-sm" aria-label="How to enter the figures">
-                <label className="flex items-center gap-2"><input type="radio" name="financeEntry" checked={entry === "lines"} onChange={() => setEntry("lines")} /> By budget line</label>
-                <label className="flex items-center gap-2"><input type="radio" name="financeEntry" checked={entry === "totals"} onChange={() => setEntry("totals")} /> Totals only</label>
+                <label className="flex items-center gap-2"><input type="radio" name="financeEntry" checked={entry === "lines"} onChange={() => setEntry("lines")} />{" "}<Tx s="By budget line" /></label>
+                <label className="flex items-center gap-2"><input type="radio" name="financeEntry" checked={entry === "totals"} onChange={() => setEntry("totals")} />{" "}<Tx s="Totals only" /></label>
               </fieldset>
             </div>
           </div>
@@ -183,12 +180,12 @@ export function FinanceInputs({
                     <Input aria-label={`Budget ${i + 1}`} placeholder="Budget" inputMode="decimal" value={l.budget} onChange={(e) => update({ budget: e.target.value })} />
                     <Input aria-label={`Expenditure ${i + 1}`} placeholder="Spent" inputMode="decimal" value={l.expenditure} onChange={(e) => update({ expenditure: e.target.value })} />
                     <Input aria-label={`Committed ${i + 1}`} placeholder="Committed" inputMode="decimal" value={l.committed ?? ""} onChange={(e) => update({ committed: e.target.value })} />
-                    <button type="button" className="text-xs text-danger-700 hover:underline dark:text-danger-400" onClick={() => setLines((cur) => (cur.length === 1 ? [emptyLine()] : cur.filter((_, j) => j !== i)))}>Remove</button>
+                    <button type="button" className="text-xs text-danger-700 hover:underline dark:text-danger-400" onClick={() => setLines((cur) => (cur.length === 1 ? [emptyLine()] : cur.filter((_, j) => j !== i)))}><Tx s="Remove" /></button>
                   </div>
                 );
               })}
-              <button type="button" className="text-sm text-brand-600 hover:underline dark:text-brand-400" onClick={() => setLines((cur) => [...cur, emptyLine()])}>+ Add budget line</button>
-              <p className="text-xs text-slate-500 dark:text-slate-400">The totals are the sum of the lines.</p>
+              <button type="button" className="text-sm text-brand-600 hover:underline dark:text-brand-400" onClick={() => setLines((cur) => [...cur, emptyLine()])}><Tx s="+ Add budget line" /></button>
+              <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="The totals are the sum of the lines." /></p>
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-3">
@@ -200,7 +197,7 @@ export function FinanceInputs({
           <Field label="Source note (optional)" htmlFor="financeNote" hint="Where the figures come from, e.g. “Finance ledger, 31 March”.">
             <Input id="financeNote" value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
-          <div className="flex justify-end"><Button type="submit" pending={busy}>Save figures</Button></div>
+          <div className="flex justify-end"><Button type="submit" pending={busy}><Tx s="Save figures" /></Button></div>
         </form>
       )}
 
@@ -213,7 +210,7 @@ export function FinanceInputs({
           <Field label="Paste your budget lines" htmlFor="financePaste" hint="Columns: budget line, budget, expenditure, committed (optional). A header row is fine.">
             <Textarea id="financePaste" rows={6} value={paste} onChange={(e) => { setPaste(e.target.value); setPreview(null); }} placeholder={"Budget line\tBudget\tExpenditure\nStaff\t6,000\t2,000"} />
           </Field>
-          <Button variant="secondary" pending={busy} disabled={rows.length === 0} onClick={() => void run(async () => { const r = await previewFinanceImportAction(periodId, rows); if (r.ok) setPreview(r.value); return r; }, (p) => `${countOf(p.readyCount, "line")} ready, ${countOf(p.errorCount, "line")} ${agree(p.errorCount, "needs", "need")} attention.`)}>Preview</Button>
+          <Button variant="secondary" pending={busy} disabled={rows.length === 0} onClick={() => void run(async () => { const r = await previewFinanceImportAction(periodId, rows); if (r.ok) setPreview(r.value); return r; }, (p) => `${countOf(p.readyCount, "line")} ready, ${countOf(p.errorCount, "line")} ${agree(p.errorCount, "needs", "need")} attention.`)}><Tx s="Preview" /></Button>
           {preview && (
             <div className="space-y-2 text-sm">
               <ul className="space-y-1">
@@ -223,8 +220,8 @@ export function FinanceInputs({
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Rows with problems are left out. Fix them in your spreadsheet and preview again if you need them.</p>
-              <Button pending={busy} disabled={preview.readyCount === 0} onClick={() => void save({ lines: preview.rows.flatMap((r) => (r.line ? [r.line] : [])) })}>Use the {preview.readyCount} ready line(s)</Button>
+              <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Rows with problems are left out. Fix them in your spreadsheet and preview again if you need them." /></p>
+              <Button pending={busy} disabled={preview.readyCount === 0} onClick={() => void save({ lines: preview.rows.flatMap((r) => (r.line ? [r.line] : [])) })}><Tx s="Use the {readyCount} ready line(s)" v={{ readyCount: preview.readyCount }} /></Button>
             </div>
           )}
         </section>

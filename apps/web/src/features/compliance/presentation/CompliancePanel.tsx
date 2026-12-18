@@ -21,6 +21,7 @@ import { LeadPicker } from "@/features/tasks/presentation/LeadPicker";
 import type { ProjectPerson } from "@/features/tasks/domain/ask-people";
 import { BulkChecklistResolution } from "./BulkChecklistResolution";
 
+import { Tx } from "@/components/i18n/Tx";
 type Period = { id: string; label: string };
 type ChecklistItem = {
   id: string;
@@ -144,7 +145,7 @@ export function CompliancePanel({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <label className="label" htmlFor="period-select">Reporting period</label>
+          <label className="label" htmlFor="period-select"><Tx s="Reporting period" /></label>
           <Select id="period-select" value={periodId} onChange={(e) => changePeriod(e.target.value)}>
             {periods.map((p) => (
               <option key={p.id} value={p.id}>{p.label}</option>
@@ -152,18 +153,18 @@ export function CompliancePanel({
           </Select>
         </div>
         <div>
-          <label className="label" htmlFor="status-filter">Status</label>
+          <label className="label" htmlFor="status-filter"><Tx s="Status" /></label>
           <Select id="status-filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="">All</option>
+            <option value=""><Tx s="All" /></option>
             {STATUS_FILTERS.map((s) => (
               <option key={s} value={s}>{CHECKLIST_STATUS_LABEL[s] ?? s.replace(/_/g, " ")}</option>
             ))}
           </Select>
         </div>
         <div>
-          <label className="label" htmlFor="severity-filter">Severity</label>
+          <label className="label" htmlFor="severity-filter"><Tx s="Severity" /></label>
           <Select id="severity-filter" value={severityFilter} onChange={(e) => setSeverityFilter(e.target.value)}>
-            <option value="">All</option>
+            <option value=""><Tx s="All" /></option>
             {SEVERITY_ORDER.map((s) => (
               <option key={s} value={s}>{SEVERITY_LABEL[s] ?? s}</option>
             ))}
@@ -183,7 +184,7 @@ export function CompliancePanel({
                   onChange={toggleSelectAll}
                   className="h-4 w-4 accent-brand-600"
                 />
-                <span>Select all</span>
+                <span><Tx s="Select all" /></span>
                 {eligibleIds.length > 0 && (
                   <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
                     ({selectedIds.size}/{eligibleIds.length})
@@ -213,13 +214,11 @@ export function CompliancePanel({
       )}
 
       {bulkMode && selectedIds.size === 0 && (
-        <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-          Select items below to apply an action to all of them at once.
-        </p>
+        <p className="mt-4 text-xs text-slate-500 dark:text-slate-400"><Tx s="Select items below to apply an action to all of them at once." /></p>
       )}
 
       {filtered.length === 0 && (
-        <div className="card text-sm text-slate-600 dark:text-slate-300">No checklist items match.</div>
+        <div className="card text-sm text-slate-600 dark:text-slate-300"><Tx s="No checklist items match." /></div>
       )}
 
       {openBySeverity.map((group) => (
@@ -251,7 +250,7 @@ export function CompliancePanel({
 
       {resolved.length > 0 && (
         <section aria-label="Resolved items">
-          <h2 className="text-sm font-medium text-slate-600 dark:text-slate-300">Resolved</h2>
+          <h2 className="text-sm font-medium text-slate-600 dark:text-slate-300"><Tx s="Resolved" /></h2>
           <div className="mt-2 space-y-3">
             {resolved.map((item) => (
               <ChecklistCard
@@ -334,7 +333,7 @@ function ChecklistCard({
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">What to do: {CHECKLIST_ITEM_TYPE_HINT[item.type]}</p>
           )}
           {item.resolutionNotes && (
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Note: {item.resolutionNotes}</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400"><Tx s="Note: {resolutionNotes}" v={{ resolutionNotes: item.resolutionNotes }} /></p>
           )}
         </div>
       </div>
@@ -362,13 +361,11 @@ function ReadinessPanel({
 }) {
   return (
     <section className="card" aria-label="Readiness explanation">
-      <h2 className="text-sm font-medium text-slate-700 dark:text-slate-200">Report readiness</h2>
+      <h2 className="text-sm font-medium text-slate-700 dark:text-slate-200"><Tx s="Report readiness" /></h2>
       <div className="mt-2">
         <ReadinessGauge value={readiness.overall} />
       </div>
-      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-        Overall readiness is the weighted backend score for this reporting period. It reflects the components below.
-      </p>
+      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400"><Tx s="Overall readiness is the weighted backend score for this reporting period. It reflects the components below." /></p>
       <dl className="mt-3 space-y-1.5 text-sm">
         <ReadinessLink label="Sections" v={readiness.sectionsScore} href={`/projects/${projectId}/reports/${periodId}`} />
         <ReadinessLink label="Indicators" v={readiness.indicatorsScore} href={`/projects/${projectId}/logframe`} />

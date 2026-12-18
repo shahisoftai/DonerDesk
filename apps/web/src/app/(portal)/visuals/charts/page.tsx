@@ -6,6 +6,7 @@ import { InlineError } from "@/components/feedback/PageState";
 import { ShellTabs } from "@/features/visual-studio/presentation/ShellTabs";
 import { ProjectFilter } from "@/features/visual-studio/presentation/ProjectFilter";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 const MAX_PROJECTS_SCANNED = 25;
 
@@ -24,13 +25,13 @@ export default async function VisualChartsPage({ searchParams }: { searchParams:
   const names = new Map(items.map((p) => [p.id, p.title]));
   return (
     <div className="page-stack animate-fade-in">
-      <h1 className="page-title">Visual Studio</h1>
+      <h1 className="page-title"><Tx s="Visual Studio" /></h1>
       <ShellTabs active="charts" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ProjectFilter projects={items} selected={project} action="/visuals/charts" />
-        {project && <a className="rounded bg-brand-700 px-3 py-2 text-sm font-medium text-white hover:bg-brand-800" href={`/visuals/charts/${project}`}>New chart in this project</a>}
+        {project && <a className="rounded bg-brand-700 px-3 py-2 text-sm font-medium text-white hover:bg-brand-800" href={`/visuals/charts/${project}`}><Tx s="New chart in this project" /></a>}
       </div>
-      {!project && <p className="text-sm text-slate-500">Choose a project to start a new chart. A chart is drawn from that project&apos;s records.</p>}
+      {!project && <p className="text-sm text-slate-500"><Tx s="Choose a project to start a new chart. A chart is drawn from that project's records." /></p>}
       {charts.value.charts.length === 0 ? <p className="text-sm text-slate-500">No saved charts{project ? " in this project" : ""} yet.</p> : (
         <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 dark:divide-slate-800 dark:border-slate-700" data-testid="chart-list">
           {charts.value.charts.map((c) => (

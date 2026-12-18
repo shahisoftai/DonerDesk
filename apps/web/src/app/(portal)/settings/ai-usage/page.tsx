@@ -7,6 +7,7 @@ import { Badge } from "@/components/data/Badge";
 import { aiRunOutcomeCopy } from "@/lib/reporting-copy";
 import { formatDate } from "@/lib/shared/dates";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 /** Dollars with the precision a single section needs: under a cent shows as "< $0.01", never as "$0.00". */
@@ -29,35 +30,31 @@ export default async function AiUsagePage() {
   return (
     <div className="page-stack animate-fade-in">
       {result.value.alert && (
-        <p role="alert" className="rounded-lg border border-warning-500/40 bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:bg-warning-500/10 dark:text-warning-300">
-          The AI writer needs attention: {result.value.alert.reason} Check the reasons below, then try the sections again.
-        </p>
+        <p role="alert" className="rounded-lg border border-warning-500/40 bg-warning-50 px-3 py-2 text-sm text-warning-800 dark:bg-warning-500/10 dark:text-warning-300"><Tx s="The AI writer needs attention: {reason} Check the reasons below, then try the sections again." v={{ reason: result.value.alert.reason }} /></p>
       )}
       <header>
-        <h1 className="page-title">AI usage</h1>
+        <h1 className="page-title"><Tx s="AI usage" /></h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
           The last {runs.length} sections the AI writer worked on: {counts.WRITTEN} written, {counts.RECOVERED} written after a retry, {counts.STUB} with a basic version
           {counts.NO_INPUT > 0 ? `, ${counts.NO_INPUT} with nothing recorded to write from` : ""}.
         </p>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Estimated provider cost this month: <strong>{monthCostUsd > 0 ? `$${monthCostUsd.toFixed(2)}` : "none recorded"}</strong>. An estimate from list prices, not an invoice.
-        </p>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300"><Tx s="Estimated provider cost this month:" />{" "}<strong>{monthCostUsd > 0 ? `$${monthCostUsd.toFixed(2)}` : "none recorded"}</strong><Tx s=". An estimate from list prices, not an invoice." /></p>
       </header>
       {runs.length === 0 ? (
-        <p className="card text-sm text-slate-600 dark:text-slate-300">No AI runs yet. They appear here after a report draft is generated.</p>
+        <p className="card text-sm text-slate-600 dark:text-slate-300"><Tx s="No AI runs yet. They appear here after a report draft is generated." /></p>
       ) : (
         <div className="card overflow-x-auto p-0">
           <table className="w-full text-left text-sm">
-            <caption className="sr-only">Recent AI section runs</caption>
+            <caption className="sr-only"><Tx s="Recent AI section runs" /></caption>
             <thead className="text-xs text-slate-500 dark:text-slate-400">
               <tr>
-                <th scope="col" className="px-3 py-2">When</th>
-                <th scope="col" className="px-3 py-2">Section</th>
-                <th scope="col" className="px-3 py-2">Result</th>
-                <th scope="col" className="px-3 py-2">Tries</th>
-                <th scope="col" className="px-3 py-2">Time</th>
-                <th scope="col" className="px-3 py-2">Tokens</th>
-                <th scope="col" className="px-3 py-2">Est. cost</th>
+                <th scope="col" className="px-3 py-2"><Tx s="When" /></th>
+                <th scope="col" className="px-3 py-2"><Tx s="Section" /></th>
+                <th scope="col" className="px-3 py-2"><Tx s="Result" /></th>
+                <th scope="col" className="px-3 py-2"><Tx s="Tries" /></th>
+                <th scope="col" className="px-3 py-2"><Tx s="Time" /></th>
+                <th scope="col" className="px-3 py-2"><Tx s="Tokens" /></th>
+                <th scope="col" className="px-3 py-2"><Tx s="Est. cost" /></th>
               </tr>
             </thead>
             <tbody>

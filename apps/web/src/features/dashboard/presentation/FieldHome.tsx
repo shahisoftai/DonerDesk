@@ -15,6 +15,7 @@ import { Badge } from "@/components/data/Badge";
 import { InlineError } from "@/components/feedback/PageState";
 import { HomeHeader, NotificationsList, Panel, QuickLinks, type QuickLink } from "./HomeParts";
 
+import { Tx } from "@/components/i18n/Tx";
 type Ctx = Awaited<ReturnType<typeof requireSession>>;
 
 /** Home for a field officer: this week's planned work first, then what was sent back, then the things they record. */
@@ -42,7 +43,7 @@ export async function FieldHome({ ctx }: { ctx: Ctx }) {
         eyebrow="My week"
         title={`Welcome back${firstName ? `, ${firstName}` : ""}. ${sentBack > 0 ? `${sentBack} activit${sentBack === 1 ? "y was" : "ies were"} sent back to you.` : planned > 0 ? `${planned} planned activit${planned === 1 ? "y" : "ies"} this week.` : "Nothing is planned for you this week."}`}
         subtitle="Your planned work, what needs fixing, and the quickest ways to record what you did."
-        actions={<Link className="btn-secondary" href="/inbox">Open Inbox</Link>}
+        actions={<Link className="btn-secondary" href="/inbox"><Tx s="Open Inbox" /></Link>}
       />
       <RecordCard capabilities={[...ctx.capabilities]} />
       <MyFacilitiesPanel />
@@ -53,7 +54,7 @@ export async function FieldHome({ ctx }: { ctx: Ctx }) {
       <QuickLinks links={links} />
       <section className="grid gap-6 lg:grid-cols-2">
         <Panel title="Waiting for me" href="/inbox" linkLabel="View all →">
-          {items.length === 0 ? <p className="text-sm text-slate-500 dark:text-slate-400">Nothing is waiting for you.</p> : (
+          {items.length === 0 ? <p className="text-sm text-slate-500 dark:text-slate-400"><Tx s="Nothing is waiting for you." /></p> : (
             <ul className="space-y-2">
               {items.slice(0, 5).map((i) => (
                 <li key={`${i.kind}-${i.id}`}>

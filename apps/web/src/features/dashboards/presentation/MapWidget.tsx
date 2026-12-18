@@ -15,6 +15,7 @@ import { themeFor } from "@donordesk/domain/contexts/canvas/index.js";
 import { useBlockEdit } from "@/components/editing/block-edit-context";
 import type { ExplorerProps } from "@/features/maps/presentation/results-loader";
 
+import { Tx } from "@/components/i18n/Tx";
 /** How a dashboard map looks (Phase 50.3d), from its drawing: colour mode, labels and figure cards. */
 export interface MapLook { ground?: "STREETS" | "SIMPLE" | "COUNTRY" | "NONE" | undefined; colorBy?: "VALUE" | "RULES" | "CATEGORY" | "NONE" | undefined; categoryLevel?: number | undefined; bands?: Array<{ from: number | null; to: number | null; color: string }> | undefined; areaLabels?: "NONE" | "NAME" | "VALUE" | "NAME_AND_VALUE" | undefined; markers?: { kind: "BAR" | "PIE"; indicatorIds: string[] } | undefined; callouts?: Array<{ key: string; name: string; text?: string | undefined; placeKey?: string | undefined; figures: Array<{ label: string; value: number | null; unit: string; reason: string | null; unverified: boolean }> }> | undefined; calloutOffsets?: Record<string, { dx: number; dy: number }> | undefined; calloutColumns?: number | undefined }
 
@@ -86,7 +87,7 @@ function SharedActivityMap({ projectId, data }: { projectId: string; data: Recor
   if (!parsed.success) return <p role="alert" className="p-3 text-sm text-slate-600">{t("maps.shared.failed")}</p>;
   return (
     <div className="h-full overflow-auto p-2">
-      <Suspense fallback={<p className="p-3 text-sm text-slate-500">Loading the map…</p>}>
+      <Suspense fallback={<p className="p-3 text-sm text-slate-500"><Tx s="Loading the map…" /></p>}>
         <PlanMapView projectId={projectId} rows={parsed.data.rows} risks={[]} {...(parsed.data.country ? { country: parsed.data.country } : {})} />
       </Suspense>
       <p className="px-1 pt-1 text-xs text-slate-500">{t("maps.shared.fixed")}</p>
@@ -114,7 +115,7 @@ function ResultsMap({ projectId, indicatorId, look }: { projectId: string; indic
     });
     return () => { live = false; };
   }, [projectId]);
-  if (state.kind === "loading") return <p className="p-3 text-sm text-slate-500">Loading the map…</p>;
+  if (state.kind === "loading") return <p className="p-3 text-sm text-slate-500"><Tx s="Loading the map…" /></p>;
   if (state.kind === "error") return <p role="alert" className="p-3 text-sm text-slate-600">{state.message}</p>;
   return (
     <div className="h-full overflow-auto p-2">
@@ -130,11 +131,11 @@ function ActivityMap({ projectId }: { projectId: string }) {
     void getActivityMapAction(projectId).then((r) => { if (live) setState(r.ok ? { kind: "ready", value: r.value } : { kind: "error", message: r.error.message }); });
     return () => { live = false; };
   }, [projectId]);
-  if (state.kind === "loading") return <p className="p-3 text-sm text-slate-500">Loading the map…</p>;
+  if (state.kind === "loading") return <p className="p-3 text-sm text-slate-500"><Tx s="Loading the map…" /></p>;
   if (state.kind === "error") return <p role="alert" className="p-3 text-sm text-slate-600">{state.message}</p>;
   return (
     <div className="h-full overflow-auto p-2">
-      <Suspense fallback={<p className="p-3 text-sm text-slate-500">Loading the map…</p>}>
+      <Suspense fallback={<p className="p-3 text-sm text-slate-500"><Tx s="Loading the map…" /></p>}>
         <PlanMapView projectId={projectId} rows={state.value.rows} risks={[]} {...(state.value.country ? { country: state.value.country } : {})} />
       </Suspense>
     </div>

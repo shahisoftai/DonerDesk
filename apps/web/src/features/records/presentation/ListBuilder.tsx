@@ -16,6 +16,7 @@ import { TYPE_DETAILS } from "@/features/collection/presentation/designer/TypeDe
 import { SentenceRule } from "./SentenceRule";
 import { addQuestion, builderProblems, designOf, newListState, removeQuestion, setQuestion, stateOfList, suggestNoun, toggleNoRepeat, type ListDesign } from "../domain/list-builder";
 
+import { Tx } from "@/components/i18n/Tx";
 /** Types a list question may be. Sections and notes belong to long forms; a list keeps to plain questions. */
 const LIST_TYPES: readonly FormFieldType[] = FIELD_TYPE_ORDER.filter((t) => t !== "SECTION" && t !== "NOTE");
 
@@ -74,7 +75,7 @@ export function ListBuilder({ list }: { list?: (ListDesign & { id: string; versi
               <SentenceRule kind="REQUIRE" targetLabel={q.label} earlier={state.questions.slice(0, i).map((x) => ({ key: x.key, label: x.label }))} value={q.requiredWhen} onChange={(v) => patch({ requiredWhen: v })} />
               {Detail && <Detail draft={q} patch={patch} takenKeys={state.questions.map((x) => x.key)} earlier={state.questions.slice(0, i).filter((x) => x.type === "NUMBER" || x.type === "CALCULATED").map((x) => ({ key: x.key, label: x.label }))} />}
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                <label className="flex items-center gap-2 text-sm"><Checkbox checked={q.required} onChange={(e) => patch({ required: e.target.checked })} /> Must be answered</label>
+                <label className="flex items-center gap-2 text-sm"><Checkbox checked={q.required} onChange={(e) => patch({ required: e.target.checked })} />{" "}<Tx s="Must be answered" /></label>
                 {q.type !== "MULTI_REFERENCE" && q.type !== "REPEAT" && q.type !== "GRID" && q.type !== "FILE" && (
                   <label className="flex items-center gap-2 text-sm"><Checkbox checked={state.noRepeats.includes(q.key)} onChange={() => setState((s) => toggleNoRepeat(s, q.key))} /> No two {state.name.trim().toLowerCase() || "entries"} with the same answer</label>
                 )}
@@ -82,13 +83,13 @@ export function ListBuilder({ list }: { list?: (ListDesign & { id: string; versi
                   <input type="radio" name="name-question" checked={(state.nameQuestion || state.questions[0]?.key) === q.key} onChange={() => setState((s) => ({ ...s, nameQuestion: q.key }))} />
                   Names the {state.noun.trim() || "entry"}
                 </label>
-                {!saved && state.questions.length > 1 && <Button type="button" variant="ghost" size="sm" onClick={() => setState((s) => removeQuestion(s, i))}>Remove</Button>}
+                {!saved && state.questions.length > 1 && <Button type="button" variant="ghost" size="sm" onClick={() => setState((s) => removeQuestion(s, i))}><Tx s="Remove" /></Button>}
               </div>
-              <details className="text-sm"><summary className="cursor-pointer text-muted">More about this question</summary>
+              <details className="text-sm"><summary className="cursor-pointer text-muted"><Tx s="More about this question" /></summary>
                 <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2">
-                  <label className="flex items-center gap-2"><Checkbox checked={q.setOnce} onChange={(e) => patch({ setOnce: e.target.checked })} /> Set once (cannot be changed after it is saved)</label>
-                  <label className="flex items-center gap-2"><Checkbox checked={q.reviewerOnly} onChange={(e) => patch({ reviewerOnly: e.target.checked })} /> Filled by the reviewer</label>
-                  <label className="flex items-center gap-2"><Checkbox checked={q.hideFromEntry} onChange={(e) => patch({ hideFromEntry: e.target.checked })} /> Kept out of the form</label>
+                  <label className="flex items-center gap-2"><Checkbox checked={q.setOnce} onChange={(e) => patch({ setOnce: e.target.checked })} />{" "}<Tx s="Set once (cannot be changed after it is saved)" /></label>
+                  <label className="flex items-center gap-2"><Checkbox checked={q.reviewerOnly} onChange={(e) => patch({ reviewerOnly: e.target.checked })} />{" "}<Tx s="Filled by the reviewer" /></label>
+                  <label className="flex items-center gap-2"><Checkbox checked={q.hideFromEntry} onChange={(e) => patch({ hideFromEntry: e.target.checked })} />{" "}<Tx s="Kept out of the form" /></label>
                 </div>
                 <div className="mt-2 grid gap-3 sm:grid-cols-2">
                   {q.type === "TEXT" && <Field label="Format" description="0 is a digit, L a letter, A a letter or digit. For example 1-00000000."><Input value={q.mask} onChange={(e) => patch({ mask: e.target.value })} /></Field>}
@@ -99,22 +100,22 @@ export function ListBuilder({ list }: { list?: (ListDesign & { id: string; versi
           );
         })}
       </ol>
-      <label className="flex items-center gap-2 text-sm"><Checkbox checked={state.review} onChange={(e) => setState((s) => ({ ...s, review: e.target.checked }))} /> Entries are handed in for review before they count</label>
-      <Button type="button" variant="secondary" onClick={() => setState(addQuestion)}>Add a question</Button>
+      <label className="flex items-center gap-2 text-sm"><Checkbox checked={state.review} onChange={(e) => setState((s) => ({ ...s, review: e.target.checked }))} />{" "}<Tx s="Entries are handed in for review before they count" /></label>
+      <Button type="button" variant="secondary" onClick={() => setState(addQuestion)}><Tx s="Add a question" /></Button>
 
       {tried && problems.length > 0 && <ul className="space-y-1 text-sm text-danger" role="alert">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
       {impact && (
         <section className="card space-y-2 p-4 text-sm" role="alert" aria-label="What this change would do">
-          <p className="font-medium">{impact.affected} of {impact.total} saved entries would need something after this change:</p>
+          <p className="font-medium"><Tx s="{affected} of {total} saved entries would need something after this change:" v={{ affected: impact.affected, total: impact.total }} /></p>
           <ul className="list-disc ps-5">{impact.reasons.slice(0, 6).map((r, i) => <li key={i}>{r.sentence} ({r.count})</li>)}</ul>
-          <p className="text-muted">The entries are not changed. They are asked for the missing answers the next time each is opened.</p>
-          <div className="flex gap-3"><Button type="button" onClick={() => { setImpact(null); void save(true); }}>Save the change</Button><Button type="button" variant="ghost" onClick={() => setImpact(null)}>Keep working</Button></div>
+          <p className="text-muted"><Tx s="The entries are not changed. They are asked for the missing answers the next time each is opened." /></p>
+          <div className="flex gap-3"><Button type="button" onClick={() => { setImpact(null); void save(true); }}><Tx s="Save the change" /></Button><Button type="button" variant="ghost" onClick={() => setImpact(null)}><Tx s="Keep working" /></Button></div>
         </section>
       )}
       {action.error && <p className="text-sm text-danger" role="alert">{action.error}</p>}
       <div className="flex gap-3">
         <Button type="button" onClick={() => void save()} disabled={action.busy}>{action.busy ? "Saving…" : list ? "Save changes" : "Make the list"}</Button>
-        <Button type="button" variant="ghost" onClick={() => router.back()}>Cancel</Button>
+        <Button type="button" variant="ghost" onClick={() => router.back()}><Tx s="Cancel" /></Button>
       </div>
     </div>
   );

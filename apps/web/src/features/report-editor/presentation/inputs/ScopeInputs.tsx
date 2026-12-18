@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { ReportScopeFields, cleanScope, type ScopeActivityOption } from "@/features/reporting/presentation/ReportScopeFields";
 import { updateReportingPeriodScopeAction } from "@/lib/actions/reporting";
 
+import { Tx } from "@/components/i18n/Tx";
 const SCOPE_ERROR: Record<string, string> = {
   activityIds: "Select at least one activity for an activity report.",
   eventName: "Name the event or situation.",
@@ -79,10 +80,8 @@ export function ScopeInputs({
   return (
     <form onSubmit={save} className="card max-w-2xl space-y-4" noValidate>
       <div>
-        <h2 className="font-semibold">What this report covers</h2>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Changing this changes what the AI writes about. Sections that were already written are marked out of date; nothing is regenerated automatically.
-        </p>
+        <h2 className="font-semibold"><Tx s="What this report covers" /></h2>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300"><Tx s="Changing this changes what the AI writes about. Sections that were already written are marked out of date; nothing is regenerated automatically." /></p>
       </div>
       {lockedReason && <p role="note" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">{lockedReason}</p>}
       <fieldset disabled={readOnly} className="space-y-4">
@@ -92,7 +91,7 @@ export function ScopeInputs({
       {message && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{message}</p>}
       {!readOnly && (
         <div className="flex justify-end">
-          <Button type="submit" pending={busy} disabled={!dirty}>Save scope</Button>
+          <Button type="submit" pending={busy} disabled={!dirty}><Tx s="Save scope" /></Button>
         </div>
       )}
     </form>

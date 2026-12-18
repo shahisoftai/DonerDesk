@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/Input";
 import { Dialog } from "@/components/feedback/Dialog";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
 
+import { Tx } from "@/components/i18n/Tx";
 type Editing = { mode: "add" } | { mode: "edit"; chart: SectionDataChart };
 
 /**
@@ -76,12 +77,12 @@ export function DataChartsPanel({ projectId, sectionId, readOnly, sectionApprove
   return (
     <div className="rounded-lg border border-slate-200 p-3 dark:border-white/10">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-slate-600 dark:text-slate-300">Charts from the Data Center</p>
-        {!readOnly && <Button size="sm" variant="secondary" onClick={() => void openBuilder({ mode: "add" })}>Add chart</Button>}
+        <p className="text-xs font-medium text-slate-600 dark:text-slate-300"><Tx s="Charts from the Data Center" /></p>
+        {!readOnly && <Button size="sm" variant="secondary" onClick={() => void openBuilder({ mode: "add" })}><Tx s="Add chart" /></Button>}
       </div>
       {error && <p role="alert" className="mt-2 text-xs text-danger-700 dark:text-danger-300">{error}</p>}
-      {charts === null ? <p className="mt-2 text-xs text-slate-500">Loading…</p> : charts.length === 0 ? (
-        <p className="mt-2 text-xs text-slate-500">None yet. Add a chart of monthly achievements, an indicator against its target, or budget against spending.</p>
+      {charts === null ? <p className="mt-2 text-xs text-slate-500"><Tx s="Loading…" /></p> : charts.length === 0 ? (
+        <p className="mt-2 text-xs text-slate-500"><Tx s="None yet. Add a chart of monthly achievements, an indicator against its target, or budget against spending." /></p>
       ) : (
         <ul className="mt-2 space-y-2">
           {charts.map((c, i) => (
@@ -89,25 +90,25 @@ export function DataChartsPanel({ projectId, sectionId, readOnly, sectionApprove
               <p className="text-sm font-medium">{c.caption}</p>
               <p className="text-xs text-slate-500">{DATA_CHART_TEMPLATES[c.spec.template].label}</p>
               <div className="mt-1 flex flex-wrap gap-1">
-                {c.broken ? <Badge tone="danger" title={c.broken}>Cannot be redrawn</Badge> : c.stale ? <Badge tone="warning">Data has changed</Badge> : <Badge tone="success">Up to date</Badge>}
-                {c.unverified > 0 && <Badge tone="warning" title="Draft values are plotted; the report shows a note.">{c.unverified} of {c.points} not verified</Badge>}
+                {c.broken ? <Badge tone="danger" title={c.broken}><Tx s="Cannot be redrawn" /></Badge> : c.stale ? <Badge tone="warning"><Tx s="Data has changed" /></Badge> : <Badge tone="success"><Tx s="Up to date" /></Badge>}
+                {c.unverified > 0 && <Badge tone="warning" title="Draft values are plotted; the report shows a note."><Tx s="{unverified} of {points} not verified" v={{ unverified: c.unverified, points: c.points }} /></Badge>}
               </div>
-              {c.broken && <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{c.broken} The chart keeps showing the data it had; edit or remove it.</p>}
+              {c.broken && <p className="mt-1 text-xs text-slate-600 dark:text-slate-300"><Tx s="{broken} The chart keeps showing the data it had; edit or remove it." v={{ broken: c.broken }} /></p>}
               {!readOnly && (
                 <div className="mt-2 flex flex-wrap gap-1">
-                  {c.stale && !c.broken && <Button size="sm" disabled={busyId === c.id} pending={busyId === c.id} onClick={() => void run(c.id, () => refreshSectionDataChartAction(sectionId, c.id))}>Update</Button>}
-                  <Button size="sm" variant="secondary" disabled={busyId === c.id} onClick={() => void openBuilder({ mode: "edit", chart: c })}>Edit</Button>
+                  {c.stale && !c.broken && <Button size="sm" disabled={busyId === c.id} pending={busyId === c.id} onClick={() => void run(c.id, () => refreshSectionDataChartAction(sectionId, c.id))}><Tx s="Update" /></Button>}
+                  <Button size="sm" variant="secondary" disabled={busyId === c.id} onClick={() => void openBuilder({ mode: "edit", chart: c })}><Tx s="Edit" /></Button>
                   <Button size="sm" variant="ghost" aria-label={`Move ${c.caption} up`} disabled={i === 0 || busyId === c.id} onClick={() => void run(c.id, () => moveSectionDataChartAction(sectionId, c.id, "UP"))}>↑</Button>
                   <Button size="sm" variant="ghost" aria-label={`Move ${c.caption} down`} disabled={i === charts.length - 1 || busyId === c.id} onClick={() => void run(c.id, () => moveSectionDataChartAction(sectionId, c.id, "DOWN"))}>↓</Button>
-                  <Button size="sm" variant="ghost" disabled={busyId === c.id} onClick={() => setRemoving(c)}>Remove</Button>
+                  <Button size="sm" variant="ghost" disabled={busyId === c.id} onClick={() => setRemoving(c)}><Tx s="Remove" /></Button>
                 </div>
               )}
             </li>
           ))}
         </ul>
       )}
-      {readOnly && <p className="mt-2 text-xs text-slate-500">This report is not open for changes. An approver can reopen it from the ⋯ menu (Reopen for changes).</p>}
-      {!readOnly && sectionApproved && <p className="mt-2 text-xs text-slate-500">This section is approved. Adding or changing a chart reopens it, and it will need approving again.</p>}
+      {readOnly && <p className="mt-2 text-xs text-slate-500"><Tx s="This report is not open for changes. An approver can reopen it from the ⋯ menu (Reopen for changes)." /></p>}
+      {!readOnly && sectionApproved && <p className="mt-2 text-xs text-slate-500"><Tx s="This section is approved. Adding or changing a chart reopens it, and it will need approving again." /></p>}
 
       <Dialog open={editing !== null} onClose={() => setEditing(null)} title={editing?.mode === "edit" ? "Edit chart" : "Add a chart from the Data Center"} size="lg">
         {sheetError && <p role="alert" className="mb-3 text-sm text-danger-700 dark:text-danger-300">{sheetError}</p>}
@@ -119,13 +120,11 @@ export function DataChartsPanel({ projectId, sectionId, readOnly, sectionApprove
             {...(editing?.mode === "edit" ? { initialSpec: editing.chart.spec as DataChartSpec } : {})}
             footer={({ spec, result }) => (
               <div className="mt-4 space-y-3">
-                <label className="block text-xs text-slate-500">
-                  Caption (optional)
-                  <Input className="mt-1" value={caption} maxLength={300} onChange={(e) => setCaption(e.target.value)} placeholder="Leave empty to use the chart title" />
+                <label className="block text-xs text-slate-500"><Tx s="Caption (optional)" /><Input className="mt-1" value={caption} maxLength={300} onChange={(e) => setCaption(e.target.value)} placeholder="Leave empty to use the chart title" />
                 </label>
                 <div className="flex gap-2">
                   <Button disabled={!result.ok || saving} pending={saving} onClick={() => void save(spec)}>{editing?.mode === "edit" ? "Save chart" : "Add to section"}</Button>
-                  <Button variant="secondary" onClick={() => setEditing(null)}>Cancel</Button>
+                  <Button variant="secondary" onClick={() => setEditing(null)}><Tx s="Cancel" /></Button>
                 </div>
               </div>
             )}

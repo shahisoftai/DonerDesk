@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 
+import { Tx } from "@/components/i18n/Tx";
 const money = (totals: Record<string, number>): string => {
   const parts = Object.entries(totals).map(([currency, amount]) => `${amount.toLocaleString("en")} ${currency}`);
   return parts.length > 0 ? parts.join(" + ") : "none recorded";
@@ -39,7 +40,7 @@ export function FundingManager({ funding, canManage }: { funding: FundingRespons
   return (
     <div className="space-y-6">
       {funding.programmes.length === 0 && funding.looseGrants.length === 0 && (
-        <p className="card text-sm text-slate-600 dark:text-slate-300">No programmes or grants yet. Add a programme to group related awards and projects, or add a grant on its own.</p>
+        <p className="card text-sm text-slate-600 dark:text-slate-300"><Tx s="No programmes or grants yet. Add a programme to group related awards and projects, or add a grant on its own." /></p>
       )}
 
       {funding.programmes.map((p) => (
@@ -50,14 +51,14 @@ export function FundingManager({ funding, canManage }: { funding: FundingRespons
           </p>
           <ul className="mt-3 space-y-1 text-sm">
             {p.grants.map((g) => <li key={g.id}><strong>{g.title}</strong> · {g.donorName}{g.amount ? ` · ${Number(g.amount).toLocaleString("en")} ${g.currency}` : ""}</li>)}
-            {p.projects.map((project) => <li key={project.id} className="text-slate-600 dark:text-slate-300">Project: {project.title}</li>)}
+            {p.projects.map((project) => <li key={project.id} className="text-slate-600 dark:text-slate-300"><Tx s="Project: {title}" v={{ title: project.title }} /></li>)}
           </ul>
         </section>
       ))}
 
       {funding.looseGrants.length > 0 && (
         <section className="card" aria-labelledby="loose-grants">
-          <h2 id="loose-grants" className="text-base font-semibold">Grants outside a programme</h2>
+          <h2 id="loose-grants" className="text-base font-semibold"><Tx s="Grants outside a programme" /></h2>
           <ul className="mt-2 space-y-1 text-sm">
             {funding.looseGrants.map((g) => <li key={g.id}><strong>{g.title}</strong> · {g.donorName}{g.amount ? ` · ${Number(g.amount).toLocaleString("en")} ${g.currency}` : ""} · {g.projects.length} {g.projects.length === 1 ? "project" : "projects"}</li>)}
           </ul>
@@ -66,14 +67,14 @@ export function FundingManager({ funding, canManage }: { funding: FundingRespons
 
       {funding.unplacedProjects.length > 0 && (
         <section className="card" aria-labelledby="unplaced">
-          <h2 id="unplaced" className="text-base font-semibold">Projects not under a grant or programme</h2>
+          <h2 id="unplaced" className="text-base font-semibold"><Tx s="Projects not under a grant or programme" /></h2>
           <ul className="mt-2 space-y-2 text-sm">
             {funding.unplacedProjects.map((project) => (
               <li key={project.id} className="flex flex-wrap items-center gap-3">
                 <span>{project.title}</span>
                 {canManage && grants.length > 0 && (
                   <Select aria-label={`Place ${project.title} under a grant`} defaultValue="" disabled={!hydrated || state.busy} onChange={(e) => e.target.value && void run(() => placeProjectAction(project.id, { grantId: e.target.value }))}>
-                    <option value="">Place under a grant…</option>
+                    <option value=""><Tx s="Place under a grant…" /></option>
                     {grants.map((g) => <option key={g.id} value={g.id}>{g.title} ({g.donorName})</option>)}
                   </Select>
                 )}
@@ -86,17 +87,17 @@ export function FundingManager({ funding, canManage }: { funding: FundingRespons
       {canManage && (
         <div className="grid gap-6 lg:grid-cols-2">
           <form className="card space-y-3" onSubmit={(e) => { e.preventDefault(); void run(() => saveProgrammeAction({ name: programmeName })).then(() => setProgrammeName("")); }}>
-            <h2 className="text-sm font-semibold">New programme</h2>
+            <h2 className="text-sm font-semibold"><Tx s="New programme" /></h2>
             <Field label="Programme name" error={state.fields?.name?.[0]}><Input value={programmeName} onChange={(e) => setProgrammeName(e.target.value)} placeholder="Horn of Africa resilience" required /></Field>
-            <Button type="submit" disabled={!hydrated || state.busy}>Add programme</Button>
+            <Button type="submit" disabled={!hydrated || state.busy}><Tx s="Add programme" /></Button>
           </form>
           <form className="card space-y-3" onSubmit={(e) => { e.preventDefault(); void run(() => saveGrantAction({ title: grant.title, donorName: grant.donorName, ...(grant.programmeId ? { programmeId: grant.programmeId } : {}), ...(grant.amount ? { amount: grant.amount, currency: grant.currency } : {}) })).then(() => setGrant({ ...grant, title: "", amount: "" })); }}>
-            <h2 className="text-sm font-semibold">New grant</h2>
+            <h2 className="text-sm font-semibold"><Tx s="New grant" /></h2>
             <Field label="Grant title" error={state.fields?.title?.[0]}><Input value={grant.title} onChange={(e) => setGrant({ ...grant, title: e.target.value })} placeholder="WASH 2026–2028" required /></Field>
             <Field label="Donor" error={state.fields?.donorName?.[0]}><Input value={grant.donorName} onChange={(e) => setGrant({ ...grant, donorName: e.target.value })} placeholder="USAID" required /></Field>
             <Field label="Programme (optional)">
               <Select value={grant.programmeId} onChange={(e) => setGrant({ ...grant, programmeId: e.target.value })}>
-                <option value="">None</option>
+                <option value=""><Tx s="None" /></option>
                 {funding.programmes.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </Select>
             </Field>
@@ -104,7 +105,7 @@ export function FundingManager({ funding, canManage }: { funding: FundingRespons
               <Field label="Amount (optional)"><Input value={grant.amount} onChange={(e) => setGrant({ ...grant, amount: e.target.value })} inputMode="decimal" placeholder="250000" /></Field>
               <Field label="Currency"><Input value={grant.currency} onChange={(e) => setGrant({ ...grant, currency: e.target.value })} maxLength={3} /></Field>
             </div>
-            <Button type="submit" disabled={!hydrated || state.busy}>Add grant</Button>
+            <Button type="submit" disabled={!hydrated || state.busy}><Tx s="Add grant" /></Button>
           </form>
         </div>
       )}

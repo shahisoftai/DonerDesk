@@ -1,3 +1,4 @@
+import { Tx } from "@/components/i18n/Tx";
 "use client";
 
 const RADIUS = 11;
@@ -37,7 +38,7 @@ export function ReadinessButton({
           strokeDasharray={`${(CIRCUMFERENCE * percent) / 100} ${CIRCUMFERENCE}`}
         />
       </svg>
-      <span className="font-semibold">{percent}% ready</span>
+      <span className="font-semibold"><Tx s="{percent}% ready" v={{ percent }} /></span>
       <span className="hidden text-slate-500 dark:text-slate-400 sm:inline">· {todo === 0 ? "all done" : `${todo} to do`}</span>
     </button>
   );

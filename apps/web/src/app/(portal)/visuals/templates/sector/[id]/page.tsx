@@ -6,6 +6,7 @@ import { InlineError } from "@/components/feedback/PageState";
 import { ShellTabs } from "@/features/visual-studio/presentation/ShellTabs";
 import { TemplateEditor } from "@/features/dashboards/presentation/TemplateEditor";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 /** One sector template, read or edited as the organisation's own copy, inside the Visual Studio. */
@@ -16,9 +17,9 @@ export default async function VisualSectorTemplatePage({ params }: { params: Pro
   if (!r.ok) return <InlineError title={r.error.message} referenceId={r.error.referenceId} />;
   return (
     <div className="page-stack animate-fade-in">
-      <h1 className="page-title">Visual Studio</h1>
+      <h1 className="page-title"><Tx s="Visual Studio" /></h1>
       <ShellTabs active="templates" />
-      <p className="text-sm"><Link className="underline" href="/visuals/templates">Templates</Link></p>
+      <p className="text-sm"><Link className="underline" href="/visuals/templates"><Tx s="Templates" /></Link></p>
       <TemplateEditor template={r.value.template as never} updatedAt={r.value.updatedAt} canEdit={r.value.canEdit && ctx.capabilities.has("project.edit")} />
     </div>
   );

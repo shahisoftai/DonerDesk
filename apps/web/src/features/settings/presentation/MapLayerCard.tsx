@@ -7,6 +7,7 @@ import { removeMapLayerAction, uploadMapLayerAction } from "@/lib/actions/org";
 import type { MapLayerMeta } from "@/lib/server/schemas";
 import { Button } from "@/components/ui/Button";
 
+import { Tx } from "@/components/i18n/Tx";
 const MB = 1024 * 1024;
 
 /**
@@ -39,23 +40,18 @@ export function MapLayerCard({ layer }: { layer: MapLayerMeta | null }) {
 
   return (
     <div className="card">
-      <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">Custom map boundaries</h3>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-        Upload your own boundaries — districts, sub-districts, project zones — as one GeoJSON file (up to 12 MB).
-        Every map in the workspace then draws your boundaries instead of the built-in country and province outlines.
-      </p>
+      <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100"><Tx s="Custom map boundaries" /></h3>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300"><Tx s="Upload your own boundaries — districts, sub-districts, project zones — as one GeoJSON file (up to 12 MB). Every map in the workspace then draws your boundaries instead of the built-in country and province outlines." /></p>
       {layer ? (
         <div className="mt-3 rounded-lg border border-slate-200 p-3 text-sm dark:border-white/10">
           <p className="font-medium text-slate-800 dark:text-slate-100">{layer.name}</p>
           <p className="mt-0.5 text-slate-600 dark:text-slate-300">
             {layer.featureCount} boundaries · {(layer.sizeBytes / MB).toFixed(2)} MB
           </p>
-          <button type="button" className="mt-2 text-sm font-medium text-red-600 hover:underline dark:text-red-400" disabled={busy} onClick={remove}>
-            Remove the uploaded boundaries
-          </button>
+          <button type="button" className="mt-2 text-sm font-medium text-red-600 hover:underline dark:text-red-400" disabled={busy} onClick={remove}><Tx s="Remove the uploaded boundaries" /></button>
         </div>
       ) : (
-        <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">No custom boundaries uploaded — maps use the built-in world and province outlines.</p>
+        <p className="mt-3 text-sm text-slate-600 dark:text-slate-300"><Tx s="No custom boundaries uploaded — maps use the built-in world and province outlines." /></p>
       )}
       <form onSubmit={submit} className="mt-3 space-y-2">
         <input

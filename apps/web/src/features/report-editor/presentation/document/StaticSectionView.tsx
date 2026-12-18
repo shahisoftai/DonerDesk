@@ -5,6 +5,7 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { rehypeClaimHighlights, rehypeMarkVerifiedTables, type Highlight } from "../../application/highlight-hast";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Read view of a section's markdown, styled as the donor will read it.
  * Raw HTML is never rendered (no rehype-raw), so section content cannot inject
@@ -39,9 +40,9 @@ const components: Components = {
               <path d="M8 11V7a4 4 0 0 1 8 0v4" />
             </svg>
             {verified === "changed" ? (
-              <span className="text-warning-700 dark:text-warning-400">Built from verified data · numbers were changed — re-check them</span>
+              <span className="text-warning-700 dark:text-warning-400"><Tx s="Built from verified data · numbers were changed — re-check them" /></span>
             ) : (
-              <span>Built from verified data</span>
+              <span><Tx s="Built from verified data" /></span>
             )}
           </p>
         )}
@@ -82,7 +83,7 @@ export function StaticSectionView({ content, highlights = [], focusedClaimId, ve
   );
 
   if (!content.trim()) {
-    return <p className="text-sm italic text-slate-400 dark:text-slate-500">This section is empty.</p>;
+    return <p className="text-sm italic text-slate-400 dark:text-slate-500"><Tx s="This section is empty." /></p>;
   }
 
   const interactive = highlights.length > 0 && (onClaim || onPeek);

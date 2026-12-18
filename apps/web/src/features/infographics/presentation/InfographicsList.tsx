@@ -12,6 +12,7 @@ import { studio, type Suggestions, type TemplateListing } from "../domain/studio
 import { BrandKitDialog } from "./studio/BrandKitDialog";
 import { AssetLibrary } from "./studio/AssetLibrary";
 
+import { Tx } from "@/components/i18n/Tx";
 interface SavedDesign {
   id: string;
   title: string;
@@ -121,19 +122,15 @@ export function InfographicsList({ projectId, canEdit, canExport, canManageBrand
     <div className="animate-fade-in">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight">Infographics</h2>
+          <h2 className="text-xl font-semibold tracking-tight"><Tx s="Infographics" /></h2>
           <p className="mt-1 max-w-2xl text-sm text-slate-500">{scope === "PORTFOLIO" ? "Pages that cover every project you can see: how many, where, how delivery is going and which reports are due. Nothing is added up into a score." : "Designed pages built from your project's own records: snapshots, results, funding, posters and social cards. Every figure is checked against the records; published files stay frozen."}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {canEdit && (
-            <Button variant="secondary" onClick={() => setLibraryOpen(true)}>
-              Pictures
-            </Button>
+            <Button variant="secondary" onClick={() => setLibraryOpen(true)}><Tx s="Pictures" /></Button>
           )}
-          <Button variant="secondary" onClick={() => setBrandOpen(true)}>
-            Brand kit
-          </Button>
-          {canEdit && <Button onClick={() => void openGallery()}>New infographic</Button>}
+          <Button variant="secondary" onClick={() => setBrandOpen(true)}><Tx s="Brand kit" /></Button>
+          {canEdit && <Button onClick={() => void openGallery()}><Tx s="New infographic" /></Button>}
         </div>
       </header>
       {error && (
@@ -141,7 +138,7 @@ export function InfographicsList({ projectId, canEdit, canExport, canManageBrand
           {error}
         </p>
       )}
-      {designs === null && <p className="mt-6 text-sm text-slate-500">Loading saved designs…</p>}
+      {designs === null && <p className="mt-6 text-sm text-slate-500"><Tx s="Loading saved designs…" /></p>}
       {designs !== null && designs.length === 0 && (
         <div className="card mt-6">
           <p className="text-sm text-slate-500">No saved designs yet. Start from a template{canEdit ? "" : " (ask an editor to create one)"}: missing data shows as “Not yet reported”, never as zero.</p>
@@ -174,46 +171,36 @@ export function InfographicsList({ projectId, canEdit, canExport, canManageBrand
                 </p>
               </div>
               <Badge tone={status.tone}>{status.label}</Badge>
-              <Link className="btn-secondary" href={`${base}/${design.id}`}>
-                Open
-              </Link>
+              <Link className="btn-secondary" href={`${base}/${design.id}`}><Tx s="Open" /></Link>
               {canEdit && (
-                <button type="button" className="text-sm text-slate-400 hover:text-red-600" onClick={() => setConfirming(design)}>
-                  Delete
-                </button>
+                <button type="button" className="text-sm text-slate-400 hover:text-red-600" onClick={() => setConfirming(design)}><Tx s="Delete" /></button>
               )}
               {confirming === design && (
                 <div className="w-full rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
                   {design.exportCount > 0 ? <>This design has {design.exportCount} published file{design.exportCount === 1 ? "" : "s"}. Deleting the design keeps the published files. Delete anyway?</> : "Delete this draft?"}{" "}
-                  <button type="button" className="font-semibold text-red-700 underline" onClick={() => void remove(design)}>
-                    Delete
-                  </button>{" "}
+                  <button type="button" className="font-semibold text-red-700 underline" onClick={() => void remove(design)}><Tx s="Delete" /></button>{" "}
                   ·{" "}
-                  <button type="button" className="underline" onClick={() => setConfirming(undefined)}>
-                    Keep
-                  </button>
+                  <button type="button" className="underline" onClick={() => setConfirming(undefined)}><Tx s="Keep" /></button>
                 </div>
               )}
             </div>
           );
         })}
       </div>
-      {!canExport && designs !== null && designs.length > 0 && <p className="mt-4 text-xs text-slate-400">Publishing needs the export permission; ask your administrator.</p>}
+      {!canExport && designs !== null && designs.length > 0 && <p className="mt-4 text-xs text-slate-400"><Tx s="Publishing needs the export permission; ask your administrator." /></p>}
 
       <Dialog open={galleryOpen} onClose={() => setGalleryOpen(false)} title="Start a new infographic" size="lg">
         <div className="space-y-5">
           {suggestions && suggestions.templates.length > 0 && (
             <section aria-label="Suggested for this project">
-              <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">Suggested for this project</h3>
+              <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500"><Tx s="Suggested for this project" /></h3>
               <ul className="space-y-1.5">
                 {suggestions.templates.map((s) => (
                   <li key={s.templateId} className="flex items-center justify-between gap-3 rounded-lg border border-brand-200 bg-brand-50/50 p-2.5 dark:border-brand-900/40">
                     <span className="text-sm">
                       <span className="font-medium">{s.label}</span> <span className="text-slate-600 dark:text-slate-300">{s.reason}</span>
                     </span>
-                    <Button size="sm" pending={creating === s.templateId} disabled={creating !== undefined} onClick={() => void create({ templateId: s.templateId })}>
-                      Use
-                    </Button>
+                    <Button size="sm" pending={creating === s.templateId} disabled={creating !== undefined} onClick={() => void create({ templateId: s.templateId })}><Tx s="Use" /></Button>
                   </li>
                 ))}
               </ul>
@@ -221,19 +208,15 @@ export function InfographicsList({ projectId, canEdit, canExport, canManageBrand
           )}
           {templates && templates.mine.length > 0 && (
             <section aria-label="My layouts">
-              <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">My layouts</h3>
+              <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500"><Tx s="My layouts" /></h3>
               <ul className="grid gap-2 sm:grid-cols-2">
                 {templates.mine.map((t) => (
                   <li key={t.id} className="rounded-lg border border-slate-200 p-2.5 dark:border-white/10">
                     <p className="text-sm font-medium">{t.name}</p>
                     {t.description && <p className="text-xs text-slate-500">{t.description}</p>}
                     <div className="mt-1.5 flex gap-2">
-                      <Button size="sm" pending={creating === t.id} disabled={creating !== undefined} onClick={() => void create({ templateId: t.baseTemplateId, userTemplateId: t.id, title: t.name })}>
-                        Use
-                      </Button>
-                      <Button size="sm" variant="ghost" onClick={() => void removeTemplate(t.id)} aria-label={`Delete the layout ${t.name}`}>
-                        Delete
-                      </Button>
+                      <Button size="sm" pending={creating === t.id} disabled={creating !== undefined} onClick={() => void create({ templateId: t.baseTemplateId, userTemplateId: t.id, title: t.name })}><Tx s="Use" /></Button>
+                      <Button size="sm" variant="ghost" onClick={() => void removeTemplate(t.id)} aria-label={`Delete the layout ${t.name}`}><Tx s="Delete" /></Button>
                     </div>
                   </li>
                 ))}
@@ -243,7 +226,7 @@ export function InfographicsList({ projectId, canEdit, canExport, canManageBrand
           <div>
             <Input aria-label="Search the templates" placeholder="Search the templates" value={query} onChange={(event) => setQuery(event.target.value)} />
           </div>
-          {!templates && <p className="text-sm text-slate-500">Loading the templates…</p>}
+          {!templates && <p className="text-sm text-slate-500"><Tx s="Loading the templates…" /></p>}
           {builtIn.map(({ family, items }) => (
             <section key={family} aria-label={FAMILY_LABEL[family]}>
               <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">{FAMILY_LABEL[family]}</h3>
@@ -266,7 +249,7 @@ export function InfographicsList({ projectId, canEdit, canExport, canManageBrand
               </ul>
             </section>
           ))}
-          {templates && builtIn.length === 0 && <p className="text-sm text-slate-500">No template matches that search.</p>}
+          {templates && builtIn.length === 0 && <p className="text-sm text-slate-500"><Tx s="No template matches that search." /></p>}
         </div>
       </Dialog>
       <BrandKitDialog open={brandOpen} onClose={() => setBrandOpen(false)} canManage={canManageBrand} onSaved={() => undefined} />

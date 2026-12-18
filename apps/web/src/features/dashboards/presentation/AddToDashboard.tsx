@@ -5,6 +5,7 @@ import type { AddDashboardWidgetInput } from "@donordesk/contracts";
 import { addDashboardChartAction, listDashboardsAction } from "@/lib/actions/dashboards";
 import type { DashboardSummary } from "@/lib/server/schemas-dashboards";
 
+import { Tx } from "@/components/i18n/Tx";
 /** One thing a screen can put on a dashboard: a chart, a KPI tile, a map. `null` input = not possible yet, with the reason. */
 export interface DashboardChoice { key: string; label: string; input: Omit<AddDashboardWidgetInput, "projectId" | "spec"> & { spec?: object } | null; disabledReason?: string }
 
@@ -53,11 +54,11 @@ export function AddToDashboard({
   return (
     <section className="space-y-3 border-t border-slate-200 pt-4 dark:border-white/10" aria-label={heading}>
       <h3 className="text-sm font-semibold">{heading}</h3>
-      {options === null ? <p className="text-sm text-slate-500">Loading your dashboards…</p> : (
+      {options === null ? <p className="text-sm text-slate-500"><Tx s="Loading your dashboards…" /></p> : (
         <div className="flex flex-wrap items-center gap-2">
           {options.length > 0 && (
             <>
-              <label className="sr-only" htmlFor={`add-dash-${projectId}`}>Choose a dashboard</label>
+              <label className="sr-only" htmlFor={`add-dash-${projectId}`}><Tx s="Choose a dashboard" /></label>
               <select id={`add-dash-${projectId}`} className="input w-auto max-w-full" value={choice} onChange={(e) => setChoice(e.target.value)}>
                 {options.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
@@ -73,13 +74,13 @@ export function AddToDashboard({
               {startNew.label}
             </button>
           )}
-          {options.length === 0 && !startNew && <p className="text-sm text-slate-500">You have no dashboard to add to yet. <a className="link" href="/visuals/new">Make one</a>.</p>}
+          {options.length === 0 && !startNew && <p className="text-sm text-slate-500"><Tx s="You have no dashboard to add to yet." />{" "}<a className="link" href="/visuals/new"><Tx s="Make one" /></a>.</p>}
         </div>
       )}
       {reasons.map((r) => <p key={r} className="text-xs text-slate-500">{r}</p>)}
       {msg && (
         <p role={msg.ok ? "status" : "alert"} className={`text-sm ${msg.ok ? "text-emerald-700 dark:text-emerald-300" : "text-danger-600"}`}>
-          {msg.text} {msg.ok && msg.id && <a className="link" href={`/visuals/open/dashboard/${msg.id}`}>Open the dashboard</a>}
+          {msg.text} {msg.ok && msg.id && <a className="link" href={`/visuals/open/dashboard/${msg.id}`}><Tx s="Open the dashboard" /></a>}
         </p>
       )}
     </section>

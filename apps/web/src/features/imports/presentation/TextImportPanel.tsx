@@ -12,6 +12,7 @@ import { InlineAlert } from "@/components/feedback/InlineAlert";
 import type { Result } from "@/lib/shared/result";
 import type { AppError } from "@/lib/shared/app-error";
 
+import { Tx } from "@/components/i18n/Tx";
 /** What every bulk import reports back, whatever it imports. */
 export interface ImportOutcome {
   created: number;
@@ -99,7 +100,7 @@ export function TextImportPanel<R extends ImportOutcome>(props: TextImportPanelP
 
       <div className="card mt-6 space-y-4">
         {props.children}
-        {!result && error && text.trim() && <p className="text-xs text-slate-600 dark:text-slate-400">Correct the text below and press the button again; nothing was saved.</p>}
+        {!result && error && text.trim() && <p className="text-xs text-slate-600 dark:text-slate-400"><Tx s="Correct the text below and press the button again; nothing was saved." /></p>}
 
         <div className="flex items-start justify-between gap-4">
           <Field label="Upload a file" htmlFor={`${props.kind}File`} description={props.fileHelp}>
@@ -111,7 +112,7 @@ export function TextImportPanel<R extends ImportOutcome>(props: TextImportPanelP
               {fileName && <span className="text-sm text-slate-500 dark:text-slate-400">{fileName}</span>}
             </div>
           </Field>
-          {props.templateHref && <a className="btn-secondary text-xs" href={props.templateHref}>Download template</a>}
+          {props.templateHref && <a className="btn-secondary text-xs" href={props.templateHref}><Tx s="Download template" /></a>}
         </div>
 
         {!result && scanNote && <p role="note" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">{scanNote}</p>}
@@ -151,9 +152,7 @@ export function TextImportPanel<R extends ImportOutcome>(props: TextImportPanelP
                   a.href = url; a.download = "import-notes.csv"; a.click();
                   URL.revokeObjectURL(url);
                 }}
-              >
-                Download these notes as a file
-              </button>
+              ><Tx s="Download these notes as a file" /></button>
             )}
             {result.items.length > 0 && (
               <ul className="mt-3 divide-y divide-slate-200/70 dark:divide-white/10">
@@ -166,7 +165,7 @@ export function TextImportPanel<R extends ImportOutcome>(props: TextImportPanelP
               {/* Plan F15: fix the rows on screen. The text stays as it was: remove the rows already created, correct the ones the
                   notes name, and import again. */}
               {(result.warnings.length > 0 || result.skipped > 0) && (
-                <Button size="sm" variant="secondary" title="Remove the rows that were created, correct the others, and import again" onClick={() => { setResult(null); setError(null); }}>Edit the rows and import again</Button>
+                <Button size="sm" variant="secondary" title="Remove the rows that were created, correct the others, and import again" onClick={() => { setResult(null); setError(null); }}><Tx s="Edit the rows and import again" /></Button>
               )}
               <Button size="sm" onClick={() => router.push(props.viewHref)}>{props.viewLabel}</Button>
             </div>
@@ -176,7 +175,7 @@ export function TextImportPanel<R extends ImportOutcome>(props: TextImportPanelP
         {error && <InlineAlert tone="danger" title={error} />}
 
         <div className="flex justify-end gap-3">
-          <Button type="button" variant="secondary" onClick={() => router.back()}>Cancel</Button>
+          <Button type="button" variant="secondary" onClick={() => router.back()}><Tx s="Cancel" /></Button>
           {!result && (
             <Button pending={importing} disabled={importing || !text.trim()} onClick={() => void createRecords()}>
               {props.createLabel}

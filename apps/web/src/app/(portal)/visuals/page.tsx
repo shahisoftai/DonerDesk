@@ -11,6 +11,7 @@ import { PageHeader, Section } from "@/components/layout/Page";
 import { EmptyState } from "@/components/feedback/PageState";
 import { LayoutDashboard } from "lucide-react";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 const InfographicListSchema = z.object({ items: z.array(z.object({ id: z.string(), title: z.string() }).passthrough()) });
@@ -45,16 +46,14 @@ export default async function VisualsPage({ searchParams }: { searchParams: Prom
           className="border-b-0 pb-4"
           title="Dashboards and infographics"
           description="One kind of page for both: watch the figures live, or finish it and share it as an infographic. Figures are read from the project's records each time, never stored in the page."
-          actions={<><a className="btn-secondary" href="/visuals/templates">Start from a template</a><a className="btn-primary" href="/visuals/new">New design</a></>}
+          actions={<><a className="btn-secondary" href="/visuals/templates"><Tx s="Start from a template" /></a><a className="btn-primary" href="/visuals/new"><Tx s="New design" /></a></>}
         />
         <ShellTabs active="designs" />
       </div>
 
       <Section title="Your designs" description="Dashboards and infographics you can open." bare>
         {canvases.value.length === 0 ? (
-          <EmptyState icon={<LayoutDashboard />} title="No designs yet" action={<a className="btn-primary" href="/visuals/templates">Start from a template</a>}>
-            A template lays out the right charts for your sector. You choose the indicators.
-          </EmptyState>
+          <EmptyState icon={<LayoutDashboard />} title="No designs yet" action={<a className="btn-primary" href="/visuals/templates"><Tx s="Start from a template" /></a>}><Tx s="A template lays out the right charts for your sector. You choose the indicators." /></EmptyState>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="canvas-list">
             {canvases.value.map((c) => (

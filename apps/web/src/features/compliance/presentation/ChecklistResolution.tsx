@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/Field";
 import { Textarea } from "@/components/ui/Textarea";
 import { useToast } from "@/components/feedback/Toast";
 
+import { Tx } from "@/components/i18n/Tx";
 type Decision = "RESOLVE" | "ACCEPT_RISK" | "NOT_APPLICABLE" | "START";
 
 export function ChecklistResolution({ itemId, severity }: { itemId: string; severity: string }) {
@@ -63,10 +64,10 @@ export function ChecklistResolution({ itemId, severity }: { itemId: string; seve
     <div className="mt-2">
       {!decision && (
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="secondary" onClick={() => begin("START")}>Start</Button>
-          <Button size="sm" onClick={() => begin("RESOLVE")}>Resolve</Button>
-          <Button size="sm" variant="secondary" onClick={() => begin("ACCEPT_RISK")}>Accept risk</Button>
-          <Button size="sm" variant="secondary" onClick={() => begin("NOT_APPLICABLE")}>Not applicable</Button>
+          <Button size="sm" variant="secondary" onClick={() => begin("START")}><Tx s="Start" /></Button>
+          <Button size="sm" onClick={() => begin("RESOLVE")}><Tx s="Resolve" /></Button>
+          <Button size="sm" variant="secondary" onClick={() => begin("ACCEPT_RISK")}><Tx s="Accept risk" /></Button>
+          <Button size="sm" variant="secondary" onClick={() => begin("NOT_APPLICABLE")}><Tx s="Not applicable" /></Button>
         </div>
       )}
 
@@ -91,19 +92,17 @@ export function ChecklistResolution({ itemId, severity }: { itemId: string; seve
           {decision !== "START" && (
             <div className="space-y-2">
               {decision === "ACCEPT_RISK" && highRisk && (
-                <p className="text-sm text-slate-700 dark:text-slate-200">This accepts a high-severity risk. Confirm you have the authority to do so.</p>
+                <p className="text-sm text-slate-700 dark:text-slate-200"><Tx s="This accepts a high-severity risk. Confirm you have the authority to do so." /></p>
               )}
               <div className="flex gap-2">
-                <Button size="sm" variant={decision === "ACCEPT_RISK" ? "secondary" : "primary"} onClick={submit} pending={actionState.busy}>
-                  Confirm
-                </Button>
-                <Button size="sm" variant="secondary" onClick={() => setDecision(null)} disabled={actionState.busy}>Cancel</Button>
+                <Button size="sm" variant={decision === "ACCEPT_RISK" ? "secondary" : "primary"} onClick={submit} pending={actionState.busy}><Tx s="Confirm" /></Button>
+                <Button size="sm" variant="secondary" onClick={() => setDecision(null)} disabled={actionState.busy}><Tx s="Cancel" /></Button>
               </div>
             </div>
           )}
 
           {decision === "START" && (
-            <Button size="sm" onClick={submit} pending={actionState.busy}>Start work</Button>
+            <Button size="sm" onClick={submit} pending={actionState.busy}><Tx s="Start work" /></Button>
           )}
         </div>
       )}

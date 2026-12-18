@@ -7,6 +7,7 @@ import { PageHeader, Section } from "@/components/layout/Page";
 import { EmptyState, InlineError } from "@/components/feedback/PageState";
 import { formatDate } from "@/lib/shared/dates";
 
+import { Tx } from "@/components/i18n/Tx";
 /** A report still being prepared: anything not yet approved, submitted, closed or cancelled (the period-lock statuses). */
 const FINISHED = new Set(["APPROVED", "SUBMITTED", "CLOSED", "CANCELLED"]);
 
@@ -31,7 +32,7 @@ export async function PartnerHome({ ctx }: { ctx: AuthContext }) {
     <div className="page-stack animate-fade-in">
       <PageHeader title="Your projects" description="The projects you were invited to, with the next report each one is preparing." />
       {rows.length === 0 ? (
-        <EmptyState title="No projects yet">You will see a project here as soon as the organisation that invited you adds you to one.</EmptyState>
+        <EmptyState title="No projects yet"><Tx s="You will see a project here as soon as the organisation that invited you adds you to one." /></EmptyState>
       ) : (
         <Section title="What is next" bare>
           <ul className="grid gap-4 lg:grid-cols-2">
@@ -44,13 +45,13 @@ export async function PartnerHome({ ctx }: { ctx: AuthContext }) {
                 <p className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                   <CalendarClock aria-hidden="true" className="h-4 w-4 text-slate-400" />
                   {next ? (
-                    <span>Next report due <b className={next.deadline < today ? "text-red-700 dark:text-red-400" : undefined}>{formatDate(next.deadline)}</b>{next.deadline < today ? " (late)" : ""}</span>
-                  ) : <span>No report is being prepared.</span>}
+                    <span><Tx s="Next report due" />{" "}<b className={next.deadline < today ? "text-red-700 dark:text-red-400" : undefined}>{formatDate(next.deadline)}</b>{next.deadline < today ? " (late)" : ""}</span>
+                  ) : <span><Tx s="No report is being prepared." /></span>}
                 </p>
                 <div className="mt-auto flex flex-wrap gap-2">
-                  {canEnter && <Link className="btn-primary btn-sm" href={`/projects/${project.id}/enter`}><PencilLine aria-hidden="true" />Enter values</Link>}
-                  {canUpload && <Link className="btn-secondary btn-sm" href={`/projects/${project.id}/evidence/new`}><FileUp aria-hidden="true" />Add evidence</Link>}
-                  <Link className="btn-ghost btn-sm" href={`/projects/${project.id}`}>Open project</Link>
+                  {canEnter && <Link className="btn-primary btn-sm" href={`/projects/${project.id}/enter`}><PencilLine aria-hidden="true" /><Tx s="Enter values" /></Link>}
+                  {canUpload && <Link className="btn-secondary btn-sm" href={`/projects/${project.id}/evidence/new`}><FileUp aria-hidden="true" /><Tx s="Add evidence" /></Link>}
+                  <Link className="btn-ghost btn-sm" href={`/projects/${project.id}`}><Tx s="Open project" /></Link>
                 </div>
               </li>
             ))}

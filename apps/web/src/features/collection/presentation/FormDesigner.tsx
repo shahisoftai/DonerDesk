@@ -18,6 +18,7 @@ import { RuleEditor } from "./designer/RuleEditor";
 import { TranslationsPanel } from "./designer/TranslationsPanel";
 import { TYPE_DETAILS } from "./designer/TypeDetails";
 
+import { Tx } from "@/components/i18n/Tx";
 type Method = CollectionFormView["mappings"][number]["method"];
 interface MappingDraft { indicatorId: string; method: Method; valueField: string; dateField: string; dedupFields: string[]; where?: unknown; latestPerFacility?: boolean }
 const METHOD_LABEL: Record<Method, string> = {
@@ -102,8 +103,8 @@ export function FormDesigner({ projectId, form, indicators, start }: { projectId
       {scoreError && <p role="alert" className="text-sm text-danger-600">{scoreError}</p>}
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold">Questions</h2>
-        {fields.length === 0 && <p className="text-sm text-slate-500">No questions yet. Add the first one.</p>}
+        <h2 className="text-base font-semibold"><Tx s="Questions" /></h2>
+        {fields.length === 0 && <p className="text-sm text-slate-500"><Tx s="No questions yet. Add the first one." /></p>}
         {fields.map((f, i) => {
           const earlier = fields.slice(0, i);
           const Details = TYPE_DETAILS[f.type];
@@ -120,23 +121,23 @@ export function FormDesigner({ projectId, form, indicators, start }: { projectId
                 <div className="flex items-end gap-1">
                   <Button variant="secondary" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move item ${i + 1} up`}>↑</Button>
                   <Button variant="secondary" onClick={() => move(i, 1)} disabled={i === fields.length - 1} aria-label={`Move item ${i + 1} down`}>↓</Button>
-                  <Button variant="secondary" onClick={() => remove(i)} aria-label={`Remove item ${i + 1}`}>Remove</Button>
+                  <Button variant="secondary" onClick={() => remove(i)} aria-label={`Remove item ${i + 1}`}><Tx s="Remove" /></Button>
                 </div>
               </div>
-              <p className="mt-1 text-xs text-slate-500">Key: <code>{f.key}</code> (rules, formulas and the score name a question by this)</p>
-              {!heading && f.type !== "CALCULATED" && <label className="mt-2 flex items-center gap-2 text-sm"><Checkbox checked={f.required} onChange={(e) => patch(i, { required: e.target.checked })} /> Always required</label>}
+              <p className="mt-1 text-xs text-slate-500"><Tx s="Key:" />{" "}<code>{f.key}</code>{" "}<Tx s="(rules, formulas and the score name a question by this)" /></p>
+              {!heading && f.type !== "CALCULATED" && <label className="mt-2 flex items-center gap-2 text-sm"><Checkbox checked={f.required} onChange={(e) => patch(i, { required: e.target.checked })} />{" "}<Tx s="Always required" /></label>}
               {Details && <Details draft={f} patch={(p) => patch(i, p)} takenKeys={fields.map((x) => x.key)} earlier={earlier.filter((e) => ["NUMBER", "CALCULATED"].includes(e.type)).map((e) => ({ key: e.key, label: e.label }))} references={earlier.filter((e) => e.type === "REFERENCE" && e.list).map((e) => ({ key: e.key, label: e.label, list: e.list }))} />}
               <Field label={f.type === "SECTION" ? "Introduction (optional)" : "Instructions shown under the question (optional)"}><Textarea rows={2} value={f.help} onChange={(e) => patch(i, { help: e.target.value })} maxLength={4000} /></Field>
               {!heading && !["REPEAT", "GRID", "CALCULATED", "SIGNATURE"].includes(f.type) && (
                 <div className="mt-2 flex flex-wrap gap-4 text-sm">
-                  <label className="flex items-center gap-2"><Checkbox checked={f.allowNotApplicable} onChange={(e) => patch(i, { allowNotApplicable: e.target.checked })} /> Can be "not applicable"</label>
-                  <label className="flex items-center gap-2"><Checkbox checked={f.carryForward} onChange={(e) => patch(i, { carryForward: e.target.checked })} /> Offer the last visit's answer</label>
+                  <label className="flex items-center gap-2"><Checkbox checked={f.allowNotApplicable} onChange={(e) => patch(i, { allowNotApplicable: e.target.checked })} />{" "}<Tx s={"Can be \"not applicable\""} /></label>
+                  <label className="flex items-center gap-2"><Checkbox checked={f.carryForward} onChange={(e) => patch(i, { carryForward: e.target.checked })} />{" "}<Tx s="Offer the last visit's answer" /></label>
                 </div>
               )}
               <div className="mt-3 space-y-2 text-sm">
                 <RuleEditor title={f.type === "SECTION" ? "Ask this section only when" : "Ask this only when"} earlier={earlier} labelOf={labelOf} rule={f.showWhen} custom={f.customShow !== undefined} onChange={(r) => patch(i, { showWhen: r, customShow: undefined })} />
                 <details className="rounded-md border border-slate-200 p-2 dark:border-slate-700">
-                  <summary className="cursor-pointer font-medium">Rules written as formulas (advanced)</summary>
+                  <summary className="cursor-pointer font-medium"><Tx s="Rules written as formulas (advanced)" /></summary>
                   <div className="mt-2 grid gap-2">
                     <Field label="Ask this only when (formula)" description='For example: kids == 0. If an answer the formula needs is missing, the question is asked.'><Input value={f.relevantFormula} maxLength={1024} onChange={(e) => patch(i, { relevantFormula: e.target.value })} /></Field>
                     {!heading && <Field label="Make it required when (formula)" description="If an answer the formula needs is missing, it is not required."><Input value={f.requiredFormula} maxLength={1024} onChange={(e) => patch(i, { requiredFormula: e.target.value })} /></Field>}
@@ -154,44 +155,44 @@ export function FormDesigner({ projectId, form, indicators, start }: { projectId
           );
         })}
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => addField("NUMBER")}>Add a question</Button>
-          <Button variant="secondary" onClick={() => addField("SECTION")}>Add a section</Button>
-          <Button variant="secondary" onClick={() => addField("GRID")}>Add a table</Button>
-          <Button variant="secondary" onClick={() => addField("REPEAT")}>Add a repeating group</Button>
+          <Button variant="secondary" onClick={() => addField("NUMBER")}><Tx s="Add a question" /></Button>
+          <Button variant="secondary" onClick={() => addField("SECTION")}><Tx s="Add a section" /></Button>
+          <Button variant="secondary" onClick={() => addField("GRID")}><Tx s="Add a table" /></Button>
+          <Button variant="secondary" onClick={() => addField("REPEAT")}><Tx s="Add a repeating group" /></Button>
         </div>
       </section>
 
       <TranslationsPanel languages={languages} fields={fields} onChange={translate} />
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold">What the answers add up to</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-300">Each accepted record is counted, or a figure from it is worked out, into an indicator for the period its date falls in. A form that is only an assessment may leave this empty.</p>
+        <h2 className="text-base font-semibold"><Tx s="What the answers add up to" /></h2>
+        <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Each accepted record is counted, or a figure from it is worked out, into an indicator for the period its date falls in. A form that is only an assessment may leave this empty." /></p>
         {mappings.map((m, i) => {
           const set = (p: Partial<MappingDraft>) => setMappings((l) => l.map((x, j) => (j === i ? { ...x, ...p } : x)));
           const where = (m.where ?? { field: "", op: "EQ", value: "" }) as { field: string; op: "EQ" | "NEQ"; value: string };
           return (
             <div key={i} className="grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-2 dark:border-slate-700">
-              <Field label="Indicator"><Select value={m.indicatorId} onChange={(e) => set({ indicatorId: e.target.value })}><option value="">Choose an indicator…</option>{indicators.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</Select></Field>
+              <Field label="Indicator"><Select value={m.indicatorId} onChange={(e) => set({ indicatorId: e.target.value })}><option value=""><Tx s="Choose an indicator…" /></option>{indicators.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</Select></Field>
               <Field label="How"><Select value={m.method} onChange={(e) => set({ method: e.target.value as Method })}>{(Object.keys(METHOD_LABEL) as Method[]).map((k) => <option key={k} value={k}>{METHOD_LABEL[k]}</option>)}</Select></Field>
-              {m.method === "SUM" && <Field label="The number to add up"><Select value={m.valueField} onChange={(e) => set({ valueField: e.target.value })}><option value="">Choose a question…</option>{numberFields.map((f) => <option key={f.key} value={f.key}>{f.label || "Untitled question"}</option>)}</Select></Field>}
+              {m.method === "SUM" && <Field label="The number to add up"><Select value={m.valueField} onChange={(e) => set({ valueField: e.target.value })}><option value=""><Tx s="Choose a question…" /></option>{numberFields.map((f) => <option key={f.key} value={f.key}>{f.label || "Untitled question"}</option>)}</Select></Field>}
               {(m.method === "COUNT_WHERE" || m.method === "PERCENT_WHERE") && (
                 <div className="flex flex-wrap items-end gap-2 sm:col-span-2">
-                  <Field label="Records where"><Select value={where.field} onChange={(e) => set({ where: { ...where, field: e.target.value } })}><option value="">Choose a question…</option>{askable.map((f) => <option key={f.key} value={f.key}>{f.label || "Untitled question"}</option>)}</Select></Field>
+                  <Field label="Records where"><Select value={where.field} onChange={(e) => set({ where: { ...where, field: e.target.value } })}><option value=""><Tx s="Choose a question…" /></option>{askable.map((f) => <option key={f.key} value={f.key}>{f.label || "Untitled question"}</option>)}</Select></Field>
                   <Select aria-label="Comparison" value={where.op} onChange={(e) => set({ where: { ...where, op: e.target.value } })}>{(Object.keys(WHERE_OPS) as Array<keyof typeof WHERE_OPS>).map((o) => <option key={o} value={o}>{WHERE_OPS[o]}</option>)}</Select>
                   <Input aria-label="Value" className="max-w-[10rem]" placeholder="yes" value={String(where.value ?? "")} onChange={(e) => set({ where: { ...where, value: e.target.value } })} />
                 </div>
               )}
-              <Field label="The date that decides the period" description="If you leave it empty, the day the record was sent is used."><Select value={m.dateField} onChange={(e) => set({ dateField: e.target.value })}><option value="">The day it was sent</option>{dateFields.map((f) => <option key={f.key} value={f.key}>{f.label || "Untitled question"}</option>)}</Select></Field>
-              {settings.subject !== "NONE" && <label className="flex items-center gap-2 text-sm"><Checkbox checked={m.latestPerFacility === true} onChange={(e) => set({ latestPerFacility: e.target.checked })} /> Count only the latest record of each facility in a period</label>}
-              <div className="sm:col-span-2"><Button variant="secondary" onClick={() => setMappings((l) => l.filter((_, j) => j !== i))}>Remove this</Button></div>
+              <Field label="The date that decides the period" description="If you leave it empty, the day the record was sent is used."><Select value={m.dateField} onChange={(e) => set({ dateField: e.target.value })}><option value=""><Tx s="The day it was sent" /></option>{dateFields.map((f) => <option key={f.key} value={f.key}>{f.label || "Untitled question"}</option>)}</Select></Field>
+              {settings.subject !== "NONE" && <label className="flex items-center gap-2 text-sm"><Checkbox checked={m.latestPerFacility === true} onChange={(e) => set({ latestPerFacility: e.target.checked })} />{" "}<Tx s="Count only the latest record of each facility in a period" /></label>}
+              <div className="sm:col-span-2"><Button variant="secondary" onClick={() => setMappings((l) => l.filter((_, j) => j !== i))}><Tx s="Remove this" /></Button></div>
             </div>
           );
         })}
-        <Button variant="secondary" onClick={() => setMappings((l) => [...l, { indicatorId: "", method: "COUNT", valueField: "", dateField: "", dedupFields: [] }])}>Add an indicator</Button>
+        <Button variant="secondary" onClick={() => setMappings((l) => [...l, { indicatorId: "", method: "COUNT", valueField: "", dateField: "", dedupFields: [] }])}><Tx s="Add an indicator" /></Button>
       </section>
 
       {save.error && <p role="alert" className="text-sm text-danger-600">{save.error}</p>}
-      <Button onClick={() => void submit()} pending={save.busy} disabled={save.busy || !name.trim()}>Save the draft</Button>
+      <Button onClick={() => void submit()} pending={save.busy} disabled={save.busy || !name.trim()}><Tx s="Save the draft" /></Button>
     </div>
   );
 }

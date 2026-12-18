@@ -13,6 +13,7 @@ import { statementState, type StatementState } from "../../application/statement
 import type { Anchor } from "../../application/claim-anchors";
 import { Textarea } from "@/components/ui/Textarea";
 
+import { Tx } from "@/components/i18n/Tx";
 export type InspectorClaim = ReportClaim;
 
 export type StatementDecision = "keep" | "leave-out";
@@ -76,7 +77,7 @@ export function StatementsTab({
   }, [focusClaimId]);
 
   if (claims.length === 0) {
-    return <p className="text-sm text-slate-600 dark:text-slate-300">No factual statements were checked in this section.</p>;
+    return <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="No factual statements were checked in this section." /></p>;
   }
 
   const sorted = [...claims].sort((a, b) => RANK[statementState(a)] - RANK[statementState(b)]);
@@ -96,9 +97,7 @@ export function StatementsTab({
             The wording of {unplaced === 1 ? "one statement" : `${unplaced} statements`} changed since it was checked, so it can’t be shown in the text.
           </p>
           {!sectionApproved && (
-            <Button size="sm" variant="secondary" className="mt-2" pending={rechecking} onClick={handlers.onRecheck}>
-              Re-check section
-            </Button>
+            <Button size="sm" variant="secondary" className="mt-2" pending={rechecking} onClick={handlers.onRecheck}><Tx s="Re-check section" /></Button>
           )}
         </div>
       )}
@@ -198,11 +197,11 @@ function StatementCard({
     >
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={BADGE[state].tone}>{BADGE[state].label}</Badge>
-        {isOpen && !placed && <span className="text-xs text-slate-500 dark:text-slate-400">Wording changed</span>}
+        {isOpen && !placed && <span className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Wording changed" /></span>}
       </div>
       <p className={`mt-2 font-serif text-[15px] leading-relaxed text-slate-800 dark:text-slate-100 ${state === "left-out" ? "line-through" : ""}`}>“{claim.text}”</p>
       {detail && <p className="mt-1.5 text-slate-600 dark:text-slate-300">{detail}</p>}
-      {claim.resolvedById && claim.resolutionNotes && <p className="mt-1.5 text-slate-700 dark:text-slate-200">Note: {claim.resolutionNotes}</p>}
+      {claim.resolvedById && claim.resolutionNotes && <p className="mt-1.5 text-slate-700 dark:text-slate-200"><Tx s="Note: {resolutionNotes}" v={{ resolutionNotes: claim.resolutionNotes }} /></p>}
       {titles.length > 0 && <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Source: {titles.join(", ")}</p>}
 
       {(state === "kept" || state === "left-out") && canResolve && (
@@ -211,35 +210,25 @@ function StatementCard({
           disabled={busy}
           onClick={() => handlers.onUndo(claim)}
           className="mt-1.5 min-h-[32px] text-sm font-medium text-brand-700 hover:underline disabled:opacity-50 dark:text-brand-300"
-        >
-          Undo decision
-        </button>
+        ><Tx s="Undo decision" /></button>
       )}
 
       {isOpen && !decision && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {suggestion && (
-            <Button size="sm" disabled={!canCorrect || busy} pending={busy} onClick={() => handlers.onUseEvidence(claim, suggestion)}>
-              Use {suggestion.to} from evidence
-            </Button>
+            <Button size="sm" disabled={!canCorrect || busy} pending={busy} onClick={() => handlers.onUseEvidence(claim, suggestion)}><Tx s="Use {to} from evidence" v={{ to: suggestion.to }} /></Button>
           )}
           {canResolve && (
             <>
               {/\d/.test(claim.text) && !confidential && !matchError && (
-                <Button size="sm" variant="secondary" disabled={busy || matching} pending={matching} onClick={() => void confirmMatch()}>
-                  This matches a verified indicator
-                </Button>
+                <Button size="sm" variant="secondary" disabled={busy || matching} pending={matching} onClick={() => void confirmMatch()}><Tx s="This matches a verified indicator" /></Button>
               )}
-              <Button size="sm" variant="secondary" disabled={busy} onClick={() => setDecision("keep")}>
-                Keep with a note
-              </Button>
-              <Button size="sm" variant="ghost" disabled={busy} onClick={() => setDecision("leave-out")}>
-                Leave out
-              </Button>
+              <Button size="sm" variant="secondary" disabled={busy} onClick={() => setDecision("keep")}><Tx s="Keep with a note" /></Button>
+              <Button size="sm" variant="ghost" disabled={busy} onClick={() => setDecision("leave-out")}><Tx s="Leave out" /></Button>
             </>
           )}
           {matchError && <p role="alert" className="w-full text-xs text-slate-700 dark:text-slate-200">{matchError}</p>}
-          {!canResolve && !suggestion && <p className="text-xs text-slate-500 dark:text-slate-400">A report manager decides on flagged statements.</p>}
+          {!canResolve && !suggestion && <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="A report manager decides on flagged statements." /></p>}
           {suggestion && !canCorrect && correctBlockedReason && <p className="w-full text-xs text-slate-500 dark:text-slate-400">{correctBlockedReason}</p>}
         </div>
       )}
@@ -270,9 +259,7 @@ function StatementCard({
                 setDecision(null);
                 setNotes("");
               }}
-            >
-              Cancel
-            </Button>
+            ><Tx s="Cancel" /></Button>
             <Button size="sm" pending={busy} disabled={decision === "keep" && notes.trim().length === 0} onClick={() => void submit()}>
               {decision === "keep" ? "Keep with note" : "Leave out"}
             </Button>

@@ -7,6 +7,7 @@ import { Field } from "@/components/ui/Field";
 import { Textarea } from "@/components/ui/Textarea";
 import { Badge } from "@/components/data/Badge";
 
+import { Tx } from "@/components/i18n/Tx";
 const TEXT_FILE = /\.(csv|tsv|txt)$/i;
 
 /**
@@ -32,9 +33,9 @@ export function ImportGuide({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-6">
       <section className="card max-w-3xl space-y-3" aria-labelledby="guide-title">
-        <h3 id="guide-title" className="text-sm font-semibold">Not sure which one? Show us the top of your file</h3>
+        <h3 id="guide-title" className="text-sm font-semibold"><Tx s="Not sure which one? Show us the top of your file" /></h3>
         <label className="block text-sm">
-          <span className="label">Open a CSV or text file</span>
+          <span className="label"><Tx s="Open a CSV or text file" /></span>
           <input type="file" accept=".csv,.tsv,.txt,.xlsx" className="mt-1 block text-sm" onChange={(e) => void onFile(e.target.files?.[0])} />
         </label>
         <Field label="Or paste the first few rows">
@@ -44,7 +45,7 @@ export function ImportGuide({ projectId }: { projectId: string }) {
         {text.trim() !== "" && (
           <div role="status" aria-live="polite">
             {suggestions.length === 0 ? (
-              <p className="text-sm text-slate-600 dark:text-slate-300">We could not tell from the first line. Choose what the file contains from the list below.</p>
+              <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="We could not tell from the first line. Choose what the file contains from the list below." /></p>
             ) : (
               <ul className="space-y-2">
                 {suggestions.slice(0, 3).map((s) => (
@@ -61,7 +62,7 @@ export function ImportGuide({ projectId }: { projectId: string }) {
       </section>
 
       <section aria-labelledby="all-title">
-        <h3 id="all-title" className="text-sm font-semibold">Or choose what you are bringing in</h3>
+        <h3 id="all-title" className="text-sm font-semibold"><Tx s="Or choose what you are bringing in" /></h3>
         <ul className="mt-3 grid gap-3 sm:grid-cols-2">
           {IMPORT_OPTIONS.map((o) => (
             <li key={o.kind} className="card">

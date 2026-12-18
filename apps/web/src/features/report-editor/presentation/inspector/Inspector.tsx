@@ -17,6 +17,7 @@ import { SourcesTab, type SourceRef } from "./SourcesTab";
 import { HistoryTab } from "./HistoryTab";
 import { ChecksPanel } from "./ChecksPanel";
 
+import { Tx } from "@/components/i18n/Tx";
 type SectionTab = Exclude<InspectorPanel, "checks">;
 
 export type InspectorStatements = {
@@ -93,7 +94,7 @@ export function Inspector({
   return (
     <div className="rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-slate-900/40">
       <div className="border-b border-slate-200 px-4 pt-4 dark:border-white/10">
-        <p className="text-xs text-slate-500 dark:text-slate-400">Section {section.number}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Section {number}" v={{ number: section.number }} /></p>
         <h2 className="mb-2 mt-0.5 text-base font-semibold">{section.title}</h2>
         <div
           role="tablist"

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/feedback/InlineAlert";
 import { cloneTemplateAction } from "@/lib/actions/templates";
 
+import { Tx } from "@/components/i18n/Tx";
 /** Copies a reviewed template from the organisation's library into this project. */
 export function LibraryPicker({ projectId, items }: { projectId: string; items: Array<{ id: string; templateName: string; donorName: string; sections: number }> }) {
   const router = useRouter();
@@ -24,8 +25,8 @@ export function LibraryPicker({ projectId, items }: { projectId: string; items: 
   return (
     <section className="card space-y-3">
       <div>
-        <h2 className="font-medium">Template library</h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">Reuse a template your organisation has already set up for a donor.</p>
+        <h2 className="font-medium"><Tx s="Template library" /></h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Reuse a template your organisation has already set up for a donor." /></p>
       </div>
       {error && <InlineAlert tone="danger" title={error} />}
       <ul className="divide-y divide-slate-100 text-sm dark:divide-white/5">
@@ -33,9 +34,9 @@ export function LibraryPicker({ projectId, items }: { projectId: string; items: 
           <li key={t.id} className="flex items-center justify-between gap-3 py-2">
             <span>
               <span className="font-medium">{t.templateName}</span>
-              <span className="text-slate-500 dark:text-slate-400"> · {t.donorName} · {t.sections} section(s)</span>
+              <span className="text-slate-500 dark:text-slate-400">{" "}<Tx s="· {donorName} · {sections} section(s)" v={{ donorName: t.donorName, sections: t.sections }} /></span>
             </span>
-            <Button type="button" size="sm" variant="secondary" pending={busy === t.id} disabled={busy !== null} onClick={() => adopt(t.id)}>Use in this project</Button>
+            <Button type="button" size="sm" variant="secondary" pending={busy === t.id} disabled={busy !== null} onClick={() => adopt(t.id)}><Tx s="Use in this project" /></Button>
           </li>
         ))}
       </ul>

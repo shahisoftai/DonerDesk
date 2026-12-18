@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import type { ReportCheck } from "../../application/report-checks";
 
+import { Tx } from "@/components/i18n/Tx";
 /** The one list of what is left before the report can be submitted. */
 export function ChecksPanel({
   checks,
@@ -28,7 +29,7 @@ export function ChecksPanel({
             ← {backLabel}
           </button>
         )}
-        <h2 className="text-base font-semibold">Report checks</h2>
+        <h2 className="text-base font-semibold"><Tx s="Report checks" /></h2>
         <p className="text-sm text-slate-600 dark:text-slate-300" aria-live="polite">
           {checks.length === 0
             ? "Nothing left to fix."
@@ -39,9 +40,7 @@ export function ChecksPanel({
       </div>
       <ul className="space-y-2.5 p-4">
         {checks.length === 0 && (
-          <li className="rounded-lg border border-success-500/30 bg-success-50 p-3 text-sm text-success-700 dark:bg-success-500/10 dark:text-success-400">
-            Everything is in order.
-          </li>
+          <li className="rounded-lg border border-success-500/30 bg-success-50 p-3 text-sm text-success-700 dark:bg-success-500/10 dark:text-success-400"><Tx s="Everything is in order." /></li>
         )}
         {checks.map((check) => (
           <li key={check.id} className="flex gap-3 rounded-lg border border-slate-200 p-3 dark:border-white/10">

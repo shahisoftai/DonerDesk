@@ -7,6 +7,7 @@ import { useActionState } from "@/lib/client/action-state";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 
+import { Tx } from "@/components/i18n/Tx";
 const cell = (v: string): string => (/[",;\t\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 const EMPTY_ROWS = 5;
 const MAX_ROWS = 500;
@@ -48,11 +49,11 @@ export function RecordGrid({ formId, definition }: { formId: string; definition:
   if (questions.length === 0) return null;
   return (
     <section className="space-y-3 rounded-lg border border-slate-200 p-4 dark:border-slate-700" data-testid="record-grid">
-      <h2 className="text-base font-semibold">Add many records at once</h2>
-      <p className="text-sm text-slate-600 dark:text-slate-300">Type here or paste rows copied from a spreadsheet, in the order of the columns. Each row is checked as you go. Photos, signatures and tables are filled in the form itself.</p>
+      <h2 className="text-base font-semibold"><Tx s="Add many records at once" /></h2>
+      <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Type here or paste rows copied from a spreadsheet, in the order of the columns. Each row is checked as you go. Photos, signatures and tables are filled in the form itself." /></p>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead><tr className="text-xs text-slate-500"><th className="pr-2">#</th>{questions.map((q) => <th key={q.key} className="pr-2">{q.label}{q.required ? " *" : ""}</th>)}<th>Check</th></tr></thead>
+          <thead><tr className="text-xs text-slate-500"><th className="pr-2">#</th>{questions.map((q) => <th key={q.key} className="pr-2">{q.label}{q.required ? " *" : ""}</th>)}<th><Tx s="Check" /></th></tr></thead>
           <tbody>
             {rows.map((row, r) => {
               const idx = filled.indexOf(row);
@@ -61,7 +62,7 @@ export function RecordGrid({ formId, definition }: { formId: string; definition:
                 <tr key={r} className="align-top">
                   <td className="pr-2 pt-2 text-xs text-slate-500">{r + 1}</td>
                   {questions.map((q, c) => <td key={q.key} className="pr-2 py-1"><Input aria-label={`Row ${r + 1}: ${q.label}`} value={row[c] ?? ""} onChange={(e) => set(r, c, e.target.value)} onPaste={(e) => paste(r, c, e)} /></td>)}
-                  <td className="pt-2 text-xs" aria-live="polite">{idx < 0 ? "" : bad && bad.length > 0 ? <span className="text-danger-600">{String(bad[0] ?? "Check this row")}</span> : <span className="text-emerald-700 dark:text-emerald-300">Ready</span>}</td>
+                  <td className="pt-2 text-xs" aria-live="polite">{idx < 0 ? "" : bad && bad.length > 0 ? <span className="text-danger-600">{String(bad[0] ?? "Check this row")}</span> : <span className="text-emerald-700 dark:text-emerald-300"><Tx s="Ready" /></span>}</td>
                 </tr>
               );
             })}
@@ -69,7 +70,7 @@ export function RecordGrid({ formId, definition }: { formId: string; definition:
         </table>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="secondary" disabled={rows.length >= MAX_ROWS} onClick={() => setRows((l) => [...l, questions.map(() => "")])}>Add a row</Button>
+        <Button variant="secondary" disabled={rows.length >= MAX_ROWS} onClick={() => setRows((l) => [...l, questions.map(() => "")])}><Tx s="Add a row" /></Button>
         <Button onClick={() => void send()} disabled={filled.length === 0 || !checked || checked.invalid > 0} pending={act.busy}>Send {filled.length} {filled.length === 1 ? "record" : "records"}</Button>
         {checked && checked.invalid > 0 && <span className="text-sm text-danger-600">{checked.invalid} {checked.invalid === 1 ? "row has a problem" : "rows have a problem"}; fix {checked.invalid === 1 ? "it" : "them"} to send.</span>}
         {sent !== null && <span role="status" className="text-sm text-emerald-700 dark:text-emerald-300">Sent {sent} {sent === 1 ? "record" : "records"}.</span>}

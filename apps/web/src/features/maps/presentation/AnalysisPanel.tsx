@@ -8,6 +8,7 @@ import type { Overlay } from "../domain/overlay-layer";
 import { formatFullNumber } from "@/features/design/domain/number-format";
 import { useMapText } from "./useMapText";
 
+import { Tx } from "@/components/i18n/Tx";
 interface PlaceLike { id: string; name: string; latitude?: number | undefined; longitude?: number | undefined; facility?: boolean | undefined; archived?: boolean | undefined }
 
 /**
@@ -44,9 +45,7 @@ export function AnalysisPanel({ projectId, places, siteIds, onRings }: { project
       <h3 id="analysis-title" className="font-medium">{t("maps.analysis.title")}</h3>
       <label className="flex items-center gap-2">
         {t("maps.analysis.radius")}
-        <input type="number" min={0.1} max={100} step={0.5} value={km} onChange={(e) => setKm(Math.min(100, Math.max(0.1, Number(e.target.value) || 1)))} className="w-20 rounded border px-1" />
-        km
-      </label>
+        <input type="number" min={0.1} max={100} step={0.5} value={km} onChange={(e) => setKm(Math.min(100, Math.max(0.1, Number(e.target.value) || 1)))} className="w-20 rounded border px-1" /><Tx s="km" /></label>
       <div className="flex gap-2">
         <button type="button" className="rounded border px-2 py-1" onClick={() => void run()} disabled={busy}>{t("maps.analysis.run", { count: String(sites.length) })}</button>
         {shown && <button type="button" className="rounded border px-2 py-1" onClick={() => { setShown(false); setPopulation(null); onRings(null); }}>{t("maps.analysis.clear")}</button>}

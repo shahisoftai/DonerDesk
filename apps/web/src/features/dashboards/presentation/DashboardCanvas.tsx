@@ -8,6 +8,7 @@ import { rendererFor } from "./widgets/registry";
 import { TextBlock } from "./TextBlock";
 import { canEditInPlace } from "./EditWidgetPanel";
 
+import { Tx } from "@/components/i18n/Tx";
 /** A chart that cannot be drawn still keeps the name it was given (a template names each chart), so the tile says which one it is. */
 const ownTitle = (w: DashboardWidget): string | undefined => {
   const named = [(w.spec as { title?: unknown } | undefined)?.title, w.map?.title, w.metric?.title, w.kpi?.title, w.projectList?.title];
@@ -112,8 +113,8 @@ export function DashboardCanvas({ widgets, charts, editing, onChange, labels, on
               headerSlot={(
                 <span className="flex min-w-0 max-w-[45%] items-center gap-2">
                   <span className="hidden min-w-0 truncate text-xs text-[var(--tile-meta)] sm:inline">{labels[w.projectId] ?? ""}</span>
-                  {editing && onEdit && canEditInPlace(w) && <button type="button" className="shrink-0 text-xs text-[var(--tile-meta)] underline [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-2" aria-label={`Edit ${title}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => onEdit(w.id)}>Edit</button>}
-                  {editing && <button type="button" className="shrink-0 text-xs text-[var(--tile-meta)] underline [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-2" onPointerDown={(e) => e.stopPropagation()} onClick={() => onChange(removeWidget(widgets, w.id))}>Remove</button>}
+                  {editing && onEdit && canEditInPlace(w) && <button type="button" className="shrink-0 text-xs text-[var(--tile-meta)] underline [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-2" aria-label={`Edit ${title}`} onPointerDown={(e) => e.stopPropagation()} onClick={() => onEdit(w.id)}><Tx s="Edit" /></button>}
+                  {editing && <button type="button" className="shrink-0 text-xs text-[var(--tile-meta)] underline [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-2" onPointerDown={(e) => e.stopPropagation()} onClick={() => onChange(removeWidget(widgets, w.id))}><Tx s="Remove" /></button>}
                 </span>
               )}
             >

@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { INTEGRATIONS_COPY as C, SCOPE_LABEL, WEBHOOK_EVENT_LABEL, WEBHOOK_EVENTS_LIVE } from "../domain/integrations-copy";
 
+import { Tx } from "@/components/i18n/Tx";
 const STATUS_LABEL: Record<ApiKeyItem["status"], string> = { ACTIVE: C.statusActive, REVOKED: C.statusRevoked, EXPIRED: C.statusExpired, IDLE: C.statusIdle };
 const day = (iso: string) => iso.slice(0, 10);
 
@@ -64,7 +65,7 @@ export function IntegrationsPanel({ keys, webhooks, projects = [] }: { keys: Api
           <div role="status" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-400/40 dark:bg-amber-500/10">
             <p className="font-medium">{C.copyNow}</p>
             <code className="mt-2 block break-all rounded bg-white p-2 text-xs dark:bg-slate-900">{shownKey}</code>
-            <Button type="button" size="sm" variant="secondary" className="mt-2" onClick={() => setShownKey(null)}>OK</Button>
+            <Button type="button" size="sm" variant="secondary" className="mt-2" onClick={() => setShownKey(null)}><Tx s="OK" /></Button>
           </div>
         )}
         <form onSubmit={createKey} className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -135,7 +136,7 @@ export function IntegrationsPanel({ keys, webhooks, projects = [] }: { keys: Api
           <div role="status" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-400/40 dark:bg-amber-500/10">
             <p className="font-medium">{C.secretNow}</p>
             <code className="mt-2 block break-all rounded bg-white p-2 text-xs dark:bg-slate-900">{shownSecret}</code>
-            <Button type="button" size="sm" variant="secondary" className="mt-2" onClick={() => setShownSecret(null)}>OK</Button>
+            <Button type="button" size="sm" variant="secondary" className="mt-2" onClick={() => setShownSecret(null)}><Tx s="OK" /></Button>
           </div>
         )}
         <form onSubmit={createHook} className="mt-3 space-y-3">

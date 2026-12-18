@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { TILE_BACKGROUND, TILE_COLOR_LABEL } from "../domain/tile-theme";
 
+import { Tx } from "@/components/i18n/Tx";
 const GROUP_LABEL = { FINANCE: "Money", ACTIVITIES: "Activities" } as const;
 
 /** While editing: add a coloured number tile for a project (a money figure or a count of planned activities). It joins the dashboard like any chart and is kept when saved. */
@@ -51,8 +52,8 @@ export function AddTilePanel({ projects, onAdd, full, edit }: {
       <div className="flex items-center gap-3">
         <span aria-hidden className="inline-block h-5 w-8 rounded" style={{ backgroundColor: TILE_BACKGROUND[color] }} />
         <Button type="submit" disabled={!edit && (full || !projectId)}>{edit ? "Apply" : "Add the tile"}</Button>
-        {edit && <Button type="button" variant="secondary" onClick={edit.onCancel}>Cancel</Button>}
-        {!edit && full && <span className="text-xs text-slate-500">This dashboard is full.</span>}
+        {edit && <Button type="button" variant="secondary" onClick={edit.onCancel}><Tx s="Cancel" /></Button>}
+        {!edit && full && <span className="text-xs text-slate-500"><Tx s="This dashboard is full." /></span>}
       </div>
     </form>
   );

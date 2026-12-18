@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { getListAction, listListsAction } from "@/lib/actions/lists";
 import { CHILD_TYPES, COLUMN_LABEL, COLUMN_TYPES, TYPE_LABEL, newChild, newColumn, type Draft } from "../../domain/designer-model";
 
+import { Tx } from "@/components/i18n/Tx";
 interface DetailProps { draft: Draft; patch(p: Partial<Draft>): void; takenKeys: string[]; /** The questions before this one that hold a figure, for a formula to name. */ earlier: Array<{ key: string; label: string }>; /** The earlier "choose from a list" questions, for a copied answer. */ references?: Array<{ key: string; label: string; list: string }> }
 
 const Choices = ({ draft, patch }: DetailProps) => <Field label="Choices, one per line"><Textarea rows={3} value={draft.optionsText} onChange={(e) => patch({ optionsText: e.target.value })} /></Field>;
@@ -28,21 +29,21 @@ const Table = ({ draft, patch, takenKeys }: DetailProps) => (
   <div className="mt-2 space-y-3">
     <Field label="Rows, one per line" description="Each line is one item to answer, for example a room or a service."><Textarea rows={5} value={draft.rowsText} onChange={(e) => patch({ rowsText: e.target.value })} /></Field>
     <div className="space-y-2">
-      <p className="text-sm font-medium">Columns</p>
+      <p className="text-sm font-medium"><Tx s="Columns" /></p>
       {draft.columns.map((c, i) => {
         const set = (p: Partial<typeof c>) => patch({ columns: draft.columns.map((x, j) => (j === i ? { ...x, ...p } : x)) });
         return (
           <div key={c.key} className="grid gap-2 rounded-md border border-slate-200 p-2 sm:grid-cols-[2fr_1fr_auto] dark:border-slate-700">
             <Input aria-label={`Column ${i + 1} name`} placeholder="Column name" value={c.label} onChange={(e) => set({ label: e.target.value })} />
             <Select aria-label={`Column ${i + 1} type`} value={c.type} onChange={(e) => set({ type: e.target.value as typeof c.type })}>{COLUMN_TYPES.map((t) => <option key={t} value={t}>{COLUMN_LABEL[t]}</option>)}</Select>
-            <Button variant="secondary" onClick={() => patch({ columns: draft.columns.filter((_, j) => j !== i) })} aria-label={`Remove column ${i + 1}`}>Remove</Button>
+            <Button variant="secondary" onClick={() => patch({ columns: draft.columns.filter((_, j) => j !== i) })} aria-label={`Remove column ${i + 1}`}><Tx s="Remove" /></Button>
             {c.type === "SELECT" && <div className="sm:col-span-3"><Textarea rows={2} aria-label={`Column ${i + 1} choices`} placeholder="Choices, one per line" value={c.optionsText} onChange={(e) => set({ optionsText: e.target.value })} /></div>}
-            <label className="flex items-center gap-2 text-sm"><Checkbox checked={c.required} onChange={(e) => set({ required: e.target.checked })} /> Required</label>
-            <label className="flex items-center gap-2 text-sm"><Checkbox checked={c.allowNotApplicable} onChange={(e) => set({ allowNotApplicable: e.target.checked })} /> Can be "not applicable"</label>
+            <label className="flex items-center gap-2 text-sm"><Checkbox checked={c.required} onChange={(e) => set({ required: e.target.checked })} />{" "}<Tx s="Required" /></label>
+            <label className="flex items-center gap-2 text-sm"><Checkbox checked={c.allowNotApplicable} onChange={(e) => set({ allowNotApplicable: e.target.checked })} />{" "}<Tx s={"Can be \"not applicable\""} /></label>
           </div>
         );
       })}
-      <Button variant="secondary" onClick={() => patch({ columns: [...draft.columns, newColumn([...takenKeys, ...draft.columns.map((c) => c.key)])] })}>Add a column</Button>
+      <Button variant="secondary" onClick={() => patch({ columns: [...draft.columns, newColumn([...takenKeys, ...draft.columns.map((c) => c.key)])] })}><Tx s="Add a column" /></Button>
     </div>
   </div>
 );
@@ -55,20 +56,20 @@ const Repeat = ({ draft, patch }: DetailProps) => (
       <Field label="Most rows"><Input inputMode="numeric" value={draft.maxRows} onChange={(e) => patch({ maxRows: e.target.value })} /></Field>
     </div>
     <div className="space-y-2">
-      <p className="text-sm font-medium">Questions asked for every row</p>
+      <p className="text-sm font-medium"><Tx s="Questions asked for every row" /></p>
       {draft.children.map((c, i) => {
         const set = (p: Partial<typeof c>) => patch({ children: draft.children.map((x, j) => (j === i ? { ...x, ...p } : x)) });
         return (
           <div key={c.key} className="grid gap-2 rounded-md border border-slate-200 p-2 sm:grid-cols-[2fr_1fr_auto] dark:border-slate-700">
             <Input aria-label={`Row question ${i + 1}`} placeholder="Question" value={c.label} onChange={(e) => set({ label: e.target.value })} />
             <Select aria-label={`Row question ${i + 1} type`} value={c.type} onChange={(e) => set({ type: e.target.value as FormFieldType })}>{CHILD_TYPES.map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}</Select>
-            <Button variant="secondary" onClick={() => patch({ children: draft.children.filter((_, j) => j !== i) })} aria-label={`Remove row question ${i + 1}`}>Remove</Button>
+            <Button variant="secondary" onClick={() => patch({ children: draft.children.filter((_, j) => j !== i) })} aria-label={`Remove row question ${i + 1}`}><Tx s="Remove" /></Button>
             {(c.type === "SELECT" || c.type === "MULTI_SELECT") && <div className="sm:col-span-3"><Textarea rows={2} aria-label={`Row question ${i + 1} choices`} placeholder="Choices, one per line" value={c.optionsText} onChange={(e) => set({ optionsText: e.target.value })} /></div>}
-            <label className="flex items-center gap-2 text-sm"><Checkbox checked={c.required} onChange={(e) => set({ required: e.target.checked })} /> Required</label>
+            <label className="flex items-center gap-2 text-sm"><Checkbox checked={c.required} onChange={(e) => set({ required: e.target.checked })} />{" "}<Tx s="Required" /></label>
           </div>
         );
       })}
-      <Button variant="secondary" onClick={() => patch({ children: [...draft.children, newChild(draft.children.map((c) => c.key))] })}>Add a question to the row</Button>
+      <Button variant="secondary" onClick={() => patch({ children: [...draft.children, newChild(draft.children.map((c) => c.key))] })}><Tx s="Add a question to the row" /></Button>
     </div>
   </div>
 );
@@ -82,9 +83,8 @@ const Calculated = ({ draft, patch, earlier }: DetailProps) => (
       <Field label="Decimals"><Input inputMode="numeric" value={draft.decimals} onChange={(e) => patch({ decimals: e.target.value })} /></Field>
     </div>
     {earlier.length > 0 && (
-      <label className="flex items-center gap-2 text-sm">Add a question to the formula:
-        <Select aria-label="Add a question to the formula" value="" onChange={(e) => e.target.value && patch({ formula: `${draft.formula}${draft.formula && !draft.formula.endsWith(" ") ? " " : ""}${e.target.value}` })}>
-          <option value="">Choose…</option>
+      <label className="flex items-center gap-2 text-sm"><Tx s="Add a question to the formula:" /><Select aria-label="Add a question to the formula" value="" onChange={(e) => e.target.value && patch({ formula: `${draft.formula}${draft.formula && !draft.formula.endsWith(" ") ? " " : ""}${e.target.value}` })}>
+          <option value=""><Tx s="Choose…" /></option>
           {earlier.map((q) => <option key={q.key} value={q.key}>{q.label || q.key} ({q.key})</option>)}
         </Select>
       </label>
@@ -117,7 +117,7 @@ const ListPick = ({ draft, patch }: DetailProps) => {
 const GpsDetails = ({ draft, patch }: DetailProps) => (
   <div className="mt-2 grid gap-3 sm:grid-cols-2">
     <Field label="Least exact position accepted, in metres (optional)" description="Leave empty to accept any reading. With a limit the phone keeps looking until it is accurate enough."><Input inputMode="numeric" value={draft.maxAccuracyM} onChange={(e) => patch({ maxAccuracyM: e.target.value })} /></Field>
-    {draft.maxAccuracyM.trim() !== "" && <label className="flex items-center gap-2 text-sm self-end"><Checkbox checked={draft.allowTyped} onChange={(e) => patch({ allowTyped: e.target.checked })} /> Accept a typed position or the best reading so far (kept as such)</label>}
+    {draft.maxAccuracyM.trim() !== "" && <label className="flex items-center gap-2 text-sm self-end"><Checkbox checked={draft.allowTyped} onChange={(e) => patch({ allowTyped: e.target.checked })} />{" "}<Tx s="Accept a typed position or the best reading so far (kept as such)" /></label>}
   </div>
 );
 
@@ -133,9 +133,9 @@ const SerialDetails = ({ draft, patch }: DetailProps) => (
 const MetadataDetails = ({ draft, patch }: DetailProps) => (
   <Field label="Which fact" description="The system writes it; nobody types it. A record sent from a link has no person, so it stays empty.">
     <Select value={draft.metadata} onChange={(e) => patch({ metadata: e.target.value as Draft["metadata"] })}>
-      <option value="">Choose one</option>
-      <option value="ADDED_BY">Who added the record</option>
-      <option value="LAST_CHANGED_BY">Who last reviewed it</option>
+      <option value=""><Tx s="Choose one" /></option>
+      <option value="ADDED_BY"><Tx s="Who added the record" /></option>
+      <option value="LAST_CHANGED_BY"><Tx s="Who last reviewed it" /></option>
     </Select>
   </Field>
 );
@@ -160,7 +160,7 @@ const LookupDetails = ({ draft, patch, references }: DetailProps) => {
     <div className="mt-2 grid gap-3 sm:grid-cols-2">
       <Field label="Copy from the entry chosen in" description={(references ?? []).length ? undefined : 'Add a "Choose from a list" question above this one first.'}>
         <Select value={draft.lookupFrom} onChange={(e) => patch({ lookupFrom: e.target.value, lookupField: "" })}>
-          <option value="">Choose a question</option>
+          <option value=""><Tx s="Choose a question" /></option>
           {(references ?? []).map((r) => <option key={r.key} value={r.key}>{r.label || r.key}</option>)}
         </Select>
       </Field>

@@ -28,6 +28,7 @@ import { RegeneratePopover } from "./RegeneratePopover";
 import { RegenerationNotice } from "./RegenerationNotice";
 import { EvidencePeek } from "./EvidencePeek";
 
+import { Tx } from "@/components/i18n/Tx";
 /** Sub-sections read as sub-headings of their parent in the document. */
 const HEADING_SIZE: Record<number, string> = { 1: "text-xl", 2: "text-lg", 3: "text-base", 4: "text-base text-slate-700 dark:text-slate-200" };
 
@@ -192,7 +193,7 @@ export function DocumentSection({
           <div className="h-3 w-11/12 animate-pulse rounded bg-slate-100 dark:bg-white/5" />
           <div className="h-3 w-4/5 animate-pulse rounded bg-slate-100 dark:bg-white/5" />
         </div>
-        <p className="sr-only">This section is being written.</p>
+        <p className="sr-only"><Tx s="This section is being written." /></p>
       </section>
     );
   }
@@ -212,19 +213,13 @@ export function DocumentSection({
           <Badge tone={statusTone}>{statusLabel}</Badge>
           <div className="flex-1" />
           {canEdit && !editing && !busy && content.trim() && (
-            <Button size="sm" variant="ghost" onClick={() => setRewriteOpen((v) => !v)} aria-expanded={rewriteOpen}>
-              Rewrite with AI
-            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setRewriteOpen((v) => !v)} aria-expanded={rewriteOpen}><Tx s="Rewrite with AI" /></Button>
           )}
           {canRegenerate && !editing && !busy && (
-            <Button size="sm" variant="ghost" onClick={() => setRegenerateOpen((v) => !v)} aria-expanded={regenerateOpen}>
-              Regenerate
-            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setRegenerateOpen((v) => !v)} aria-expanded={regenerateOpen}><Tx s="Regenerate" /></Button>
           )}
           {canEdit && vm.needsRecheck && !editing && !busy && (
-            <Button size="sm" variant="secondary" onClick={onRecheck} pending={rechecking}>
-              Re-check
-            </Button>
+            <Button size="sm" variant="secondary" onClick={onRecheck} pending={rechecking}><Tx s="Re-check" /></Button>
           )}
           {canEdit && !editing && !busy && (
             <Button
@@ -237,9 +232,7 @@ export function DocumentSection({
             </Button>
           )}
           {!vm.isApproved && vm.canApprove && !editing && (
-            <Button size="sm" onClick={onApprove} pending={approving}>
-              Approve section
-            </Button>
+            <Button size="sm" onClick={onApprove} pending={approving}><Tx s="Approve section" /></Button>
           )}
           {!vm.isApproved && !vm.canApprove && vm.approveBlockedReason && canEdit && !editing && (
             <span className="w-full text-xs text-warning-700 dark:text-warning-400 sm:w-auto">{vm.approveBlockedReason}</span>
@@ -266,11 +259,9 @@ export function DocumentSection({
             />
           ) : (
             <>
-              <span>Written without AI: this text was written by hand, or by an earlier version that did not record why. Check the wording.</span>
+              <span><Tx s="Written without AI: this text was written by hand, or by an earlier version that did not record why. Check the wording." /></span>
               {canRegenerate && (
-                <Button size="sm" variant="secondary" onClick={() => setRegenerateOpen(true)}>
-                  Try AI again
-                </Button>
+                <Button size="sm" variant="secondary" onClick={() => setRegenerateOpen(true)}><Tx s="Try AI again" /></Button>
               )}
             </>
           )}
@@ -279,15 +270,11 @@ export function DocumentSection({
 
       {vm.summaryStale && !busy && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
-          <span>May be out of date — other sections changed after this summary was written.</span>
+          <span><Tx s="May be out of date — other sections changed after this summary was written." /></span>
           {canRegenerate && (
             <span className="flex gap-2">
-              <Button size="sm" variant="ghost" pending={markingCurrent} onClick={() => void markCurrent()}>
-                Mark summary as current
-              </Button>
-              <Button size="sm" variant="secondary" pending={regenerationPending} onClick={() => void onRegenerate("")}>
-                Regenerate summary
-              </Button>
+              <Button size="sm" variant="ghost" pending={markingCurrent} onClick={() => void markCurrent()}><Tx s="Mark summary as current" /></Button>
+              <Button size="sm" variant="secondary" pending={regenerationPending} onClick={() => void onRegenerate("")}><Tx s="Regenerate summary" /></Button>
             </span>
           )}
         </div>
@@ -349,9 +336,7 @@ export function DocumentSection({
           {busy && (
             <div role="status" aria-live="polite" className="absolute inset-0 flex items-start justify-center pt-6">
               <span className="flex items-center gap-2 rounded-full border border-ai-500/30 bg-white px-3 py-1.5 font-sans text-sm font-medium text-ai-700 shadow-sm dark:bg-slate-900 dark:text-ai-300">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-ai-500" aria-hidden="true" />
-                Regenerating… your current text stays until the new text is ready
-              </span>
+                <span className="h-2 w-2 animate-pulse rounded-full bg-ai-500" aria-hidden="true" /><Tx s="Regenerating… your current text stays until the new text is ready" /></span>
             </div>
           )}
         </div>
@@ -383,7 +368,7 @@ function FallbackBannerBody({
   const banner = fallbackBannerCopy(fallback);
   return (
     <>
-      <span>Written without AI. {banner.message} Check the wording before you approve it.</span>
+      <span><Tx s="Written without AI. {message} Check the wording before you approve it." v={{ message: banner.message }} /></span>
       {banner.action === "OPEN_SETTINGS" ? (
         <Link href="/settings" className="text-sm font-medium underline">
           {banner.actionLabel}

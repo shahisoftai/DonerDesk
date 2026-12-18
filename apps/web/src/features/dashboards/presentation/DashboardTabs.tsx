@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { settleLayout, tabsOf, widgetsOnTab, type DashboardWidget } from "@donordesk/domain/contexts/dashboards/index.js";
 
+import { Tx } from "@/components/i18n/Tx";
 /** The tab strip for a dashboard: the unnamed tab first (only when something is on it), then the named ones in reading order. */
 export function useDashboardTabs(widgets: DashboardWidget[]) {
   const named = useMemo(() => tabsOf(widgets), [widgets]);
@@ -31,8 +32,8 @@ export function TabAssigner({ widgets, titles, onChange }: { widgets: DashboardW
   const named = tabsOf(widgets);
   return (
     <details className="rounded-lg border border-slate-200 p-3 text-sm dark:border-white/10">
-      <summary className="cursor-pointer font-medium">Tabs</summary>
-      <p className="mt-2 text-xs text-slate-500">Give each chart a tab name to split the dashboard into tabs (up to 8). Charts with no name stay on the first tab.</p>
+      <summary className="cursor-pointer font-medium"><Tx s="Tabs" /></summary>
+      <p className="mt-2 text-xs text-slate-500"><Tx s="Give each chart a tab name to split the dashboard into tabs (up to 8). Charts with no name stay on the first tab." /></p>
       <datalist id="dashboard-tab-names">{named.map((n) => <option key={n} value={n} />)}</datalist>
       <ul className="mt-2 space-y-2">
         {widgets.map((w, i) => (

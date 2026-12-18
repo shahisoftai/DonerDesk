@@ -11,6 +11,7 @@ import { EXPORT_INFO, SCALE_INFO, STATUS_INFO, VARIANT_INFO } from "../../domain
 import { studio, type CheckResult, type ExportRow, type ShareLinkRow } from "../../domain/studio-api";
 import { PanelHeading } from "./primitives";
 
+import { Tx } from "@/components/i18n/Tx";
 type Status = "DRAFT" | "IN_REVIEW" | "APPROVED";
 
 interface Props {
@@ -118,7 +119,7 @@ export function PublishPanel({ designId, projectId, status, onStatus, profile, d
 
   return (
     <div className="space-y-4 text-sm">
-      <PanelHeading>Review and publish</PanelHeading>
+      <PanelHeading><Tx s="Review and publish" /></PanelHeading>
       {message && (
         <p role={message.tone === "error" ? "alert" : "status"} className={`rounded-lg px-3 py-2 ${message.tone === "error" ? "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300" : "bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-300"}`}>
           {message.text}
@@ -128,7 +129,7 @@ export function PublishPanel({ designId, projectId, status, onStatus, profile, d
       <section aria-label="Review" className="space-y-2">
         <div className="flex items-center gap-2">
           <Badge tone={info.tone}>{info.label}</Badge>
-          {needsApproval && <span className="text-xs text-slate-500">A design for a donor needs approval before it is published.</span>}
+          {needsApproval && <span className="text-xs text-slate-500"><Tx s="A design for a donor needs approval before it is published." /></span>}
         </div>
         {(status !== "DRAFT" || canEdit) && (canEdit || canApprove) && (
           <Field label="A note for the reviewer (optional)">
@@ -137,22 +138,16 @@ export function PublishPanel({ designId, projectId, status, onStatus, profile, d
         )}
         <div className="flex flex-wrap gap-2">
           {status === "DRAFT" && canEdit && (
-            <Button size="sm" pending={busy === "request-review"} onClick={() => void review("request-review")}>
-              Ask for a review
-            </Button>
+            <Button size="sm" pending={busy === "request-review"} onClick={() => void review("request-review")}><Tx s="Ask for a review" /></Button>
           )}
           {status === "IN_REVIEW" && canApprove && (
-            <Button size="sm" pending={busy === "approve"} onClick={() => void review("approve")}>
-              Approve
-            </Button>
+            <Button size="sm" pending={busy === "approve"} onClick={() => void review("approve")}><Tx s="Approve" /></Button>
           )}
           {(status === "IN_REVIEW" || status === "APPROVED") && canApprove && (
-            <Button size="sm" variant="secondary" pending={busy === "return"} onClick={() => void review("return")}>
-              Send back to draft
-            </Button>
+            <Button size="sm" variant="secondary" pending={busy === "return"} onClick={() => void review("return")}><Tx s="Send back to draft" /></Button>
           )}
         </div>
-        {status === "IN_REVIEW" && !canApprove && <p className="text-xs text-slate-500">Waiting for an approver. Editing the design sends it back to draft.</p>}
+        {status === "IN_REVIEW" && !canApprove && <p className="text-xs text-slate-500"><Tx s="Waiting for an approver. Editing the design sends it back to draft." /></p>}
         <CommentsDisclosure entityType="infographic" entityId={designId} heading="Comments on this design" />
       </section>
 
@@ -179,20 +174,18 @@ export function PublishPanel({ designId, projectId, status, onStatus, profile, d
               </Select>
             </Field>
           )}
-          <Button pending={busy === "publish"} disabled={blocked || (needsApproval && status !== "APPROVED")} onClick={() => void publish()}>
-            Publish
-          </Button>
-          {blocked && <p className="text-xs text-red-700">The design check has something to fix first (see the Check tab).</p>}
-          {!blocked && needsApproval && status !== "APPROVED" && <p className="text-xs text-slate-500">Get it approved first.</p>}
+          <Button pending={busy === "publish"} disabled={blocked || (needsApproval && status !== "APPROVED")} onClick={() => void publish()}><Tx s="Publish" /></Button>
+          {blocked && <p className="text-xs text-red-700"><Tx s="The design check has something to fix first (see the Check tab)." /></p>}
+          {!blocked && needsApproval && status !== "APPROVED" && <p className="text-xs text-slate-500"><Tx s="Get it approved first." /></p>}
         </section>
       )}
 
       <section aria-label="Published files" className="space-y-2 border-t border-slate-200 pt-3 dark:border-white/10">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Published files</h4>
+        <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500"><Tx s="Published files" /></h4>
         {exportsList === null ? (
-          <p className="text-slate-500">Loading…</p>
+          <p className="text-slate-500"><Tx s="Loading…" /></p>
         ) : exportsList.length === 0 ? (
-          <p className="text-slate-500">Nothing published yet.</p>
+          <p className="text-slate-500"><Tx s="Nothing published yet." /></p>
         ) : (
           <ul className="space-y-2">
             {exportsList.map((row) => {
@@ -209,24 +202,20 @@ export function PublishPanel({ designId, projectId, status, onStatus, profile, d
                       {row.pageCount && row.pageCount > 1 ? ` · ${row.pageCount} pages` : ""}
                     </span>
                   </div>
-                  {row.approved && <Badge tone="success">Approved when published</Badge>}
+                  {row.approved && <Badge tone="success"><Tx s="Approved when published" /></Badge>}
                   {canExport && (row.format === "PNG" || row.format === "PDF" || row.format === "SVG") && (
                     <div className="mt-1.5 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <Select aria-label="How long the link works" className="!min-h-[30px] !w-auto !py-0.5 text-xs" value={String(days)} onChange={(event) => setDays(Number(event.target.value))}>
                           {[7, 30, 90].map((d) => (
-                            <option key={d} value={d}>
-                              {d} days
-                            </option>
+                            <option key={d} value={d}><Tx s="{d} days" v={{ d }} /></option>
                           ))}
                         </Select>
-                        <Button size="sm" variant="secondary" pending={busy === `share-${row.id}`} onClick={() => void share(row.id)}>
-                          Make a public link
-                        </Button>
+                        <Button size="sm" variant="secondary" pending={busy === `share-${row.id}`} onClick={() => void share(row.id)}><Tx s="Make a public link" /></Button>
                       </div>
                       {fresh?.exportId === row.id && (
                         <div className="rounded-md bg-slate-50 p-2 dark:bg-white/5">
-                          <p className="text-xs text-slate-500">Copy this link now. It is not shown again.</p>
+                          <p className="text-xs text-slate-500"><Tx s="Copy this link now. It is not shown again." /></p>
                           <input readOnly aria-label="Public link" className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-xs dark:bg-slate-900" value={fresh.url} onFocus={(event) => event.target.select()} />
                         </div>
                       )}
@@ -236,9 +225,7 @@ export function PublishPanel({ designId, projectId, status, onStatus, profile, d
                             {l.live ? `Link works until ${new Date(l.expiresAt).toLocaleDateString("en-GB")}` : l.revokedAt ? "Link withdrawn" : "Link expired"} · {l.viewCount} view{l.viewCount === 1 ? "" : "s"}
                           </span>
                           {l.live && (
-                            <button type="button" className="underline" onClick={() => void revoke(l.id)}>
-                              Withdraw
-                            </button>
+                            <button type="button" className="underline" onClick={() => void revoke(l.id)}><Tx s="Withdraw" /></button>
                           )}
                         </p>
                       ))}
@@ -253,7 +240,7 @@ export function PublishPanel({ designId, projectId, status, onStatus, profile, d
 
       {canEdit && (
         <section aria-label="More" className="space-y-2 border-t border-slate-200 pt-3 dark:border-white/10">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">More from this design</h4>
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500"><Tx s="More from this design" /></h4>
           {scope === "PROJECT" && (
             <>
               <div className="flex flex-wrap gap-2">
@@ -263,12 +250,10 @@ export function PublishPanel({ designId, projectId, status, onStatus, profile, d
                   </Button>
                 ))}
               </div>
-              <p className="text-xs text-slate-500">Each one is a new draft in the project's list; this design is not changed.</p>
+              <p className="text-xs text-slate-500"><Tx s="Each one is a new draft in the project's list; this design is not changed." /></p>
             </>
           )}
-          <Button size="sm" variant="secondary" onClick={onSaveAsTemplate}>
-            Save this layout for reuse
-          </Button>
+          <Button size="sm" variant="secondary" onClick={onSaveAsTemplate}><Tx s="Save this layout for reuse" /></Button>
           <p className="text-xs text-slate-500">
             <a className="underline" href={scope === "PORTFOLIO" ? "/visuals/assets?project=portfolio" : `/visuals/assets?project=${projectId}`}>
               {scope === "PORTFOLIO" ? "All portfolio infographics" : "All infographics in this project"}

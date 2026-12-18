@@ -1,6 +1,7 @@
 import type { RiskItem } from "@/lib/server/schemas";
 import type { ProjectPerson } from "../domain/ask-people";
 
+import { Tx } from "@/components/i18n/Tx";
 /** What the project decided and why, read-only, from the decisions recorded in "Problems and risks". Shown only when there are any. */
 export function DecisionLog({ risks, people }: { risks: RiskItem[]; people: ProjectPerson[] }) {
   const decisions = risks.filter((r) => r.kind === "DECISION");
@@ -8,7 +9,7 @@ export function DecisionLog({ risks, people }: { risks: RiskItem[]; people: Proj
   const names = Object.fromEntries(people.map((p) => [p.id, p.label.replace(/ \(you\)$/, "")]));
   return (
     <section className="card" aria-labelledby="decisions-title">
-      <h2 id="decisions-title" className="font-medium">What we decided</h2>
+      <h2 id="decisions-title" className="font-medium"><Tx s="What we decided" /></h2>
       <ul className="mt-3 divide-y divide-slate-200 dark:divide-white/10">
         {decisions.map((d) => (
           <li key={d.id} className="py-2 text-sm">

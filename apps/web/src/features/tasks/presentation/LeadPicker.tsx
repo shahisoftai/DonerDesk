@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
 import type { ProjectPerson } from "../domain/ask-people";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * "Lead": who is responsible, as a picker on the row people already edit (an indicator, a report, a compliance item). It saves
  * as soon as it is changed and says so. People who cannot change it see the name only.
@@ -50,11 +51,11 @@ export function LeadPicker({ label = "Lead", current, people, canEdit, target }:
     <div className="max-w-xs">
       <Field label={label}>
         <Select value={value} disabled={!hydrated || state.busy} onChange={(e) => void change(e.target.value)}>
-          <option value="">No lead yet</option>
+          <option value=""><Tx s="No lead yet" /></option>
           {people.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </Select>
       </Field>
-      {saved && <p role="status" className="mt-1 text-xs text-slate-500">Saved.</p>}
+      {saved && <p role="status" className="mt-1 text-xs text-slate-500"><Tx s="Saved." /></p>}
       {state.error && <p role="alert" className="mt-1 text-xs text-danger-600">{state.error}</p>}
     </div>
   );

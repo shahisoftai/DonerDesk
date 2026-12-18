@@ -7,6 +7,7 @@ import { useI18n } from "@/features/i18n/presentation/I18nProvider";
 import { TOUR_CHAPTERS, TOUR_ROLES, TOUR_SCENES, sceneForHash, type TourRole, type TourScene } from "../domain/public-tour-scenes";
 import shotsManifest from "../domain/tour-shots.json";
 
+import { Tx } from "@/components/i18n/Tx";
 type Rect = { x: number; y: number; w: number; h: number };
 const SHOTS = shotsManifest.shots as Record<string, Rect | null | undefined>;
 const SIZE = shotsManifest.size as Record<"desktop" | "phone", { width: number; height: number }>;
@@ -62,7 +63,7 @@ export function PublicTour() {
     <>
       <section className="sx-hero sx-tour-hero">
         <div className="sx-wrap">
-          <p className="sx-crumbs"><Link href="/platform">Platform</Link> › <b>Product tour</b></p>
+          <p className="sx-crumbs"><Link href="/platform"><Tx s="Platform" /></Link> › <b><Tx s="Product tour" /></b></p>
           <h1>{COPY.heading}</h1>
           <p className="sx-lede">{COPY.lede}</p>
           <div role="group" aria-label={COPY.ui.rolePrompt} className="sx-tour-roles">
@@ -155,7 +156,7 @@ function Viewer({ scene, COPY }: { scene: TourScene; COPY: PublicTourBundle }) {
   return (
     <figure className={`sx-tour-frame ${phone ? "is-phone" : "is-desktop"}`}>
       {phone ? <p className="sx-fine">{COPY.ui.phoneNote}</p> : (
-        <div className="sx-tour-bar" aria-hidden><i /><i /><i /><span>donordesk.online</span></div>
+        <div className="sx-tour-bar" aria-hidden><i /><i /><i /><span><Tx s="donordesk.online" /></span></div>
       )}
       <div className="sx-tour-shot" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
         {missing ? (

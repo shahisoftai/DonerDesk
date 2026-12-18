@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { fallbackReasonCopy } from "@/lib/reporting-copy";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Whole-section AI rewrite (clarity / shorten, audience). The server writes a
  * new revision; the caller reloads to show it. Selection-level "Ask AI" is P4.
@@ -40,15 +41,15 @@ export function AiRewritePanel({ sectionId, onApplied, onClose }: { sectionId: s
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="What to do" htmlFor={`rewrite-mode-${sectionId}`}>
           <Select id={`rewrite-mode-${sectionId}`} value={mode} onChange={(e) => setMode(e.target.value as "REWRITE" | "SHORTEN")}>
-            <option value="REWRITE">Rewrite for clarity</option>
-            <option value="SHORTEN">Shorten</option>
+            <option value="REWRITE"><Tx s="Rewrite for clarity" /></option>
+            <option value="SHORTEN"><Tx s="Shorten" /></option>
           </Select>
         </Field>
         <Field label="Written for" htmlFor={`rewrite-audience-${sectionId}`}>
           <Select id={`rewrite-audience-${sectionId}`} value={audience} onChange={(e) => setAudience(e.target.value as "DONOR" | "INTERNAL" | "GENERAL")}>
-            <option value="DONOR">The donor</option>
-            <option value="INTERNAL">Internal readers</option>
-            <option value="GENERAL">A general audience</option>
+            <option value="DONOR"><Tx s="The donor" /></option>
+            <option value="INTERNAL"><Tx s="Internal readers" /></option>
+            <option value="GENERAL"><Tx s="A general audience" /></option>
           </Select>
         </Field>
       </div>
@@ -70,11 +71,9 @@ export function AiRewritePanel({ sectionId, onApplied, onClose }: { sectionId: s
         </p>
       )}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-600 dark:text-slate-300">Keeps your facts and sources. Can take up to three minutes. The current text stays in the section history.</p>
+        <p className="text-xs text-slate-600 dark:text-slate-300"><Tx s="Keeps your facts and sources. Can take up to three minutes. The current text stays in the section history." /></p>
         <div className="flex gap-2">
-          <Button size="sm" variant="ghost" onClick={onClose} disabled={running}>
-            Cancel
-          </Button>
+          <Button size="sm" variant="ghost" onClick={onClose} disabled={running}><Tx s="Cancel" /></Button>
           <Button size="sm" onClick={run} pending={running}>
             {running ? "Rewriting…" : "Rewrite"}
           </Button>

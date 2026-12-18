@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import type { ReportInputRow } from "../../application/report-inputs";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Shown in the document area before a draft exists (Report Editor U9): what
  * the AI will write from — indicator values, story answers, evidence — with
@@ -27,10 +28,8 @@ export function GenerateLaunchCard({
   const [confirming, setConfirming] = useState(false);
   return (
     <div className="mx-auto max-w-xl py-6">
-      <h2 className="text-xl font-semibold">Ready to write this report</h2>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-        The AI writes each section from your report inputs, then checks every figure against the evidence.
-      </p>
+      <h2 className="text-xl font-semibold"><Tx s="Ready to write this report" /></h2>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300"><Tx s="The AI writes each section from your report inputs, then checks every figure against the evidence." /></p>
       <ul className="mt-5 divide-y divide-slate-200 rounded-xl border border-slate-200 dark:divide-white/10 dark:border-white/10">
         {rows.map((row) => (
           <li key={row.key} className="flex items-start gap-3 p-4">
@@ -57,9 +56,7 @@ export function GenerateLaunchCard({
               </p>
             )}
             {warning && !confirming ? (
-              <Button variant="secondary" onClick={() => setConfirming(true)}>
-                Generate anyway
-              </Button>
+              <Button variant="secondary" onClick={() => setConfirming(true)}><Tx s="Generate anyway" /></Button>
             ) : (
               <Button onClick={onGenerate} pending={starting}>
                 {warning ? "Yes, generate with what is there" : "Generate report"}
@@ -67,7 +64,7 @@ export function GenerateLaunchCard({
             )}
           </>
         ) : (
-          <p className="text-sm text-slate-600 dark:text-slate-300">Ask a report writer or programme manager to generate the draft.</p>
+          <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Ask a report writer or programme manager to generate the draft." /></p>
         )}
       </div>
     </div>

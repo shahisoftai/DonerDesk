@@ -7,6 +7,7 @@ import { useLowData } from "@/features/design/presentation/use-low-data";
 import type { ChartDrawing } from "@/lib/server/schemas-dashboards";
 import { DashboardChart } from "../DashboardChart";
 
+import { Tx } from "@/components/i18n/Tx";
 type Chart = NonNullable<ChartDrawing["chart"]>;
 
 /**
@@ -43,7 +44,7 @@ export function ChartBody({ chart, onPick, hoverName, onHover }: { chart: Chart;
               <thead><tr>{table.columns.map((c, i) => <th key={i} scope="col" className="border-b border-[var(--tile-border)] px-2 py-1 text-start font-semibold">{c}</th>)}</tr></thead>
               <tbody>{table.rows.map((r, i) => <tr key={i} className="border-t border-[var(--tile-border)]">{r.map((c, j) => (j === 0 ? <th key={j} scope="row" className="px-2 py-1 text-start font-normal">{c}</th> : <td key={j} className="px-2 py-1 tabular-nums">{c}</td>))}</tr>)}</tbody>
             </table>
-          ) : <p className="p-2 text-sm text-[var(--tile-meta)]">This picture is not a table of values. The notes under it say what it shows.</p>}
+          ) : <p className="p-2 text-sm text-[var(--tile-meta)]"><Tx s="This picture is not a table of values. The notes under it say what it shows." /></p>}
         </div>
       ) : (
         <DashboardChart option={shown} raceFrame={shownFrame} paletteId={chart.paletteId} label={chart.title} maps={chart.maps} regionNames={chart.regionNames} onPick={onPick} hoverName={hoverName} onHover={onHover} />

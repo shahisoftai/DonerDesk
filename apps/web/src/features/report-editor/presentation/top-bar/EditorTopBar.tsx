@@ -10,6 +10,7 @@ import { MoreActionsMenu, type MenuItem } from "./MoreActionsMenu";
 import { ReadinessButton } from "./ReadinessButton";
 import { IssueNavigator } from "./IssueNavigator";
 
+import { Tx } from "@/components/i18n/Tx";
 export function EditorTopBar({
   backHref,
   eyebrow,
@@ -71,7 +72,7 @@ export function EditorTopBar({
                 {REPORT_DRAFT_STATUS_LABEL[draftStatus] ?? draftStatus.toLowerCase().replace(/_/g, " ")}
               </Badge>
             )}
-            {version !== null && <span className="text-xs text-slate-500 dark:text-slate-400">Version {version}</span>}
+            {version !== null && <span className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Version {version}" v={{ version }} /></span>}
             {saveStatus && <SaveIndicator status={saveStatus} />}
           </div>
         </div>
@@ -80,13 +81,9 @@ export function EditorTopBar({
         {generation.active ? (
           <div role="status" aria-live="polite" className="flex items-center gap-2 text-sm">
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-brand-500" aria-hidden="true" />
-            <span className="font-medium">
-              Writing sections {generation.done} of {generation.total}
-            </span>
+            <span className="font-medium"><Tx s="Writing sections {done} of {total}" v={{ done: generation.done, total: generation.total }} /></span>
             {generation.etaLabel && <span className="text-slate-500 dark:text-slate-400">· {generation.etaLabel}</span>}
-            <Button size="sm" variant="ghost" onClick={generation.onStop} pending={generation.stopping}>
-              Stop
-            </Button>
+            <Button size="sm" variant="ghost" onClick={generation.onStop} pending={generation.stopping}><Tx s="Stop" /></Button>
           </div>
         ) : (
           draftStatus && (

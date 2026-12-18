@@ -7,6 +7,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 
+import { Tx } from "@/components/i18n/Tx";
 const HINT: Record<MapView, string> = {
   RESULTS: "Shades areas by an indicator's recorded values. The person looking can change the indicator, the period and the level of detail.",
   ACTIVITIES: "Pins the planned activities where they happen, coloured by how delivery stands.",
@@ -34,8 +35,8 @@ export function AddMapPanel({ projects, onAdd, full, edit }: {
       </div>
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={!edit && (full || !projectId)}>{edit ? "Apply" : "Add the map"}</Button>
-        {edit && <Button type="button" variant="secondary" onClick={edit.onCancel}>Cancel</Button>}
-        {!edit && full && <span className="text-xs text-slate-500">This dashboard is full.</span>}
+        {edit && <Button type="button" variant="secondary" onClick={edit.onCancel}><Tx s="Cancel" /></Button>}
+        {!edit && full && <span className="text-xs text-slate-500"><Tx s="This dashboard is full." /></span>}
       </div>
     </form>
   );

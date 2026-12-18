@@ -12,6 +12,7 @@ import { AddMapPanel } from "./AddMapPanel";
 import { AddProjectListPanel } from "./AddProjectListPanel";
 import { AddTilePanel } from "./AddTilePanel";
 
+import { Tx } from "@/components/i18n/Tx";
 /** Which widgets can be changed in place, and by what: used by the canvas to show an Edit button only where one makes sense. */
 export const canEditInPlace = (w: DashboardWidget): boolean => (w.kind ?? "CHART") !== "REPORT" && !(w.kind === undefined && !w.spec);
 
@@ -34,12 +35,12 @@ function KpiForm({ initial, onApply, onCancel }: { initial: KpiQuery; onApply: (
   const [title, setTitle] = useState(initial.title ?? "");
   return (
     <form aria-label="Change this indicator tile" className={shell} onSubmit={(e) => { e.preventDefault(); const { color: _c, title: _t, ...rest } = initial; onApply({ ...rest, ...(color ? { color } : {}), ...(title.trim() ? { title: title.trim() } : {}) }); }}>
-      <h3 className="text-sm font-medium">Change this indicator tile</h3>
+      <h3 className="text-sm font-medium"><Tx s="Change this indicator tile" /></h3>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Colour"><Select value={color} onChange={(e) => setColor(e.target.value as TileColor | "")}><option value="">Plain card</option>{TILE_COLORS.map((c) => <option key={c} value={c}>{TILE_COLOR_LABEL[c]}</option>)}</Select></Field>
+        <Field label="Colour"><Select value={color} onChange={(e) => setColor(e.target.value as TileColor | "")}><option value=""><Tx s="Plain card" /></option>{TILE_COLORS.map((c) => <option key={c} value={c}>{TILE_COLOR_LABEL[c]}</option>)}</Select></Field>
         <Field label="Name (optional)" description="Blank uses the indicator's code and name"><Input value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} /></Field>
       </div>
-      <div className="flex gap-2"><Button type="submit">Apply</Button><Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button></div>
+      <div className="flex gap-2"><Button type="submit"><Tx s="Apply" /></Button><Button type="button" variant="secondary" onClick={onCancel}><Tx s="Cancel" /></Button></div>
     </form>
   );
 }
@@ -48,9 +49,9 @@ function TextForm({ initial, onApply, onCancel }: { initial: string; onApply: (t
   const [text, setText] = useState(initial);
   return (
     <form aria-label="Change this note" className={shell} onSubmit={(e) => { e.preventDefault(); if (text.trim()) onApply(text); }}>
-      <h3 className="text-sm font-medium">Change this note</h3>
+      <h3 className="text-sm font-medium"><Tx s="Change this note" /></h3>
       <Field label="Text" description="Up to 2,000 characters"><Textarea rows={4} value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} /></Field>
-      <div className="flex gap-2"><Button type="submit" disabled={!text.trim()}>Apply</Button><Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button></div>
+      <div className="flex gap-2"><Button type="submit" disabled={!text.trim()}><Tx s="Apply" /></Button><Button type="button" variant="secondary" onClick={onCancel}><Tx s="Cancel" /></Button></div>
     </form>
   );
 }
@@ -59,9 +60,9 @@ function TitleForm({ initial, onApply, onCancel }: { initial: string; onApply: (
   const [title, setTitle] = useState(initial);
   return (
     <form aria-label="Rename this chart" className={shell} onSubmit={(e) => { e.preventDefault(); onApply(title); }}>
-      <h3 className="text-sm font-medium">Rename this chart</h3>
+      <h3 className="text-sm font-medium"><Tx s="Rename this chart" /></h3>
       <Field label="Title" description="Its data and drawing stay as they are. To change those, build the chart again in Chart Studio."><Input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} /></Field>
-      <div className="flex gap-2"><Button type="submit">Apply</Button><Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button></div>
+      <div className="flex gap-2"><Button type="submit"><Tx s="Apply" /></Button><Button type="button" variant="secondary" onClick={onCancel}><Tx s="Cancel" /></Button></div>
     </form>
   );
 }

@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/Field";
 import { Textarea } from "@/components/ui/Textarea";
 import { agree, countOf } from "@donordesk/domain/core/plural.js";
 
+import { Tx } from "@/components/i18n/Tx";
 type Decision = "RESOLVE" | "ACCEPT_RISK" | "NOT_APPLICABLE" | "START";
 
 export function BulkChecklistResolution({
@@ -43,15 +44,13 @@ export function BulkChecklistResolution({
 
   return (
     <div className="rounded-lg border border-slate-200 p-3 dark:border-white/10">
-      <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-        {itemIds.length} item(s) selected
-      </p>
+      <p className="text-sm font-medium text-slate-700 dark:text-slate-200"><Tx s="{length} item(s) selected" v={{ length: itemIds.length }} /></p>
       {!decision ? (
         <div className="mt-2 flex flex-wrap gap-2">
-          <Button size="sm" variant="secondary" onClick={() => setDecision("START")}>Start</Button>
-          <Button size="sm" onClick={() => setDecision("RESOLVE")}>Resolve</Button>
-          <Button size="sm" variant="secondary" onClick={() => setDecision("ACCEPT_RISK")}>Accept risk</Button>
-          <Button size="sm" variant="secondary" onClick={() => setDecision("NOT_APPLICABLE")}>Not applicable</Button>
+          <Button size="sm" variant="secondary" onClick={() => setDecision("START")}><Tx s="Start" /></Button>
+          <Button size="sm" onClick={() => setDecision("RESOLVE")}><Tx s="Resolve" /></Button>
+          <Button size="sm" variant="secondary" onClick={() => setDecision("ACCEPT_RISK")}><Tx s="Accept risk" /></Button>
+          <Button size="sm" variant="secondary" onClick={() => setDecision("NOT_APPLICABLE")}><Tx s="Not applicable" /></Button>
         </div>
       ) : (
         <div className="mt-2 space-y-3">
@@ -72,7 +71,7 @@ export function BulkChecklistResolution({
             <Button size="sm" onClick={submit} pending={actionState.busy}>
               Apply "{decision.replace(/_/g, " ").toLowerCase()}" to {countOf(itemIds.length, "item")}
             </Button>
-            <Button size="sm" variant="secondary" onClick={() => setDecision(null)}>Cancel</Button>
+            <Button size="sm" variant="secondary" onClick={() => setDecision(null)}><Tx s="Cancel" /></Button>
           </div>
         </div>
       )}

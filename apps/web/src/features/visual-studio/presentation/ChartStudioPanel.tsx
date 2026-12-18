@@ -6,6 +6,7 @@ import { SavedChartListSchema } from "@/lib/server/schemas-charts";
 import { InlineError } from "@/components/feedback/PageState";
 import { LazyChartStudio } from "./LazyStudios";
 
+import { Tx } from "@/components/i18n/Tx";
 /** The Chart Studio for one project. The project page and the Visual Studio both draw this, so the two cannot drift apart. */
 export async function ChartStudioPanel({ projectId }: { projectId: string }) {
   const ctx = await requireSession();
@@ -16,7 +17,7 @@ export async function ChartStudioPanel({ projectId }: { projectId: string }) {
   if (!sheet.ok) return <InlineError title={sheet.error.message} referenceId={sheet.error.referenceId} />;
   return (
     <>
-      <p className="mb-3 text-sm"><Link className="underline" href={`/projects/${projectId}/data`}>Data Center</Link></p>
+      <p className="mb-3 text-sm"><Link className="underline" href={`/projects/${projectId}/data`}><Tx s="Data Center" /></Link></p>
       <LazyChartStudio
         projectId={projectId}
         indicators={sheet.value.indicators.map((i) => ({ id: i.id, code: i.code, name: i.name, unit: i.unit, isRate: i.isRate }))}

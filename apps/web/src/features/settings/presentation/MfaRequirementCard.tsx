@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
 
+import { Tx } from "@/components/i18n/Tx";
 const GRACE: Array<[string, string]> = [["0", "From now"], ["7", "In a week"], ["14", "In two weeks"], ["30", "In a month"]];
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
@@ -28,13 +29,11 @@ export function MfaRequirementCard({ requiredFrom, ownEnabled, withoutCount, tot
   return (
     <section className="card space-y-3" aria-labelledby="mfa-req-title">
       <div>
-        <h2 id="mfa-req-title" className="text-sm font-semibold">Require two-step sign-in for everyone</h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          From the day you choose, everyone who signs in, staff and outside partners alike, must have two-step sign-in on. Someone who has not set it up can do nothing else until they have. Until that day they are reminded.
-        </p>
+        <h2 id="mfa-req-title" className="text-sm font-semibold"><Tx s="Require two-step sign-in for everyone" /></h2>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400"><Tx s="From the day you choose, everyone who signs in, staff and outside partners alike, must have two-step sign-in on. Someone who has not set it up can do nothing else until they have. Until that day they are reminded." /></p>
       </div>
       {ssoManaged ? (
-        <p className="text-sm">Your organization uses single sign-on, so two-step sign-in is managed by your identity provider and cannot be required here.</p>
+        <p className="text-sm"><Tx s="Your organization uses single sign-on, so two-step sign-in is managed by your identity provider and cannot be required here." /></p>
       ) : (
         <>
           <p className="text-sm" role="status">
@@ -44,11 +43,11 @@ export function MfaRequirementCard({ requiredFrom, ownEnabled, withoutCount, tot
           {!required && (
             <div className="flex flex-wrap items-end gap-3">
               <Field label="Required"><Select value={grace} onChange={(e) => setGrace(e.target.value)}>{GRACE.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
-              <Button onClick={() => void set(true)} pending={act.busy} disabled={act.busy || !ownEnabled}>Require it</Button>
-              {!ownEnabled && <p className="basis-full text-xs text-slate-500">Turn on two-step sign-in for your own account above first, so you cannot be locked out.</p>}
+              <Button onClick={() => void set(true)} pending={act.busy} disabled={act.busy || !ownEnabled}><Tx s="Require it" /></Button>
+              {!ownEnabled && <p className="basis-full text-xs text-slate-500"><Tx s="Turn on two-step sign-in for your own account above first, so you cannot be locked out." /></p>}
             </div>
           )}
-          {required && <Button variant="secondary" onClick={() => void set(false)} pending={act.busy} disabled={act.busy}>Make it optional again</Button>}
+          {required && <Button variant="secondary" onClick={() => void set(false)} pending={act.busy} disabled={act.busy}><Tx s="Make it optional again" /></Button>}
         </>
       )}
       {act.error && <p role="alert" className="text-sm text-danger-600">{act.error}</p>}

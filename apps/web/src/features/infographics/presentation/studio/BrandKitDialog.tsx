@@ -10,6 +10,7 @@ import { AssetLibrary } from "./AssetLibrary";
 import { AssetThumb } from "./primitives";
 import { studio, type BrandKit } from "../../domain/studio-api";
 
+import { Tx } from "@/components/i18n/Tx";
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 function ColorField({ label, value, onChange, disabled }: { label: string; value: string; onChange: (value: string) => void; disabled: boolean }) {
@@ -65,10 +66,10 @@ export function BrandKitDialog({ open, onClose, canManage, onSaved }: { open: bo
   return (
     <Dialog open={open} onClose={onClose} title="Brand kit" size="lg">
       {!loaded ? (
-        <p className="text-sm text-slate-500">Loading…</p>
+        <p className="text-sm text-slate-500"><Tx s="Loading…" /></p>
       ) : (
         <div className="space-y-4 text-sm">
-          {!canManage && <p className="rounded-lg bg-slate-50 px-3 py-2 text-slate-600 dark:bg-white/5">Only an organization manager can change the brand kit. You can see it here.</p>}
+          {!canManage && <p className="rounded-lg bg-slate-50 px-3 py-2 text-slate-600 dark:bg-white/5"><Tx s="Only an organization manager can change the brand kit. You can see it here." /></p>}
           <div className="grid gap-3 sm:grid-cols-2">
             <ColorField label="Main colour" value={kit.primaryColor} disabled={!canManage} onChange={(value) => setKit({ ...kit, primaryColor: value })} />
             <ColorField label="Second colour (optional)" value={kit.secondaryColor ?? ""} disabled={!canManage} onChange={(value) => setKit({ ...kit, secondaryColor: value })} />
@@ -86,23 +87,21 @@ export function BrandKitDialog({ open, onClose, canManage, onSaved }: { open: bo
             </div>
           )}
           <div>
-            <p className="label">Logo</p>
+            <p className="label"><Tx s="Logo" /></p>
             <div className="flex items-center gap-3">
-              {kit.logoAssetId ? <AssetThumb id={kit.logoAssetId} className="h-12 w-20 rounded border border-slate-200 bg-white object-contain" alt="" /> : <span className="text-xs text-slate-500">No logo yet.</span>}
+              {kit.logoAssetId ? <AssetThumb id={kit.logoAssetId} className="h-12 w-20 rounded border border-slate-200 bg-white object-contain" alt="" /> : <span className="text-xs text-slate-500"><Tx s="No logo yet." /></span>}
               {canManage && (
                 <Button size="sm" variant="secondary" onClick={() => setLibrary("LOGO")}>
                   {kit.logoAssetId ? "Change" : "Choose a logo"}
                 </Button>
               )}
               {canManage && kit.logoAssetId && (
-                <Button size="sm" variant="ghost" onClick={() => setKit({ ...kit, logoAssetId: undefined })}>
-                  Remove
-                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setKit({ ...kit, logoAssetId: undefined })}><Tx s="Remove" /></Button>
               )}
             </div>
           </div>
           <div>
-            <p className="label">Funder and partner logos (up to six)</p>
+            <p className="label"><Tx s="Funder and partner logos (up to six)" /></p>
             <div className="flex flex-wrap items-center gap-2">
               {partners.map((id) => (
                 <span key={id} className="relative">
@@ -115,9 +114,7 @@ export function BrandKitDialog({ open, onClose, canManage, onSaved }: { open: bo
                 </span>
               ))}
               {canManage && partners.length < 6 && (
-                <Button size="sm" variant="secondary" onClick={() => setLibrary("PARTNER")}>
-                  Add a logo
-                </Button>
+                <Button size="sm" variant="secondary" onClick={() => setLibrary("PARTNER")}><Tx s="Add a logo" /></Button>
               )}
             </div>
           </div>
@@ -128,15 +125,11 @@ export function BrandKitDialog({ open, onClose, canManage, onSaved }: { open: bo
             <Input value={kit.acknowledgement ?? ""} maxLength={200} disabled={!canManage} onChange={(event) => setKit({ ...kit, acknowledgement: event.target.value })} placeholder="With funding from …" />
           </Field>
           {error && <p role="alert" className="text-red-700">{error}</p>}
-          {saved && <p role="status" className="text-green-700">Saved. Designs that use “Organization brand” pick it up on their next preview.</p>}
+          {saved && <p role="status" className="text-green-700"><Tx s="Saved. Designs that use “Organization brand” pick it up on their next preview." /></p>}
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={onClose}>
-              Close
-            </Button>
+            <Button variant="ghost" onClick={onClose}><Tx s="Close" /></Button>
             {canManage && (
-              <Button pending={saving} disabled={!valid} onClick={() => void save()}>
-                Save brand kit
-              </Button>
+              <Button pending={saving} disabled={!valid} onClick={() => void save()}><Tx s="Save brand kit" /></Button>
             )}
           </div>
           <AssetLibrary

@@ -6,6 +6,7 @@ import type { Canvas } from "@donordesk/domain/contexts/canvas/index.js";
 import { getCanvasVersionAction, listCanvasVersionsAction } from "@/lib/actions/canvas-publishing";
 import type { CanvasVersionView } from "@/lib/server/schemas-canvas";
 
+import { Tx } from "@/components/i18n/Tx";
 interface Props { canvasId: string; /** Bumps after every save so the list shows the new version. */ revision: number; canEdit: boolean; onRestore: (title: string, canvas: Canvas) => void }
 
 /** The earlier versions of the canvas. Putting one back is an edit you can undo and still have to save. */
@@ -23,7 +24,7 @@ export function VersionsPanel({ canvasId, revision, canEdit, onRestore }: Props)
     if (r.ok) onRestore(r.value.title, r.value.canvas); else setError(r.error.message);
   }
   if (error) return <p role="alert" className="text-sm text-red-700">{error}</p>;
-  if (!versions) return <p className="text-sm text-slate-500">Reading the history…</p>;
+  if (!versions) return <p className="text-sm text-slate-500"><Tx s="Reading the history…" /></p>;
   if (versions.length === 0) return <p className="text-sm text-slate-500" data-testid="no-versions">{t("canvas.ui.noVersions")}</p>;
   return (
     <ul className="divide-y divide-slate-100 text-sm dark:divide-slate-800" data-testid="versions">

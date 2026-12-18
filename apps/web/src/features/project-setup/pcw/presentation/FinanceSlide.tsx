@@ -17,6 +17,7 @@ import { NotUsedToggle } from "./NotUsedToggle";
 import { AcceptAllWaiting } from "./AcceptAllWaiting";
 import { OriginBadge } from "./OriginBadge";
 
+import { Tx } from "@/components/i18n/Tx";
 type Work = () => Promise<{ ok: true; value: SetupDraftView } | { ok: false; error: { message: string } }>;
 
 /**
@@ -57,7 +58,7 @@ export function FinanceSlide({ id, view, onView }: { id: string; view: SetupDraf
   if (off) {
     return (
       <div className="space-y-4">
-        <p role="status" className="text-sm text-slate-700 dark:text-slate-200">{c.useFinance}: no.</p>
+        <p role="status" className="text-sm text-slate-700 dark:text-slate-200"><Tx s="{useFinance}: no." v={{ useFinance: c.useFinance }} /></p>
         <NotUsedToggle id={id} view={view} requirement="finance.funding" onView={onView} />
         {error ? <p role="alert" className="text-sm text-danger-600">{error}</p> : null}
       </div>

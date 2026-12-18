@@ -16,6 +16,7 @@ import { chooseFromOnline } from "@/features/collection/presentation/filler/choo
 import { cellText } from "../domain/entry-cells";
 import { historyLines } from "../domain/history-lines";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * One entry (Phase 72): its answers, what points at it ("12 visits"), its history, and retire / restore. Editing opens the list's
  * own form with the answers filled in; a save quotes the version it started from.
@@ -34,7 +35,7 @@ export function EntryDetailView({ list, detail, history, labels, canEnter, canRe
 
   return (
     <div className="space-y-8">
-      {retired && <p className="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">This {noun} is retired: it is not offered when choosing, and everything that points at it still does.</p>}
+      {retired && <p className="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm"><Tx s="This {noun} is retired: it is not offered when choosing, and everything that points at it still does." v={{ noun }} /></p>}
 
       {editing ? (
         <section className="card space-y-3 p-4" aria-label={`Change this ${noun}`}>
@@ -52,7 +53,7 @@ export function EntryDetailView({ list, detail, history, labels, canEnter, canRe
               return { ok: true };
             }}
           />
-          <Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
+          <Button type="button" variant="ghost" onClick={() => setEditing(false)}><Tx s="Cancel" /></Button>
         </section>
       ) : (
         <section aria-label="Answers" className="space-y-3">
@@ -60,17 +61,17 @@ export function EntryDetailView({ list, detail, history, labels, canEnter, canRe
             {fields.filter((f) => f.type !== "SECTION" && f.type !== "NOTE").map((f) => (
               <div key={f.key} className="contents">
                 <dt className="text-sm font-medium text-muted">{f.label}</dt>
-                <dd className="text-sm">{cellText(f, e.values[f.key], labels) || <span className="text-muted">Not answered</span>}</dd>
+                <dd className="text-sm">{cellText(f, e.values[f.key], labels) || <span className="text-muted"><Tx s="Not answered" /></span>}</dd>
               </div>
             ))}
           </dl>
-          {canEnter && !retired && <Button type="button" onClick={() => setEditing(true)}>Change</Button>}
+          {canEnter && !retired && <Button type="button" onClick={() => setEditing(true)}><Tx s="Change" /></Button>}
         </section>
       )}
 
       {list.review && e.reviewState && (
         <section aria-label="Review" className="space-y-2">
-          <h2 className="section-title">Review</h2>
+          <h2 className="section-title"><Tx s="Review" /></h2>
           <p className="text-sm">{REVIEW_WORDS[e.reviewState]}</p>
           {canEnter && moves.length > 0 && !retired && (
             <div className="flex flex-wrap items-center gap-2">
@@ -82,24 +83,24 @@ export function EntryDetailView({ list, detail, history, labels, canEnter, canRe
       )}
 
       <section aria-label="Linked entries" className="space-y-2">
-        <h2 className="section-title">Linked</h2>
-        {detail.linked.length === 0 ? <p className="text-sm text-muted">Nothing points at this {noun} yet.</p> : (
+        <h2 className="section-title"><Tx s="Linked" /></h2>
+        {detail.linked.length === 0 ? <p className="text-sm text-muted"><Tx s="Nothing points at this {noun} yet." v={{ noun }} /></p> : (
           <ul className="space-y-1 text-sm">
-            {detail.linked.map((l) => <li key={`${l.listId}${l.path}`}><Link className="link" href={`/lists/${l.listId}`}>{l.count} in {l.listName}</Link></li>)}
+            {detail.linked.map((l) => <li key={`${l.listId}${l.path}`}><Link className="link" href={`/lists/${l.listId}`}><Tx s="{count} in {listName}" v={{ count: l.count, listName: l.listName }} /></Link></li>)}
           </ul>
         )}
       </section>
 
       <section aria-label="History" className="space-y-2">
-        <h2 className="section-title">History</h2>
+        <h2 className="section-title"><Tx s="History" /></h2>
         <ol className="space-y-1 text-sm">{historyLines(history, fields).map((line, i) => (
           <li key={i} className="flex flex-wrap items-center gap-2">{line}
             {canEnter && !retired && history[i] && history[i]!.version < e.version && !history[i]!.changes.some((c) => c.path.startsWith("_")) && (
-              <Button type="button" size="sm" variant="ghost" disabled={action.busy} onClick={async () => { if (await action.run(() => restoreVersionAction(e.id, history[i]!.version))) router.refresh(); }}>Go back to this version</Button>
+              <Button type="button" size="sm" variant="ghost" disabled={action.busy} onClick={async () => { if (await action.run(() => restoreVersionAction(e.id, history[i]!.version))) router.refresh(); }}><Tx s="Go back to this version" /></Button>
             )}
           </li>
         ))}</ol>
-        {(canDesign || canReview) && <a className="link text-sm" href={`/api/lists/entries/${e.id}/history`}>Download the history</a>}
+        {(canDesign || canReview) && <a className="link text-sm" href={`/api/lists/entries/${e.id}/history`}><Tx s="Download the history" /></a>}
       </section>
 
       {canEnter && (
@@ -108,7 +109,7 @@ export function EntryDetailView({ list, detail, history, labels, canEnter, canRe
           <Button type="button" variant="secondary" disabled={action.busy} onClick={async () => { if (await action.run(() => retireEntryAction(e.id, !retired))) router.refresh(); }}>
             {retired ? `Restore this ${noun}` : `Retire this ${noun}`}
           </Button>
-          {!retired && <p className="text-xs text-muted">Retiring keeps its history and every link to it. It can be restored at any time.</p>}
+          {!retired && <p className="text-xs text-muted"><Tx s="Retiring keeps its history and every link to it. It can be restored at any time." /></p>}
         </section>
       )}
     </div>

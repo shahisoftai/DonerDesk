@@ -20,6 +20,7 @@ import { DataTableDialog } from "./DataTableDialog";
 import { LinkEditor } from "./LinkEditor";
 import { AskAiPanel, type AskAiSelection } from "./AskAiPanel";
 
+import { Tx } from "@/components/i18n/Tx";
 const SAVE_DELAY_MS = 800;
 
 export type RichEditorSaveStatus = AutosaveStatus;
@@ -270,9 +271,7 @@ export default function RichSectionEditor({
           <div className="min-w-0 flex-1">
             <EditorToolbar editor={editor} onLink={() => setLinkOpen((v) => !v)} {...(projectId ? { onDataTable: () => setDataTableOpen(true) } : {})} />
           </div>
-          <Button size="sm" onClick={() => void finish()} pending={finishing} className="mt-1 shrink-0">
-            Done editing
-          </Button>
+          <Button size="sm" onClick={() => void finish()} pending={finishing} className="mt-1 shrink-0"><Tx s="Done editing" /></Button>
         </div>
         {linkOpen && (
           <div className="mt-1">
@@ -291,9 +290,7 @@ export default function RichSectionEditor({
       {state.status === "conflict" && (
         <div role="alert" className="rounded-lg border border-warning-500/30 bg-warning-50 p-3 dark:bg-warning-500/5">
           <p className="text-sm font-medium text-warning-700 dark:text-warning-500">{state.error}</p>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-            Your unsaved text is shown below so nothing is lost. Load the latest version to continue editing.
-          </p>
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300"><Tx s="Your unsaved text is shown below so nothing is lost. Load the latest version to continue editing." /></p>
           {state.recovery !== undefined && (
             <textarea
               aria-label="Copy of your unsaved text"
@@ -303,9 +300,7 @@ export default function RichSectionEditor({
             />
           )}
           <div className="mt-2 flex gap-2">
-            <Button size="sm" variant="secondary" onClick={onReload}>
-              Load latest version
-            </Button>
+            <Button size="sm" variant="secondary" onClick={onReload}><Tx s="Load latest version" /></Button>
           </div>
         </div>
       )}
@@ -313,9 +308,7 @@ export default function RichSectionEditor({
       {state.status === "failed" && (
         <p role="alert" className="text-sm font-medium text-danger-700 dark:text-danger-400">
           {state.error ?? "Could not save."}{" "}
-          <button type="button" className="underline" onClick={() => void doSave()}>
-            Try again
-          </button>
+          <button type="button" className="underline" onClick={() => void doSave()}><Tx s="Try again" /></button>
         </p>
       )}
 
@@ -330,15 +323,13 @@ export default function RichSectionEditor({
         <BubbleButton label="Italic" active={editor.isActive("italic")} onClick={() => editor.chain().focus().toggleItalic().run()}>
           <span className="font-serif italic">I</span>
         </BubbleButton>
-        <BubbleButton label="Link" active={editor.isActive("link")} onClick={() => setLinkOpen(true)}>
-          Link
-        </BubbleButton>
+        <BubbleButton label="Link" active={editor.isActive("link")} onClick={() => setLinkOpen(true)}><Tx s="Link" /></BubbleButton>
         <BubbleButton label="Heading" active={editor.isActive("heading", { level: 3 })} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>
           H3
         </BubbleButton>
         {canAskAi && (
           <BubbleButton label="Ask AI about the selection" active={askOpen} onClick={() => setAskOpen(true)}>
-            <span className="text-ai-700 dark:text-ai-300">Ask AI…</span>
+            <span className="text-ai-700 dark:text-ai-300"><Tx s="Ask AI…" /></span>
           </BubbleButton>
         )}
       </BubbleMenu>

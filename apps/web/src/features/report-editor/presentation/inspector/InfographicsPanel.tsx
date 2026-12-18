@@ -8,6 +8,7 @@ import { Dialog } from "@/components/feedback/Dialog";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
 import { studio } from "@/features/infographics/domain/studio-api";
 
+import { Tx } from "@/components/i18n/Tx";
 interface Placed {
   id: string;
   caption: string;
@@ -91,17 +92,15 @@ export function InfographicsPanel({ sectionId, readOnly, sectionApproved = false
   return (
     <section aria-label="Infographics in this section" className="mt-6 space-y-3 border-t border-slate-200 pt-4 dark:border-white/10">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">Infographics</h3>
+        <h3 className="text-sm font-semibold"><Tx s="Infographics" /></h3>
         {!readOnly && (
-          <Button size="sm" variant="secondary" onClick={() => void openPicker()}>
-            Add an infographic
-          </Button>
+          <Button size="sm" variant="secondary" onClick={() => void openPicker()}><Tx s="Add an infographic" /></Button>
         )}
       </div>
       <p className="text-xs text-slate-500">A published picture of this project, shown as a figure in the exported report. It stays exactly as it was published.{sectionApproved && !readOnly ? " Changing it reopens this approved section." : ""}</p>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      {placed === null && !error && <p className="text-sm text-slate-500">Loading…</p>}
-      {placed?.length === 0 && <p className="text-sm text-slate-500">None placed yet.</p>}
+      {placed === null && !error && <p className="text-sm text-slate-500"><Tx s="Loading…" /></p>}
+      {placed?.length === 0 && <p className="text-sm text-slate-500"><Tx s="None placed yet." /></p>}
       <ul className="space-y-3">
         {placed?.map((p, index) => (
           <li key={p.id} className="rounded-lg border border-slate-200 p-2 dark:border-white/10">
@@ -114,7 +113,7 @@ export function InfographicsPanel({ sectionId, readOnly, sectionApproved = false
                   {p.title} · published {date(p.publishedAt)}
                   {p.pageCount > 1 ? ` · first of ${p.pageCount} pages` : ""}
                 </p>
-                {p.designChangedSince && <Badge tone="warning">The design has changed since. Add the newer picture to update it.</Badge>}
+                {p.designChangedSince && <Badge tone="warning"><Tx s="The design has changed since. Add the newer picture to update it." /></Badge>}
               </div>
             </div>
             {!readOnly && (
@@ -125,9 +124,7 @@ export function InfographicsPanel({ sectionId, readOnly, sectionApproved = false
                 <Button size="sm" variant="ghost" disabled={index === (placed?.length ?? 1) - 1 || busy !== null} aria-label={`Move ${p.title} down`} onClick={() => void run(p.id, async () => { const r = await studio(`${base(sectionId)}/${p.id}/move`, { method: "POST", body: { direction: "DOWN" } }); return r.ok ? { ok: true } : { ok: false, message: r.message }; })}>
                   ↓
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => setRemoving(p)} aria-label={`Remove ${p.title}`}>
-                  Remove
-                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setRemoving(p)} aria-label={`Remove ${p.title}`}><Tx s="Remove" /></Button>
               </div>
             )}
           </li>
@@ -136,8 +133,8 @@ export function InfographicsPanel({ sectionId, readOnly, sectionApproved = false
 
       <Dialog open={picking} onClose={() => setPicking(false)} title="Add an infographic" size="lg">
         <div className="space-y-3 text-sm">
-          {candidates === null && <p className="text-slate-500">Loading…</p>}
-          {candidates?.length === 0 && <p className="text-slate-500">This project has no published picture yet. Publish an infographic as an image (PNG) first.</p>}
+          {candidates === null && <p className="text-slate-500"><Tx s="Loading…" /></p>}
+          {candidates?.length === 0 && <p className="text-slate-500"><Tx s="This project has no published picture yet. Publish an infographic as an image (PNG) first." /></p>}
           <ul className="grid gap-3 sm:grid-cols-2">
             {candidates?.map((c) => (
               <li key={c.exportId} className="flex gap-3 rounded-lg border border-slate-200 p-2 dark:border-white/10">
@@ -146,11 +143,9 @@ export function InfographicsPanel({ sectionId, readOnly, sectionApproved = false
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{c.title}</p>
                   <p className="text-xs text-slate-500">Published {date(c.publishedAt)}</p>
-                  {c.approved && <Badge tone="success">Approved</Badge>}
+                  {c.approved && <Badge tone="success"><Tx s="Approved" /></Badge>}
                   <div className="mt-1.5">
-                    <Button size="sm" pending={busy === c.exportId} onClick={() => void place(c)}>
-                      Place in this section
-                    </Button>
+                    <Button size="sm" pending={busy === c.exportId} onClick={() => void place(c)}><Tx s="Place in this section" /></Button>
                   </div>
                 </div>
               </li>

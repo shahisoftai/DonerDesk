@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { Editor } from "@tiptap/core";
 import { Button } from "@/components/ui/Button";
 
+import { Tx } from "@/components/i18n/Tx";
 const SAFE_URL = /^(https?:\/\/|mailto:)/i;
 
 /** Normalises what a user typed into a safe link, or null when unusable. */
@@ -48,9 +49,7 @@ export function LinkEditor({ editor, onClose }: { editor: Editor; onClose: () =>
 
   return (
     <div className="flex flex-wrap items-end gap-2 rounded-lg border border-slate-200 bg-white p-2 shadow-sm dark:border-white/10 dark:bg-slate-900">
-      <label htmlFor={id} className="flex min-w-[14rem] flex-1 flex-col gap-1 text-xs font-medium text-slate-600 dark:text-slate-300">
-        Link address
-        <input
+      <label htmlFor={id} className="flex min-w-[14rem] flex-1 flex-col gap-1 text-xs font-medium text-slate-600 dark:text-slate-300"><Tx s="Link address" /><input
           ref={inputRef}
           id={id}
           type="text"
@@ -81,13 +80,9 @@ export function LinkEditor({ editor, onClose }: { editor: Editor; onClose: () =>
         {current ? "Update" : "Add link"}
       </Button>
       {current && (
-        <Button size="sm" variant="ghost" onClick={remove}>
-          Remove
-        </Button>
+        <Button size="sm" variant="ghost" onClick={remove}><Tx s="Remove" /></Button>
       )}
-      <Button size="sm" variant="ghost" onClick={onClose}>
-        Cancel
-      </Button>
+      <Button size="sm" variant="ghost" onClick={onClose}><Tx s="Cancel" /></Button>
       {error && (
         <p id={`${id}-error`} role="alert" className="w-full text-xs text-danger-700 dark:text-danger-400">
           {error}

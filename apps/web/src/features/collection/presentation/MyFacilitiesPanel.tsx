@@ -5,6 +5,7 @@ import { listMyFacilityAssignmentsAction } from "@/lib/actions/assessments";
 import { assignmentHref, openAssignments, summariseAssignments } from "../domain/my-assignments";
 import { formatDate } from "@/lib/shared/dates";
 
+import { Tx } from "@/components/i18n/Tx";
 const SHOWN = 6;
 
 /**
@@ -37,9 +38,7 @@ export async function MyFacilitiesPanel() {
         ))}
       </ul>
       {queue.length > SHOWN && <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">and {queue.length - SHOWN} more in the form.</p>}
-      <p className="mt-3 text-xs text-slate-600 dark:text-slate-300">
-        No signal where you work? Open <a className="link" href="/field">the field app</a> once while online and tap Download or refresh.
-      </p>
+      <p className="mt-3 text-xs text-slate-600 dark:text-slate-300"><Tx s="No signal where you work? Open" />{" "}<a className="link" href="/field"><Tx s="the field app" /></a>{" "}<Tx s="once while online and tap Download or refresh." /></p>
     </Panel>
   );
 }

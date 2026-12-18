@@ -7,6 +7,7 @@ import { InlineAlert } from "@/components/feedback/InlineAlert";
 import { acceptLegalTermsAction } from "@/lib/actions/legal";
 import type { LegalConsent } from "@/lib/server/schemas";
 
+import { Tx } from "@/components/i18n/Tx";
 const TERMS_OF_REFERENCE = [
   {
     title: "Service and your data",
@@ -71,12 +72,7 @@ export function LegalConsentCard({
   if (accepted) {
     return (
       <div className="card" id="legal-consent" style={{ scrollMarginTop: "6rem" }}>
-        <InlineAlert tone="success" title="Terms accepted">
-          You accepted the Terms of Service ({consent.termsVersion}) and Privacy
-          Policy ({consent.privacyVersion}) on{" "}
-          <span suppressHydrationWarning>{consent.acceptedAt ? new Date(consent.acceptedAt).toLocaleString() : "record"}</span>. This
-          consent is recorded in your workspace's immutable audit trail.
-        </InlineAlert>
+        <InlineAlert tone="success" title="Terms accepted"><Tx s="You accepted the Terms of Service ({termsVersion}) and Privacy Policy ({privacyVersion}) on" v={{ termsVersion: consent.termsVersion, privacyVersion: consent.privacyVersion }} /><span suppressHydrationWarning>{consent.acceptedAt ? new Date(consent.acceptedAt).toLocaleString() : "record"}</span><Tx s=". This consent is recorded in your workspace's immutable audit trail." /></InlineAlert>
       </div>
     );
   }
@@ -85,13 +81,8 @@ export function LegalConsentCard({
     <div className="card" id="legal-consent" style={{ scrollMarginTop: "6rem" }}>
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-sm font-medium">Terms of Reference — accept to finish setup</h2>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            This is the final onboarding step. Please review the summary below and
-            the full documents, then accept. Your acceptance is recorded with your
-            identity, the document versions, timestamp, and IP address in the audit
-            trail.
-          </p>
+          <h2 className="text-sm font-medium"><Tx s="Terms of Reference — accept to finish setup" /></h2>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400"><Tx s="This is the final onboarding step. Please review the summary below and the full documents, then accept. Your acceptance is recorded with your identity, the document versions, timestamp, and IP address in the audit trail." /></p>
         </div>
       </div>
 
@@ -110,17 +101,13 @@ export function LegalConsentCard({
           target="_blank"
           rel="noopener noreferrer"
           className="font-medium text-brand-600 hover:underline dark:text-brand-400"
-        >
-          Read the full Terms of Service →
-        </a>
+        ><Tx s="Read the full Terms of Service →" /></a>
         <a
           href="/privacy"
           target="_blank"
           rel="noopener noreferrer"
           className="font-medium text-brand-600 hover:underline dark:text-brand-400"
-        >
-          Read the full Privacy Policy →
-        </a>
+        ><Tx s="Read the full Privacy Policy →" /></a>
       </div>
 
       <label className="mt-5 flex items-start gap-3 rounded-xl border border-slate-200/70 bg-slate-50/60 p-4 dark:border-white/10 dark:bg-white/[0.03]">
@@ -131,19 +118,7 @@ export function LegalConsentCard({
           className="mt-0.5 h-4 w-4 accent-brand-600"
           aria-label="I have read and accept the Terms of Service and Privacy Policy"
         />
-        <span className="text-sm">
-          I have read and I accept the{" "}
-          <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-600 hover:underline dark:text-brand-400">
-            Terms of Service
-          </a>{" "}
-          and the{" "}
-          <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-600 hover:underline dark:text-brand-400">
-            Privacy Policy
-          </a>{" "}
-          (Version {initial.termsVersion}). I understand that this acceptance is
-          recorded and that DonorDesk.Online will process my organization's data
-          as described in those documents.
-        </span>
+        <span className="text-sm"><Tx s="I have read and I accept the" /><a href="/terms" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-600 hover:underline dark:text-brand-400"><Tx s="Terms of Service" /></a><Tx s="and the" /><a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-600 hover:underline dark:text-brand-400"><Tx s="Privacy Policy" /></a><Tx s="(Version {termsVersion}). I understand that this acceptance is recorded and that DonorDesk.Online will process my organization's data as described in those documents." v={{ termsVersion: initial.termsVersion }} /></span>
       </label>
 
       {error && (

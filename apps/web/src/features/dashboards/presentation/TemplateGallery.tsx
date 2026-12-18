@@ -9,6 +9,7 @@ import { getDataSheetAction } from "@/lib/actions/data-charts";
 import type { TemplateApplied, TemplateSummary } from "@/lib/server/schemas-dashboards";
 import { choose, initialChoices, previewApply, type RoleChoices } from "../domain/template-apply";
 
+import { Tx } from "@/components/i18n/Tx";
 const AUDIENCE = { PROGRAMME: "Programme team", DONOR: "Donor view", FIELD: "Field and partners", EXECUTIVE: "Executive" } as const;
 const btn = "btn-secondary px-3 py-1.5 text-sm";
 const input = "input px-2 py-1 text-sm";
@@ -91,10 +92,10 @@ export function TemplateGallery({ templates, projects, canEdit }: { templates: T
                 <p className="text-sm text-slate-600 dark:text-slate-300">{t.description}</p>
                 <p className="text-xs text-slate-500">{t.chartCount} chart{t.chartCount === 1 ? "" : "s"} · {t.roleCount} indicator role{t.roleCount === 1 ? "" : "s"}</p>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" className={btn} onClick={() => void use(t)} disabled={busy}>Use this template</button>
-                  {canEdit && t.origin === "BUILT_IN" && <button type="button" className={btn} onClick={() => void copy(t)} disabled={busy}>Copy and edit</button>}
-                  {canEdit && t.origin === "ORGANISATION" && <a className={btn} href={`/visuals/templates/sector/${t.id}`}>Edit</a>}
-                  {t.origin === "BUILT_IN" && <a className="px-1 py-1.5 text-sm underline" href={`/visuals/templates/sector/${t.id}`}>Look inside</a>}
+                  <button type="button" className={btn} onClick={() => void use(t)} disabled={busy}><Tx s="Use this template" /></button>
+                  {canEdit && t.origin === "BUILT_IN" && <button type="button" className={btn} onClick={() => void copy(t)} disabled={busy}><Tx s="Copy and edit" /></button>}
+                  {canEdit && t.origin === "ORGANISATION" && <a className={btn} href={`/visuals/templates/sector/${t.id}`}><Tx s="Edit" /></a>}
+                  {t.origin === "BUILT_IN" && <a className="px-1 py-1.5 text-sm underline" href={`/visuals/templates/sector/${t.id}`}><Tx s="Look inside" /></a>}
                 </div>
               </li>
             ))}
@@ -104,21 +105,21 @@ export function TemplateGallery({ templates, projects, canEdit }: { templates: T
 
       {open && !applied && (
         <section ref={panelRef} className="card space-y-3" aria-label={`Use ${open.summary.title}`} data-testid="apply-panel">
-          <h2 className="text-base font-semibold">Make a dashboard from &ldquo;{open.summary.title}&rdquo;</h2>
+          <h2 className="text-base font-semibold"><Tx s="Make a dashboard from “{title}”" v={{ title: open.summary.title }} /></h2>
           <div className="flex flex-wrap gap-3">
-            <label className="text-xs">Project<select aria-label="Project" className={`${input} block`} value={open.projectId} onChange={(e) => void loadProject(open.summary, open.template, e.target.value)}>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-            <label className="text-xs">Name<input aria-label="Dashboard name" className={`${input} block`} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></label>
-            <label className="text-xs">Who sees it<select aria-label="Who sees it" className={`${input} block`} value={scope} onChange={(e) => setScope(e.target.value === "PROJECT" ? "PROJECT" : "MINE")}><option value="MINE">Only me</option>{canEdit && <option value="PROJECT">Everyone on the project</option>}</select></label>
+            <label className="text-xs"><Tx s="Project" /><select aria-label="Project" className={`${input} block`} value={open.projectId} onChange={(e) => void loadProject(open.summary, open.template, e.target.value)}>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+            <label className="text-xs"><Tx s="Name" /><input aria-label="Dashboard name" className={`${input} block`} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></label>
+            <label className="text-xs"><Tx s="Who sees it" /><select aria-label="Who sees it" className={`${input} block`} value={scope} onChange={(e) => setScope(e.target.value === "PROJECT" ? "PROJECT" : "MINE")}><option value="MINE"><Tx s="Only me" /></option>{canEdit && <option value="PROJECT"><Tx s="Everyone on the project" /></option>}</select></label>
           </div>
-          <p className="text-sm">Which of the project&apos;s indicators answers each of these? Leave one empty if none does: charts that need it are left out, never drawn from a guess.</p>
+          <p className="text-sm"><Tx s="Which of the project's indicators answers each of these? Leave one empty if none does: charts that need it are left out, never drawn from a guess." /></p>
           <ul className="space-y-2">
             {open.template.roles.map((r) => {
               const fits = open.indicators;
               return (
                 <li key={r.key} className="grid gap-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-center">
-                  <span className="text-sm"><span className="font-medium">{r.label}</span>{r.required ? <span className="text-slate-500"> (needed)</span> : null}<span className="block text-xs text-slate-500">{r.hint}</span></span>
+                  <span className="text-sm"><span className="font-medium">{r.label}</span>{r.required ? <span className="text-slate-500">{" "}<Tx s="(needed)" /></span> : null}<span className="block text-xs text-slate-500">{r.hint}</span></span>
                   <select aria-label={r.label} className={input} value={open.choices[r.key] ?? ""} onChange={(e) => setOpen({ ...open, choices: choose(open.choices, r.key, e.target.value || null) })}>
-                    <option value="">— none —</option>
+                    <option value=""><Tx s="— none —" /></option>
                     {fits.map((i) => <option key={i.id} value={i.id}>{i.code} {i.name}{i.unit ? ` (${i.unit})` : ""}</option>)}
                   </select>
                 </li>
@@ -132,15 +133,14 @@ export function TemplateGallery({ templates, projects, canEdit }: { templates: T
             </p>
           )}
           <div className="flex gap-2">
-            <button type="button" className="btn px-3 py-1.5 text-sm" onClick={() => void create()} disabled={busy || !name.trim() || (preview?.drawable ?? 0) === 0}>Create the dashboard</button>
-            <button type="button" className={btn} onClick={() => setOpen(null)}>Cancel</button>
+            <button type="button" className="btn px-3 py-1.5 text-sm" onClick={() => void create()} disabled={busy || !name.trim() || (preview?.drawable ?? 0) === 0}><Tx s="Create the dashboard" /></button>
+            <button type="button" className={btn} onClick={() => setOpen(null)}><Tx s="Cancel" /></button>
           </div>
         </section>
       )}
 
       {applied && (
-        <p ref={readyRef} tabIndex={-1} role="status" data-testid="applied" className="rounded-lg bg-emerald-50 p-3 text-sm dark:bg-emerald-500/10">
-          Your dashboard is ready. <a className="btn px-3 py-1 text-sm" href={`/visuals/open/dashboard/${applied.dashboardId}`}>Open it</a>.
+        <p ref={readyRef} tabIndex={-1} role="status" data-testid="applied" className="rounded-lg bg-emerald-50 p-3 text-sm dark:bg-emerald-500/10"><Tx s="Your dashboard is ready." />{" "}<a className="btn px-3 py-1 text-sm" href={`/visuals/open/dashboard/${applied.dashboardId}`}><Tx s="Open it" /></a>.
           {applied.chartsLeftOut.length > 0 ? ` ${applied.chartsLeftOut.length} chart${applied.chartsLeftOut.length === 1 ? " was" : "s were"} left out because ${applied.chartsLeftOut.length === 1 ? "it needs" : "they need"} an indicator you did not choose.` : ""}
         </p>
       )}

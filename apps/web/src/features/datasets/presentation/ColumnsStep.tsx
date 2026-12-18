@@ -7,6 +7,7 @@ import { useI18n } from "@/features/i18n/presentation/I18nProvider";
 import { dropColumns, updateColumn } from "../domain/wizard";
 import type { CheckResult, KitView } from "../domain/types";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Screen 3: one row per column, its samples and why it was guessed; a low-confidence guess is highlighted. A column that looks like
  * personal data is offered for removal (the default). A kit that fits is offered here; choosing it applies the kit's kinds and checks.
@@ -65,7 +66,7 @@ export function ColumnsStep({ check, kits, kitKey, steps, onBack, onApply, onNex
                   <td className="px-2 py-1"><select aria-label={t("ds.columns.means")} className="rounded border border-slate-300 px-1 dark:border-slate-600 dark:bg-slate-900" value={c.semantic} onChange={(e) => { const sem = SEMANTICS.find((s) => s.key === e.target.value); setCols(updateColumn(cols, c.key, { semantic: e.target.value as ColumnDef["semantic"], ...(sem && !sem.shareable ? { hideOnShareLinks: true } : {}) })); }}>{SEMANTICS.filter((s) => s.kinds.includes(c.kind)).map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}</select>
                     {c.semantic === "LIST_ENTRY" && (
                       <select aria-label="Which list" className="ms-1 rounded border border-slate-300 px-1 dark:border-slate-600 dark:bg-slate-900" value={c.matchesList ?? ""} onChange={(e) => setCols(updateColumn(cols, c.key, { matchesList: e.target.value || undefined }))}>
-                        <option value="">Choose a list</option>
+                        <option value=""><Tx s="Choose a list" /></option>
                         {lists.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
                       </select>
                     )}</td>

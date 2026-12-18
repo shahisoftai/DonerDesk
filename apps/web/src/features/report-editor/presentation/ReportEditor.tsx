@@ -62,6 +62,7 @@ import { reopenReportAction } from "@/lib/actions/report-reopen";
 import { ExportDialog } from "./dialogs/ExportDialog";
 import { ShortcutSheet } from "./dialogs/ShortcutSheet";
 
+import { Tx } from "@/components/i18n/Tx";
 type EditorSection = {
   id: string;
   sectionTitle: string;
@@ -729,17 +730,13 @@ export function ReportEditor(props: ReportEditorProps) {
                 regeneration.clearError();
               }}
               className="min-h-[32px] text-xs text-slate-500 hover:underline dark:text-slate-400"
-            >
-              Dismiss
-            </button>
+            ><Tx s="Dismiss" /></button>
           )}
         </div>
       )}
 
       {model.phase === "UNDER_REVIEW" && props.approverBlockedReason && (
-        <p role="status" className="mt-4 rounded-lg border border-info-500/30 bg-info-50 px-3 py-2 text-sm text-info-700 dark:bg-info-500/10 dark:text-info-300">
-          Waiting for another approver. {props.approverBlockedReason}
-        </p>
+        <p role="status" className="mt-4 rounded-lg border border-info-500/30 bg-info-50 px-3 py-2 text-sm text-info-700 dark:bg-info-500/10 dark:text-info-300"><Tx s="Waiting for another approver. {approverBlockedReason}" v={{ approverBlockedReason: props.approverBlockedReason }} /></p>
       )}
 
       {props.reopened && (draft?.status === "DRAFT" || draft?.status === "UNDER_REVIEW") && (
@@ -812,7 +809,7 @@ export function ReportEditor(props: ReportEditorProps) {
           <div className="min-w-0">
             <div className="mb-3 flex items-center gap-2 lg:hidden">
               <label className="flex min-w-0 flex-1 items-center gap-2 text-sm">
-                <span className="shrink-0 text-slate-600 dark:text-slate-300">Section</span>
+                <span className="shrink-0 text-slate-600 dark:text-slate-300"><Tx s="Section" /></span>
                 <select
                   value={selectedId ?? ""}
                   onChange={(e) => goToSection(e.target.value)}

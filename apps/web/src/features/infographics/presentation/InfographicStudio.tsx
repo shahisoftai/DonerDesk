@@ -33,6 +33,7 @@ import { StudioPreview } from "./studio/StudioPreview";
 import { SuggestionsPanel } from "./studio/SuggestionsPanel";
 import { PanelHeading } from "./studio/primitives";
 
+import { Tx } from "@/components/i18n/Tx";
 interface DesignRecord {
   id: string;
   title: string;
@@ -325,30 +326,20 @@ export function InfographicStudio({
   return (
     <div className="animate-fade-in">
       <div className="flex flex-wrap items-center gap-2">
-        <Link className="text-sm text-slate-500 hover:text-slate-800" href={scope === "PORTFOLIO" ? "/visuals/assets?project=portfolio" : `/visuals/assets?project=${projectId}`}>
-          ← All infographics
-        </Link>
+        <Link className="text-sm text-slate-500 hover:text-slate-800" href={scope === "PORTFOLIO" ? "/visuals/assets?project=portfolio" : `/visuals/assets?project=${projectId}`}><Tx s="← All infographics" /></Link>
         <Badge tone="neutral">{templateLabel}</Badge>
         <Badge tone={statusInfo.tone}>{statusInfo.label}</Badge>
         <Badge tone={dirty ? "warning" : "neutral"}>{dirty ? "Unsaved changes" : "Saved"}</Badge>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {canEdit && (
             <>
-              <Button size="sm" variant="ghost" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo(history)} onClick={() => setHistory(undo)}>
-                ↶ Undo
-              </Button>
-              <Button size="sm" variant="ghost" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!canRedo(history)} onClick={() => setHistory(redo)}>
-                ↷ Redo
-              </Button>
-              <Button size="sm" variant="secondary" pending={saving} disabled={!dirty || !validation.ok} onClick={() => void save()}>
-                Save
-              </Button>
+              <Button size="sm" variant="ghost" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo(history)} onClick={() => setHistory(undo)}><Tx s="↶ Undo" /></Button>
+              <Button size="sm" variant="ghost" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!canRedo(history)} onClick={() => setHistory(redo)}><Tx s="↷ Redo" /></Button>
+              <Button size="sm" variant="secondary" pending={saving} disabled={!dirty || !validation.ok} onClick={() => void save()}><Tx s="Save" /></Button>
             </>
           )}
           {canExport && (
-            <Button size="sm" onClick={() => setTab("publish")}>
-              Publish…
-            </Button>
+            <Button size="sm" onClick={() => setTab("publish")}><Tx s="Publish…" /></Button>
           )}
         </div>
       </div>
@@ -357,8 +348,8 @@ export function InfographicStudio({
           {message.text}
         </p>
       )}
-      {!validation.ok && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">This design has a problem: {validation.error.message}</p>}
-      {!canEdit && <p className="mt-3 text-sm text-slate-500">You can look at this design but not change it.</p>}
+      {!validation.ok && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800"><Tx s="This design has a problem: {message}" v={{ message: validation.error.message }} /></p>}
+      {!canEdit && <p className="mt-3 text-sm text-slate-500"><Tx s="You can look at this design but not change it." /></p>}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[250px_minmax(0,1fr)_340px]">
         <aside className="card h-fit p-3">
@@ -390,7 +381,7 @@ export function InfographicStudio({
                 <BlockEditor scope={scope} section={selectedSection} patch={(changes) => patchSection(selected, changes)} data={data} sheet={sheet} canEdit={canEdit} />
               </>
             ) : (
-              <p className="text-sm text-slate-500">Choose a block in the list, or click it on the page, to change it.</p>
+              <p className="text-sm text-slate-500"><Tx s="Choose a block in the list, or click it on the page, to change it." /></p>
             ))}
           {tab === "design" && <DesignPanel config={config} onChange={onDesignChange} data={data} canEdit={canEdit} hasBrandKit={hasBrandKit} onOpenBrand={() => setBrandOpen(true)} scope={scope} />}
           {tab === "ideas" && <SuggestionsPanel projectId={projectId} language={config.language} canEdit={canEdit} onUseHeadline={(text) => patchConfig({ title: text.slice(0, 120) })} onUseMessages={useMessages} />}

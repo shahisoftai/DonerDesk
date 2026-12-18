@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { childrenOf, containerRole, type BlockInstance } from "@donordesk/domain/contexts/canvas/index.js";
 import { Tile } from "@/components/ui/Tile";
 
+import { Tx } from "@/components/i18n/Tx";
 interface Props {
   block: BlockInstance;
   /** Every block of the page: the container finds what it holds among them. */
@@ -45,7 +46,7 @@ export function ContainerView({ block, blocks, renderChild, items, editing }: Pr
     return (
       <div className="h-full space-y-4 overflow-auto rounded-xl border border-slate-200 p-3 dark:border-slate-700" data-container="REPEAT">
         {held.length === 0 && emptyHint && <p className="text-xs text-slate-500">{emptyHint}</p>}
-        {held.length > 0 && items === undefined && <p className="text-sm italic text-slate-500">A repeat is not shown here.</p>}
+        {held.length > 0 && items === undefined && <p className="text-sm italic text-slate-500"><Tx s="A repeat is not shown here." /></p>}
         {held.length > 0 && items !== undefined && items.length === 0 && <p className="text-sm italic text-slate-500">Nothing to repeat for yet: {props.over === "PLACE" ? "this project has no places recorded" : "no project is visible"}.</p>}
         {held.length > 0 && (items ?? []).map((it) => <section key={it.key} aria-label={it.label} data-repeat-item={it.key}><h3 className="mb-2 text-sm font-semibold">{it.label}</h3>{grid(held, it.key)}</section>)}
       </div>

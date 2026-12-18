@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 
+import { Tx } from "@/components/i18n/Tx";
 export type RequiredTableDraft = { title: string; columns: string[]; notes?: string };
 
 /** Tables the donor requires in a section: title plus column headers. */
@@ -10,9 +11,9 @@ export function TablesEditor({ tables, onChange }: { tables: RequiredTableDraft[
   const set = (i: number, patch: Partial<RequiredTableDraft>) => onChange(tables.map((t, j) => (j === i ? { ...t, ...patch } : t)));
   return (
     <fieldset className="space-y-2">
-      <legend className="text-xs font-medium text-slate-700 dark:text-slate-300">Required tables</legend>
-      <p className="text-xs text-slate-500 dark:text-slate-400">The AI writer renders each as a table with exactly these columns, filled only from verified data.</p>
-      {tables.length === 0 && <p className="text-xs italic text-slate-400">None.</p>}
+      <legend className="text-xs font-medium text-slate-700 dark:text-slate-300"><Tx s="Required tables" /></legend>
+      <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="The AI writer renders each as a table with exactly these columns, filled only from verified data." /></p>
+      {tables.length === 0 && <p className="text-xs italic text-slate-400"><Tx s="None." /></p>}
       {tables.map((t, i) => (
         <div key={i} className="space-y-2 rounded-md border border-slate-200 p-2 dark:border-white/10">
           <div className="flex gap-2">
@@ -28,7 +29,7 @@ export function TablesEditor({ tables, onChange }: { tables: RequiredTableDraft[
           <Input aria-label="Table notes" value={t.notes ?? ""} placeholder="Notes (optional)" onChange={(e) => set(i, { notes: e.target.value || undefined })} />
         </div>
       ))}
-      <Button type="button" size="sm" variant="secondary" onClick={() => onChange([...tables, { title: "", columns: [] }])}>Add table</Button>
+      <Button type="button" size="sm" variant="secondary" onClick={() => onChange([...tables, { title: "", columns: [] }])}><Tx s="Add table" /></Button>
     </fieldset>
   );
 }

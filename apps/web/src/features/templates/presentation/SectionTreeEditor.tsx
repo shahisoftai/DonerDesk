@@ -18,6 +18,7 @@ import { canIndent, indent, insertChild, insertSiblingAfter, MAX_LEVEL, moveDown
 import { ListEditor } from "./ListEditor";
 import { TablesEditor } from "./TablesEditor";
 
+import { Tx } from "@/components/i18n/Tx";
 const INPUT_TYPES = [
   { value: "NARRATIVE", label: "Narrative" },
   { value: "TABLE", label: "Table" },
@@ -166,22 +167,16 @@ export function SectionTreeEditor({
         </p>
         {!readOnly && (
           <div className="flex flex-wrap gap-2">
-            <Button type="button" size="sm" variant="secondary" disabled={pending === 0} onClick={() => change(sections.map((s) => ({ ...s, reviewStatus: "REVIEWED" })))}>
-              Accept all
-            </Button>
+            <Button type="button" size="sm" variant="secondary" disabled={pending === 0} onClick={() => change(sections.map((s) => ({ ...s, reviewStatus: "REVIEWED" })))}><Tx s="Accept all" /></Button>
             <Button
               type="button"
               size="sm"
               variant="secondary"
               disabled={!sections.some((s) => s.reviewStatus !== "REVIEWED" && (s.confidence ?? 0) >= 0.75)}
               onClick={() => change(sections.map((s) => ((s.confidence ?? 0) >= 0.75 ? { ...s, reviewStatus: "REVIEWED" } : s)))}
-            >
-              Accept high-confidence
-            </Button>
-            <Button type="button" size="sm" variant="secondary" onClick={() => add()}>Add section</Button>
-            <Button type="button" size="sm" onClick={save} pending={saving} disabled={!dirty || saving}>
-              Save changes
-            </Button>
+            ><Tx s="Accept high-confidence" /></Button>
+            <Button type="button" size="sm" variant="secondary" onClick={() => add()}><Tx s="Add section" /></Button>
+            <Button type="button" size="sm" onClick={save} pending={saving} disabled={!dirty || saving}><Tx s="Save changes" /></Button>
           </div>
         )}
       </div>
@@ -204,10 +199,10 @@ export function SectionTreeEditor({
                     </span>
                   </button>
                   <Badge tone="neutral">{INPUT_TYPES.find((t) => t.value === s.inputType)?.label ?? s.inputType}</Badge>
-                  {!s.includeInReport && <Badge tone="info" title="Guidance only: not a report section">Guidance</Badge>}
-                  {!s.required && <Badge tone="neutral">Optional</Badge>}
-                  {s.mandatoryQuestions.length > 0 && <Badge tone="ai">{s.mandatoryQuestions.length} question(s)</Badge>}
-                  {s.requiredTables.length > 0 && <Badge tone="ai">{s.requiredTables.length} table(s)</Badge>}
+                  {!s.includeInReport && <Badge tone="info" title="Guidance only: not a report section"><Tx s="Guidance" /></Badge>}
+                  {!s.required && <Badge tone="neutral"><Tx s="Optional" /></Badge>}
+                  {s.mandatoryQuestions.length > 0 && <Badge tone="ai"><Tx s="{length} question(s)" v={{ length: s.mandatoryQuestions.length }} /></Badge>}
+                  {s.requiredTables.length > 0 && <Badge tone="ai"><Tx s="{length} table(s)" v={{ length: s.requiredTables.length }} /></Badge>}
                   {s.confidence !== undefined && (
                     <Badge tone={s.confidence >= 0.75 ? "success" : s.confidence >= 0.5 ? "warning" : "danger"} title="Extraction confidence">
                       {Math.round(s.confidence * 100)}%
@@ -250,11 +245,9 @@ export function SectionTreeEditor({
                     </Field>
                     <div className="flex flex-wrap items-end gap-4 pb-1 text-sm">
                       <label className="flex items-center gap-2">
-                        <Switch checked={s.required} onCheckedChange={(v) => patch(s.id, { required: v })} label="Required" /> Required by donor
-                      </label>
+                        <Switch checked={s.required} onCheckedChange={(v) => patch(s.id, { required: v })} label="Required" />{" "}<Tx s="Required by donor" /></label>
                       <label className="flex items-center gap-2" title="Guidance-only parts of a template do not become report sections">
-                        <Switch checked={s.includeInReport} onCheckedChange={(v) => patch(s.id, { includeInReport: v })} label="Include in report" /> Include in report
-                      </label>
+                        <Switch checked={s.includeInReport} onCheckedChange={(v) => patch(s.id, { includeInReport: v })} label="Include in report" />{" "}<Tx s="Include in report" /></label>
                     </div>
                     <div className="grid grid-cols-3 gap-2 md:col-span-2">
                       <Field label="Min words" htmlFor={`${s.id}-min`}>
@@ -273,7 +266,7 @@ export function SectionTreeEditor({
                     <Field label="Related logframe element" htmlFor={`${s.id}-lf`}>
                       {logframeOptions.length > 0 ? (
                         <Select id={`${s.id}-lf`} value={s.relatedLogframeElement ?? ""} onChange={(e) => patch(s.id, { relatedLogframeElement: e.target.value || undefined })}>
-                          <option value="">None</option>
+                          <option value=""><Tx s="None" /></option>
                           {logframeOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                         </Select>
                       ) : (
@@ -314,8 +307,8 @@ export function SectionTreeEditor({
                     )}
                     {!readOnly && (
                       <div className="flex flex-wrap gap-2 md:col-span-2">
-                        <Button type="button" size="sm" variant="secondary" onClick={() => add(i)}>Add section below</Button>
-                        <Button type="button" size="sm" variant="secondary" disabled={s.level >= MAX_LEVEL} onClick={() => add(i, true)}>Add sub-section</Button>
+                        <Button type="button" size="sm" variant="secondary" onClick={() => add(i)}><Tx s="Add section below" /></Button>
+                        <Button type="button" size="sm" variant="secondary" disabled={s.level >= MAX_LEVEL} onClick={() => add(i, true)}><Tx s="Add sub-section" /></Button>
                         <Button type="button" size="sm" variant="danger" onClick={() => change(removeAt(sections, i))}>
                           Delete{sections[i + 1] && sections[i + 1]!.level > s.level ? " with sub-sections" : ""}
                         </Button>
@@ -328,7 +321,7 @@ export function SectionTreeEditor({
           );
         })}
       </ol>
-      {sections.length === 0 && <div className="card text-sm text-slate-600 dark:text-slate-300">No sections yet. Add the donor&rsquo;s report sections to continue.</div>}
+      {sections.length === 0 && <div className="card text-sm text-slate-600 dark:text-slate-300"><Tx s="No sections yet. Add the donor’s report sections to continue." /></div>}
     </div>
   );
 }

@@ -11,6 +11,7 @@ import { PCW_COPY } from "../pcw/copy";
 import { SECTOR_OPTIONS } from "../pcw/domain/pcw-view";
 import { GENERAL, formFrom, inputFrom, type PackFormState } from "../domain/pack-form";
 
+import { Tx } from "@/components/i18n/Tx";
 const KEYS = [GENERAL, ...SECTOR_OPTIONS] as const;
 const nameOf = (key: string): string => (key === GENERAL ? "Any sector (general)" : PCW_COPY.common.sectors[key] ?? key);
 
@@ -49,7 +50,7 @@ export function OrganisationPacksPanel({ packs }: { packs: OrganisationPacks }) 
               </span>
               <span className="flex gap-2">
                 <button type="button" className="btn-secondary" disabled={pending} onClick={() => { setError(null); setEditing(formFrom(key, mine?.pack ?? base)); }}>{mine ? "Edit" : "Write our own"}</button>
-                {mine ? <button type="button" className="btn-secondary" disabled={pending} onClick={() => remove(key)}>Use the built-in one</button> : null}
+                {mine ? <button type="button" className="btn-secondary" disabled={pending} onClick={() => remove(key)}><Tx s="Use the built-in one" /></button> : null}
               </span>
             </li>
           );
@@ -62,52 +63,52 @@ export function OrganisationPacksPanel({ packs }: { packs: OrganisationPacks }) 
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Name of this pack"><Input value={editing.label} onChange={(e) => set({ label: e.target.value })} /></Field>
             <Field label="Reports are made">
-              <Select value={editing.cadence} onChange={(e) => set({ cadence: e.target.value })}><option value="">— not set —</option><option value="MONTHLY">Monthly</option><option value="QUARTERLY">Quarterly</option></Select>
+              <Select value={editing.cadence} onChange={(e) => set({ cadence: e.target.value })}><option value=""><Tx s="— not set —" /></option><option value="MONTHLY"><Tx s="Monthly" /></option><option value="QUARTERLY"><Tx s="Quarterly" /></option></Select>
             </Field>
             <Field label="How values are checked">
-              <Select value={editing.reviewMode} onChange={(e) => set({ reviewMode: e.target.value })}><option value="">— not set —</option><option value="SIMPLE">Simple</option><option value="FULL">Full</option></Select>
+              <Select value={editing.reviewMode} onChange={(e) => set({ reviewMode: e.target.value })}><option value=""><Tx s="— not set —" /></option><option value="SIMPLE"><Tx s="Simple" /></option><option value="FULL"><Tx s="Full" /></option></Select>
             </Field>
             <Field label="Entry opens (days before the period ends)"><Input inputMode="numeric" value={editing.opens} onChange={(e) => set({ opens: e.target.value })} /></Field>
             <Field label="Entry closes (days after the period ends)"><Input inputMode="numeric" value={editing.closes} onChange={(e) => set({ closes: e.target.value })} /></Field>
             <Field label="Starting dashboard">
               <Select value={editing.dashboard} onChange={(e) => set({ dashboard: e.target.value })}>
-                <option value="">— none —</option>
+                <option value=""><Tx s="— none —" /></option>
                 {packs.dashboards.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}
               </Select>
             </Field>
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-sm font-semibold">Reports</h3>
+            <h3 className="text-sm font-semibold"><Tx s="Reports" /></h3>
             {editing.rules.map((r, i) => (
               <div key={i} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
                 <Field label="Kind of report (for example QUARTERLY)"><Input value={r.reportType} onChange={(e) => set({ rules: editing.rules.map((x, j) => (j === i ? { ...x, reportType: e.target.value } : x)) })} /></Field>
                 <Field label="Due (days after the period ends)"><Input inputMode="numeric" value={r.due} onChange={(e) => set({ rules: editing.rules.map((x, j) => (j === i ? { ...x, due: e.target.value } : x)) })} /></Field>
-                <div className="self-end"><button type="button" className="btn-secondary" onClick={() => set({ rules: editing.rules.filter((_, j) => j !== i) })}>Remove</button></div>
+                <div className="self-end"><button type="button" className="btn-secondary" onClick={() => set({ rules: editing.rules.filter((_, j) => j !== i) })}><Tx s="Remove" /></button></div>
               </div>
             ))}
-            <button type="button" className="btn-secondary" onClick={() => set({ rules: [...editing.rules, { reportType: "", due: "30" }] })}>Add a kind of report</button>
-            <p className="text-xs text-slate-600 dark:text-slate-300">Reports use the standard layout. A donor&apos;s own layout is uploaded per project once it has started.</p>
+            <button type="button" className="btn-secondary" onClick={() => set({ rules: [...editing.rules, { reportType: "", due: "30" }] })}><Tx s="Add a kind of report" /></button>
+            <p className="text-xs text-slate-600 dark:text-slate-300"><Tx s="Reports use the standard layout. A donor's own layout is uploaded per project once it has started." /></p>
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-sm font-semibold">Usual risks</h3>
+            <h3 className="text-sm font-semibold"><Tx s="Usual risks" /></h3>
             {editing.risks.map((r, i) => (
               <div key={i} className="grid gap-2 sm:grid-cols-[2fr_1fr_2fr_auto]">
                 <Field label="What might go wrong"><Input value={r.title} onChange={(e) => set({ risks: editing.risks.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)) })} /></Field>
                 <Field label="How serious">
-                  <Select value={r.seriousness} onChange={(e) => set({ risks: editing.risks.map((x, j) => (j === i ? { ...x, seriousness: e.target.value } : x)) })}><option value="HIGH">High</option><option value="MEDIUM">Medium</option><option value="LOW">Low</option></Select>
+                  <Select value={r.seriousness} onChange={(e) => set({ risks: editing.risks.map((x, j) => (j === i ? { ...x, seriousness: e.target.value } : x)) })}><option value="HIGH"><Tx s="High" /></option><option value="MEDIUM"><Tx s="Medium" /></option><option value="LOW"><Tx s="Low" /></option></Select>
                 </Field>
                 <Field label="What will be done"><Input value={r.mitigation} onChange={(e) => set({ risks: editing.risks.map((x, j) => (j === i ? { ...x, mitigation: e.target.value } : x)) })} /></Field>
-                <div className="self-end"><button type="button" className="btn-secondary" onClick={() => set({ risks: editing.risks.filter((_, j) => j !== i) })}>Remove</button></div>
+                <div className="self-end"><button type="button" className="btn-secondary" onClick={() => set({ risks: editing.risks.filter((_, j) => j !== i) })}><Tx s="Remove" /></button></div>
               </div>
             ))}
-            <button type="button" className="btn-secondary" onClick={() => set({ risks: [...editing.risks, { title: "", seriousness: "MEDIUM", mitigation: "" }] })}>Add a risk</button>
+            <button type="button" className="btn-secondary" onClick={() => set({ risks: [...editing.risks, { title: "", seriousness: "MEDIUM", mitigation: "" }] })}><Tx s="Add a risk" /></button>
           </div>
 
           <div className="flex gap-2">
-            <button type="button" className="btn" disabled={pending} onClick={save}>Save</button>
-            <button type="button" className="btn-secondary" onClick={() => setEditing(null)}>Cancel</button>
+            <button type="button" className="btn" disabled={pending} onClick={save}><Tx s="Save" /></button>
+            <button type="button" className="btn-secondary" onClick={() => setEditing(null)}><Tx s="Cancel" /></button>
           </div>
         </fieldset>
       ) : null}

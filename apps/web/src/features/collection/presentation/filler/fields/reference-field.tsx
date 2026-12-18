@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import type { FieldViewProps } from "../field-types";
 
+import { Tx } from "@/components/i18n/Tx";
 type Choice = { id: string; label: string; values: Readonly<Record<string, unknown>> };
 
 /**
@@ -35,7 +36,7 @@ export function ReferenceFieldView({ field, value, onChange, ctx, scope }: Field
     return () => clearTimeout(timer);
   }, [search, field, scope, ctx]);
 
-  if (!ctx.chooseFrom) return <p className="text-sm text-muted">Choosing from a list needs you to be signed in and online.</p>;
+  if (!ctx.chooseFrom) return <p className="text-sm text-muted"><Tx s="Choosing from a list needs you to be signed in and online." /></p>;
   if (ctx.readOnly) return <p className="text-sm">{chosen.length ? chosen.map(label).join(", ") : "Not answered"}</p>;
 
   const pick = (c: Choice) => {

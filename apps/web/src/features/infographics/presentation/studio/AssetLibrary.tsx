@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/Input";
 import { AssetThumb } from "./primitives";
 import { readFileAsBase64, studio, type AssetItem } from "../../domain/studio-api";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * The organization's picture library (Phase 32.3). Pictures are uploaded here on purpose and re-encoded by the server
  * (size bounded, camera and location data removed); nothing is taken from evidence files. Choosing one hands its id back.
@@ -72,14 +73,14 @@ export function AssetLibrary({ open, onClose, kind, onChoose, canEdit }: { open:
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <input ref={fileRef} type="file" accept="image/png,image/jpeg" aria-label="Choose a picture" disabled={busy} onChange={(event) => void upload(event.target.files?.[0])} className="text-sm" />
-              {busy && <span className="text-sm text-slate-500">Uploading…</span>}
+              {busy && <span className="text-sm text-slate-500"><Tx s="Uploading…" /></span>}
             </div>
-            <p className="mt-2 text-xs text-slate-500">PNG or JPEG, up to 6 MB. The picture is resized and its camera and location data is removed. Only upload pictures you may use, and only show people who agreed to appear.</p>
+            <p className="mt-2 text-xs text-slate-500"><Tx s="PNG or JPEG, up to 6 MB. The picture is resized and its camera and location data is removed. Only upload pictures you may use, and only show people who agreed to appear." /></p>
           </div>
         )}
         {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         {items === null ? (
-          <p className="text-sm text-slate-500">Loading…</p>
+          <p className="text-sm text-slate-500"><Tx s="Loading…" /></p>
         ) : shown.length === 0 ? (
           <p className="text-sm text-slate-500">{kind === "LOGO" ? "No logos yet." : "No pictures yet."}</p>
         ) : (
@@ -93,14 +94,10 @@ export function AssetLibrary({ open, onClose, kind, onChoose, canEdit }: { open:
                   </p>
                   <div className="flex gap-2">
                     {onChoose && (
-                      <Button size="sm" onClick={() => onChoose(asset)}>
-                        Use
-                      </Button>
+                      <Button size="sm" onClick={() => onChoose(asset)}><Tx s="Use" /></Button>
                     )}
                     {canEdit && (
-                      <Button size="sm" variant="ghost" onClick={() => void remove(asset)} aria-label={`Remove ${asset.name}`}>
-                        Remove
-                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => void remove(asset)} aria-label={`Remove ${asset.name}`}><Tx s="Remove" /></Button>
                     )}
                   </div>
                 </div>

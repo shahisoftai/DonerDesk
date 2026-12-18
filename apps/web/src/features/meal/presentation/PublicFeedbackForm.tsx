@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { ErrorLine, Note } from "./ui";
 import { useMealText } from "./use-meal-text";
 
+import { Tx } from "@/components/i18n/Tx";
 /** What a person can tell us about. Sensitive topics are offered in plain words; nothing here asks for a name. */
 const TOPICS = ["SERVICE_QUALITY", "TARGETING_INCLUSION", "SAFETY_SECURITY", "STAFF_CONDUCT", "SEXUAL_EXPLOITATION_ABUSE", "FRAUD_CORRUPTION", "INFORMATION_REQUEST", "SUGGESTION", "PRAISE", "OTHER"] as const;
 
@@ -25,7 +26,7 @@ export function PublicFeedbackForm({ token, label }: { token: string; label: str
   };
   if (done) return (
     <div className="space-y-3"><h2 className="text-lg font-semibold">{t("meal.pub.thanks")}</h2>
-      {done.code ? <Note>{t("meal.pub.codeBefore")} <strong className="font-mono text-lg">{done.code}</strong>. {t("meal.pub.codeAfter")} <a className="link" href="/feedback/check">/feedback/check</a>.</Note> : <Note>{t("meal.pub.noCode")}</Note>}</div>
+      {done.code ? <Note>{t("meal.pub.codeBefore")} <strong className="font-mono text-lg">{done.code}</strong>. {t("meal.pub.codeAfter")} <a className="link" href="/feedback/check"><Tx s="/feedback/check" /></a>.</Note> : <Note>{t("meal.pub.noCode")}</Note>}</div>
   );
   return (
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void send(); }}>

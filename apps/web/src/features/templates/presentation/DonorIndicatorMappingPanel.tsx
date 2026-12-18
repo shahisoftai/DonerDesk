@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { InlineAlert } from "@/components/feedback/InlineAlert";
 
+import { Tx } from "@/components/i18n/Tx";
 type Mapping = {
   indicators: Array<{ id: string; code: string; name: string }>;
   summary: { total: number; mapped: number; suggested: number; unmapped: number; notTracked: number };
@@ -63,7 +64,7 @@ export function DonorIndicatorMappingPanel({ templateId, mapping }: { templateId
   return (
     <section className="card mt-6 space-y-4" aria-labelledby="donor-indicators-heading">
       <div>
-        <h2 id="donor-indicators-heading" className="text-lg font-semibold">Indicators the donor asks for</h2>
+        <h2 id="donor-indicators-heading" className="text-lg font-semibold"><Tx s="Indicators the donor asks for" /></h2>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
           {open === 0
             ? "Every indicator the donor asks for is matched or decided."
@@ -89,17 +90,17 @@ export function DonorIndicatorMappingPanel({ templateId, mapping }: { templateId
                 disabled={!hydrated || busy !== null}
                 onChange={(e) => e.target.value && void decide(row.requirementId, { action: "MAP", indicatorId: e.target.value })}
               >
-                <option value="">Choose an indicator…</option>
+                <option value=""><Tx s="Choose an indicator…" /></option>
                 {mapping.indicators.map((i) => <option key={i.id} value={i.id}>{i.code} {i.name}</option>)}
               </Select>
               {row.status === "SUGGESTED" && row.indicatorId && (
-                <Button variant="secondary" disabled={!hydrated || busy !== null} pending={busy === row.requirementId} onClick={() => void decide(row.requirementId, { action: "MAP", indicatorId: row.indicatorId! })}>Confirm this match</Button>
+                <Button variant="secondary" disabled={!hydrated || busy !== null} pending={busy === row.requirementId} onClick={() => void decide(row.requirementId, { action: "MAP", indicatorId: row.indicatorId! })}><Tx s="Confirm this match" /></Button>
               )}
               {row.status !== "NOT_TRACKED" && (
-                <Button variant="secondary" disabled={!hydrated || busy !== null} onClick={() => void decide(row.requirementId, { action: "NOT_TRACKED" })}>Will not be reported</Button>
+                <Button variant="secondary" disabled={!hydrated || busy !== null} onClick={() => void decide(row.requirementId, { action: "NOT_TRACKED" })}><Tx s="Will not be reported" /></Button>
               )}
               {(row.status === "NOT_TRACKED" || row.status === "MAPPED") && (
-                <Button variant="secondary" disabled={!hydrated || busy !== null} onClick={() => void decide(row.requirementId, { action: "CLEAR" })}>Undo</Button>
+                <Button variant="secondary" disabled={!hydrated || busy !== null} onClick={() => void decide(row.requirementId, { action: "CLEAR" })}><Tx s="Undo" /></Button>
               )}
             </div>
           </li>

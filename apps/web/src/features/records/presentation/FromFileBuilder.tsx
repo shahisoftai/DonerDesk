@@ -10,6 +10,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 
+import { Tx } from "@/components/i18n/Tx";
 interface Proposal { name: string; fields: Array<{ key: string; label: string; type: string }>; noRepeats: Array<{ id: string; fields: string[] }>; displayFields: string[]; suggestions: Array<{ id: string; sentence: string }>; samples: Record<string, string[]>; skipped: string[] }
 const KIND: Record<string, string> = { TEXT: "Text", NUMBER: "Number", DATE: "Date", SELECT: "Choice", YES_NO: "Yes / No" };
 
@@ -37,7 +38,7 @@ export function FromFileBuilder() {
     <div className="space-y-5">
       <Field label="Name of the list" description="Plural, for example Schools."><Input value={name} onChange={(e) => setName(e.target.value)} /></Field>
       <Field label="Paste the sheet" description="Copy the heading row and a few rows from Excel, or paste a comma separated file."><Textarea rows={8} value={text} onChange={(e) => { setText(e.target.value); setProposal(null); }} /></Field>
-      <Button type="button" variant="secondary" disabled={!text.trim() || action.busy} onClick={read}>Read the sheet</Button>
+      <Button type="button" variant="secondary" disabled={!text.trim() || action.busy} onClick={read}><Tx s="Read the sheet" /></Button>
       {action.error && <p className="text-sm text-danger" role="alert">{action.error}</p>}
       {proposal && (
         <section className="space-y-3" aria-label="What was read">
@@ -46,7 +47,7 @@ export function FromFileBuilder() {
           {proposal.suggestions.filter((s) => s.id.startsWith("once_")).map((s) => (
             <label key={s.id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={accepted.includes(s.id)} onChange={(e) => setAccepted((a) => (e.target.checked ? [...a, s.id] : a.filter((x) => x !== s.id)))} /> {s.sentence}</label>
           ))}
-          <Button type="button" disabled={action.busy || !proposal.fields.length} onClick={make}>Make this list</Button>
+          <Button type="button" disabled={action.busy || !proposal.fields.length} onClick={make}><Tx s="Make this list" /></Button>
         </section>
       )}
     </div>

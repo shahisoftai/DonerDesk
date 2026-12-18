@@ -6,6 +6,7 @@ import { applyTemplateAction } from "@/lib/actions/lists-more";
 import { useActionState } from "@/lib/client/action-state";
 import { Button } from "@/components/ui/Button";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface StarterSet { key: string; name: string; about: string; lists: string[] }
 
 /** Ready-made sets of lists. Each makes its lists in order, with the choosing from each other already set up. Nothing is made until you press the button. */
@@ -16,7 +17,7 @@ export function StarterSets({ sets }: { sets: StarterSet[] }) {
   const make = async (key: string) => { setBusyKey(key); const r = await action.run(() => applyTemplateAction(key)); setBusyKey(null); if (r) { router.refresh(); } };
   return (
     <section className="space-y-3" aria-label="Start from a ready-made set">
-      <h2 className="section-title">Start from a ready-made set</h2>
+      <h2 className="section-title"><Tx s="Start from a ready-made set" /></h2>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {sets.map((s) => (
           <li key={s.key} className="card flex flex-col justify-between gap-3 p-4">

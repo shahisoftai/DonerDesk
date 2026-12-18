@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { Tx } from "@/components/i18n/Tx";
 export type SourceRef = { type: string; id: string; label?: string; evidenceTitle?: string };
 
 const KIND_LABEL: Record<string, string> = {
@@ -20,11 +21,11 @@ function kindLabel(type: string): string {
 /** What the AI used to write this section, by name (never raw ids). */
 export function SourcesTab({ projectId, sources }: { projectId: string; sources: SourceRef[] }) {
   if (sources.length === 0) {
-    return <p className="text-sm text-slate-600 dark:text-slate-300">No sources are linked to this section.</p>;
+    return <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="No sources are linked to this section." /></p>;
   }
   return (
     <>
-      <p className="text-sm text-slate-600 dark:text-slate-300">What the AI used to write this section.</p>
+      <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="What the AI used to write this section." /></p>
       <ul className="space-y-2">
         {sources.map((s) => {
           const label = s.evidenceTitle?.trim() || s.label?.trim() || kindLabel(s.type);

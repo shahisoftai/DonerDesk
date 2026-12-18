@@ -5,6 +5,7 @@ import { Dialog } from "@/components/feedback/Dialog";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
 
+import { Tx } from "@/components/i18n/Tx";
 const NOTES_MAX = 2000;
 
 /**
@@ -37,10 +38,8 @@ export function RequestChangesDialog({
           if (notes.trim()) onSubmit(notes.trim());
         }}
       >
-        <p className="text-sm text-slate-600 dark:text-slate-300">The report goes back to the writers as a draft. Your comment is kept in the audit trail.</p>
-        <label htmlFor={id} className="block text-sm font-medium">
-          What needs to change?
-        </label>
+        <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="The report goes back to the writers as a draft. Your comment is kept in the audit trail." /></p>
+        <label htmlFor={id} className="block text-sm font-medium"><Tx s="What needs to change?" /></label>
         <Textarea dictate
           id={id}
           required
@@ -50,12 +49,8 @@ export function RequestChangesDialog({
           onChange={(e) => setNotes(e.target.value)}
         />
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={pending}>
-            Cancel
-          </Button>
-          <Button type="submit" pending={pending} disabled={!notes.trim()}>
-            Send back to writers
-          </Button>
+          <Button type="button" variant="ghost" onClick={onClose} disabled={pending}><Tx s="Cancel" /></Button>
+          <Button type="submit" pending={pending} disabled={!notes.trim()}><Tx s="Send back to writers" /></Button>
         </div>
       </form>
     </Dialog>

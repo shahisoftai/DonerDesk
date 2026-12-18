@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { BlockModel, PaintFrame } from "@donordesk/domain/contexts/canvas/index.js";
 import { NothingToShow, readyOrNothing, screenText } from "./screen-text";
 
+import { Tx } from "@/components/i18n/Tx";
 type Frame = { frame: PaintFrame };
 const TONE: Record<string, string> = { info: "bg-brand-50 text-brand-900 border-brand-300 dark:bg-brand-950 dark:text-brand-100", good: "bg-emerald-50 text-emerald-900 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-100", warn: "bg-amber-50 text-amber-900 border-amber-300 dark:bg-amber-950 dark:text-amber-100" };
 
@@ -18,7 +19,7 @@ export function AiTextScreen(props: Frame & { model: BlockModel<{ text: string; 
   return readyOrNothing(props, (m) => (
     <div className="space-y-2 px-4 py-3 text-sm">
       {m.text.split("\n").filter((l) => l.trim()).map((l, i) => <p key={i}>{l}</p>)}
-      {!m.accepted && <p className="text-xs font-medium text-amber-700">Draft: not accepted yet.</p>}
+      {!m.accepted && <p className="text-xs font-medium text-amber-700"><Tx s="Draft: not accepted yet." /></p>}
     </div>
   ));
 }

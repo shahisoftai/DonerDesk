@@ -15,6 +15,7 @@ import { DatasetMapProvider } from "@/features/datasets/presentation/dataset-map
 import { DatasetMapView } from "@/features/datasets/presentation/DatasetMapView";
 import { MapServicesProvider, publicMapServices } from "@/features/maps/presentation/MapServices";
 
+import { Tx } from "@/components/i18n/Tx";
 const NO_SELECTION: ReadonlySet<string> = new Set();
 type Choices = z.infer<typeof PublicChoicesSchema>;
 interface Props { canvas: Canvas; drawings: ChartDrawing[]; models: Record<string, BlockModel<unknown>>; repeats?: Record<string, Array<{ key: string; label: string }>>; choices?: Choices; token?: string }
@@ -68,7 +69,7 @@ export function PublicCanvasView({ canvas, drawings: first, models: firstModels,
     <AssetUrlProvider value={token ? linkAssetUrl(token) : (id) => `/api/shared/canvas/none/assets/${encodeURIComponent(id)}`}>
     <DatasetFilterProvider api={datasetApi}><DatasetMapProvider value={DatasetMapView}>
     <div className="space-y-6" dir={canvas.language === "ar" ? "rtl" : "ltr"}>
-      {failed && <p role="status" className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-900">The page could not be refreshed for that choice just now. What you see is the last page that loaded.</p>}
+      {failed && <p role="status" className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-900"><Tx s="The page could not be refreshed for that choice just now. What you see is the last page that loaded." /></p>}
       <FilterSlotProvider value={slot}>
         {canvas.pages.map((page) => (
           <section key={page.id} aria-label={page.title}>

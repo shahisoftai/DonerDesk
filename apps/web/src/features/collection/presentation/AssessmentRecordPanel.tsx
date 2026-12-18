@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { FormFiller } from "./filler/FormFiller";
 
+import { Tx } from "@/components/i18n/Tx";
 const CHANGE_WORD = { IMPROVED: "Better", SAME: "Same", WORSE: "Worse", NOT_COMPARABLE: "Not comparable" } as const;
 
 /**
@@ -46,14 +47,14 @@ export function AssessmentRecordPanel({ record, form, projectId, hasScore, canAc
   return (
     <div className="space-y-5 rounded-lg border border-slate-200 p-4 dark:border-slate-700">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium">Download:</span>
+        <span className="text-sm font-medium"><Tx s="Download:" /></span>
         {(["PDF", "DOCX", "XLSX"] as const).map((f) => <a key={f} className="btn-secondary btn-sm" href={`/api/collection-records/${encodeURIComponent(record.id)}/export?format=${f}`}>{f === "DOCX" ? "Word" : f === "XLSX" ? "Excel" : "PDF"}</a>)}
-        {hasScore && record.placeId && <Button variant="secondary" onClick={() => void showCompare()}>Compare with the visit before</Button>}
+        {hasScore && record.placeId && <Button variant="secondary" onClick={() => void showCompare()}><Tx s="Compare with the visit before" /></Button>}
       </div>
 
       {record.flags && record.flags.length > 0 && (
         <ul className="space-y-1 text-sm text-amber-800 dark:text-amber-300" aria-label="Things to look at">
-          {record.flags.map((f) => <li key={f.code}>Look at this: {f.detail}.</li>)}
+          {record.flags.map((f) => <li key={f.code}><Tx s="Look at this: {detail}." v={{ detail: f.detail }} /></li>)}
         </ul>
       )}
 
@@ -66,15 +67,15 @@ export function AssessmentRecordPanel({ record, form, projectId, hasScore, canAc
           </ul>
           {score.lowest.length > 0 && (
             <div className="space-y-2">
-              <h4 className="text-sm font-semibold">Items that scored lowest</h4>
-              {canAct && <label className="flex items-center gap-2 text-sm">Ask this person:<Select value={who} onChange={(e) => setWho(e.target.value)}><option value="">Choose…</option>{people.map((p) => <option key={p.userId} value={p.userId}>{p.name}</option>)}</Select></label>}
+              <h4 className="text-sm font-semibold"><Tx s="Items that scored lowest" /></h4>
+              {canAct && <label className="flex items-center gap-2 text-sm"><Tx s="Ask this person:" /><Select value={who} onChange={(e) => setWho(e.target.value)}><option value=""><Tx s="Choose…" /></option>{people.map((p) => <option key={p.userId} value={p.userId}>{p.name}</option>)}</Select></label>}
               <ul className="space-y-1 text-sm">
                 {score.lowest.slice(0, 12).map((i) => (
                   <li key={i.path} className="flex flex-wrap items-center gap-2">
-                    <span className="min-w-0 break-words">{i.section}: {i.label} ({i.points} of {i.possible})</span>
+                    <span className="min-w-0 break-words"><Tx s="{section}: {label} ({points} of {possible})" v={{ section: i.section, label: i.label, points: i.points, possible: i.possible }} /></span>
                     {canAct && <>
-                      <Button variant="ghost" disabled={!who || act.busy} onClick={() => void raise(i.path, i.label, "TASK")}>Ask for a fix</Button>
-                      <Button variant="ghost" disabled={act.busy} onClick={() => void raise(i.path, i.label, "RISK")}>Raise a problem</Button>
+                      <Button variant="ghost" disabled={!who || act.busy} onClick={() => void raise(i.path, i.label, "TASK")}><Tx s="Ask for a fix" /></Button>
+                      <Button variant="ghost" disabled={act.busy} onClick={() => void raise(i.path, i.label, "RISK")}><Tx s="Raise a problem" /></Button>
                     </>}
                   </li>
                 ))}
@@ -98,7 +99,7 @@ export function AssessmentRecordPanel({ record, form, projectId, hasScore, canAc
       )}
 
       <details>
-        <summary className="cursor-pointer text-sm font-medium">The answers</summary>
+        <summary className="cursor-pointer text-sm font-medium"><Tx s="The answers" /></summary>
         <div className="mt-3"><FormFiller fields={form.fields} definition={form.definition} initialAnswers={record.answers} initialHow={(record.how ?? {}) as never} readOnly onSubmit={async () => ({ ok: true })} /></div>
       </details>
     </div>

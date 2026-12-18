@@ -12,6 +12,7 @@ import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/feedback/InlineAlert";
 
+import { Tx } from "@/components/i18n/Tx";
 const groupKey = (key: string): string => key.replace(/(.{4})/g, "$1 ").trim();
 
 /** Two-step sign-in with an authenticator app: set it up, see the recovery codes once, turn it off with the password and a code. */
@@ -53,15 +54,13 @@ export function MfaPanel({ enabled, enabledAt, recoveryCodesLeft, signOutAfterEn
   return (
     <section className="card space-y-4" aria-labelledby="mfa-title">
       <div>
-        <h2 id="mfa-title" className="text-sm font-semibold">Two-step sign-in</h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          After your password, you also enter a 6-digit code from an authenticator app on your phone. Someone who learns your password still cannot sign in.
-        </p>
+        <h2 id="mfa-title" className="text-sm font-semibold"><Tx s="Two-step sign-in" /></h2>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400"><Tx s="After your password, you also enter a 6-digit code from an authenticator app on your phone. Someone who learns your password still cannot sign in." /></p>
       </div>
 
       {recoveryCodes && (
         <InlineAlert tone="warning" title="Save your recovery codes now">
-          <p>Each code works once if you lose your phone. They are shown only this time.</p>
+          <p><Tx s="Each code works once if you lose your phone. They are shown only this time." /></p>
           <ul className="mt-2 grid grid-cols-2 gap-1 font-mono text-sm" aria-label="Recovery codes">
             {recoveryCodes.map((c) => <li key={c}>{c}</li>)}
           </ul>
@@ -70,31 +69,31 @@ export function MfaPanel({ enabled, enabledAt, recoveryCodesLeft, signOutAfterEn
       )}
 
       {!enabled && !setup && !recoveryCodes && (
-        <Button disabled={!hydrated || state.busy} onClick={() => void begin()}>Set up two-step sign-in</Button>
+        <Button disabled={!hydrated || state.busy} onClick={() => void begin()}><Tx s="Set up two-step sign-in" /></Button>
       )}
 
       {setup && (
         <form onSubmit={(e) => void enable(e)} className="space-y-3">
           <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-200">
-            <li>Open an authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 1Password, …).</li>
-            <li>Add an account and enter this key: <strong className="font-mono">{groupKey(setup.secret)}</strong> (time-based, 6 digits). On a phone you can <a className="underline" href={setup.otpauthUri}>open it in your app</a>.</li>
-            <li>Enter the 6-digit code the app shows.</li>
+            <li><Tx s="Open an authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 1Password, …)." /></li>
+            <li><Tx s="Add an account and enter this key:" />{" "}<strong className="font-mono">{groupKey(setup.secret)}</strong>{" "}<Tx s="(time-based, 6 digits). On a phone you can" />{" "}<a className="underline" href={setup.otpauthUri}><Tx s="open it in your app" /></a>.</li>
+            <li><Tx s="Enter the 6-digit code the app shows." /></li>
           </ol>
           <Field label="Code from the app" htmlFor="mfa-code" error={state.fields?.code?.[0]}>
             <Input id="mfa-code" value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" required />
           </Field>
-          <Button type="submit" disabled={!hydrated || state.busy}>Turn on</Button>
+          <Button type="submit" disabled={!hydrated || state.busy}><Tx s="Turn on" /></Button>
         </form>
       )}
 
       {enabled && !recoveryCodes && (
         <div className="space-y-3">
           <p className="text-sm">
-            <strong>On</strong>{enabledAt ? ` since ${new Date(enabledAt).toLocaleDateString("en-GB")}` : ""}. {recoveryCodesLeft} recovery {recoveryCodesLeft === 1 ? "code" : "codes"} left.
+            <strong><Tx s="On" /></strong>{enabledAt ? ` since ${new Date(enabledAt).toLocaleDateString("en-GB")}` : ""}. {recoveryCodesLeft} recovery {recoveryCodesLeft === 1 ? "code" : "codes"} left.
             {recoveryCodesLeft <= 2 && " Turn it off and on again to get new ones."}
           </p>
           {!showOff ? (
-            <Button variant="secondary" size="sm" disabled={!hydrated} onClick={() => setShowOff(true)}>Turn off</Button>
+            <Button variant="secondary" size="sm" disabled={!hydrated} onClick={() => setShowOff(true)}><Tx s="Turn off" /></Button>
           ) : (
             <form onSubmit={(e) => void disable(e)} className="space-y-3">
               <Field label="Your password" htmlFor="mfa-off-password" error={state.fields?.password?.[0]}>
@@ -104,8 +103,8 @@ export function MfaPanel({ enabled, enabledAt, recoveryCodesLeft, signOutAfterEn
                 <Input id="mfa-off-code" value={offCode} onChange={(e) => setOffCode(e.target.value)} autoComplete="one-time-code" required />
               </Field>
               <div className="flex gap-2">
-                <Button type="submit" variant="secondary" disabled={!hydrated || state.busy}>Turn off two-step sign-in</Button>
-                <Button type="button" variant="ghost" onClick={() => setShowOff(false)}>Cancel</Button>
+                <Button type="submit" variant="secondary" disabled={!hydrated || state.busy}><Tx s="Turn off two-step sign-in" /></Button>
+                <Button type="button" variant="ghost" onClick={() => setShowOff(false)}><Tx s="Cancel" /></Button>
               </div>
             </form>
           )}

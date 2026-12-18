@@ -7,6 +7,7 @@ import { bestFixOffer, DEFAULT_BUDGET_MS, metresSentence, nextCapture, type Capt
 import { framed } from "../FieldFrame";
 import type { FieldViewProps } from "../field-types";
 
+import { Tx } from "@/components/i18n/Tx";
 const text = (v: unknown): string => (v === undefined || v === null ? "" : String(v));
 
 /**
@@ -48,7 +49,7 @@ export function GpsCaptureView(p: FieldViewProps) {
         <Button type="button" variant="secondary" disabled={p.ctx.readOnly} onClick={start} pending={capture.status === "watching"}>{t("form.useLocation")}</Button>
         {capture.status === "watching" && <span role="status" className="text-sm">{best ? `Accurate to ${metresSentence(best, limit)}` : "Looking for the phone's position…"}</span>}
         {capture.status === "timeout" && <span role="status" className="text-sm text-danger-600">{best ? `Only ${metresSentence(best, limit)} was reached in time.` : "No position was found."}</span>}
-        {offer && <Button type="button" variant="ghost" onClick={() => useBest(offer)}>Use best fix so far</Button>}
+        {offer && <Button type="button" variant="ghost" onClick={() => useBest(offer)}><Tx s="Use best fix so far" /></Button>}
         {kept && capture.status === "idle" && <span className="text-sm text-muted">Accurate to {kept}{g.source === "BEST_SO_FAR" ? " (best available)" : g.source === "TYPED" ? " (typed)" : ""}</span>}
       </div>
       {(limit === undefined || p.field.allowTyped) && (
@@ -101,7 +102,7 @@ export function BarcodeFieldView(p: FieldViewProps) {
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
         <Input value={text(p.value)} disabled={p.ctx.readOnly} autoComplete="off" aria-label={p.field.label} onChange={(e) => p.onChange(e.target.value)} />
-        {supported && !p.ctx.readOnly && <Button type="button" variant="secondary" onClick={() => void scan()} pending={scanning}>Scan</Button>}
+        {supported && !p.ctx.readOnly && <Button type="button" variant="secondary" onClick={() => void scan()} pending={scanning}><Tx s="Scan" /></Button>}
       </div>
       {scanning && <video ref={video} className="max-h-56 rounded-md border border-border" muted playsInline />}
       {note && <p role="status" className="text-sm text-danger-600">{note}</p>}
@@ -118,7 +119,7 @@ export function LookedUpFieldView(p: FieldViewProps) {
   const shown = live ?? stored;
   return framed(p, (
     <p className="text-sm" data-testid={`lookup-${p.field.key}`}>
-      {shown === undefined || shown === null || shown === "" ? <span className="text-muted">Shown once you choose the entry above.</span> : <>{String(shown)} <span className="text-muted">(from the chosen entry, as it is today)</span></>}
+      {shown === undefined || shown === null || shown === "" ? <span className="text-muted"><Tx s="Shown once you choose the entry above." /></span> : <>{String(shown)} <span className="text-muted"><Tx s="(from the chosen entry, as it is today)" /></span></>}
     </p>
   ));
 }

@@ -5,6 +5,7 @@ import type { Editor } from "@tiptap/core";
 import { useEditorState } from "@tiptap/react";
 import { useDictation } from "@/components/ui/useDictation";
 
+import { Tx } from "@/components/i18n/Tx";
 type Item = {
   key: string;
   label: string;
@@ -169,7 +170,7 @@ function TableControls({ editor }: { editor: Editor }) {
   ];
   return (
     <div role="group" aria-label="Table" className="flex w-full flex-wrap items-center gap-1 border-t border-slate-200 pt-1 dark:border-white/10">
-      <span className="px-1 text-xs font-medium text-slate-500 dark:text-slate-400">Table:</span>
+      <span className="px-1 text-xs font-medium text-slate-500 dark:text-slate-400"><Tx s="Table:" /></span>
       {actions.map(([label, run, danger]) => (
         <button
           key={label}

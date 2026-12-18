@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { deleteDemoProjectAction } from "@/lib/actions/demo-project";
 import { useToast } from "@/components/feedback/Toast";
 
+import { Tx } from "@/components/i18n/Tx";
 export function DeleteDemoProjectButton({ projectId }: { projectId: string }) {
   const [pending, startTransition] = useTransition();
   const [confirming, setConfirming] = useState(false);
@@ -17,15 +18,13 @@ export function DeleteDemoProjectButton({ projectId }: { projectId: string }) {
         type="button"
         onClick={() => setConfirming(true)}
         className="text-sm text-danger-600 hover:underline dark:text-danger-400"
-      >
-        Delete demo project
-      </button>
+      ><Tx s="Delete demo project" /></button>
     );
   }
 
   return (
     <div className="flex items-center gap-2 text-sm">
-      <span className="text-slate-600 dark:text-slate-300">Delete this demo project and everything in it?</span>
+      <span className="text-slate-600 dark:text-slate-300"><Tx s="Delete this demo project and everything in it?" /></span>
       <button
         type="button"
         disabled={pending}
@@ -44,9 +43,7 @@ export function DeleteDemoProjectButton({ projectId }: { projectId: string }) {
       >
         {pending ? "Deleting..." : "Confirm"}
       </button>
-      <button type="button" onClick={() => setConfirming(false)} className="text-slate-500 hover:underline dark:text-slate-400">
-        Cancel
-      </button>
+      <button type="button" onClick={() => setConfirming(false)} className="text-slate-500 hover:underline dark:text-slate-400"><Tx s="Cancel" /></button>
     </div>
   );
 }

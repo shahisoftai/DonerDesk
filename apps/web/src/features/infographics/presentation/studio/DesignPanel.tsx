@@ -22,6 +22,7 @@ import { PROFILE_INFO } from "../../domain/studio-copy";
 import { AssetLibrary } from "./AssetLibrary";
 import { AssetThumb, Check, Group, PanelHeading } from "./primitives";
 
+import { Tx } from "@/components/i18n/Tx";
 interface Props {
   config: InfographicConfig;
   onChange: (changes: Partial<InfographicConfig>, key?: string) => void;
@@ -42,7 +43,7 @@ export function DesignPanel({ config, onChange, data, canEdit, hasBrandKit, onOp
   const periods = data.periods;
   return (
     <div className="space-y-3 text-sm">
-      <PanelHeading>Design</PanelHeading>
+      <PanelHeading><Tx s="Design" /></PanelHeading>
       <Field label="Title">
         <Input value={config.title ?? ""} maxLength={120} disabled={!canEdit} placeholder="Say what the page is about" onChange={(event) => onChange({ title: event.target.value }, "title")} />
       </Field>
@@ -88,7 +89,7 @@ export function DesignPanel({ config, onChange, data, canEdit, hasBrandKit, onOp
                 {INFOGRAPHIC_THEMES[id].label}
               </option>
             ))}
-            {hasBrandKit && <option value="BRAND">Organization brand</option>}
+            {hasBrandKit && <option value="BRAND"><Tx s="Organization brand" /></option>}
           </Select>
         </Field>
         <div className="flex gap-1" aria-hidden="true">
@@ -107,7 +108,7 @@ export function DesignPanel({ config, onChange, data, canEdit, hasBrandKit, onOp
       {scope === "PROJECT" && <Group title="Data" defaultOpen={false}>
         <Field label="From period">
           <Select value={config.periodFromId ?? ""} disabled={!canEdit} onChange={(event) => onChange({ periodFromId: event.target.value || undefined })}>
-            <option value="">First period</option>
+            <option value=""><Tx s="First period" /></option>
             {periods.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label}
@@ -117,7 +118,7 @@ export function DesignPanel({ config, onChange, data, canEdit, hasBrandKit, onOp
         </Field>
         <Field label="To period">
           <Select value={config.periodToId ?? ""} disabled={!canEdit} onChange={(event) => onChange({ periodToId: event.target.value || undefined })}>
-            <option value="">Latest period</option>
+            <option value=""><Tx s="Latest period" /></option>
             {periods.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label}
@@ -132,7 +133,7 @@ export function DesignPanel({ config, onChange, data, canEdit, hasBrandKit, onOp
           <Input value={config.acknowledgement ?? ""} maxLength={200} disabled={!canEdit} placeholder="With funding from …" onChange={(event) => onChange({ acknowledgement: event.target.value }, "ack")} />
         </Field>
         <div>
-          <p className="label">Partner logos (up to three)</p>
+          <p className="label"><Tx s="Partner logos (up to three)" /></p>
           <div className="flex flex-wrap items-center gap-2">
             {logos.map((id) => (
               <span key={id} className="relative">
@@ -145,25 +146,21 @@ export function DesignPanel({ config, onChange, data, canEdit, hasBrandKit, onOp
               </span>
             ))}
             {canEdit && logos.length < 3 && (
-              <Button size="sm" variant="secondary" onClick={() => setLibrary("LOGO")}>
-                Add a logo
-              </Button>
+              <Button size="sm" variant="secondary" onClick={() => setLibrary("LOGO")}><Tx s="Add a logo" /></Button>
             )}
           </div>
         </div>
         <div>
-          <p className="label">Cover picture</p>
+          <p className="label"><Tx s="Cover picture" /></p>
           <div className="flex items-center gap-2">
-            {config.coverAssetId ? <AssetThumb id={config.coverAssetId} className="h-12 w-20 rounded" alt="" /> : <span className="text-xs text-slate-500">None. A headline banner uses it behind its title.</span>}
+            {config.coverAssetId ? <AssetThumb id={config.coverAssetId} className="h-12 w-20 rounded" alt="" /> : <span className="text-xs text-slate-500"><Tx s="None. A headline banner uses it behind its title." /></span>}
             {canEdit && (
               <Button size="sm" variant="secondary" onClick={() => setLibrary("COVER")}>
                 {config.coverAssetId ? "Change" : "Choose"}
               </Button>
             )}
             {canEdit && config.coverAssetId && (
-              <Button size="sm" variant="ghost" onClick={() => onChange({ coverAssetId: undefined })}>
-                Remove
-              </Button>
+              <Button size="sm" variant="ghost" onClick={() => onChange({ coverAssetId: undefined })}><Tx s="Remove" /></Button>
             )}
           </div>
         </div>

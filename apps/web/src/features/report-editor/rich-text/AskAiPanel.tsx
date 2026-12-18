@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { rewriteSelectionPreviewAction } from "@/lib/actions/reporting";
 import { fallbackReasonCopy } from "@/lib/reporting-copy";
 
+import { Tx } from "@/components/i18n/Tx";
 export type AskAiMode = "rewrite" | "shorten" | "donor" | "expand";
 
 const MODES: ReadonlyArray<{ id: AskAiMode; label: string }> = [
@@ -83,30 +84,28 @@ export function AskAiPanel({
     <div role="region" aria-label="Ask AI about the selected text" className="rounded-lg border border-ai-500/30 bg-ai-50/60 p-3 font-sans text-sm dark:bg-ai-500/5">
       {!result ? (
         <>
-          <p className="font-medium text-slate-800 dark:text-slate-100">Ask AI about the selected text</p>
+          <p className="font-medium text-slate-800 dark:text-slate-100"><Tx s="Ask AI about the selected text" /></p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {MODES.map((m) => (
               <Button key={m.id} size="sm" variant="secondary" pending={running === m.id} disabled={running !== null} onClick={() => void ask(m.id)}>
                 {m.label}
               </Button>
             ))}
-            <Button size="sm" variant="ghost" onClick={onClose} disabled={running !== null}>
-              Cancel
-            </Button>
+            <Button size="sm" variant="ghost" onClick={onClose} disabled={running !== null}><Tx s="Cancel" /></Button>
           </div>
-          {running && <p className="mt-2 text-xs text-slate-600 dark:text-slate-300" aria-live="polite">Asking the AI… this can take up to a minute.</p>}
+          {running && <p className="mt-2 text-xs text-slate-600 dark:text-slate-300" aria-live="polite"><Tx s="Asking the AI… this can take up to a minute." /></p>}
         </>
       ) : (
         <>
-          <p className="font-medium text-slate-800 dark:text-slate-100">Suggested change</p>
+          <p className="font-medium text-slate-800 dark:text-slate-100"><Tx s="Suggested change" /></p>
           {result.notice && <p className="mt-1 text-xs text-warning-700 dark:text-warning-400">{result.notice}</p>}
           <div className="mt-2 space-y-1.5 font-serif text-[15px] leading-relaxed">
             <p>
-              <span className="sr-only">Current text: </span>
+              <span className="sr-only"><Tx s="Current text:" />{" "}</span>
               <del className="text-slate-500 decoration-danger-500/70 dark:text-slate-400">{result.original}</del>
             </p>
             <p>
-              <span className="sr-only">Suggested text: </span>
+              <span className="sr-only"><Tx s="Suggested text:" />{" "}</span>
               <ins className="bg-success-50 text-slate-800 no-underline dark:bg-success-500/10 dark:text-slate-100">{result.suggestion}</ins>
             </p>
           </div>
@@ -118,12 +117,8 @@ export function AskAiPanel({
                 if (problem) setError(problem);
                 else onClose();
               }}
-            >
-              Accept
-            </Button>
-            <Button size="sm" variant="ghost" onClick={onClose}>
-              Discard
-            </Button>
+            ><Tx s="Accept" /></Button>
+            <Button size="sm" variant="ghost" onClick={onClose}><Tx s="Discard" /></Button>
           </div>
         </>
       )}

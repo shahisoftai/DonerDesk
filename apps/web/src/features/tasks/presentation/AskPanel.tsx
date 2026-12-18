@@ -13,6 +13,7 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { peopleFor, type AskKind, type ProjectPerson } from "../domain/ask-people";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface AskPanelProps {
   projectId: string;
   /** Set by the button that opens the panel; the person never chooses it. */
@@ -71,7 +72,7 @@ export function AskPanel(props: AskPanelProps) {
   const needsSubject = !props.subject && props.subjects !== undefined;
   return (
     <div className="space-y-2">
-      {sent && !open && <p role="status" className="text-sm text-slate-600 dark:text-slate-300">Request sent.</p>}
+      {sent && !open && <p role="status" className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Request sent." /></p>}
       {!open ? (
         <Button size="sm" variant={props.variant ?? "secondary"} onClick={() => { setSent(false); setOpen(true); }}>{props.buttonLabel}</Button>
       ) : (
@@ -101,12 +102,12 @@ export function AskPanel(props: AskPanelProps) {
             )}
             <Field label="By when" error={err("dueDate")}><Input type="date" value={due} onChange={(e) => setDue(e.target.value)} required /></Field>
             <Field label="Note (optional)" error={err("note")}><Textarea dictate rows={2} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} />Urgent</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} /><Tx s="Urgent" /></label>
           </fieldset>
           {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}
           <div className="flex gap-2">
-            <Button type="submit" size="sm" pending={state.busy} disabled={!hydrated || !assignee || (needsSubject && !subjectId)}>Send</Button>
-            <Button type="button" size="sm" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button type="submit" size="sm" pending={state.busy} disabled={!hydrated || !assignee || (needsSubject && !subjectId)}><Tx s="Send" /></Button>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setOpen(false)}><Tx s="Cancel" /></Button>
           </div>
         </form>
       )}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AssetItem } from "@/features/infographics/domain/studio-api";
 import { assetUrl, listPictures, MEDIA_ACCEPT, uploadPicture } from "../../domain/media";
 
+import { Tx } from "@/components/i18n/Tx";
 interface Props { label: string; value: string | undefined; onChange: (assetId: string | undefined, asset?: AssetItem) => void }
 
 /** Choose a picture from the organisation's library or upload a new one (stored in the organisation's Google Drive). The id is never typed by hand. */
@@ -32,7 +33,7 @@ export function MediaField({ label, value, onChange }: Props) {
         {busy ? "Uploading…" : "Upload a picture"}
       </label>
       {message && <p role="alert" className="text-xs text-red-700">{message}</p>}
-      {items && items.length === 0 && <p className="text-xs text-slate-500">No pictures yet. Upload one; it is kept in your Google Drive.</p>}
+      {items && items.length === 0 && <p className="text-xs text-slate-500"><Tx s="No pictures yet. Upload one; it is kept in your Google Drive." /></p>}
       <ul className="grid max-h-48 grid-cols-3 gap-1 overflow-y-auto">
         {(items ?? []).map((a) => (
           <li key={a.id}>
@@ -43,7 +44,7 @@ export function MediaField({ label, value, onChange }: Props) {
           </li>
         ))}
       </ul>
-      {value && <button type="button" className="text-xs text-slate-500 underline" onClick={() => onChange(undefined)}>Remove the picture</button>}
+      {value && <button type="button" className="text-xs text-slate-500 underline" onClick={() => onChange(undefined)}><Tx s="Remove the picture" /></button>}
     </div>
   );
 }

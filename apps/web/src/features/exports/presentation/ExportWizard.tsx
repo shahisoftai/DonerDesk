@@ -16,6 +16,7 @@ import { protectedFileDownloadHref } from "@/lib/shared/downloads";
 import { type ExportPreflight, type ExportPreflightItem } from "@/lib/server/schemas";
 import { Textarea } from "@/components/ui/Textarea";
 
+import { Tx } from "@/components/i18n/Tx";
 // One screen to set up and confirm, then the result: type, files and warnings are read together, not clicked through.
 type Step = "type" | "result";
 
@@ -103,12 +104,12 @@ export function ExportWizard({
     return (
       <div className="card">
         <p role="alert" className="text-sm font-medium text-danger-700 dark:text-danger-400">{loadError}</p>
-        <Button size="sm" variant="secondary" className="mt-2" onClick={onClose}>Cancel</Button>
+        <Button size="sm" variant="secondary" className="mt-2" onClick={onClose}><Tx s="Cancel" /></Button>
       </div>
     );
   }
   if (!preflight) {
-    return <div className="card text-sm text-slate-500 dark:text-slate-400">Loading export details…</div>;
+    return <div className="card text-sm text-slate-500 dark:text-slate-400"><Tx s="Loading export details…" /></div>;
   }
 
   const openIssues = preflight.blocking.length > 0;
@@ -174,8 +175,8 @@ export function ExportWizard({
   return (
     <div className="card">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium text-slate-800 dark:text-slate-100">Export report</h3>
-        <Button size="sm" variant="ghost" onClick={onClose}>Close</Button>
+        <h3 className="text-sm font-medium text-slate-800 dark:text-slate-100"><Tx s="Export report" /></h3>
+        <Button size="sm" variant="ghost" onClick={onClose}><Tx s="Close" /></Button>
       </div>
 
       <div className="mt-1">{freshness}</div>
@@ -187,14 +188,14 @@ export function ExportWizard({
       {openIssues && (
         <p role="note" className="mt-2 rounded-md border border-warning-200 bg-warning-50 px-3 py-2 text-xs text-warning-800 dark:border-warning-500/30 dark:bg-warning-500/10 dark:text-warning-200">
           Draft download: {preflight.blockingItems.length > 0 ? `${preflight.blockingItems.length} open ${preflight.blockingItems.length === 1 ? "issue" : "issues"}` : "open issues"} remain. The file is watermarked for internal review and cannot be submitted to a donor.{" "}
-          <button type="button" className="underline" onClick={() => { setDraftAnyway(false); setStep("type"); }}>Review the issues</button>
+          <button type="button" className="underline" onClick={() => { setDraftAnyway(false); setStep("type"); }}><Tx s="Review the issues" /></button>
         </p>
       )}
 
       {step === "type" && (
         <div className="mt-4 space-y-3">
           <div>
-            <label className="label" htmlFor="export-type">Export type</label>
+            <label className="label" htmlFor="export-type"><Tx s="Export type" /></label>
             <Select id="export-type" value={exportType} onChange={(e) => setExportType(e.target.value)}>
               {preflight.exportTypes.map((t) => (
                 <option key={t} value={t}>{EXPORT_TYPE_LABEL[t] ?? t.replace(/_/g, " ")}</option>
@@ -203,10 +204,10 @@ export function ExportWizard({
           </div>
           {canDonorCopy && (
             <div>
-              <label className="label" htmlFor="export-copy">Copy</label>
+              <label className="label" htmlFor="export-copy"><Tx s="Copy" /></label>
               <Select id="export-copy" value={effectiveCopy} onChange={(e) => setCopyKind(e.target.value as "donor" | "internal")}>
-                <option value="donor">Final copy for the donor (seals this version)</option>
-                <option value="internal">Internal copy (watermarked, not for the donor)</option>
+                <option value="donor"><Tx s="Final copy for the donor (seals this version)" /></option>
+                <option value="internal"><Tx s="Internal copy (watermarked, not for the donor)" /></option>
               </Select>
             </div>
           )}
@@ -219,13 +220,11 @@ export function ExportWizard({
             Evidence files: {countOf(included.length, "file")} included, {formatFileSize(preflight.evidence.filter((e) => included.includes(e.id)).reduce((sum, e) => sum + (e.fileSize ?? 0), 0))}. Change
           </summary>
         <div className="mt-3 space-y-3">
-          <p className="text-sm text-slate-700 dark:text-slate-200">
-            Choose which evidence files to include. Sensitive files are excluded by default.
-          </p>
+          <p className="text-sm text-slate-700 dark:text-slate-200"><Tx s="Choose which evidence files to include. Sensitive files are excluded by default." /></p>
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <Button size="sm" variant="ghost" onClick={() => setIncluded(preflight.evidence.filter((e) => includeSensitive || !isSensitiveLevel(e.confidentialityLevel)).map((e) => e.id))}>Select all</Button>
-            <Button size="sm" variant="ghost" onClick={() => setIncluded(preflight.evidence.filter((e) => e.verificationStatus === "VERIFIED" && (includeSensitive || !isSensitiveLevel(e.confidentialityLevel))).map((e) => e.id))}>Select all verified</Button>
-            <Button size="sm" variant="ghost" onClick={() => setIncluded([])}>Select none</Button>
+            <Button size="sm" variant="ghost" onClick={() => setIncluded(preflight.evidence.filter((e) => includeSensitive || !isSensitiveLevel(e.confidentialityLevel)).map((e) => e.id))}><Tx s="Select all" /></Button>
+            <Button size="sm" variant="ghost" onClick={() => setIncluded(preflight.evidence.filter((e) => e.verificationStatus === "VERIFIED" && (includeSensitive || !isSensitiveLevel(e.confidentialityLevel))).map((e) => e.id))}><Tx s="Select all verified" /></Button>
+            <Button size="sm" variant="ghost" onClick={() => setIncluded([])}><Tx s="Select none" /></Button>
             <span role="status" className="text-slate-600 dark:text-slate-300">
               {countOf(included.length, "file")} selected, {formatFileSize(preflight.evidence.filter((e) => included.includes(e.id)).reduce((sum, e) => sum + (e.fileSize ?? 0), 0))} in the evidence pack
             </span>
@@ -245,7 +244,7 @@ export function ExportWizard({
                   />
                   <span className="min-w-0 flex-1 break-words leading-5">{e.title}</span>
                   {e.fileSize !== undefined && <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">{formatFileSize(e.fileSize)}</span>}
-                  {isSensitive && <Badge tone="danger">Sensitive</Badge>}
+                  {isSensitive && <Badge tone="danger"><Tx s="Sensitive" /></Badge>}
                 </li>
               );
             })}
@@ -257,9 +256,7 @@ export function ExportWizard({
                 className="h-4 w-4 rounded border-slate-300 text-brand-600 accent-brand-600 focus:ring-brand-500"
                 checked={includeSensitive}
                 onChange={(e) => setIncludeSensitive(e.target.checked)}
-              />
-              Include {sensitiveFiles.length} sensitive file(s)
-            </label>
+              /><Tx s="Include {length} sensitive file(s)" v={{ length: sensitiveFiles.length }} /></label>
           )}
         </div>
         </details>
@@ -268,18 +265,18 @@ export function ExportWizard({
       {step === "type" && (
         <div className="mt-4 space-y-3">
           {preflight.warnings.length === 0 && !openIssues ? (
-            <p className="text-sm text-success-700 dark:text-success-400">No warnings. Proceed with the export.</p>
+            <p className="text-sm text-success-700 dark:text-success-400"><Tx s="No warnings. Proceed with the export." /></p>
           ) : (
             <ul className="space-y-1.5">
               {openIssues && preflight.blocking.map((b) => (
                 <li key={`${b.code}:${b.message}`} className="flex gap-2 text-sm">
-                  <Badge tone="warning">Open issue</Badge>
+                  <Badge tone="warning"><Tx s="Open issue" /></Badge>
                   <span className="text-slate-700 dark:text-slate-200">{b.message}</span>
                 </li>
               ))}
               {preflight.warnings.map((w) => (
                 <li key={w.code} className="flex gap-2 text-sm">
-                  <Badge tone="warning">Warning</Badge>
+                  <Badge tone="warning"><Tx s="Warning" /></Badge>
                   <span className="text-slate-700 dark:text-slate-200">{w.message}</span>
                 </li>
               ))}
@@ -290,9 +287,7 @@ export function ExportWizard({
             {effectiveCopy === "donor" ? " This is the final copy for the donor: it is sealed and carries no internal-review mark." : " This copy is watermarked for internal review and cannot be sent to the donor."}
           </p>
           <div className="flex gap-2">
-            <Button size="sm" onClick={create} pending={actionState.busy}>
-              Create export
-            </Button>
+            <Button size="sm" onClick={create} pending={actionState.busy}><Tx s="Create export" /></Button>
           </div>
         </div>
       )}
@@ -303,10 +298,8 @@ export function ExportWizard({
             Export created: {effectiveCopy === "donor" ? "the final copy for the donor (sealed, no internal-review mark)." : "an internal-review copy (watermarked; not for the donor)."}
           </p>
           <p className="break-all text-xs text-slate-500 dark:text-slate-400">{result.fileName}</p>
-          <a className="btn" href={protectedFileDownloadHref(result.fileUrl, result.fileName)}>
-            Download
-          </a>
-          <Button size="sm" variant="secondary" onClick={onClose}>Done</Button>
+          <a className="btn" href={protectedFileDownloadHref(result.fileUrl, result.fileName)}><Tx s="Download" /></a>
+          <Button size="sm" variant="secondary" onClick={onClose}><Tx s="Done" /></Button>
         </div>
       )}
 
@@ -432,13 +425,11 @@ function ExportBlockedView({
       </ul>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        {onDownloadDraft && <Button size="sm" onClick={onDownloadDraft}>Download draft anyway</Button>}
-        <Button size="sm" variant="secondary" onClick={onClose}>Close</Button>
+        {onDownloadDraft && <Button size="sm" onClick={onDownloadDraft}><Tx s="Download draft anyway" /></Button>}
+        <Button size="sm" variant="secondary" onClick={onClose}><Tx s="Close" /></Button>
       </div>
       {onDownloadDraft && (
-        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-          A draft download is a watermarked internal-review copy of the current version. It is not valid for donor submission.
-        </p>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400"><Tx s="A draft download is a watermarked internal-review copy of the current version. It is not valid for donor submission." /></p>
       )}
     </div>
   );
@@ -483,14 +474,10 @@ function ExportIssueRow({
             <Link
               href={item.navigateTo}
               className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline dark:text-brand-300"
-            >
-              Fix this →
-            </Link>
+            ><Tx s="Fix this →" /></Link>
           )}
           {!item.navigateTo && item.resolution === "NONE" && (
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              No direct fix link: fix it on the report page.
-            </p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400"><Tx s="No direct fix link: fix it on the report page." /></p>
           )}
         </div>
         {overrideCapable && (
@@ -509,10 +496,7 @@ function ExportIssueRow({
       {resolving && (
         <div className="mt-2 space-y-2">
           {item.resolution === "ACCEPT_WITH_LIMITATION" && (
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              Accept this claim with a written limitation. The claim remains in the report but is
-              flagged as approved-with-caveat.
-            </p>
+            <p className="text-xs text-slate-600 dark:text-slate-300"><Tx s="Accept this claim with a written limitation. The claim remains in the report but is flagged as approved-with-caveat." /></p>
           )}
           {item.resolution === "EXCLUDE" && (
             <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -539,7 +523,7 @@ function ExportIssueRow({
             />
           </label>
           <div className="flex justify-end gap-2">
-            <Button size="sm" variant="secondary" onClick={onCancelResolve}>Cancel</Button>
+            <Button size="sm" variant="secondary" onClick={onCancelResolve}><Tx s="Cancel" /></Button>
             <Button
               size="sm"
               onClick={() => {

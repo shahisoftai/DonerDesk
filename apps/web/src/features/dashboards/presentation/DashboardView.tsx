@@ -25,6 +25,7 @@ import { useLowData } from "@/features/design/presentation/use-low-data";
 import { EditWidgetPanel } from "./EditWidgetPanel";
 import { DashboardTabBar, TabAssigner, useDashboardTabs } from "./DashboardTabs";
 
+import { Tx } from "@/components/i18n/Tx";
 const SCOPE_LABEL = { ORG: "Whole organisation", PROJECT: "One project", MINE: "Only me" } as const;
 
 /** A dashboard: read it, change it (move, resize, remove, rename), share it, delete it. Changes are kept only when saved. */
@@ -165,19 +166,19 @@ export function DashboardView({ dashboard, charts: initialCharts, periods, proje
         <div className="flex flex-wrap items-center gap-2" data-no-print>
           {!editing && projectIds.length > 1 && (
             <select aria-label="Show one project" className="h-9 w-full min-w-0 max-w-[16rem] truncate rounded-lg border border-slate-300 bg-white px-2 text-sm sm:w-auto dark:border-white/15 dark:bg-white/5" value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)}>
-              <option value="">All projects</option>
+              <option value=""><Tx s="All projects" /></option>
               {projectIds.map((id) => <option key={id} value={id}>{projectNames[id] ?? "A project"}</option>)}
             </select>
           )}
           {!editing && periodChoices.length > 0 && (
             <select aria-label="Show one period" className="h-9 w-full min-w-0 max-w-[16rem] truncate rounded-lg border border-slate-300 bg-white px-2 text-sm sm:w-auto dark:border-white/15 dark:bg-white/5" value={periodId} onChange={(e) => void choosePeriod(e.target.value)}>
-              <option value="">All periods (as saved)</option>
+              <option value=""><Tx s="All periods (as saved)" /></option>
               {periodChoices.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
             </select>
           )}
           {!editing && <PinToHomeButton dashboardId={dashboard.id} orgWide={dashboard.scope === "ORG"} />}
           {!editing && <Button variant="secondary" onClick={tv.toggle}>{tv.active ? "Leave full screen" : "Full screen"}</Button>}
-          {!editing && <Button variant="secondary" onClick={() => void renderAllCharts().then(() => window.print())}>Print</Button>}
+          {!editing && <Button variant="secondary" onClick={() => void renderAllCharts().then(() => window.print())}><Tx s="Print" /></Button>}
           {!editing && <DownloadImageButton name={name} />}
           {!editing && <Button variant="secondary" aria-pressed={low.lowData} onClick={() => low.set(!low.lowData)}>{low.lowData ? "Low-data mode: on" : "Low-data mode"}</Button>}
         </div>
@@ -185,16 +186,16 @@ export function DashboardView({ dashboard, charts: initialCharts, periods, proje
           <div className="flex flex-wrap gap-2" data-no-print>
             {editing ? (
               <>
-                <Button onClick={() => void commit()} pending={save.busy} disabled={save.busy || !dirty || !name.trim()}>Save</Button>
-                <Button variant="secondary" onClick={() => { setWidgets(dashboard.widgets as DashboardWidget[]); setName(dashboard.name); setSaved(true); setEditing(false); }}>Cancel</Button>
+                <Button onClick={() => void commit()} pending={save.busy} disabled={save.busy || !dirty || !name.trim()}><Tx s="Save" /></Button>
+                <Button variant="secondary" onClick={() => { setWidgets(dashboard.widgets as DashboardWidget[]); setName(dashboard.name); setSaved(true); setEditing(false); }}><Tx s="Cancel" /></Button>
               </>
-            ) : <Button variant="secondary" onClick={() => setEditing(true)}>Edit</Button>}
+            ) : <Button variant="secondary" onClick={() => setEditing(true)}><Tx s="Edit" /></Button>}
           </div>
         )}
       </header>
       {periodError && <p role="alert" className="text-sm text-danger-600">{periodError}</p>}
       {save.error && <p role="alert" className="text-sm text-danger-600">{save.error}</p>}
-      {editing && <p className="text-xs text-slate-500">Drag a chart by its title bar, resize it from the corner, or focus the title bar and use the arrow keys (Shift with an arrow key resizes). Nothing is kept until you save.</p>}
+      {editing && <p className="text-xs text-slate-500"><Tx s="Drag a chart by its title bar, resize it from the corner, or focus the title bar and use the arrow keys (Shift with an arrow key resizes). Nothing is kept until you save." /></p>}
 
       {editing && editingWidget && <EditWidgetPanel key={editingWidget.id} widget={editingWidget} chartTitle={(editingWidget.spec as { title?: string } | undefined)?.title ?? titles.get(editingWidget.id) ?? ""} onApply={changeWidget} onCancel={() => { setEditingId(null); setChangeError(null); }} />}
       {changeError && <p role="alert" className="text-sm text-danger-600">{changeError}</p>}
@@ -205,13 +206,13 @@ export function DashboardView({ dashboard, charts: initialCharts, periods, proje
       <DashboardTabBar tabs={tabbed.tabs} active={tabbed.active} onSelect={tabbed.setActive} overviewLabel="Overview" />
       {editing && widgets.length > 0 && <TabAssigner widgets={widgets} titles={titles} onChange={(next) => { setWidgets(next); setSaved(false); }} />}
       {widgets.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-slate-300 p-6 text-sm text-slate-500 dark:border-slate-700">No charts yet. Open a project&apos;s Data Center, build a chart and choose &ldquo;Add to a dashboard&rdquo;.</p>
+        <p className="rounded-lg border border-dashed border-slate-300 p-6 text-sm text-slate-500 dark:border-slate-700"><Tx s="No charts yet. Open a project's Data Center, build a chart and choose “Add to a dashboard”." /></p>
       ) : (
         <>
         {periodId && !editing && (
           <p role="status" className="flex flex-wrap items-center gap-2 text-sm" data-no-print>
             Showing {periodChoices.find(([id]) => id === periodId)?.[1] ?? "one period"}. Click a period on a chart to switch, or
-            <button type="button" className="underline" onClick={() => void choosePeriod("")}>show all periods</button>
+            <button type="button" className="underline" onClick={() => void choosePeriod("")}><Tx s="show all periods" /></button>
           </p>
         )}
         <DashboardCanvas widgets={shown} charts={byId} editing={editing} labels={projectNames} onChange={applyShown} onPick={onPick} hoverName={hoverName} onHover={setHoverName} onEdit={setEditingId} fitHeight={tv.active && screenHeight > 0 ? screenHeight - 140 : undefined} />
@@ -222,7 +223,7 @@ export function DashboardView({ dashboard, charts: initialCharts, periods, proje
         <>
           <SharePanel dashboardId={dashboard.id} />
           <section className="border-t border-slate-200 pt-4 dark:border-slate-700">
-            <Button variant="secondary" onClick={() => void remove()} pending={del.busy}>Delete this dashboard</Button>
+            <Button variant="secondary" onClick={() => void remove()} pending={del.busy}><Tx s="Delete this dashboard" /></Button>
             {del.error && <p role="alert" className="mt-2 text-sm text-danger-600">{del.error}</p>}
           </section>
         </>
@@ -252,19 +253,19 @@ function SharePanel({ dashboardId }: { dashboardId: string }) {
 
   return (
     <section className="space-y-3 border-t border-slate-200 pt-4 dark:border-slate-700">
-      <h2 className="text-base font-semibold">Share a read-only link</h2>
-      <p className="text-sm text-slate-600 dark:text-slate-300">Anyone with the link sees these charts as they stand whenever they open it, with no sign-in. Finance figures are never shown through a link. A link expires and can be withdrawn.</p>
+      <h2 className="text-base font-semibold"><Tx s="Share a read-only link" /></h2>
+      <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Anyone with the link sees these charts as they stand whenever they open it, with no sign-in. Finance figures are never shown through a link. A link expires and can be withdrawn." /></p>
       <div className="flex flex-wrap items-end gap-3">
         <Field label="Who is it for?"><Input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={120} /></Field>
         <Field label="Works for (days)"><Input inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} /></Field>
-        <Button onClick={() => void create()} pending={act.busy} disabled={!label.trim()}>Make a link</Button>
+        <Button onClick={() => void create()} pending={act.busy} disabled={!label.trim()}><Tx s="Make a link" /></Button>
       </div>
       {act.error && <p role="alert" className="text-sm text-danger-600">{act.error}</p>}
       {fresh && (
         <div role="status" className="space-y-2 rounded-lg bg-emerald-50 p-3 text-sm dark:bg-emerald-500/10">
-          <p>Copy these now; they are not shown again.</p>
-          <label className="block text-xs">The link<input readOnly className="mt-1 w-full rounded border border-slate-300 bg-white p-2 font-mono text-xs dark:bg-slate-900" value={fresh.view} onFocus={(e) => e.currentTarget.select()} /></label>
-          <label className="block text-xs">To put it in another page<input readOnly className="mt-1 w-full rounded border border-slate-300 bg-white p-2 font-mono text-xs dark:bg-slate-900" value={`<iframe src="${fresh.embed}" width="100%" height="640" style="border:0" title="Dashboard"></iframe>`} onFocus={(e) => e.currentTarget.select()} /></label>
+          <p><Tx s="Copy these now; they are not shown again." /></p>
+          <label className="block text-xs"><Tx s="The link" /><input readOnly className="mt-1 w-full rounded border border-slate-300 bg-white p-2 font-mono text-xs dark:bg-slate-900" value={fresh.view} onFocus={(e) => e.currentTarget.select()} /></label>
+          <label className="block text-xs"><Tx s="To put it in another page" /><input readOnly className="mt-1 w-full rounded border border-slate-300 bg-white p-2 font-mono text-xs dark:bg-slate-900" value={`<iframe src="${fresh.embed}" width="100%" height="640" style="border:0" title="Dashboard"></iframe>`} onFocus={(e) => e.currentTarget.select()} /></label>
         </div>
       )}
       <ul className="space-y-1 text-sm">
@@ -272,7 +273,7 @@ function SharePanel({ dashboardId }: { dashboardId: string }) {
           <li key={l.id} className="flex items-center gap-3">
             <span>{l.label}</span>
             <span className="text-xs text-slate-500">{l.revoked ? "Withdrawn" : l.live ? `Works until ${l.expiresAt.slice(0, 10)}` : "Expired"}</span>
-            {l.live && <Button variant="secondary" onClick={() => void revoke(l.id)}>Withdraw</Button>}
+            {l.live && <Button variant="secondary" onClick={() => void revoke(l.id)}><Tx s="Withdraw" /></Button>}
           </li>
         ))}
       </ul>

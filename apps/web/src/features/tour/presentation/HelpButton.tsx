@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Tx } from "@/components/i18n/Tx";
 const HELP_TOPICS = {
   "how-it-works": { href: "/help/how-it-works", label: "How DonorDesk works" },
   templates: { href: "/support/how-to/upload-donor-template", label: "How donor templates work" },
@@ -24,8 +25,6 @@ export function HelpButton({ topic }: { topic: HelpTopic }) {
       className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 hover:underline dark:text-brand-400"
       aria-label={`Help: ${label}`}
     >
-      <span aria-hidden="true">?</span>
-      Help
-    </Link>
+      <span aria-hidden="true">?</span><Tx s="Help" /></Link>
   );
 }

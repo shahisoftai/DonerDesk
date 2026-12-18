@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * "Table from data": pick indicators and periods from the project's Data Center and insert the table into the section text.
  * The table is a snapshot of the values as they are now; once inserted it is ordinary text, so it can be edited like any table.
@@ -47,36 +48,28 @@ export function DataTableDialog({ projectId, open, onClose, onInsert }: { projec
     <Dialog open={open} onClose={onClose} title="Insert a table from the Data Center" size="lg">
       {error && <p role="alert" className="mb-3 text-sm text-danger-700 dark:text-danger-300">{error}</p>}
       {!sheet ? <p className="text-sm text-slate-500">{error ? "" : "Loading the data…"}</p> : sheet.periods.length === 0 ? (
-        <p className="text-sm text-slate-500">Create a reporting period and record values to build a table from them.</p>
+        <p className="text-sm text-slate-500"><Tx s="Create a reporting period and record values to build a table from them." /></p>
       ) : (
         <div className="grid gap-4">
-          <label className="block text-xs text-slate-500">
-            Table
-            <Select className="mt-1" value={spec.layout} onChange={(e) => update({ layout: e.target.value as DataTableLayout })}>
+          <label className="block text-xs text-slate-500"><Tx s="Table" /><Select className="mt-1" value={spec.layout} onChange={(e) => update({ layout: e.target.value as DataTableLayout })}>
               {(Object.keys(DATA_TABLE_LAYOUTS) as DataTableLayout[]).map((l) => <option key={l} value={l}>{DATA_TABLE_LAYOUTS[l].label}</option>)}
             </Select>
             <span className="mt-1 block">{DATA_TABLE_LAYOUTS[spec.layout].description}</span>
           </label>
 
           <div className="grid gap-3 sm:grid-cols-3">
-            <label className="block text-xs text-slate-500">
-              From period
-              <Select className="mt-1" value={spec.fromPeriodId ?? ""} onChange={(e) => update({ fromPeriodId: e.target.value || undefined })}>
-                <option value="">First period</option>
+            <label className="block text-xs text-slate-500"><Tx s="From period" /><Select className="mt-1" value={spec.fromPeriodId ?? ""} onChange={(e) => update({ fromPeriodId: e.target.value || undefined })}>
+                <option value=""><Tx s="First period" /></option>
                 {sheet.periods.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
               </Select>
             </label>
-            <label className="block text-xs text-slate-500">
-              To period
-              <Select className="mt-1" value={spec.toPeriodId ?? ""} onChange={(e) => update({ toPeriodId: e.target.value || undefined })}>
-                <option value="">Last period</option>
+            <label className="block text-xs text-slate-500"><Tx s="To period" /><Select className="mt-1" value={spec.toPeriodId ?? ""} onChange={(e) => update({ toPeriodId: e.target.value || undefined })}>
+                <option value=""><Tx s="Last period" /></option>
                 {sheet.periods.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
               </Select>
             </label>
             {spec.layout === "OVER_TIME" && (
-              <label className="block text-xs text-slate-500">
-                Show
-                <Select className="mt-1" value={spec.measure} onChange={(e) => update({ measure: e.target.value as ChartMeasure })}>
+              <label className="block text-xs text-slate-500"><Tx s="Show" /><Select className="mt-1" value={spec.measure} onChange={(e) => update({ measure: e.target.value as ChartMeasure })}>
                   {CHART_MEASURES.map((m) => <option key={m} value={m}>{PIVOT_MEASURE_LABEL[m]}</option>)}
                 </Select>
               </label>
@@ -84,7 +77,7 @@ export function DataTableDialog({ projectId, open, onClose, onInsert }: { projec
           </div>
 
           <fieldset>
-            <legend className="text-xs text-slate-500">Indicators ({spec.indicatorIds.length} chosen)</legend>
+            <legend className="text-xs text-slate-500"><Tx s="Indicators ({length} chosen)" v={{ length: spec.indicatorIds.length }} /></legend>
             <Input className="mt-1" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Find an indicator" aria-label="Find an indicator" />
             <div className="mt-2 max-h-44 space-y-1 overflow-y-auto rounded-lg border border-slate-200 p-2 dark:border-white/10">
               {shown.map((i) => (
@@ -93,16 +86,16 @@ export function DataTableDialog({ projectId, open, onClose, onInsert }: { projec
                   <span><span className="font-mono text-xs text-slate-500">{i.code}</span> {i.name}</span>
                 </label>
               ))}
-              {shown.length === 0 && <p className="text-xs text-slate-500">No indicator matches.</p>}
+              {shown.length === 0 && <p className="text-xs text-slate-500"><Tx s="No indicator matches." /></p>}
             </div>
             <div className="mt-1 flex gap-3 text-xs">
-              <button type="button" className="text-brand-600 hover:underline" onClick={() => update({ indicatorIds: shown.map((i) => i.id) })}>Choose all shown</button>
-              <button type="button" className="text-brand-600 hover:underline" onClick={() => update({ indicatorIds: [] })}>Clear</button>
+              <button type="button" className="text-brand-600 hover:underline" onClick={() => update({ indicatorIds: shown.map((i) => i.id) })}><Tx s="Choose all shown" /></button>
+              <button type="button" className="text-brand-600 hover:underline" onClick={() => update({ indicatorIds: [] })}><Tx s="Clear" /></button>
             </div>
           </fieldset>
 
           <div>
-            <p className="text-xs font-medium text-slate-500">Preview</p>
+            <p className="text-xs font-medium text-slate-500"><Tx s="Preview" /></p>
             {result && !result.ok ? <p className="mt-1 text-sm text-slate-500">{result.reason}</p> : result && (
               <>
                 <div className="mt-1 max-h-56 overflow-auto rounded-lg border border-slate-200 dark:border-white/10" data-testid="data-table-preview">
@@ -112,14 +105,14 @@ export function DataTableDialog({ projectId, open, onClose, onInsert }: { projec
                   </table>
                 </div>
                 <ul className="mt-1 list-disc pl-5 text-xs text-slate-500">{result.notes.map((n) => <li key={n}>{n}</li>)}</ul>
-                <p className="mt-1 text-xs text-slate-500">The table shows the values as they are now. Once inserted it is ordinary text: it does not change when the data does.</p>
+                <p className="mt-1 text-xs text-slate-500"><Tx s="The table shows the values as they are now. Once inserted it is ordinary text: it does not change when the data does." /></p>
               </>
             )}
           </div>
 
           <div className="flex gap-2">
-            <Button disabled={!result?.ok} onClick={() => { if (result?.ok) onInsert(result.markdown); }}>Insert table</Button>
-            <Button variant="secondary" onClick={onClose}>Cancel</Button>
+            <Button disabled={!result?.ok} onClick={() => { if (result?.ok) onInsert(result.markdown); }}><Tx s="Insert table" /></Button>
+            <Button variant="secondary" onClick={onClose}><Tx s="Cancel" /></Button>
           </div>
         </div>
       )}

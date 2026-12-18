@@ -9,6 +9,7 @@ import { GOALS, suggestRoles } from "../domain/guided";
 import type { ProjectOption } from "./CanvasWorkspace";
 import type { IndicatorOption } from "./editor/FieldWidget";
 
+import { Tx } from "@/components/i18n/Tx";
 const SELECT = "w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-600 dark:bg-slate-900";
 const BLANK = "blank";
 
@@ -91,15 +92,15 @@ export function NewVisualForm({ projects, canShare }: { projects: ReadonlyArray<
   return (
     <form onSubmit={(e) => void create(e)} className="grid gap-6 lg:grid-cols-[1fr_22rem]" data-testid="new-visual">
       <fieldset className="space-y-3">
-        <legend className="mb-1 text-sm font-semibold">What do you want to do?</legend>
+        <legend className="mb-1 text-sm font-semibold"><Tx s="What do you want to do?" /></legend>
         <div className="flex flex-wrap gap-2" data-testid="goals">
           {GOALS.map((g) => (
             <button key={g.key} type="button" title={g.help} aria-pressed={templateId === g.templateId} onClick={() => chooseTemplate(g.templateId)}
               className={`rounded-full border px-3 py-1 text-sm ${templateId === g.templateId ? "border-brand-600 bg-brand-50 font-medium dark:bg-brand-950" : "border-slate-300 hover:border-slate-500 dark:border-slate-600"}`}>{g.label}</button>
           ))}
         </div>
-        <p className="text-xs text-slate-500">Or choose a starter below, or a blank page.</p>
-        <p className="mb-1 mt-2 text-sm font-semibold">Start from</p>
+        <p className="text-xs text-slate-500"><Tx s="Or choose a starter below, or a blank page." /></p>
+        <p className="mb-1 mt-2 text-sm font-semibold"><Tx s="Start from" /></p>
         <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Template">
           {[...standard.map((t) => ({ id: t.id, title: t.title, description: t.description })), { id: BLANK, title: "A blank page", description: "Start with all of your project's data on the side and add anything." }].map((t) => (
             <label key={t.id} className={`cursor-pointer rounded-lg border p-3 text-sm ${templateId === t.id ? "border-brand-600 bg-brand-50 dark:bg-brand-950" : "border-slate-200 hover:border-slate-400 dark:border-slate-700"}`}>
@@ -118,35 +119,35 @@ export function NewVisualForm({ projects, canShare }: { projects: ReadonlyArray<
                 <span className="block font-semibold">{t.title}</span>
               </label>
             ))}
-            {more.length > 80 && <p className="col-span-full text-xs text-slate-500">Showing 80 of {more.length}. Narrow the search.</p>}
+            {more.length > 80 && <p className="col-span-full text-xs text-slate-500"><Tx s="Showing 80 of {length}. Narrow the search." v={{ length: more.length }} /></p>}
           </div>
         </details>
       </fieldset>
 
       <div className="space-y-4">
-        <label className="block space-y-1 text-sm"><span className="font-medium">Name</span><input className={SELECT} value={title} placeholder={template?.title ?? "Untitled"} onChange={(e) => setTitle(e.target.value)} maxLength={120} /></label>
-        <label className="block space-y-1 text-sm"><span className="font-medium">Who is it for</span>
+        <label className="block space-y-1 text-sm"><span className="font-medium"><Tx s="Name" /></span><input className={SELECT} value={title} placeholder={template?.title ?? "Untitled"} onChange={(e) => setTitle(e.target.value)} maxLength={120} /></label>
+        <label className="block space-y-1 text-sm"><span className="font-medium"><Tx s="Who is it for" /></span>
           <select className={SELECT} value={scope} onChange={(e) => setScope(e.target.value as CanvasScope)}>
-            <option value="MINE">Only me</option>{canShare && <option value="PROJECT">Everyone on one project</option>}{canShare && <option value="ORG">The whole organisation</option>}
+            <option value="MINE"><Tx s="Only me" /></option>{canShare && <option value="PROJECT"><Tx s="Everyone on one project" /></option>}{canShare && <option value="ORG"><Tx s="The whole organisation" /></option>}
           </select></label>
         {(scope === "PROJECT" || template) && (
-          <label className="block space-y-1 text-sm"><span className="font-medium">Project</span>
-            <select className={SELECT} value={projectId} onChange={(e) => void chooseProject(e.target.value)}><option value="">Choose a project</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+          <label className="block space-y-1 text-sm"><span className="font-medium"><Tx s="Project" /></span>
+            <select className={SELECT} value={projectId} onChange={(e) => void chooseProject(e.target.value)}><option value=""><Tx s="Choose a project" /></option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         )}
-        {template && template.roles.length > 0 && indicators.length === 0 && projectId && <p className="text-xs text-slate-500">This project has no indicators yet; blocks that need one will be left out.</p>}
+        {template && template.roles.length > 0 && indicators.length === 0 && projectId && <p className="text-xs text-slate-500"><Tx s="This project has no indicators yet; blocks that need one will be left out." /></p>}
         {template?.roles.map((r) => (
           <label key={r.key} className="block space-y-1 text-sm"><span className="font-medium">{r.label}{r.required ? "" : " (optional)"}</span>
             <select className={SELECT} value={roles[r.key] ?? ""} onChange={(e) => setRoles({ ...roles, [r.key]: e.target.value })} disabled={!projectId}>
               <option value="">{projectId ? "None" : "Choose a project first"}</option>{indicators.map((i) => <option key={i.id} value={i.id}>{i.code} {i.name}</option>)}
             </select></label>
         ))}
-        <label className="block space-y-1 text-sm"><span className="font-medium">Page size</span>
+        <label className="block space-y-1 text-sm"><span className="font-medium"><Tx s="Page size" /></span>
           <select className={SELECT} value={pageFormat} onChange={(e) => setPageChoice(e.target.value)} data-testid="page-size">
             {PAGE_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}{p.size ? ` (${p.size.w} × ${p.size.h})` : ""}</option>)}
-          </select><span className="block text-xs text-slate-500">Any size can be changed later, and every block can be placed and sized freely.</span></label>
-        <label className="block space-y-1 text-sm"><span className="font-medium">Look of the blocks</span>
+          </select><span className="block text-xs text-slate-500"><Tx s="Any size can be changed later, and every block can be placed and sized freely." /></span></label>
+        <label className="block space-y-1 text-sm"><span className="font-medium"><Tx s="Look of the blocks" /></span>
           <select className={SELECT} value={blockLook} onChange={(e) => setBlockLook(e.target.value)} data-testid="block-look">
-            <option value="none">Plain (each block as designed)</option>
+            <option value="none"><Tx s="Plain (each block as designed)" /></option>
             {Object.entries(FRAME_PRESETS).map(([id, p]) => <option key={id} value={id}>{p.label}</option>)}
           </select></label>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}

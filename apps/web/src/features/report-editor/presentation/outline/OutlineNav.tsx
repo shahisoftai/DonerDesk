@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import type { SectionVM } from "../../application/editor-model";
 import { canMove, descendantIds, hiddenIds } from "../../application/outline-tree";
 
+import { Tx } from "@/components/i18n/Tx";
 /** Left padding per sub-section level, TOC style. */
 const INDENT_PX = 12;
 
@@ -88,11 +89,9 @@ export function OutlineNav({
     <nav aria-label="Report outline" className="space-y-3">
       <div className="space-y-2 px-1">
         <div className="flex items-baseline justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Outline</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"><Tx s="Outline" /></span>
           {total > 0 && (
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">
-              {approvedCount} of {total} approved
-            </span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400"><Tx s="{approvedCount} of {total} approved" v={{ approvedCount, total }} /></span>
           )}
         </div>
         {hasTree && (
@@ -112,9 +111,7 @@ export function OutlineNav({
           </div>
         )}
         {onApproveAllClean && approvableCount > 1 && (
-          <Button size="sm" variant="secondary" className="w-full" pending={approvingAll} disabled={busy} onClick={onApproveAllClean}>
-            Approve all clean sections ({approvableCount})
-          </Button>
+          <Button size="sm" variant="secondary" className="w-full" pending={approvingAll} disabled={busy} onClick={onApproveAllClean}><Tx s="Approve all clean sections ({approvableCount})" v={{ approvableCount }} /></Button>
         )}
       </div>
 
@@ -202,9 +199,7 @@ export function OutlineNav({
         <div className="space-y-2 px-1">
           {adding ? (
             <div className="space-y-2 rounded-lg border border-slate-200 p-2 dark:border-white/10">
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300" htmlFor="new-section-title">
-                New section title
-              </label>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300" htmlFor="new-section-title"><Tx s="New section title" /></label>
               <input
                 id="new-section-title"
                 type="text"
@@ -218,19 +213,13 @@ export function OutlineNav({
                 className="w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm dark:border-white/15 dark:bg-white/5"
               />
               <div className="flex justify-end gap-2">
-                <Button size="sm" variant="ghost" onClick={() => setAdding(false)}>
-                  Cancel
-                </Button>
-                <Button size="sm" disabled={busy || !title.trim()} pending={busy} onClick={() => void submitAdd()}>
-                  Add
-                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setAdding(false)}><Tx s="Cancel" /></Button>
+                <Button size="sm" disabled={busy || !title.trim()} pending={busy} onClick={() => void submitAdd()}><Tx s="Add" /></Button>
               </div>
             </div>
           ) : (
             <div className="flex gap-2">
-              <Button size="sm" variant="secondary" className="flex-1" disabled={busy} onClick={() => setAdding(true)}>
-                + Add section
-              </Button>
+              <Button size="sm" variant="secondary" className="flex-1" disabled={busy} onClick={() => setAdding(true)}><Tx s="+ Add section" /></Button>
               {total > 1 && (
                 <Button size="sm" variant={reordering ? "primary" : "ghost"} onClick={() => setReordering((v) => !v)} aria-pressed={reordering}>
                   {reordering ? "Done" : "Reorder"}
@@ -252,21 +241,21 @@ function StatusMarker({ section }: { section: SectionVM }) {
         <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
-        <span className="sr-only">Approved</span>
+        <span className="sr-only"><Tx s="Approved" /></span>
       </span>
     );
   }
   if (section.regenerating) {
     return (
       <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-ai-500" title="Being rewritten">
-        <span className="sr-only">Being rewritten</span>
+        <span className="sr-only"><Tx s="Being rewritten" /></span>
       </span>
     );
   }
   if (section.isWriting) {
     return (
       <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-slate-400" title="Being written">
-        <span className="sr-only">Being written</span>
+        <span className="sr-only"><Tx s="Being written" /></span>
       </span>
     );
   }
@@ -285,13 +274,13 @@ function StatusMarker({ section }: { section: SectionVM }) {
     return (
       <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-warning-500 text-[10px] font-bold text-warning-700 dark:text-warning-400" title="Needs a re-check">
         <span aria-hidden="true">↻</span>
-        <span className="sr-only">Needs a re-check</span>
+        <span className="sr-only"><Tx s="Needs a re-check" /></span>
       </span>
     );
   }
   return (
     <span className="h-3 w-3 shrink-0 rounded-full border-2 border-slate-300 dark:border-white/20" title="Draft">
-      <span className="sr-only">Draft</span>
+      <span className="sr-only"><Tx s="Draft" /></span>
     </span>
   );
 }

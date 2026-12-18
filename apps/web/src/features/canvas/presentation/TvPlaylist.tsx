@@ -7,6 +7,7 @@ import type { ChartDrawing } from "@/lib/server/schemas-dashboards";
 import { REFRESH_MS, stepIndex } from "../domain/playlist";
 import { PublicCanvasView } from "./PublicCanvasView";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface TvItem { id: string; title: string; canvas: Canvas; drawings: ChartDrawing[]; models: Record<string, BlockModel<unknown>> }
 
 /**
@@ -55,10 +56,10 @@ export function TvPlaylist({ items, seconds, exitHref }: { items: TvItem[]; seco
       <header className="mb-4 flex flex-wrap items-center gap-3">
         <h1 className="flex-1 text-2xl font-bold tracking-tight">{current.title}</h1>
         <p className="text-sm text-slate-500" aria-live="polite">{index + 1} of {items.length}{paused ? " · paused" : ""}</p>
-        {items.length > 1 && <button type="button" className={btn} onClick={() => setIndex((i) => stepIndex(i, items.length, -1))}>Previous</button>}
+        {items.length > 1 && <button type="button" className={btn} onClick={() => setIndex((i) => stepIndex(i, items.length, -1))}><Tx s="Previous" /></button>}
         {items.length > 1 && <button type="button" className={btn} aria-pressed={paused} onClick={() => setPaused((p) => !p)}>{paused ? "Resume" : "Pause"}</button>}
-        {items.length > 1 && <button type="button" className={btn} onClick={() => setIndex((i) => stepIndex(i, items.length, 1))}>Next</button>}
-        <a className={btn} href={exitHref}>Exit</a>
+        {items.length > 1 && <button type="button" className={btn} onClick={() => setIndex((i) => stepIndex(i, items.length, 1))}><Tx s="Next" /></button>}
+        <a className={btn} href={exitHref}><Tx s="Exit" /></a>
       </header>
       <PublicCanvasView key={current.id} canvas={current.canvas} drawings={current.drawings} models={current.models} />
     </div>

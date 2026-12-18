@@ -6,6 +6,7 @@ import { InlineError } from "@/components/feedback/PageState";
 import { IntegrationsPanel } from "@/features/integrations/presentation/IntegrationsPanel";
 import { INTEGRATIONS_COPY as C } from "@/features/integrations/domain/integrations-copy";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function IntegrationsPage() {
@@ -33,7 +34,7 @@ export default async function IntegrationsPage() {
       <section className="card mt-6 max-w-3xl">
         <h2 className="section-title">{C.mcpTitle}</h2>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{C.mcpBody}</p>
-        <p className="mt-2 text-sm">Address: <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-white/10">{"https://donordesk.online/api/v1/mcp"}</code></p>
+        <p className="mt-2 text-sm"><Tx s="Address:" />{" "}<code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs dark:bg-white/10">{"https://donordesk.online/api/v1/mcp"}</code></p>
       </section>
     </div>
   );

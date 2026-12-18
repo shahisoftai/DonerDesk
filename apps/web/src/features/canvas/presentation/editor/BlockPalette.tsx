@@ -4,13 +4,14 @@ import { BLOCK_FAMILIES, BLOCK_KINDS, definitionFor, type BlockFamily } from "@d
 import { useI18n } from "@/features/i18n/presentation/I18nProvider";
 import { blockLabelKey, familyLabelKey } from "../../domain/canvas-copy";
 
+import { Tx } from "@/components/i18n/Tx";
 /** Every kind of block, grouped, each one click to add. Names come from the four-language catalogue. */
 export function BlockPalette({ onAdd }: { onAdd: (kind: string) => void }) {
   const { t } = useI18n();
   const byFamily = (family: BlockFamily) => BLOCK_KINDS.filter((k) => definitionFor(k)?.family === family);
   return (
     <nav aria-label="Add a block" className="space-y-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700" data-testid="palette">
-      <h3 className="text-sm font-semibold">Add a block</h3>
+      <h3 className="text-sm font-semibold"><Tx s="Add a block" /></h3>
       {BLOCK_FAMILIES.map((family) => {
         const kinds = byFamily(family);
         if (kinds.length === 0) return null;

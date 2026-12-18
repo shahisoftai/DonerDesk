@@ -12,6 +12,7 @@ import { FormFiller } from "@/features/collection/presentation/filler/FormFiller
 import { chooseFromOnline } from "@/features/collection/presentation/filler/choose-from";
 import { cellText } from "../domain/entry-cells";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * A list's entries (Phase 72): a table with search, and "Add" opening the list's own form in place. A refused save (a repeat, a
  * chosen entry that no longer exists) is said in the list's own words by the engine.
@@ -32,14 +33,14 @@ export function ListEntries({ list, entries, total, search, labels, canEnter }: 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); router.push(`/lists/${list.id}${words.trim() ? `?q=${encodeURIComponent(words.trim())}` : ""}`); }}>
           <Input value={words} onChange={(e) => setWords(e.target.value)} placeholder={`Search ${list.name.toLowerCase()}`} aria-label={`Search ${list.name}`} />
-          <Button type="submit" variant="secondary">Search</Button>
+          <Button type="submit" variant="secondary"><Tx s="Search" /></Button>
         </form>
-        {canEnter && !adding && <Button type="button" onClick={() => setAdding(true)}>Add a {noun}</Button>}
+        {canEnter && !adding && <Button type="button" onClick={() => setAdding(true)}><Tx s="Add a {noun}" v={{ noun }} /></Button>}
       </div>
 
       {adding && (
         <section className="card space-y-3 p-4" aria-label={`New ${noun}`}>
-          <h2 className="section-title">New {noun}</h2>
+          <h2 className="section-title"><Tx s="New {noun}" v={{ noun }} /></h2>
           <FormFiller
             key={round}
             fields={fields}
@@ -54,7 +55,7 @@ export function ListEntries({ list, entries, total, search, labels, canEnter }: 
               return { ok: true };
             }}
           />
-          <Button type="button" variant="ghost" onClick={() => setAdding(false)}>Close</Button>
+          <Button type="button" variant="ghost" onClick={() => setAdding(false)}><Tx s="Close" /></Button>
         </section>
       )}
 
@@ -76,7 +77,7 @@ export function ListEntries({ list, entries, total, search, labels, canEnter }: 
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-xs text-muted">Showing {entries.length} of {total}.</p>
+          <p className="mt-2 text-xs text-muted"><Tx s="Showing {length} of {total}." v={{ length: entries.length, total }} /></p>
         </div>
       )}
     </div>

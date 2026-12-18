@@ -30,6 +30,7 @@ import { VersionHistory } from "./VersionHistory";
 import { BriefPreview } from "./BriefPreview";
 import { ExtractionMethodBadge, TemplateStatusBadge } from "./TemplateStatusBadge";
 
+import { Tx } from "@/components/i18n/Tx";
 const TABS = [
   { id: "sections", label: "Sections" },
   { id: "requirements", label: "Report requirements" },
@@ -114,10 +115,8 @@ export function TemplateWorkspace({
                 onCheckedChange={(v) => run("library", () => setTemplateLibraryAction(template.id, v))}
                 disabled={busy !== null}
                 label="Save to template library"
-              />
-              In library
-            </label>
-            <Button type="button" size="sm" variant="secondary" onClick={() => setEditingMeta((v) => !v)}>Edit details</Button>
+              /><Tx s="In library" /></label>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setEditingMeta((v) => !v)}><Tx s="Edit details" /></Button>
             <Button
               type="button"
               size="sm"
@@ -148,15 +147,15 @@ export function TemplateWorkspace({
             <Field label="Language" htmlFor="meta-lang"><Input id="meta-lang" value={meta.language} onChange={(e) => setMeta({ ...meta, language: e.target.value })} /></Field>
             <div className="sm:col-span-2"><Field label="Notes" htmlFor="meta-notes"><Textarea dictate id="meta-notes" value={meta.notes} onChange={(e) => setMeta({ ...meta, notes: e.target.value })} /></Field></div>
             <div className="flex justify-end gap-2 sm:col-span-2">
-              <Button type="button" variant="secondary" onClick={() => setEditingMeta(false)}>Cancel</Button>
-              <Button type="submit" pending={busy === "meta"}>Save details</Button>
+              <Button type="button" variant="secondary" onClick={() => setEditingMeta(false)}><Tx s="Cancel" /></Button>
+              <Button type="submit" pending={busy === "meta"}><Tx s="Save details" /></Button>
             </div>
           </form>
         )}
 
         {extracting && (
           <InlineAlert tone="ai" title="Analysing the template…">
-            <span className="flex items-center gap-2"><Spinner /> Sections, instructions and requirements are being extracted. This page updates automatically.</span>
+            <span className="flex items-center gap-2"><Spinner />{" "}<Tx s="Sections, instructions and requirements are being extracted. This page updates automatically." /></span>
           </InlineAlert>
         )}
         <AiActivityPopup
@@ -173,14 +172,11 @@ export function TemplateWorkspace({
           </InlineAlert>
         )}
         {template.status === "NEEDS_REVIEW" && (
-          <InlineAlert tone={template.extractionMeta?.method === "CANONICAL" ? "danger" : "warning"} title="Review before use">
-            Check every section against the donor&rsquo;s template, correct anything wrong, mark each section reviewed, save, then approve the template.
-            Reports can only be generated from an approved template.
-          </InlineAlert>
+          <InlineAlert tone={template.extractionMeta?.method === "CANONICAL" ? "danger" : "warning"} title="Review before use"><Tx s="Check every section against the donor’s template, correct anything wrong, mark each section reviewed, save, then approve the template. Reports can only be generated from an approved template." /></InlineAlert>
         )}
         {warnings.length > 0 && template.status !== "EXTRACTION_FAILED" && (
           <details className="text-sm text-slate-600 dark:text-slate-400">
-            <summary className="cursor-pointer">{warnings.length} extraction note(s)</summary>
+            <summary className="cursor-pointer"><Tx s="{length} extraction note(s)" v={{ length: warnings.length }} /></summary>
             <ul className="mt-1 list-disc pl-5">{warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
           </details>
         )}
@@ -215,17 +211,13 @@ export function TemplateWorkspace({
       {tab === "versions" && <VersionHistory templateId={template.id} versions={template.versions} />}
 
       <section className="card space-y-3">
-        <h2 className="font-medium">More</h2>
+        <h2 className="font-medium"><Tx s="More" /></h2>
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <Link href={`/projects/${projectId}/templates/${template.id}/mapping`} className="text-brand-600 hover:underline dark:text-brand-400">
-            Map this donor&rsquo;s own DOCX layout →
-          </Link>
+          <Link href={`/projects/${projectId}/templates/${template.id}/mapping`} className="text-brand-600 hover:underline dark:text-brand-400"><Tx s="Map this donor’s own DOCX layout →" /></Link>
           {template.hasExtractedText && (
-            <Button type="button" size="sm" variant="secondary" disabled={extracting || busy !== null} pending={busy === "reextract"} onClick={() => run("reextract", () => reextractTemplateAction(template.id, { mode: "merge" }))}>
-              Re-extract (keep reviewed)
-            </Button>
+            <Button type="button" size="sm" variant="secondary" disabled={extracting || busy !== null} pending={busy === "reextract"} onClick={() => run("reextract", () => reextractTemplateAction(template.id, { mode: "merge" }))}><Tx s="Re-extract (keep reviewed)" /></Button>
           )}
-          <Button type="button" size="sm" variant="danger" onClick={() => setConfirmDelete(true)}>Delete template</Button>
+          <Button type="button" size="sm" variant="danger" onClick={() => setConfirmDelete(true)}><Tx s="Delete template" /></Button>
         </div>
       </section>
 

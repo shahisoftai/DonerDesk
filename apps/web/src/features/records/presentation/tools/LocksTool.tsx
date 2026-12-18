@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 
+import { Tx } from "@/components/i18n/Tx";
 type Q = { key: string; label: string; type: string };
 
 /** Close a period or close by an answer ("Status is Closed"). A closed entry can be changed only by a reviewer, who can reopen it. */
@@ -24,20 +25,20 @@ export function LocksTool({ listId, questions }: { listId: string; questions: Q[
 
   return (
     <div className="space-y-4">
-      {locks.length === 0 ? <p className="text-sm text-muted">Nothing is closed.</p> : (
+      {locks.length === 0 ? <p className="text-sm text-muted"><Tx s="Nothing is closed." /></p> : (
         <ul className="space-y-2 text-sm">{locks.map((l, i) => (
           <li key={l.id} className="flex flex-wrap items-center justify-between gap-2">
             <span>{LOCK_KINDS[l.kind].sentence(l, labels)}: {l.reason}{l.active ? "" : " (reopened)"}</span>
             <span className="flex gap-2">
               <Button type="button" size="sm" variant="secondary" onClick={() => save(locks.map((x, j) => (j === i ? { ...x, active: !x.active } : x)))}>{l.active ? "Reopen" : "Close again"}</Button>
-              <Button type="button" size="sm" variant="ghost" onClick={() => save(locks.filter((_, j) => j !== i))}>Remove</Button>
+              <Button type="button" size="sm" variant="ghost" onClick={() => save(locks.filter((_, j) => j !== i))}><Tx s="Remove" /></Button>
             </span>
           </li>
         ))}</ul>
       )}
-      <fieldset className="card space-y-3 p-3 text-sm"><legend className="px-1 font-medium">Close entries</legend>
+      <fieldset className="card space-y-3 p-3 text-sm"><legend className="px-1 font-medium"><Tx s="Close entries" /></legend>
         <Select aria-label="What to close" value={d.kind} onChange={(e) => setD({ ...d, kind: e.target.value as EntryLock["kind"] })}>
-          <option value="DATE_RANGE">Entries from a period</option><option value="UNTIL_DATE">Entries up to a day</option><option value="ANSWER_IS">Entries where an answer is…</option>
+          <option value="DATE_RANGE"><Tx s="Entries from a period" /></option><option value="UNTIL_DATE"><Tx s="Entries up to a day" /></option><option value="ANSWER_IS"><Tx s="Entries where an answer is…" /></option>
         </Select>
         {d.kind === "ANSWER_IS" ? (
           <div className="grid gap-3 sm:grid-cols-2">
@@ -52,7 +53,7 @@ export function LocksTool({ listId, questions }: { listId: string; questions: Q[
           </div>
         )}
         <Field label="Why is it closed?"><Input value={d.reason} onChange={(e) => setD({ ...d, reason: e.target.value })} placeholder="March has been checked" /></Field>
-        <Button type="button" disabled={action.busy} onClick={add}>Close</Button>
+        <Button type="button" disabled={action.busy} onClick={add}><Tx s="Close" /></Button>
       </fieldset>
       {action.error && <p className="text-sm text-danger" role="alert">{action.error}</p>}
     </div>

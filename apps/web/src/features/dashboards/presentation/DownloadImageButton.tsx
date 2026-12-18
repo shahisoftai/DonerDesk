@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { renderAllCharts } from "@/features/design/presentation/render-when-seen";
 
+import { Tx } from "@/components/i18n/Tx";
 const fileSafe = (s: string): string => s.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "dashboard";
 
 /**
@@ -30,7 +31,7 @@ export function DownloadImageButton({ name }: { name: string }) {
           setState({ tone: "ok", text: "Picture saved to your downloads." });
         } catch { setState({ tone: "error", text: "The picture could not be made. Use Print and choose Save as PDF instead." }); }
         finally { setBusy(false); }
-      }}>Download image</Button>
+      }}><Tx s="Download image" /></Button>
       {state && <span role={state.tone === "error" ? "alert" : "status"} className={`text-sm ${state.tone === "error" ? "text-danger-600" : "text-emerald-700 dark:text-emerald-300"}`}>{state.text}</span>}
     </>
   );

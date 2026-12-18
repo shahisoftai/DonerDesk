@@ -6,6 +6,7 @@ import { InlineError } from "@/components/feedback/PageState";
 import { CanvasWorkspace } from "@/features/canvas/presentation/CanvasWorkspace";
 import { projectOf } from "@donordesk/domain/contexts/canvas/index.js";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 const MAX_PROJECTS = 8;
@@ -29,7 +30,7 @@ export default async function VisualPage({ params }: { params: Promise<{ id: str
   const indicatorsByProject = Object.fromEntries(pickers.map((pid, i) => [pid, (sheets[i]!.ok ? sheets[i]!.value.indicators : []).map((x) => ({ id: x.id, code: x.code, name: x.name }))]));
   return (
     <div data-tour-id="dashboard-canvas" className="animate-fade-in space-y-3">
-      <p className="text-xs print:hidden"><a className="hover:underline" href="/visuals">Dashboards and infographics</a></p>
+      <p className="text-xs print:hidden"><a className="hover:underline" href="/visuals"><Tx s="Dashboards and infographics" /></a></p>
       <CanvasWorkspace initial={canvas.value} resolved={resolved.ok ? resolved.value : null} resolveError={resolved.ok ? null : resolved.error.message} projects={projectList} indicatorsByProject={indicatorsByProject}  subscription={(subscriptions.ok ? subscriptions.value.subscriptions.find((x) => x.canvasId === id)?.every : undefined) ?? "NONE"} />
     </div>
   );

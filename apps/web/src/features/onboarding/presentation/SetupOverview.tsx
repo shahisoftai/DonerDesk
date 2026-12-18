@@ -4,6 +4,7 @@ import { LegalConsentCard } from "./LegalConsentCard";
 import { InlineAlert } from "@/components/feedback/InlineAlert";
 import type { OnboardingSnapshot } from "../application/onboarding-status";
 
+import { Tx } from "@/components/i18n/Tx";
 export function SetupOverview({ snapshot }: { snapshot: OnboardingSnapshot }) {
   const steps = deriveOnboardingSteps(snapshot);
   const complete = allComplete(steps);
@@ -12,23 +13,16 @@ export function SetupOverview({ snapshot }: { snapshot: OnboardingSnapshot }) {
   return (
     <div className="animate-fade-in mx-auto max-w-2xl">
       {/* Version 4.000 (plan F10): one "Get started" checklist with its progress, instead of a row of setup pages. */}
-      <h1 className="page-title">Get started</h1>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-        A few steps so your team can start. Each step is saved as you finish it; the optional ones can wait.
-      </p>
+      <h1 className="page-title"><Tx s="Get started" /></h1>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400"><Tx s="A few steps so your team can start. Each step is saved as you finish it; the optional ones can wait." /></p>
       <div className="mt-4" aria-label={`${done} of ${steps.length} steps done`}>
-        <div className="flex justify-between text-xs text-slate-500"><span>{done} of {steps.length} done</span><span>{Math.round((done / Math.max(1, steps.length)) * 100)}%</span></div>
+        <div className="flex justify-between text-xs text-slate-500"><span><Tx s="{done} of {length} done" v={{ done, length: steps.length }} /></span><span>{Math.round((done / Math.max(1, steps.length)) * 100)}%</span></div>
         <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10"><div className="h-full rounded-full bg-brand-600 transition-[width] duration-500" style={{ width: `${(done / Math.max(1, steps.length)) * 100}%` }} /></div>
       </div>
 
       {complete && (
         <div className="mt-6">
-          <InlineAlert tone="success" title="Setup complete">
-            You can start now. The optional steps below can be done any time from Settings, and project-specific
-            setup (logframe, templates, indicators, evidence) is handled per project.
-            <Link className="btn-primary mt-3 inline-flex" href="/projects/new">
-              Create your first project
-            </Link>
+          <InlineAlert tone="success" title="Setup complete"><Tx s="You can start now. The optional steps below can be done any time from Settings, and project-specific setup (logframe, templates, indicators, evidence) is handled per project." /><Link className="btn-primary mt-3 inline-flex" href="/projects/new"><Tx s="Create your first project" /></Link>
           </InlineAlert>
         </div>
       )}
@@ -43,7 +37,7 @@ export function SetupOverview({ snapshot }: { snapshot: OnboardingSnapshot }) {
                   <div className="font-medium">
                     {step.label}
                     {step.optional && step.status !== "complete" && (
-                      <span className="ml-2 rounded-full border border-slate-300 px-2 py-0.5 text-xs font-normal text-slate-500 dark:border-white/15 dark:text-slate-400">Optional</span>
+                      <span className="ml-2 rounded-full border border-slate-300 px-2 py-0.5 text-xs font-normal text-slate-500 dark:border-white/15 dark:text-slate-400"><Tx s="Optional" /></span>
                     )}
                   </div>
                   <div className="text-sm text-slate-500 dark:text-slate-400">{step.description}</div>
@@ -57,14 +51,12 @@ export function SetupOverview({ snapshot }: { snapshot: OnboardingSnapshot }) {
               )}
               {step.status === "complete" && step.href && (
                 <div className="flex shrink-0 items-center gap-2">
-                  <span className="text-sm font-medium text-success-600 dark:text-success-400">Done</span>
-                  <Link className="btn-secondary whitespace-nowrap text-xs" href={step.href}>
-                    Edit
-                  </Link>
+                  <span className="text-sm font-medium text-success-600 dark:text-success-400"><Tx s="Done" /></span>
+                  <Link className="btn-secondary whitespace-nowrap text-xs" href={step.href}><Tx s="Edit" /></Link>
                 </div>
               )}
               {step.status === "complete" && !step.href && (
-                <span className="shrink-0 text-sm font-medium text-success-600 dark:text-success-400">Done</span>
+                <span className="shrink-0 text-sm font-medium text-success-600 dark:text-success-400"><Tx s="Done" /></span>
               )}
             </div>
           </li>

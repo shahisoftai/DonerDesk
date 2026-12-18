@@ -6,6 +6,7 @@ import { ShellTabs } from "@/features/visual-studio/presentation/ShellTabs";
 import { DatasetPage } from "@/features/datasets/presentation/DatasetPage";
 import { getDatasetAction, listDatasetKitsAction } from "@/lib/actions/datasets";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function DatasetDetailPage({ params, searchParams }: { params: Promise<{ datasetId: string }>; searchParams: Promise<{ tab?: string }> }) {
@@ -18,9 +19,9 @@ export default async function DatasetDetailPage({ params, searchParams }: { para
   const indicators = sheet && sheet.ok ? sheet.value.indicators.map((i) => ({ id: i.id, code: i.code, name: i.name, type: i.type })) : [];
   return (
     <div className="page-stack animate-fade-in">
-      <h1 className="page-title">Visual Studio</h1>
+      <h1 className="page-title"><Tx s="Visual Studio" /></h1>
       <ShellTabs active="datasets" />
-      <p className="text-xs"><a className="hover:underline" href="/visuals/datasets">Datasets</a></p>
+      <p className="text-xs"><a className="hover:underline" href="/visuals/datasets"><Tx s="Datasets" /></a></p>
       <DatasetPage dataset={d.value} kits={kits.ok ? kits.value.kits : []} indicators={indicators} isAdmin={ctx.capabilities.has("org.manage")} initialTab={tab} />
     </div>
   );

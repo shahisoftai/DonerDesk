@@ -6,6 +6,7 @@ import type { Op, Rule } from "@/features/collection/domain/designer-model";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 
+import { Tx } from "@/components/i18n/Tx";
 const OPS: Op[] = ["EQ", "NEQ", "GT", "LT", "FILLED", "EMPTY", "CONTAINS"];
 
 /**
@@ -34,10 +35,10 @@ export function SentenceRule({ kind, targetLabel, earlier, value, onChange }: {
             <Select aria-label="Another question" value={rule.field} onChange={(e) => onChange({ ...rule, field: e.target.value })}>{earlier.map((q) => <option key={q.key} value={q.key}>{q.label}</option>)}</Select>
             <Select aria-label="Is" value={rule.op} onChange={(e) => onChange({ ...rule, op: e.target.value as Op })}>{OPS.map((o) => <option key={o} value={o}>{ENTRY_RULE_OPERATORS[o]?.words}</option>)}</Select>
             {needsValue(rule.op) && <Input aria-label="Answer" value={rule.value} onChange={(e) => onChange({ ...rule, value: e.target.value })} placeholder="answer" />}
-            <button type="button" className="link-quiet" onClick={() => onChange(null)}>Remove</button>
+            <button type="button" className="link-quiet" onClick={() => onChange(null)}><Tx s="Remove" /></button>
           </div>
           <p className="text-muted">{ruleToSentence({ kind, target: "_self", when: { field: rule.field, op: rule.op, ...(needsValue(rule.op) ? { value: rule.value } : {}) } }, labels)}</p>
-          <label className="flex flex-wrap items-center gap-2">Try it: <Input aria-label="Try an answer" value={sample} onChange={(e) => setSample(e.target.value)} placeholder={`If ${labels[rule.field] ?? "it"} is…`} />{sample !== "" && tried && <span>{tried.says}</span>}</label>
+          <label className="flex flex-wrap items-center gap-2"><Tx s="Try it:" />{" "}<Input aria-label="Try an answer" value={sample} onChange={(e) => setSample(e.target.value)} placeholder={`If ${labels[rule.field] ?? "it"} is…`} />{sample !== "" && tried && <span>{tried.says}</span>}</label>
         </>
       )}
     </div>

@@ -28,6 +28,7 @@ import { RecordGrid } from "./RecordGrid";
 import { applyFormView, type FormViewConfig } from "@donordesk/domain/contexts/collection/index.js";
 import { ApiImportPanel, RecordHistoryButton, ClosedPeriodsPanel, DuplicatesPanel, FieldAccessPanel, FormRulesPanel, MemberValuesPanel } from "./FormGovernancePanels";
 
+import { Tx } from "@/components/i18n/Tx";
 type Tab = FormTabKey;
 
 const STATUS_LABEL = { DRAFT: "Draft", PUBLISHED: "Open for answers", CLOSED: "Closed" } as const;
@@ -63,14 +64,14 @@ export function FormWorkspace({ form, periods, canEdit, canSubmit, canReview, ca
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <Badge tone={form.status === "PUBLISHED" ? "success" : "neutral"}>{STATUS_LABEL[form.status]}</Badge>
-        {canEdit && form.status === "DRAFT" && <Button onClick={() => void setState("publish")} pending={status.busy}>Publish</Button>}
-        {canEdit && form.status === "DRAFT" && <Button variant="secondary" onClick={() => void removeDraft()} pending={status.busy}>Delete this draft</Button>}
-        {canEdit && form.status === "CLOSED" && <Button onClick={() => void setState("reopen")} pending={status.busy}>Reopen this form</Button>}
-        {canEdit && form.status === "PUBLISHED" && <Button variant="secondary" onClick={() => void setState("close")} pending={status.busy}>Close this form</Button>}
+        {canEdit && form.status === "DRAFT" && <Button onClick={() => void setState("publish")} pending={status.busy}><Tx s="Publish" /></Button>}
+        {canEdit && form.status === "DRAFT" && <Button variant="secondary" onClick={() => void removeDraft()} pending={status.busy}><Tx s="Delete this draft" /></Button>}
+        {canEdit && form.status === "CLOSED" && <Button onClick={() => void setState("reopen")} pending={status.busy}><Tx s="Reopen this form" /></Button>}
+        {canEdit && form.status === "PUBLISHED" && <Button variant="secondary" onClick={() => void setState("close")} pending={status.busy}><Tx s="Close this form" /></Button>}
         {status.error && <span role="alert" className="text-sm text-danger-600">{status.error}</span>}
       </div>
       {form.status === "DRAFT" ? (
-        <p className="text-sm text-slate-600 dark:text-slate-300">This form is a draft. Publish it to start collecting answers; after that its questions cannot change.</p>
+        <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="This form is a draft. Publish it to start collecting answers; after that its questions cannot change." /></p>
       ) : (
         <>
           <div role="tablist" className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-700">
@@ -181,19 +182,17 @@ function SheetImport({ formId }: { formId: string }) {
 
   return (
     <section className="space-y-3 border-t border-slate-200 pt-6 dark:border-slate-700">
-      <h2 className="text-base font-semibold">Import many answers from a sheet</h2>
-      <p className="text-sm text-slate-600 dark:text-slate-300">Download the sheet made for this form, fill one row per record, then paste it or choose the file. Nothing is saved until every row is right.</p>
+      <h2 className="text-base font-semibold"><Tx s="Import many answers from a sheet" /></h2>
+      <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Download the sheet made for this form, fill one row per record, then paste it or choose the file. Nothing is saved until every row is right." /></p>
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" onClick={() => void template()}>Download the sheet</Button>
-        <label className="btn-secondary cursor-pointer">
-          Choose a file
-          <input type="file" accept=".csv,.tsv,.txt,text/csv" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { setText(await f.text()); setPreview(null); } e.target.value = ""; }} />
+        <Button variant="secondary" onClick={() => void template()}><Tx s="Download the sheet" /></Button>
+        <label className="btn-secondary cursor-pointer"><Tx s="Choose a file" /><input type="file" accept=".csv,.tsv,.txt,text/csv" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { setText(await f.text()); setPreview(null); } e.target.value = ""; }} />
         </label>
       </div>
       <Field label="Or paste the rows here"><Textarea rows={5} value={text} onChange={(e) => { setText(e.target.value); setPreview(null); }} /></Field>
       <div className="flex gap-2">
-        <Button variant="secondary" onClick={() => void run(false)} pending={act.busy} disabled={!text.trim()}>Check the sheet</Button>
-        <Button onClick={() => void run(true)} pending={act.busy} disabled={!text.trim() || (preview !== null && preview.invalid > 0)}>Import</Button>
+        <Button variant="secondary" onClick={() => void run(false)} pending={act.busy} disabled={!text.trim()}><Tx s="Check the sheet" /></Button>
+        <Button onClick={() => void run(true)} pending={act.busy} disabled={!text.trim() || (preview !== null && preview.invalid > 0)}><Tx s="Import" /></Button>
       </div>
       {act.error && <p role="alert" className="text-sm text-danger-600">{act.error}</p>}
       {saved !== null && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{saved === 0 ? "Nothing new: these rows were already imported." : `${saved} record${saved === 1 ? "" : "s"} imported. They wait for review.`}</p>}
@@ -205,7 +204,7 @@ function SheetImport({ formId }: { formId: string }) {
           <ul className="list-disc pl-5">
             {preview.rows.slice(0, 30).map((r) => <li key={r.rowNumber}>Row {r.rowNumber}: {[...r.problems, ...(r.ignored.length ? [`not asked here, so not stored: ${r.ignored.join(", ")}`] : [])].join(" ")}</li>)}
           </ul>
-          {preview.errorFile && <Button variant="secondary" onClick={() => download("rows-to-fix.csv", preview.errorFile!)}>Download the rows to fix</Button>}
+          {preview.errorFile && <Button variant="secondary" onClick={() => download("rows-to-fix.csv", preview.errorFile!)}><Tx s="Download the rows to fix" /></Button>}
         </div>
       )}
     </section>
@@ -259,10 +258,10 @@ function RecordsTab({ formId, fields: allFields, canReview, canShare }: { formId
       <ViewBar formId={formId} questions={allFields.filter((f) => f.type !== "SECTION" && f.type !== "NOTE").map((f) => ({ key: f.key, label: f.label }))} config={view} onChange={setView} canShare={canShare === true} />
       {opened && <RecordPage title={`Record sent ${opened.submittedOn}`} fields={allFields} answers={opened.answers as Record<string, unknown>} onClose={() => setOpened(null)} />}
       {act.error && <p role="alert" className="text-sm text-danger-600">{act.error}</p>}
-      {records === null ? <p className="text-sm text-slate-500">Loading…</p> : records.length === 0 ? <p className="text-sm text-slate-500">Nothing here.</p> : (
+      {records === null ? <p className="text-sm text-slate-500"><Tx s="Loading…" /></p> : records.length === 0 ? <p className="text-sm text-slate-500"><Tx s="Nothing here." /></p> : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead><tr className="text-xs text-slate-500"><th className="py-2 pr-3">Sent</th><th className="pr-3">By</th>{fields.map((f) => <th key={f.key} className="pr-3">{f.label}</th>)}<th /></tr></thead>
+            <thead><tr className="text-xs text-slate-500"><th className="py-2 pr-3"><Tx s="Sent" /></th><th className="pr-3"><Tx s="By" /></th>{fields.map((f) => <th key={f.key} className="pr-3">{f.label}</th>)}<th /></tr></thead>
             <tbody>
               {applyFormView(records, view, allFields.map((f) => f.key)).map((r) => (
                 <tr key={r.id} className="border-t border-slate-100 align-top dark:border-slate-800">
@@ -278,18 +277,18 @@ function RecordsTab({ formId, fields: allFields, canReview, canShare }: { formId
                   ))}
                   <td className="whitespace-nowrap py-2">
                     {r.status === "REJECTED" && r.reviewNote ? <span className="text-xs text-slate-500">{r.reviewNote.startsWith("Merged into record ") ? `Set aside: ${r.reviewNote}` : `Rejected: ${r.reviewNote}`}</span> : null}
-                    <button type="button" className="min-h-[44px] pr-3 text-sm font-semibold underline" onClick={() => setOpened(r)}>Open</button>
+                    <button type="button" className="min-h-[44px] pr-3 text-sm font-semibold underline" onClick={() => setOpened(r)}><Tx s="Open" /></button>
                     <RecordHistoryButton recordId={r.id} />
-                    {canReview && r.status !== "PENDING" && <Button variant="secondary" onClick={() => void decide(r.id, "REOPEN")}>Return to waiting</Button>}
+                    {canReview && r.status !== "PENDING" && <Button variant="secondary" onClick={() => void decide(r.id, "REOPEN")}><Tx s="Return to waiting" /></Button>}
                     {canReview && r.status === "PENDING" && (rejecting?.id === r.id ? (
                       <span className="flex items-center gap-1">
                         <Input aria-label="Why it is rejected" placeholder="Why?" value={rejecting.note} onChange={(e) => setRejecting({ id: r.id, note: e.target.value })} />
-                        <Button variant="secondary" onClick={() => void decide(r.id, "REJECT", rejecting.note)} disabled={!rejecting.note.trim()}>Reject</Button>
+                        <Button variant="secondary" onClick={() => void decide(r.id, "REJECT", rejecting.note)} disabled={!rejecting.note.trim()}><Tx s="Reject" /></Button>
                       </span>
                     ) : (
                       <span className="flex gap-1">
-                        <Button variant="secondary" onClick={() => void decide(r.id, "ACCEPT")}>Accept</Button>
-                        <Button variant="secondary" onClick={() => setRejecting({ id: r.id, note: "" })}>Reject…</Button>
+                        <Button variant="secondary" onClick={() => void decide(r.id, "ACCEPT")}><Tx s="Accept" /></Button>
+                        <Button variant="secondary" onClick={() => setRejecting({ id: r.id, note: "" })}><Tx s="Reject…" /></Button>
                       </span>
                     ))}
                   </td>
@@ -316,10 +315,10 @@ function TotalsTab({ formId, periods, canApply }: { formId: string; periods: Arr
     if (r && typeof r === "object") setDone(`${r.saved} value${r.saved === 1 ? "" : "s"} entered as drafts${r.skipped ? `, ${r.skipped} verified value${r.skipped === 1 ? "" : "s"} left as they were` : ""}.`);
   }
 
-  if (totals === null) return <p className="text-sm text-slate-500">Loading…</p>;
+  if (totals === null) return <p className="text-sm text-slate-500"><Tx s="Loading…" /></p>;
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-600 dark:text-slate-300">Only accepted records are counted. A period with no accepted records stays empty; it is never read as 0.</p>
+      <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Only accepted records are counted. A period with no accepted records stays empty; it is never read as 0." /></p>
       {totals.map((t) => (
         <div key={t.indicatorId} className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
           <h3 className="font-medium">{t.indicatorCode} · {t.method === "COUNT" ? "records counted" : "numbers added up"}</h3>
@@ -336,11 +335,11 @@ function TotalsTab({ formId, periods, canApply }: { formId: string; periods: Arr
       {canApply && periods.length > 0 && (
         <div className="flex flex-wrap items-end gap-3">
           <Field label="Enter these totals into the indicator values for"><Select value={periodId} onChange={(e) => setPeriodId(e.target.value)}>{periods.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</Select></Field>
-          <Button onClick={() => void apply()} pending={act.busy}>Enter as drafts</Button>
+          <Button onClick={() => void apply()} pending={act.busy}><Tx s="Enter as drafts" /></Button>
         </div>
       )}
       {act.error && <p role="alert" className="text-sm text-danger-600">{act.error}</p>}
-      {done && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{done} Review and submit them from the indicator values page.</p>}
+      {done && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300"><Tx s="{done} Review and submit them from the indicator values page." v={{ done }} /></p>}
     </div>
   );
 }
@@ -362,17 +361,15 @@ function ShareTab({ formId }: { formId: string }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-600 dark:text-slate-300">Anyone with a link can answer this form without signing in. Their answers wait here for a person to accept them. A link expires and can be withdrawn.</p>
+      <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Anyone with a link can answer this form without signing in. Their answers wait here for a person to accept them. A link expires and can be withdrawn." /></p>
       <div className="flex flex-wrap items-end gap-3">
         <Field label="Who is this link for?"><Input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={120} /></Field>
         <Field label="Works for (days)"><Input inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} /></Field>
-        <Button onClick={() => void create()} pending={act.busy} disabled={!label.trim()}>Make a link</Button>
+        <Button onClick={() => void create()} pending={act.busy} disabled={!label.trim()}><Tx s="Make a link" /></Button>
       </div>
       {act.error && <p role="alert" className="text-sm text-danger-600">{act.error}</p>}
       {fresh && (
-        <div role="status" className="rounded-lg bg-emerald-50 p-3 text-sm dark:bg-emerald-500/10">
-          Copy this link now; it is not shown again:
-          <input readOnly aria-label="The new link" className="mt-1 w-full rounded border border-slate-300 bg-white p-2 font-mono text-xs dark:bg-slate-900" value={fresh} onFocus={(e) => e.currentTarget.select()} />
+        <div role="status" className="rounded-lg bg-emerald-50 p-3 text-sm dark:bg-emerald-500/10"><Tx s="Copy this link now; it is not shown again:" /><input readOnly aria-label="The new link" className="mt-1 w-full rounded border border-slate-300 bg-white p-2 font-mono text-xs dark:bg-slate-900" value={fresh} onFocus={(e) => e.currentTarget.select()} />
         </div>
       )}
       <ul className="space-y-1 text-sm">
@@ -380,7 +377,7 @@ function ShareTab({ formId }: { formId: string }) {
           <li key={l.id} className="flex items-center gap-3">
             <span>{l.label}</span>
             <span className="text-xs text-slate-500">{l.revoked ? "Withdrawn" : l.live ? `Works until ${l.expiresAt.slice(0, 10)}` : "Expired"}</span>
-            {l.live && <Button variant="secondary" onClick={() => void revoke(l.id)}>Withdraw</Button>}
+            {l.live && <Button variant="secondary" onClick={() => void revoke(l.id)}><Tx s="Withdraw" /></Button>}
           </li>
         ))}
       </ul>

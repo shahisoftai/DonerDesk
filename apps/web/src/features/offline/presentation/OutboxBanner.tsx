@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { summarise } from "../domain/outbox";
 import { useOutbox } from "./OutboxProvider";
 
+import { Tx } from "@/components/i18n/Tx";
 /** Tells the person, in plain words, what is saved on this device and what is happening to it. Shows nothing when all is sent. */
 export function OutboxBanner() {
   const { supported, entries, online, sending, sendNow, retry, discard } = useOutbox();
@@ -24,7 +25,7 @@ export function OutboxBanner() {
           {needsAttention > 0 && ` ${needsAttention} need${needsAttention === 1 ? "s" : ""} your attention.`}
         </p>
         {online && waiting > 0 && !sending && (
-          <Button size="sm" variant="secondary" onClick={() => void sendNow()}>Send now</Button>
+          <Button size="sm" variant="secondary" onClick={() => void sendNow()}><Tx s="Send now" /></Button>
         )}
       </div>
       {stuck.length > 0 && (
@@ -35,8 +36,8 @@ export function OutboxBanner() {
                 <strong className="font-medium">{e.title || "Saved record"}</strong>: {e.lastError ?? "It could not be sent."}
               </span>
               <span className="flex gap-2">
-                <Button size="sm" variant="secondary" onClick={() => void retry(e.id)}>Try again</Button>
-                <Button size="sm" variant="ghost" onClick={() => void discard(e.id)}>Discard</Button>
+                <Button size="sm" variant="secondary" onClick={() => void retry(e.id)}><Tx s="Try again" /></Button>
+                <Button size="sm" variant="ghost" onClick={() => void discard(e.id)}><Tx s="Discard" /></Button>
               </span>
             </li>
           ))}

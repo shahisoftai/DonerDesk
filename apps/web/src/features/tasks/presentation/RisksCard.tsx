@@ -20,6 +20,7 @@ import { CommentsDisclosure } from "@/features/comments/presentation/CommentsDis
 import { riskKindWords, riskLine, seriousnessWords } from "../domain/risk-view";
 import { RISK_KINDS, RISK_KIND_LABEL, RISK_ACTION_HINT, type RiskKind } from "@donordesk/domain/contexts/risks/index.js";
 
+import { Tx } from "@/components/i18n/Tx";
 const TONE = { HIGH: "danger", MEDIUM: "warning", LOW: "neutral" } as const;
 
 /**
@@ -69,8 +70,8 @@ export function RisksCard({ projectId, risks, people, userId, canRaise, today, p
   return (
     <section className="card" aria-labelledby="risks-title">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="risks-title" className="font-medium">Problems and risks</h2>
-        {canRaise && !open && <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>Raise a problem</Button>}
+        <h2 id="risks-title" className="font-medium"><Tx s="Problems and risks" /></h2>
+        {canRaise && !open && <Button size="sm" variant="secondary" onClick={() => setOpen(true)}><Tx s="Raise a problem" /></Button>}
       </div>
 
       {open && (
@@ -82,7 +83,7 @@ export function RisksCard({ projectId, risks, people, userId, canRaise, today, p
               <Field label="How serious?"><Select value={seriousness} onChange={(e) => setSeriousness(e.target.value as "HIGH" | "MEDIUM" | "LOW")}>{(["HIGH", "MEDIUM", "LOW"] as const).map((s) => <option key={s} value={s}>{seriousnessWords(s)}</option>)}</Select></Field>
             </div>
             <Field label="Who is handling it?" error={err("ownerId")}>
-              <Select value={owner} onChange={(e) => setOwner(e.target.value)}><option value="">Nobody yet</option>{people.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</Select>
+              <Select value={owner} onChange={(e) => setOwner(e.target.value)}><option value=""><Tx s="Nobody yet" /></option>{people.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</Select>
             </Field>
             {results.length > 0 && (
               <Field label={t("framework.risk.result")} error={err("logframeItemId")}>
@@ -92,21 +93,21 @@ export function RisksCard({ projectId, risks, people, userId, canRaise, today, p
             <Field label={RISK_ACTION_HINT[kind]} error={err("action")}><Textarea dictate rows={2} maxLength={1000} value={action} onChange={(e) => setAction(e.target.value)} /></Field>
           </fieldset>
           {state.error && <p role="alert" className="text-sm text-danger-600">{state.error}</p>}
-          <div className="flex gap-2"><Button type="submit" size="sm" pending={state.busy} disabled={!hydrated}>Raise it</Button><Button type="button" size="sm" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button></div>
+          <div className="flex gap-2"><Button type="submit" size="sm" pending={state.busy} disabled={!hydrated}><Tx s="Raise it" /></Button><Button type="button" size="sm" variant="secondary" onClick={() => setOpen(false)}><Tx s="Cancel" /></Button></div>
         </form>
       )}
 
       {risks.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <label htmlFor="risk-kind-filter" className="text-xs text-slate-600 dark:text-slate-300">Show</label>
+          <label htmlFor="risk-kind-filter" className="text-xs text-slate-600 dark:text-slate-300"><Tx s="Show" /></label>
           <Select id="risk-kind-filter" value={filterKind} onChange={(e) => { setFilterKind(e.target.value as RiskKind | ""); setAll(true); }}>
-            <option value="">Everything</option>
+            <option value=""><Tx s="Everything" /></option>
             {RISK_KINDS.map((k) => <option key={k} value={k}>{RISK_KIND_LABEL[k]}</option>)}
           </Select>
         </div>
       )}
       {risks.length === 0 ? (
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Nothing is open.</p>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300"><Tx s="Nothing is open." /></p>
       ) : (
         <ul className="mt-3 divide-y divide-slate-200 dark:divide-white/10">
           {shown.map((r) => (
@@ -120,22 +121,22 @@ export function RisksCard({ projectId, risks, people, userId, canRaise, today, p
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   <Badge tone={r.status === "CLOSED" ? "neutral" : TONE[r.seriousness]}>{r.status === "CLOSED" ? "Closed" : seriousnessWords(r.seriousness)}</Badge>
-                  {r.canChange && closing !== r.id && <Button size="sm" variant="ghost" onClick={() => { setClosing(r.id); setNote(""); }}>Close</Button>}
+                  {r.canChange && closing !== r.id && <Button size="sm" variant="ghost" onClick={() => { setClosing(r.id); setNote(""); }}><Tx s="Close" /></Button>}
                 </div>
               </div>
               <div className="mt-1"><CommentsDisclosure entityType="project_risk" entityId={r.id} /></div>
               {closing === r.id && (
                 <div className="mt-2 max-w-md space-y-2">
                   <Field label="How did it end? (optional)"><Textarea dictate rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-                  <div className="flex gap-2"><Button size="sm" onClick={() => close(r.id)} pending={state.busy}>Close it</Button><Button size="sm" variant="secondary" onClick={() => setClosing(null)}>Keep it open</Button></div>
+                  <div className="flex gap-2"><Button size="sm" onClick={() => close(r.id)} pending={state.busy}><Tx s="Close it" /></Button><Button size="sm" variant="secondary" onClick={() => setClosing(null)}><Tx s="Keep it open" /></Button></div>
                 </div>
               )}
             </li>
           ))}
         </ul>
       )}
-      {!all && (openOnes.length > 3 || risks.length > openOnes.length) && <button type="button" className="mt-2 text-sm text-brand-700 underline dark:text-brand-300" onClick={() => setAll(true)}>See all</button>}
-      {all && risks.length > 3 && <button type="button" className="mt-2 text-sm text-brand-700 underline dark:text-brand-300" onClick={() => setAll(false)}>Show fewer</button>}
+      {!all && (openOnes.length > 3 || risks.length > openOnes.length) && <button type="button" className="mt-2 text-sm text-brand-700 underline dark:text-brand-300" onClick={() => setAll(true)}><Tx s="See all" /></button>}
+      {all && risks.length > 3 && <button type="button" className="mt-2 text-sm text-brand-700 underline dark:text-brand-300" onClick={() => setAll(false)}><Tx s="Show fewer" /></button>}
     </section>
   );
 }

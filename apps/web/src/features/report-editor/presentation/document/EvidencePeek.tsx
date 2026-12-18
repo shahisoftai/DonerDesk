@@ -6,6 +6,7 @@ import { verificationDetailCopy } from "@/lib/reporting-copy";
 import { statementState } from "../../application/statements";
 import type { InspectorClaim } from "../inspector/StatementsTab";
 
+import { Tx } from "@/components/i18n/Tx";
 const STATE_LABEL: Record<string, string> = {
   open: "Needs a decision",
   kept: "Kept with a note",
@@ -71,20 +72,15 @@ export function EvidencePeek({
       {detail && <p className="mt-1 text-slate-700 dark:text-slate-200">{detail}</p>}
       {titles.length > 0 ? (
         <p className="mt-1.5 text-slate-700 dark:text-slate-200">
-          <span className="text-slate-500 dark:text-slate-400">Evidence: </span>
+          <span className="text-slate-500 dark:text-slate-400"><Tx s="Evidence:" />{" "}</span>
           {titles.join(", ")}
         </p>
       ) : (
-        <p className="mt-1.5 text-slate-500 dark:text-slate-400">No evidence file is linked to this statement.</p>
+        <p className="mt-1.5 text-slate-500 dark:text-slate-400"><Tx s="No evidence file is linked to this statement." /></p>
       )}
       {excerpt && <blockquote className="mt-1.5 border-l-2 border-slate-200 pl-2 text-xs italic text-slate-600 dark:border-white/15 dark:text-slate-300">“{excerpt}”</blockquote>}
       {first && (
-        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-          Click the statement for details
-          {" · "}
-          <Link href={`/projects/${projectId}/evidence/${first.evidenceId}`} className="font-medium text-brand-700 hover:underline dark:text-brand-300">
-            Open evidence
-          </Link>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400"><Tx s="Click the statement for details ·" /><Link href={`/projects/${projectId}/evidence/${first.evidenceId}`} className="font-medium text-brand-700 hover:underline dark:text-brand-300"><Tx s="Open evidence" /></Link>
         </p>
       )}
     </div>

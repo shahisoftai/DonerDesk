@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { UnsavedChangesGuard } from "@/components/editor/UnsavedChangesGuard";
 import { updateReportingPeriodStoryAction, type StoryContextShape } from "@/lib/actions/reporting";
 
+import { Tx } from "@/components/i18n/Tx";
 const SAVE_DELAY_MS = 1000;
 
 const FIELDS: Array<{ key: keyof StoryContextShape; label: string; hint: string; placeholder: string }> = [
@@ -81,10 +82,8 @@ export function StoryInputs({ periodId, initialStory, canEdit, planSuggestion = 
     <section aria-labelledby="story-heading" className="card space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 id="story-heading" className="text-base font-semibold">
-            Tell the story
-          </h2>
-          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">Context the numbers can’t explain. The AI uses it to write the report.</p>
+          <h2 id="story-heading" className="text-base font-semibold"><Tx s="Tell the story" /></h2>
+          <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300"><Tx s="Context the numbers can’t explain. The AI uses it to write the report." /></p>
         </div>
         <p role="status" aria-live="polite" className={`text-xs ${state === "failed" ? "text-danger-700 dark:text-danger-400" : "text-slate-500 dark:text-slate-400"}`}>
           {STATUS_TEXT[state]}
@@ -96,8 +95,8 @@ export function StoryInputs({ periodId, initialStory, canEdit, planSuggestion = 
           <span className="mb-1 block text-xs text-slate-500 dark:text-slate-400">{field.hint}</span>
           {canEdit && planSuggestion[field.key] && !(story[field.key] ?? "").trim() && (
             <span className="mb-1 flex flex-wrap items-start gap-2 rounded-md bg-slate-50 p-2 text-xs text-slate-600 dark:bg-white/5 dark:text-slate-300">
-              <span className="min-w-0 flex-1"><span className="font-medium">From your plan:</span> {planSuggestion[field.key]}</span>
-              <button type="button" className="text-brand-700 underline dark:text-brand-300" onClick={() => change(field.key, planSuggestion[field.key] ?? "")}>Use this</button>
+              <span className="min-w-0 flex-1"><span className="font-medium"><Tx s="From your plan:" /></span> {planSuggestion[field.key]}</span>
+              <button type="button" className="text-brand-700 underline dark:text-brand-300" onClick={() => change(field.key, planSuggestion[field.key] ?? "")}><Tx s="Use this" /></button>
             </span>
           )}
           <Textarea dictate
@@ -115,12 +114,10 @@ export function StoryInputs({ periodId, initialStory, canEdit, planSuggestion = 
       {error && (
         <p role="alert" className="text-sm text-danger-700 dark:text-danger-400">
           {error}{" "}
-          <button type="button" className="underline" onClick={save}>
-            Try again
-          </button>
+          <button type="button" className="underline" onClick={save}><Tx s="Try again" /></button>
         </p>
       )}
-      {!canEdit && <p className="text-sm text-slate-500 dark:text-slate-400">You can read the story; a report writer can change it.</p>}
+      {!canEdit && <p className="text-sm text-slate-500 dark:text-slate-400"><Tx s="You can read the story; a report writer can change it." /></p>}
       <UnsavedChangesGuard dirty={state === "dirty" || state === "saving" || state === "failed"} message="Your story changes are not saved yet. Leave anyway?" />
     </section>
   );

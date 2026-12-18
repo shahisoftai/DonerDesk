@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { setTemplateDefaultAction } from "@/lib/actions/templates";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Toggles whether a template is its project's default (the one new reporting
  * periods pre-select). Only rendered when the project has more than one
@@ -41,13 +42,9 @@ export function SetDefaultTemplateButton({ templateId, isDefault }: { templateId
           onClick={toggle}
           className="border-success-500/50 text-success-700 hover:border-success-500 hover:text-success-800 dark:text-success-400"
           title="Stop using this template as the project default"
-        >
-          ✓ Default
-        </Button>
+        ><Tx s="✓ Default" /></Button>
       ) : (
-        <Button type="button" size="sm" variant="ghost" pending={busy} onClick={toggle} title="Use this template as the project default for new reporting periods">
-          Set as default
-        </Button>
+        <Button type="button" size="sm" variant="ghost" pending={busy} onClick={toggle} title="Use this template as the project default for new reporting periods"><Tx s="Set as default" /></Button>
       )}
       {error && <span className="text-xs text-danger-600 dark:text-danger-400">{error}</span>}
     </span>

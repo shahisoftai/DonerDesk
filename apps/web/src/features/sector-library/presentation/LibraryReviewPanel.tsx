@@ -6,6 +6,7 @@ import { useI18n } from "@/features/i18n/presentation/I18nProvider";
 import { exportReviewSheetAction, importReviewSheetAction, recordReviewAction } from "@/lib/actions/sector-library";
 import type { SectorReviewProgress } from "../domain/library-dto";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Review of the sector library for this organisation (Phase 46.7): how far review has got per sector, the reviewer sheet that goes out
  * and comes back (any bad row blocks the whole sheet and is named), and marking a whole sector reviewed once someone has checked it.
@@ -57,7 +58,7 @@ export function LibraryReviewPanel({ progress }: { progress: { sectors: SectorRe
         <p className="mt-2 max-w-3xl text-sm text-slate-600 dark:text-slate-300">{t("lib.unreviewedNote")} {t("lib.settings.progress", { count: `${progress.reviewed} / ${progress.total}` })}</p>
       </header>
       <label className="block max-w-sm text-sm">
-        <span className="mb-1 block font-medium">Reviewer</span>
+        <span className="mb-1 block font-medium"><Tx s="Reviewer" /></span>
         <input className="input w-full" value={reviewer} onChange={(e) => setReviewer(e.target.value)} data-testid="reviewer-name" />
       </label>
       <div className="table-shell">
@@ -91,7 +92,7 @@ export function LibraryReviewPanel({ progress }: { progress: { sectors: SectorRe
           <button type="button" className="btn text-xs" disabled={!sheet.trim()} onClick={() => void send(true)}>{t("lib.settings.apply")}</button>
         </div>
         {result ? <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{result}</p> : null}
-        {problems.length > 0 ? <ul role="alert" className="list-disc ps-5 text-sm text-danger-600">{problems.map((p) => <li key={p.row}>Row {p.row}: {p.message}</li>)}</ul> : null}
+        {problems.length > 0 ? <ul role="alert" className="list-disc ps-5 text-sm text-danger-600">{problems.map((p) => <li key={p.row}><Tx s="Row {row}: {message}" v={{ row: p.row, message: p.message }} /></li>)}</ul> : null}
         {error ? <p role="alert" className="text-sm text-danger-600">{error}</p> : null}
       </section>
     </div>

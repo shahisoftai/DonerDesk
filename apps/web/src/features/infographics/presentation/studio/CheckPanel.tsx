@@ -9,6 +9,7 @@ import { SEVERITY_INFO } from "../../domain/studio-copy";
 import type { CheckResult, Finding } from "../../domain/studio-api";
 import { PanelHeading } from "./primitives";
 
+import { Tx } from "@/components/i18n/Tx";
 interface Props {
   check: CheckResult | undefined;
   checking: boolean;
@@ -28,9 +29,9 @@ export function CheckPanel({ check, checking, canEdit, waived, onSelect, onWaive
   const count = (s: Finding["severity"]): number => check.findings.filter((f) => f.severity === s && !f.waived).length;
   return (
     <div className="space-y-3 text-sm" aria-live="polite">
-      <PanelHeading>Design check</PanelHeading>
+      <PanelHeading><Tx s="Design check" /></PanelHeading>
       <p className={check.canPublish ? "text-green-700" : "text-red-700"}>{check.canPublish ? "Nothing stops this from being published." : `${count("BLOCKER")} thing${count("BLOCKER") === 1 ? "" : "s"} to fix before publishing.`}</p>
-      {check.findings.length === 0 && <p className="text-slate-500">Every check passes.</p>}
+      {check.findings.length === 0 && <p className="text-slate-500"><Tx s="Every check passes." /></p>}
       {groups.map((severity) => {
         const items = check.findings.filter((f) => f.severity === severity);
         if (items.length === 0) return null;
@@ -48,34 +49,24 @@ export function CheckPanel({ check, checking, canEdit, waived, onSelect, onWaive
                   <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                     <span>{designRuleTitle(finding.ruleId)}</span>
                     {finding.sectionIndex !== undefined && (
-                      <button type="button" className="text-brand-700 underline dark:text-brand-300" onClick={() => onSelect(finding.sectionIndex as number)}>
-                        Go to this block
-                      </button>
+                      <button type="button" className="text-brand-700 underline dark:text-brand-300" onClick={() => onSelect(finding.sectionIndex as number)}><Tx s="Go to this block" /></button>
                     )}
                     {finding.waived && <Badge tone="neutral">Waived: {waived.find((w) => w.ruleId === finding.ruleId)?.note}</Badge>}
                     {canEdit && finding.severity === "BLOCKER" && !finding.waived && (
-                      <button type="button" className="underline" onClick={() => (setWaiving(finding.ruleId), setNote(""))}>
-                        Publish anyway, with a reason
-                      </button>
+                      <button type="button" className="underline" onClick={() => (setWaiving(finding.ruleId), setNote(""))}><Tx s="Publish anyway, with a reason" /></button>
                     )}
                     {canEdit && finding.waived && (
-                      <button type="button" className="underline" onClick={() => onUnwaive(finding.ruleId)}>
-                        Take the waiver back
-                      </button>
+                      <button type="button" className="underline" onClick={() => onUnwaive(finding.ruleId)}><Tx s="Take the waiver back" /></button>
                     )}
                   </div>
                   {waiving === finding.ruleId && (
                     <div className="mt-2 space-y-2">
                       <Input aria-label="Why is this acceptable?" placeholder="Why is this acceptable?" maxLength={200} value={note} onChange={(event) => setNote(event.target.value)} />
                       <div className="flex gap-2">
-                        <Button size="sm" disabled={!note.trim()} onClick={() => (onWaive(finding.ruleId, note.trim()), setWaiving(undefined))}>
-                          Waive for this design
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setWaiving(undefined)}>
-                          Cancel
-                        </Button>
+                        <Button size="sm" disabled={!note.trim()} onClick={() => (onWaive(finding.ruleId, note.trim()), setWaiving(undefined))}><Tx s="Waive for this design" /></Button>
+                        <Button size="sm" variant="ghost" onClick={() => setWaiving(undefined)}><Tx s="Cancel" /></Button>
                       </div>
-                      <p className="text-xs text-slate-500">The reason is saved with the design and recorded when it is published.</p>
+                      <p className="text-xs text-slate-500"><Tx s="The reason is saved with the design and recorded when it is published." /></p>
                     </div>
                   )}
                 </li>

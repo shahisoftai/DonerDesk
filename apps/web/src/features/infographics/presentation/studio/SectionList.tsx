@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { BLOCK_CATALOG, BLOCK_GROUPS, SPAN_LABEL, blocksForScope, type DesignScopeName } from "../../domain/block-catalog";
 import { MiniButton, PanelHeading } from "./primitives";
 
+import { Tx } from "@/components/i18n/Tx";
 interface Props {
   sections: InfographicSectionConfig[];
   selected: number | undefined;
@@ -33,7 +34,7 @@ export function SectionList({ sections, selected, onSelect, onMove, onToggleHidd
   const [confirmRemove, setConfirmRemove] = useState<number | undefined>();
   return (
     <div>
-      <PanelHeading>Blocks</PanelHeading>
+      <PanelHeading><Tx s="Blocks" /></PanelHeading>
       <ul className="space-y-1.5" aria-label="Blocks on the page">
         {sections.map((section, index) => {
           const info = BLOCK_CATALOG[section.kind];
@@ -92,24 +93,16 @@ export function SectionList({ sections, selected, onSelect, onMove, onToggleHidd
                   <MiniButton label={section.hidden ? `Show “${label}”` : `Hide “${label}”`} onClick={() => onToggleHidden(index)}>
                     {section.hidden ? "Show" : "Hide"}
                   </MiniButton>
-                  <MiniButton label={`Copy “${label}”`} onClick={() => onDuplicate(index)}>
-                    Copy
-                  </MiniButton>
-                  <MiniButton label={`Remove “${label}”`} onClick={() => setConfirmRemove(index)} disabled={sections.length <= 1}>
-                    Remove
-                  </MiniButton>
+                  <MiniButton label={`Copy “${label}”`} onClick={() => onDuplicate(index)}><Tx s="Copy" /></MiniButton>
+                  <MiniButton label={`Remove “${label}”`} onClick={() => setConfirmRemove(index)} disabled={sections.length <= 1}><Tx s="Remove" /></MiniButton>
                 </div>
               )}
               {confirmRemove === index && (
                 <div role="alertdialog" aria-label={`Remove ${label}?`} className="mt-2 rounded-md bg-red-50 p-2 text-xs text-red-800 dark:bg-red-950/30">
-                  <p>Remove “{label}” from this design? You can undo it.</p>
+                  <p><Tx s="Remove “{label}” from this design? You can undo it." v={{ label }} /></p>
                   <div className="mt-1.5 flex gap-2">
-                    <Button size="sm" variant="danger" onClick={() => (onRemove(index), setConfirmRemove(undefined))}>
-                      Remove
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={() => setConfirmRemove(undefined)}>
-                      Keep
-                    </Button>
+                    <Button size="sm" variant="danger" onClick={() => (onRemove(index), setConfirmRemove(undefined))}><Tx s="Remove" /></Button>
+                    <Button size="sm" variant="ghost" onClick={() => setConfirmRemove(undefined)}><Tx s="Keep" /></Button>
                   </div>
                 </div>
               )}
@@ -118,9 +111,7 @@ export function SectionList({ sections, selected, onSelect, onMove, onToggleHidd
         })}
       </ul>
       {canEdit && (
-        <Button className="mt-2 w-full" variant="secondary" size="sm" onClick={() => setAdding(true)}>
-          + Add a block
-        </Button>
+        <Button className="mt-2 w-full" variant="secondary" size="sm" onClick={() => setAdding(true)}><Tx s="+ Add a block" /></Button>
       )}
       <Dialog open={adding} onClose={() => setAdding(false)} title="Add a block" size="lg">
         <div className="space-y-4">

@@ -8,6 +8,7 @@ import { InlineHelp } from "@/components/feedback/InlineHelp";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 
+import { Tx } from "@/components/i18n/Tx";
 type SummaryResult = Awaited<ReturnType<typeof getBillingSummaryAction>>;
 export type BillingPanelSummary = Extract<SummaryResult, { ok: true }>["value"];
 
@@ -56,9 +57,7 @@ function UsageMeter({
         </div>
       )}
       {over && (
-        <p className="mt-1.5 text-xs text-danger-700 dark:text-danger-400">
-          You are over this limit. Upgrade your plan to keep writing to this resource.
-        </p>
+        <p className="mt-1.5 text-xs text-danger-700 dark:text-danger-400"><Tx s="You are over this limit. Upgrade your plan to keep writing to this resource." /></p>
       )}
     </div>
   );
@@ -132,7 +131,7 @@ export function BillingPanel({ summary, canManage }: { summary: BillingPanelSumm
       <section className="card max-w-2xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Current plan</p>
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400"><Tx s="Current plan" /></p>
             <h2 className="text-xl font-semibold tracking-tight capitalize text-slate-800 dark:text-slate-100">{summary.plan.toLowerCase()}</h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">
               Source: {summary.source.replace(/_/g, " ").toLowerCase()}
@@ -141,9 +140,7 @@ export function BillingPanel({ summary, canManage }: { summary: BillingPanelSumm
             </p>
           </div>
           {canManage && summary.subscription && (
-            <Button variant="secondary" pending={busy === "portal"} onClick={openPortal}>
-              Manage subscription
-            </Button>
+            <Button variant="secondary" pending={busy === "portal"} onClick={openPortal}><Tx s="Manage subscription" /></Button>
           )}
         </div>
 
@@ -189,7 +186,7 @@ export function BillingPanel({ summary, canManage }: { summary: BillingPanelSumm
       {canManage && summary.limits.aiCreditTopUp && (
         <section className="card max-w-2xl space-y-3">
           <div>
-            <h3 className="text-sm font-medium text-slate-800 dark:text-slate-100">AI credit top-ups</h3>
+            <h3 className="text-sm font-medium text-slate-800 dark:text-slate-100"><Tx s="AI credit top-ups" /></h3>
             <p className="text-sm text-slate-500 dark:text-slate-400">
               Buy extra AI drafts for this month without changing your plan. Packs draw down after your plan
               allowance is used and never expire mid-cycle if unused.
@@ -198,12 +195,8 @@ export function BillingPanel({ summary, canManage }: { summary: BillingPanelSumm
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Button variant="secondary" pending={busy === "topup"} onClick={() => buyTopup("TOPUP_50")}>
-              Buy +50 credits
-            </Button>
-            <Button variant="secondary" pending={busy === "topup"} onClick={() => buyTopup("TOPUP_100")}>
-              Buy +100 credits
-            </Button>
+            <Button variant="secondary" pending={busy === "topup"} onClick={() => buyTopup("TOPUP_50")}><Tx s="Buy +50 credits" /></Button>
+            <Button variant="secondary" pending={busy === "topup"} onClick={() => buyTopup("TOPUP_100")}><Tx s="Buy +100 credits" /></Button>
           </div>
         </section>
       )}
@@ -211,7 +204,7 @@ export function BillingPanel({ summary, canManage }: { summary: BillingPanelSumm
       {canManage && summary.plan === "GROWTH" && (
         <section className="card max-w-2xl space-y-3">
           <div>
-            <h3 className="text-sm font-medium text-slate-800 dark:text-slate-100">Prepaid standing balance (Growth)</h3>
+            <h3 className="text-sm font-medium text-slate-800 dark:text-slate-100"><Tx s="Prepaid standing balance (Growth)" /></h3>
             <p className="text-sm text-slate-500 dark:text-slate-400">
               A Growth-only soft-overage balance: draws down after your plan allowance and any top-up packs.
               You may hold up to {summary.usage.aiDraftCredits.standingBalance.maxActive} active balances.
@@ -227,9 +220,7 @@ export function BillingPanel({ summary, canManage }: { summary: BillingPanelSumm
               pending={busy === "topup"}
               disabled={summary.usage.aiDraftCredits.standingBalance.active >= summary.usage.aiDraftCredits.standingBalance.maxActive}
               onClick={() => buyTopup("STANDING_BALANCE_100")}
-            >
-              Add +100 prepaid balance
-            </Button>
+            ><Tx s="Add +100 prepaid balance" /></Button>
             <StandingBalanceReminderToggle />
           </div>
         </section>
@@ -240,7 +231,7 @@ export function BillingPanel({ summary, canManage }: { summary: BillingPanelSumm
       {canManage && (summary.plan === "STARTER" || summary.plan === "TEAM") && (
         <section className="card max-w-2xl space-y-4">
           <div>
-            <h3 className="text-sm font-medium text-slate-800 dark:text-slate-100">Upgrade</h3>
+            <h3 className="text-sm font-medium text-slate-800 dark:text-slate-100"><Tx s="Upgrade" /></h3>
             <p className="text-sm text-slate-500 dark:text-slate-400">
               {summary.plan === "STARTER"
                 ? "Move to Team or Growth for more projects, seats, storage, and AI drafts."
@@ -254,31 +245,20 @@ export function BillingPanel({ summary, canManage }: { summary: BillingPanelSumm
                 checked={interval === "MONTH"}
                 onChange={() => setInterval("MONTH")}
                 className="h-4 w-4 accent-brand-600"
-              />
-              Monthly
-            </label>
+              /><Tx s="Monthly" /></label>
             <label className="flex items-center gap-2">
               <input
                 type="radio"
                 checked={interval === "YEAR"}
                 onChange={() => setInterval("YEAR")}
                 className="h-4 w-4 accent-brand-600"
-              />
-              Annual (2 months free)
-            </label>
+              /><Tx s="Annual (2 months free)" /></label>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Button pending={busy === "checkout"} onClick={() => startCheckout("TEAM")}>
-              Upgrade to Team
-            </Button>
-            <Button variant="secondary" pending={busy === "checkout"} onClick={() => startCheckout("GROWTH")}>
-              Upgrade to Growth
-            </Button>
+            <Button pending={busy === "checkout"} onClick={() => startCheckout("TEAM")}><Tx s="Upgrade to Team" /></Button>
+            <Button variant="secondary" pending={busy === "checkout"} onClick={() => startCheckout("GROWTH")}><Tx s="Upgrade to Growth" /></Button>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Tax is calculated at checkout where applicable. Downgrades and cancellations never delete your data — you
-            keep read/export/delete access and can upgrade again at any time.
-          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Tax is calculated at checkout where applicable. Downgrades and cancellations never delete your data — you keep read/export/delete access and can upgrade again at any time." /></p>
         </section>
       )}
     </div>
@@ -316,9 +296,7 @@ function StandingBalanceReminderToggle() {
   }
   return (
     <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-      <input type="checkbox" checked={enabled} onChange={toggle} className="h-4 w-4 accent-brand-600" />
-      Auto-reminder at 80% usage
-    </label>
+      <input type="checkbox" checked={enabled} onChange={toggle} className="h-4 w-4 accent-brand-600" /><Tx s="Auto-reminder at 80% usage" /></label>
   );
 }
 
@@ -345,12 +323,8 @@ function NonprofitDiscountSection() {
   return (
     <section className="card max-w-2xl space-y-3">
       <div>
-        <h3 className="text-sm font-medium text-slate-800 dark:text-slate-100">Nonprofit discount (25% welcome discount, first year)</h3>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Verified nonprofits get 25% off Team and Growth for their first year; after that the standard price applies from the next renewal, and we email your administrators 30 days before. Submit your registration number and a
-          link to your registration certificate (upload it to Drive/Dropbox and share a view link) — our team reviews
-          submissions manually.
-        </p>
+        <h3 className="text-sm font-medium text-slate-800 dark:text-slate-100"><Tx s="Nonprofit discount (25% welcome discount, first year)" /></h3>
+        <p className="text-sm text-slate-500 dark:text-slate-400"><Tx s="Verified nonprofits get 25% off Team and Growth for their first year; after that the standard price applies from the next renewal, and we email your administrators 30 days before. Submit your registration number and a link to your registration certificate (upload it to Drive/Dropbox and share a view link) — our team reviews submissions manually." /></p>
       </div>
       {submitted ? (
         <InlineAlert tone="success" title="Submitted — we'll review it and email you once approved." />
@@ -363,9 +337,7 @@ function NonprofitDiscountSection() {
             <Input id="np-doc" type="url" value={documentUrl} onChange={(e) => setDocumentUrl(e.target.value)} required placeholder="https://..." />
           </Field>
           {error && <InlineAlert tone="danger" title={error} />}
-          <Button type="submit" variant="secondary" pending={busy}>
-            Submit for review
-          </Button>
+          <Button type="submit" variant="secondary" pending={busy}><Tx s="Submit for review" /></Button>
         </form>
       )}
     </section>

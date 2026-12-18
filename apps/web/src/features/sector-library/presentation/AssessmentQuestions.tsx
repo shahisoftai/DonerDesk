@@ -5,6 +5,7 @@ import type { AssessmentQuestion } from "@donordesk/domain";
 import { useI18n } from "@/features/i18n/presentation/I18nProvider";
 import { sectorPackAction } from "@/lib/actions/sector-library";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * The starting assessment the chosen sectors usually need answered (Phase 46.4). Optional: an unanswered question is skipped, not
  * a blocker. Answers are saved one at a time when the field is left, and travel with the project when it is started.
@@ -44,7 +45,7 @@ export function AssessmentQuestions({ sectors, answers, onSave }: { sectors: rea
               </select>
             ) : q.answerType === "YES_NO" ? (
               <select className="input w-full" value={draft[q.key] ?? ""} onChange={(e) => { setDraft((d) => ({ ...d, [q.key]: e.target.value })); onSave(q.key, e.target.value); }}>
-                <option value="">—</option><option value="Yes">Yes</option><option value="No">No</option>
+                <option value="">—</option><option value="Yes"><Tx s="Yes" /></option><option value="No"><Tx s="No" /></option>
               </select>
             ) : (
               <input className="input w-full" type={q.answerType === "NUMBER" ? "number" : "text"} value={draft[q.key] ?? ""} onChange={(e) => setDraft((d) => ({ ...d, [q.key]: e.target.value }))} onBlur={() => (draft[q.key] ?? "") !== (answers[q.key] ?? "") && onSave(q.key, draft[q.key] ?? "")} />

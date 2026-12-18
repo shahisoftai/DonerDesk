@@ -8,6 +8,7 @@ import { getAt, setAt } from "../../domain/path";
 import type { Field } from "../../domain/prop-fields";
 import { DatasetFieldWidget } from "@/features/datasets/presentation/DatasetFieldWidget";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface IndicatorOption { id: string; code: string; name: string }
 interface Props { field: Field; settings: unknown; onChange: (path: string, value: unknown) => void; indicators: ReadonlyArray<IndicatorOption> }
 
@@ -51,7 +52,7 @@ export function FieldWidget({ field, settings, onChange, indicators }: Props) {
       const chosen = new Set(Array.isArray(value) ? (value as string[]) : []);
       return (
         <fieldset className="space-y-1"><legend className="text-xs font-medium text-slate-600 dark:text-slate-300">{field.label}</legend>
-          {indicators.length === 0 && <p className="text-xs text-slate-500">Choose a project first.</p>}
+          {indicators.length === 0 && <p className="text-xs text-slate-500"><Tx s="Choose a project first." /></p>}
           <div className="max-h-40 space-y-1 overflow-auto rounded border border-slate-200 p-2 dark:border-slate-700">
             {indicators.map((i) => (
               <label key={i.id} className="flex items-start gap-2 text-sm"><input type="checkbox" checked={chosen.has(i.id)} onChange={(e) => { const next = new Set(chosen); if (e.target.checked) next.add(i.id); else next.delete(i.id); onChange(field.path, indicators.filter((x) => next.has(x.id)).map((x) => x.id)); }} /><span>{i.code} {i.name}</span></label>
@@ -76,7 +77,7 @@ export function FieldWidget({ field, settings, onChange, indicators }: Props) {
           {items.map((item, i) => (
             <div key={i} className="space-y-2 rounded border border-slate-200 p-2 dark:border-slate-700">
               {field.item.map((sub) => <FieldWidget key={sub.path} field={sub} settings={item} indicators={indicators} onChange={(path, v) => onChange(field.path, items.map((x, j) => (j === i ? setAt(x, path, v) : x)))} />)}
-              <button type="button" className="text-xs text-red-700 underline" onClick={() => onChange(field.path, items.filter((_, j) => j !== i))}>Remove</button>
+              <button type="button" className="text-xs text-red-700 underline" onClick={() => onChange(field.path, items.filter((_, j) => j !== i))}><Tx s="Remove" /></button>
             </div>
           ))}
           <button type="button" className="rounded border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50 dark:border-slate-600 dark:hover:bg-slate-800" onClick={() => onChange(field.path, [...items, structuredClone(field.blank)])}>{field.add}</button>

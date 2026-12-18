@@ -12,6 +12,7 @@ import { FlowsPanel } from "@/features/maps/presentation/FlowsPanel";
 import { AddMapToDashboard } from "@/features/maps/presentation/AddMapToDashboard";
 import { MapContextSchema } from "@/lib/server/schemas-map-context";
 
+import { Tx } from "@/components/i18n/Tx";
 /** The project's results by place as maps and rankings, saved as views, with the places as KML and GeoJSON. Drawn by the project page and by the Visual Studio. */
 export async function MapStudioPanel({ projectId, studioHref, indicatorId }: { projectId: string; studioHref: string; indicatorId?: string | undefined }) {
   const id = projectId;
@@ -33,12 +34,12 @@ export async function MapStudioPanel({ projectId, studioHref, indicatorId }: { p
   if (!sheet.ok) return <InlineError title={sheet.error.message} referenceId={sheet.error.referenceId} />;
   return (
     <>
-      <p className="mb-3 text-sm"><Link className="underline" href={`/projects/${id}/data`}>Data Center</Link> · <Link className="underline" href={studioHref}>Chart Studio</Link></p>
+      <p className="mb-3 text-sm"><Link className="underline" href={`/projects/${id}/data`}><Tx s="Data Center" /></Link> · <Link className="underline" href={studioHref}><Tx s="Chart Studio" /></Link></p>
       <LazyMapExplorer projectId={id} places={placeList.ok ? placeList.value.places : []} initial={initial.ok ? initial.value : null} periods={sheet.value.periods.map((p) => ({ id: p.id, label: p.label }))} activityCounts={activityCounts} mapContext={mapContext.ok ? mapContext.value : null} projectCountry={project.ok ? project.value.country : null} initialIndicatorId={indicatorId} />
       <div className="mt-3"><AddMapToDashboard projectId={id} projectName={project.ok ? project.value.title : ""} indicatorId={indicatorId} /></div>
       {photos.ok && <div className="mt-8"><PhotosMapPanel projectId={id} photos={photos.value.items} places={placeList.ok ? placeList.value.places.map((p) => ({ name: p.name, aliases: p.aliases, latitude: p.latitude, longitude: p.longitude, archived: p.archived })) : []} /></div>}
       {flows.ok && <FlowsPanel projectId={id} places={(placeList.ok ? placeList.value.places : []).filter((p) => !p.archived).map((p) => ({ id: p.id, path: p.path }))} flows={flows.value.flows} canEdit={flows.value.canEdit} limit={flows.value.limit} />}
-      <h2 className="mb-2 mt-8 text-lg font-semibold">Map charts and saved views</h2>
+      <h2 className="mb-2 mt-8 text-lg font-semibold"><Tx s="Map charts and saved views" /></h2>
       <LazyChartStudio mode="map"
         projectId={id}
         indicators={sheet.value.indicators.map((i) => ({ id: i.id, code: i.code, name: i.name, unit: i.unit, isRate: i.isRate }))}

@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/layout/Page";
 import { AskSettingsCard } from "@/features/ask/presentation/AskSettingsCard";
 import { SetupAssistSettingsCard } from "@/features/project-setup/presentation/SetupAssistSettingsCard";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 /** Every AI switch of the organisation on one page (Version 4.000, plan F29). */
@@ -20,7 +21,7 @@ export default async function AiSettingsPage() {
       <PageHeader
         title="AI features"
         description="What the assistant may do for your organisation. Every AI-written sentence is checked against your records and approved by a person."
-        actions={canEdit ? <Link className="btn-secondary" href="/settings/ai-usage">See AI usage</Link> : undefined}
+        actions={canEdit ? <Link className="btn-secondary" href="/settings/ai-usage"><Tx s="See AI usage" /></Link> : undefined}
       />
       <AskSettingsCard initialEnabled={org.value.askEnabled === true} canEdit={canEdit} inPlan={org.value.askAccess !== "NOT_IN_PLAN"} />
       <SetupAssistSettingsCard initialEnabled={org.value.setupAssistEnabled === true} canEdit={canEdit} />

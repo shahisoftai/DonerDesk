@@ -14,6 +14,7 @@ import { BookmarksPanel } from "@/features/bookmarks/presentation/BookmarksPanel
 import { HomeHeader, NeedsYouStrip, NotificationsList, Panel, QuickLinks, HomeCard, type QuickLink } from "./HomeParts";
 import { DeadlineTiles, StatList } from "./HomeWidgets";
 
+import { Tx } from "@/components/i18n/Tx";
 type Ctx = Awaited<ReturnType<typeof requireSession>>;
 
 /**
@@ -68,7 +69,7 @@ export async function ReviewerHome({ ctx, variant }: { ctx: Ctx; variant: "GRANT
         eyebrow={grants ? "Grants home" : "Compliance home"}
         title={`Welcome back${firstName ? `, ${firstName}` : ""}. ${grants ? `${reportsDueWithin(rows, 30)} report${reportsDueWithin(rows, 30) === 1 ? "" : "s"} due in 30 days.` : `${checklist.length} compliance blocker${checklist.length === 1 ? "" : "s"} open.`}`}
         subtitle={grants ? "Donor deadlines, what is still owed, and the awards that end soonest." : "Compliance blockers, files to verify, and reports close to submission."}
-        actions={<Link className="btn-secondary" href="/inbox">Open Inbox</Link>}
+        actions={<Link className="btn-secondary" href="/inbox"><Tx s="Open Inbox" /></Link>}
       />
 
       <NeedsYouStrip items={needs} />
@@ -104,11 +105,11 @@ export async function ReviewerHome({ ctx, variant }: { ctx: Ctx; variant: "GRANT
         {grants ? (
           <Panel title="Awards ending soonest" href="/programmes" linkLabel="Programmes and grants →">
             {!funding ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400">Award details are shown to organisation administrators and grants officers.</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400"><Tx s="Award details are shown to organisation administrators and grants officers." /></p>
             ) : !funding.ok ? (
               <InlineError title={funding.error.message} referenceId={funding.error.referenceId} />
             ) : allGrants.length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400">No awards recorded yet.</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400"><Tx s="No awards recorded yet." /></p>
             ) : (
               <StatList rows={[...allGrants].filter((g) => g.endDate).sort((a, b) => (a.endDate! < b.endDate! ? -1 : 1)).slice(0, 5).map((g) => ({
                 label: `${g.title} · ${g.donorName}`,
@@ -121,7 +122,7 @@ export async function ReviewerHome({ ctx, variant }: { ctx: Ctx; variant: "GRANT
         ) : (
           <Panel title="Compliance blockers" href="/compliance" linkLabel="Open checklist →">
             {!work.ok ? <InlineError title={work.error?.message ?? "Could not load."} referenceId={work.error?.referenceId} /> : checklist.length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400">No compliance blockers right now.</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400"><Tx s="No compliance blockers right now." /></p>
             ) : (
               <ul className="space-y-2">
                 {checklist.slice(0, 5).map((item) => (
@@ -150,14 +151,14 @@ export async function ReviewerHome({ ctx, variant }: { ctx: Ctx; variant: "GRANT
                   </Link>
                 </li>
               ))}
-              {rows.length === 0 && <li className="px-3 py-2.5 text-sm text-slate-500 dark:text-slate-400">No live projects yet.</li>}
+              {rows.length === 0 && <li className="px-3 py-2.5 text-sm text-slate-500 dark:text-slate-400"><Tx s="No live projects yet." /></li>}
             </ul>
           ) : (
             <ul className="space-y-2">
               {evidence.slice(0, 5).map((item) => (
                 <li key={`${item.kind}-${item.id}`}><Link href={workItemHref(item)} className="card block transition hover:border-brand-400/40"><div className="text-sm font-medium">{workItemTitle(item)}</div><div className="mt-1 text-xs text-slate-500 dark:text-slate-400">{workItemMeta(item)}</div></Link></li>
               ))}
-              {evidence.length === 0 && <li className="text-sm text-slate-500 dark:text-slate-400">No files waiting for review.</li>}
+              {evidence.length === 0 && <li className="text-sm text-slate-500 dark:text-slate-400"><Tx s="No files waiting for review." /></li>}
             </ul>
           )}
         </Panel>

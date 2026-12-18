@@ -42,6 +42,7 @@ import { DatasetMapProvider } from "@/features/datasets/presentation/dataset-map
 import { DatasetMapView } from "@/features/datasets/presentation/DatasetMapView";
 import { toggleDatasetFilter, datasetFilterValues } from "@donordesk/domain/contexts/canvas/index.js";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface ProjectOption { id: string; name: string }
 interface Props { /** How often the person is emailed that this is ready to open. */ subscription: "NONE" | "WEEKLY" | "MONTHLY"; initial: CanvasView; resolved: ResolvedCanvas | null; resolveError: string | null; projects: ReadonlyArray<ProjectOption>; indicatorsByProject: Readonly<Record<string, ReadonlyArray<IndicatorOption>>> }
 
@@ -194,27 +195,27 @@ export function CanvasWorkspace({ subscription, initial, resolved: first, resolv
       </header>
 
       {notice && <p role={notice.tone === "error" ? "alert" : "status"} className={`rounded px-3 py-2 text-sm print:hidden ${notice.tone === "error" ? "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200" : "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"}`}>{notice.text}</p>}
-      {previewError && editing && <p role="status" className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-900 print:hidden dark:bg-amber-950 dark:text-amber-100">The figures could not be refreshed while you edit: {previewError}</p>}
-      {ed.message && <p role="alert" className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-900 print:hidden dark:bg-amber-950 dark:text-amber-100">{ed.message} <button type="button" className="underline" onClick={ed.clearMessage}>Dismiss</button></p>}
+      {previewError && editing && <p role="status" className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-900 print:hidden dark:bg-amber-950 dark:text-amber-100"><Tx s="The figures could not be refreshed while you edit: {previewError}" v={{ previewError }} /></p>}
+      {ed.message && <p role="alert" className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-900 print:hidden dark:bg-amber-950 dark:text-amber-100">{ed.message} <button type="button" className="underline" onClick={ed.clearMessage}><Tx s="Dismiss" /></button></p>}
 
       {editing && (
         <section className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 p-3 text-sm print:hidden dark:border-slate-700" aria-label="About this canvas">
-          <label className="space-y-1"><span className="block text-xs font-medium text-slate-600 dark:text-slate-300">What it is for</span>
+          <label className="space-y-1"><span className="block text-xs font-medium text-slate-600 dark:text-slate-300"><Tx s="What it is for" /></span>
             <select className="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-600 dark:bg-slate-900" value={canvas.profile} onChange={(e) => ed.setMeta({ profile: e.target.value as Canvas["profile"] })}>{CANVAS_PROFILES.map((p) => <option key={p} value={p}>{PROFILE_LABEL[p]}</option>)}</select></label>
           <ThemePicker value={canvas.themeId} onChange={(id) => ed.setTheme(id)} />
           <ThemeFileControl canvas={canvas} onLoad={ed.loadTheme} />
           <PageLayoutPanel canvas={canvas} page={ed.page} snap={session.view.snap !== false} onSnap={session.setSnap} onPreset={(id) => ed.pagePreset(ed.page.id, id)} onResetTheme={ed.resetTheme} label={(id) => { const b = canvas.pages.flatMap((p) => p.blocks).find((x) => x.id === id); return b ? label(b.kind) : id; }} />
-          <label className="space-y-1"><span className="block text-xs font-medium text-slate-600 dark:text-slate-300">Language</span>
+          <label className="space-y-1"><span className="block text-xs font-medium text-slate-600 dark:text-slate-300"><Tx s="Language" /></span>
             <select className="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-600 dark:bg-slate-900" value={canvas.language} onChange={(e) => ed.setMeta({ language: e.target.value })}>{[["en", "English"], ["fr", "Français"], ["es", "Español"], ["ar", "العربية"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-          <label className="space-y-1"><span className="block text-xs font-medium text-slate-600 dark:text-slate-300">Kind</span>
-            <select className="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-600 dark:bg-slate-900" value={canvas.mode} onChange={(e) => ed.setMeta({ mode: e.target.value as Canvas["mode"] })}><option value="LIVE">Live dashboard</option><option value="PUBLISHED_ONLY">Infographic to share</option></select></label>
+          <label className="space-y-1"><span className="block text-xs font-medium text-slate-600 dark:text-slate-300"><Tx s="Kind" /></span>
+            <select className="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-600 dark:bg-slate-900" value={canvas.mode} onChange={(e) => ed.setMeta({ mode: e.target.value as Canvas["mode"] })}><option value="LIVE"><Tx s="Live dashboard" /></option><option value="PUBLISHED_ONLY"><Tx s="Infographic to share" /></option></select></label>
         </section>
       )}
 
       <nav aria-label="Pages" className="flex flex-wrap items-center gap-1 print:hidden">
         {canvas.pages.map((p) => <button key={p.id} type="button" aria-current={p.id === ed.page.id ? "page" : undefined} onClick={() => { ed.setPageId(p.id); ed.setSelected(null); }} className={`rounded-t border-b-2 px-3 py-1.5 text-sm ${p.id === ed.page.id ? "border-brand-600 font-semibold" : "border-transparent text-slate-600 hover:border-slate-300"}`}>{p.title || "Page"}</button>)}
         {editing && <button type="button" className="px-2 py-1 text-sm text-brand-700 underline" onClick={ed.addPage}>{t("canvas.ui.addPage")}</button>}
-        {editing && <label className="ms-3 flex items-center gap-1 text-xs">Rename<input aria-label="Page name" className="rounded border border-slate-300 bg-white px-1 py-0.5 text-sm dark:border-slate-600 dark:bg-slate-900" value={ed.page.title} onChange={(e) => ed.renamePage(ed.page.id, e.target.value)} /></label>}
+        {editing && <label className="ms-3 flex items-center gap-1 text-xs"><Tx s="Rename" /><input aria-label="Page name" className="rounded border border-slate-300 bg-white px-1 py-0.5 text-sm dark:border-slate-600 dark:bg-slate-900" value={ed.page.title} onChange={(e) => ed.renamePage(ed.page.id, e.target.value)} /></label>}
         {editing && canvas.pages.length > 1 && <button type="button" className="ms-2 text-xs text-red-700 underline" onClick={() => ed.removePage(ed.page.id)}>{t("canvas.ui.removePage")}</button>}
       </nav>
 
@@ -259,7 +260,7 @@ export function CanvasWorkspace({ subscription, initial, resolved: first, resolv
             <details>
               <summary className="cursor-pointer text-sm font-medium">Design check: {findings.length === 0 && problems.length === 0 ? "nothing to fix" : `${findings.length + problems.length} thing${findings.length + problems.length === 1 ? "" : "s"} to look at`}{canvas.mode === "PUBLISHED_ONLY" ? (canPublish(findings) && problems.length === 0 ? " · ready to share" : " · not ready to share") : ""}</summary>
               <ul className="mt-2 space-y-1 text-sm">
-                {problems.map((p, i) => <li key={`p${i}`}><span className="font-medium text-amber-800">Not set up</span> · {p.blockId ? `${label(canvas.pages.flatMap((pg) => pg.blocks).find((b) => b.id === p.blockId)?.kind ?? "")}: ` : ""}{p.message}</li>)}
+                {problems.map((p, i) => <li key={`p${i}`}><span className="font-medium text-amber-800"><Tx s="Not set up" /></span> · {p.blockId ? `${label(canvas.pages.flatMap((pg) => pg.blocks).find((b) => b.id === p.blockId)?.kind ?? "")}: ` : ""}{p.message}</li>)}
                 {findings.map((f, i) => <li key={`f${i}`}><span className={`font-medium ${f.severity === "BLOCKER" ? "text-red-700" : "text-amber-800"}`}>{SEVERITY[f.severity]}</span> · {f.message}</li>)}
               </ul>
               {leftOut.length > 0 && <p className="mt-2 text-xs text-slate-500">{t("canvas.ui.leftOutOfFile")}: {leftOut.map((x) => `${label(x.kind)} (${x.reason.replace(/\.$/, "").toLowerCase()})`).join("; ")}.</p>}

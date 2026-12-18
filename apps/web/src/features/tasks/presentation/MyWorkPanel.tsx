@@ -12,6 +12,7 @@ import { Badge } from "@/components/data/Badge";
 import { Button } from "@/components/ui/Button";
 import { askedByText, dueText, filterGroupsByProject, filterGroupsByView, projectChips, reviewCount, totalIn, type WorkView } from "../domain/my-work-view";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * One list of everything a person is responsible for, grouped Late / Today / This week / Later / No date (empty groups hidden),
  * with project chips. Reviews that arrive because of the person's role sit in the same list with a short "because you approve".
@@ -72,13 +73,13 @@ export function MyWorkPanel({ data, names, userId, mine }: { data: AssignmentsRe
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  {a.urgent && <Badge tone="danger">Urgent</Badge>}
-                  {a.state === "LATE" && <Badge tone="danger">Late</Badge>}
+                  {a.urgent && <Badge tone="danger"><Tx s="Urgent" /></Badge>}
+                  {a.state === "LATE" && <Badge tone="danger"><Tx s="Late" /></Badge>}
                   {mine && a.kind === "TASK" && a.manual && (
-                    <Button size="sm" variant="secondary" disabled={state.busy} onClick={() => act(() => completeTaskAction(a.key.replace("TASK:", "")))}>Mark done</Button>
+                    <Button size="sm" variant="secondary" disabled={state.busy} onClick={() => act(() => completeTaskAction(a.key.replace("TASK:", "")))}><Tx s="Mark done" /></Button>
                   )}
                   {a.kind === "TASK" && a.askedById === userId && (
-                    <Button size="sm" variant="ghost" disabled={state.busy} onClick={() => act(() => cancelTaskAction(a.key.replace("TASK:", "")))}>Withdraw</Button>
+                    <Button size="sm" variant="ghost" disabled={state.busy} onClick={() => act(() => cancelTaskAction(a.key.replace("TASK:", "")))}><Tx s="Withdraw" /></Button>
                   )}
                 </div>
               </li>
