@@ -141,7 +141,7 @@ export const USE_CASES: readonly UseCasePage[] = [
     faqs: [
       { q: "Can an auditor see who changed a figure?", a: "Yes. The audit log records who changed what and when. It cannot be edited by the application, and a scheduled check reports any break in its chain." },
       { q: "Where is the data hosted?", a: "On a Contabo data centre, as listed on our security page, with the sub-processors we use named in full." },
-      { q: "Is DonorDesk certified?", a: "No certification is claimed. The security page states what is in place and what is not." },
+      { q: "Is DonorDesk certified?", a: "No. DonorDesk is built to align with ISO 27001 controls but holds no certification. The security page states what is in place and what is not." },
     ],
     articles: ["data-quality-in-meal"], related: ["donor-reporting-software", "logframe-software"] },
 ];

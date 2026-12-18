@@ -172,10 +172,10 @@ export default function SecurityPage() {
 
       <Section title="Certifications">
         <p>
-          DonorDesk does not hold external security certifications. We will not claim ISO 27001, SOC 2 or any other
-          assurance we have not been audited for. The controls described on this page are implemented and tested in
-          our own pipeline; where a customer needs independent assurance, we will say plainly what we can and cannot
-          support today, and what we plan to have.
+          DonorDesk is built to align with ISO 27001 controls. It is not certified: we hold no external security
+          certification, and we will not claim ISO 27001, SOC 2 or any other assurance we have not been audited for.
+          The controls described on this page are implemented and tested in our own pipeline; where a customer needs
+          independent assurance, we will say plainly what we can and cannot support today, and what we plan to have.
         </p>
       </Section>
 

@@ -619,7 +619,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         ],
         who: "Admin, Compliance Officer",
         goodToKnow:
-          "DonorDesk holds no external certification and says so.",
+          "DonorDesk is built to align with ISO 27001 controls. It holds no external certification and says so.",
         supportHref: "/support/how-to/require-two-step-sign-in",
       },
       {

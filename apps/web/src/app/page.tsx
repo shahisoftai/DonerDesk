@@ -133,7 +133,7 @@ export default function HomePage() {
                 <li><b>Controlled.</b> Roles per project, a second-approver rule, and outside partners limited to named projects.</li>
                 <li><b>Protected.</b> Two-step sign-in that an administrator can require, and encryption options for stored files.</li>
                 <li><b>Yours.</b> Export your data and leave any time.</li>
-                <li><b>Plain about limits.</b> We hold no security certification today, and we say so.</li>
+                <li><b>Plain about limits.</b> Built to align with ISO 27001 controls. We hold no security certification today, and we say so.</li>
               </ul>
               <Link className="sx-link" href="/security" style={{ display: "inline-block", marginTop: 14 }}>Read the security page →</Link>
             </div>
