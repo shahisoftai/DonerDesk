@@ -24,3 +24,6 @@ apps/web/public/tiles/
 
 # Credentials dropped into Temp/ (for example Google service account keys) must never be committed.
 Temp/*.json
+
+# Local working files (videos, contact lists, tools)
+/Temp/
