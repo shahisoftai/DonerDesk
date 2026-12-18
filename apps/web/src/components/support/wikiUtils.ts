@@ -1,4 +1,4 @@
-import { readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { join } from "path";
 
 /** Articles ship inside the app (apps/web/content/support), resolved from the server's working directory. */
@@ -8,11 +8,18 @@ export interface LoadedArticle {
   title: string;
   content: string;
   description: string;
+  /** True when the text is in the requested language rather than the English fallback. */
+  translated?: boolean;
 }
 
-export function loadArticle(relPath: string): LoadedArticle | null {
+/**
+ * One article in the person's language. A translation is the same file name under `content/support/<language>/`; an article with no
+ * translation yet is shown in English (never a missing page). `translated` says which one was read.
+ */
+export function loadArticle(relPath: string, locale = "en"): LoadedArticle | null {
   try {
-    const fullPath = join(SUPPORT_CONTENT_BASE, relPath);
+    const translated = locale !== "en" && /^[a-z]{2}$/.test(locale) && existsSync(join(SUPPORT_CONTENT_BASE, locale, relPath));
+    const fullPath = join(SUPPORT_CONTENT_BASE, translated ? locale : "", relPath);
     const raw = readFileSync(fullPath, "utf-8");
     const lines = raw.split("\n");
     const titleLine = lines.find((l) => l.startsWith("# "));
@@ -25,7 +32,7 @@ export function loadArticle(relPath: string): LoadedArticle | null {
         .slice(0, 120) ?? "";
     // The page template renders the title as the single <h1>; drop the markdown's own.
     const content = titleLine ? raw.replace(titleLine, "").replace(/^\s+/, "") : raw;
-    return { title, content, description };
+    return { title, content, description, translated };
   } catch {
     return null;
   }

@@ -6,6 +6,7 @@ import { SupportJsonLd } from "@/components/support/SupportJsonLd";
 import { WikiTopNav, CategoryNav } from "@/components/support/CategoryNav";
 import { WIKI_CATEGORIES } from "@/components/support/wikiCategories";
 import { loadArticle } from "@/components/support/wikiUtils";
+import { getLocale } from "@/lib/server/locale";
 import { CookieSettingsLink } from "@/features/analytics/presentation/CookieSettingsLink";
 
 /** Class names are written out in full so Tailwind sees every one of them. */
@@ -51,10 +52,10 @@ export interface CategoryArticleProps {
 }
 
 /** One article page for every support category; each category supplies only its own facts. */
-export function CategoryArticle({ categorySlug, categoryLabel, accent, article, relPath }: CategoryArticleProps) {
+export async function CategoryArticle({ categorySlug, categoryLabel, accent, article, relPath }: CategoryArticleProps) {
   if (!relPath) notFound();
 
-  const loaded = loadArticle(relPath);
+  const loaded = loadArticle(relPath, await getLocale());
   if (!loaded) notFound();
 
   const cat = WIKI_CATEGORIES.find((c) => c.slug === categorySlug);

@@ -7,6 +7,7 @@ import remarkGfm from "remark-gfm";
 import { WikiTopNav, CategoryNav } from "@/components/support/CategoryNav";
 import { WIKI_CATEGORIES } from "@/components/support/wikiCategories";
 import { loadArticle } from "@/components/support/wikiUtils";
+import { getLocale } from "@/lib/server/locale";
 import { CookieSettingsLink } from "@/features/analytics/presentation/CookieSettingsLink";
 
 const FILE_MAP: Record<string, { file: string; title: string }> = {
@@ -51,7 +52,7 @@ export default async function SupportReferencePage({
   const entry = FILE_MAP[article];
   if (!entry) notFound();
 
-  const article_ = loadArticle(entry.file);
+  const article_ = loadArticle(entry.file, await getLocale());
   if (!article_) notFound();
 
   const title = entry.title;
