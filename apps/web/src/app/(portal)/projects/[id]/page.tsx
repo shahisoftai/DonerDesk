@@ -34,6 +34,7 @@ import { loadReportingProfileAction } from "@/lib/actions/setup";
 import { gatewayRequest } from "@/lib/server/api-gateway";
 import { LogframeResponseSchema } from "@/lib/server/schemas";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 /**
@@ -138,7 +139,7 @@ export default async function ProjectDetail({
     <div data-tour-id="demo-project-card">
       {identity.isDemo ? (
         <div className="mb-3 flex items-center gap-2">
-          <Badge tone="info">Demo</Badge>
+          <Badge tone="info"><Tx s="Demo" /></Badge>
           <DeleteDemoProjectButton projectId={identity.id} />
         </div>
       ) : null}
@@ -147,7 +148,7 @@ export default async function ProjectDetail({
 
       {periods.length > 0 ? (
         <section className="mt-4" aria-label="Reporting period">
-          <label className="text-xs font-medium text-slate-500 dark:text-slate-400" htmlFor="period-select">Reporting period</label>
+          <label className="text-xs font-medium text-slate-500 dark:text-slate-400" htmlFor="period-select"><Tx s="Reporting period" /></label>
           <PeriodSwitcher periods={periods.map((p) => ({ id: p.id, label: p.title, status: p.status }))} value={activePeriodId ?? ""} />
         </section>
       ) : null}
@@ -156,7 +157,7 @@ export default async function ProjectDetail({
         <NeedsYouSection items={data.needsYou.value.slice(0, 3)} projectId={identity.id} today={today} />
       ) : null}
       {has("NEEDS_YOU") && data.needsYou.ok && data.needsYou.value.length > 3 ? (
-        <p className="mt-2 text-sm"><Link className="font-medium text-brand-700 hover:underline dark:text-brand-300" href={`/projects/${identity.id}/review`}>See all {data.needsYou.value.length} to review</Link></p>
+        <p className="mt-2 text-sm"><Link className="font-medium text-brand-700 hover:underline dark:text-brand-300" href={`/projects/${identity.id}/review`}><Tx s="See all {length} to review" v={{ length: data.needsYou.value.length }} /></Link></p>
       ) : null}
 
       <div className="mt-6 flex justify-end">
@@ -171,11 +172,11 @@ export default async function ProjectDetail({
 
       {has("REPORTING") && !data.reporting.ok ? (
         <div className="mt-8">
-          <EmptyState>Readiness for this reporting period is not available.</EmptyState>
+          <EmptyState><Tx s="Readiness for this reporting period is not available." /></EmptyState>
         </div>
       ) : null}
 
-      {planPeople.length > 0 ? <span className="sr-only">{planPeople.length} people on this project</span> : null}
+      {planPeople.length > 0 ? <span className="sr-only"><Tx s="{length} people on this project" v={{ length: planPeople.length }} /></span> : null}
     </div>
   );
 }

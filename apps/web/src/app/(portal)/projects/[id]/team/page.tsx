@@ -12,6 +12,7 @@ import { decodeSessionPayload } from "@/lib/shared/jwt-session";
 import { InlineError } from "@/components/feedback/PageState";
 import { ProjectTeamPanel } from "@/features/team/presentation/ProjectTeamPanel";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function ProjectTeamPage({ params }: { params: Promise<{ id: string }> }) {
@@ -33,10 +34,8 @@ export default async function ProjectTeamPage({ params }: { params: Promise<{ id
 
   return (
     <div data-tour-id="team" className="animate-fade-in">
-      <h2 className="text-xl font-semibold tracking-tight">Project team</h2>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-        Roles here are scoped to this project. Changes are audited.
-      </p>
+      <h2 className="text-xl font-semibold tracking-tight"><Tx s="Project team" /></h2>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400"><Tx s="Roles here are scoped to this project. Changes are audited." /></p>
       {!membersResult.ok && <div className="mt-4"><InlineError title={membersResult.error.message} referenceId={membersResult.error.referenceId} /></div>}
       {membersResult.ok && (
         <div className="mt-4">
@@ -69,7 +68,7 @@ export default async function ProjectTeamPage({ params }: { params: Promise<{ id
         </div>
       )}
       {!canManage && (
-        <p className="mt-3 text-sm text-slate-500">You do not have permission to change team access.</p>
+        <p className="mt-3 text-sm text-slate-500"><Tx s="You do not have permission to change team access." /></p>
       )}
     </div>
   );

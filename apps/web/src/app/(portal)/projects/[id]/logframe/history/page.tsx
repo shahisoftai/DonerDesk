@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/shared/dates";
 import { getTranslator } from "@/lib/server/locale";
 import { ApproveFrameworkButton } from "@/features/logframe/presentation/ApproveFrameworkButton";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 const SHOWN = 15;
@@ -37,16 +38,14 @@ export default async function LogframeHistoryPage({ params }: { params: Promise<
     <div className="page-stack animate-fade-in">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="page-title">Framework history</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            Every change to the results framework is kept, so you can show what it said when a report was approved and why a target moved.
-          </p>
+          <h1 className="page-title"><Tx s="Framework history" /></h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300"><Tx s="Every change to the results framework is kept, so you can show what it said when a report was approved and why a target moved." /></p>
         </div>
-        <Link className="btn-secondary text-xs" href={`/projects/${id}/logframe`}>Back to the logframe</Link>
+        <Link className="btn-secondary text-xs" href={`/projects/${id}/logframe`}><Tx s="Back to the logframe" /></Link>
       </header>
       {hasCapability(ctx, "project.edit") && <ApproveFrameworkButton projectId={id} pendingSummary={pendingSummary} />}
       {shown.length === 0 ? (
-        <p className="card text-sm text-slate-600 dark:text-slate-300">No history yet. A version is saved each time the framework changes.</p>
+        <p className="card text-sm text-slate-600 dark:text-slate-300"><Tx s="No history yet. A version is saved each time the framework changes." /></p>
       ) : (
         <ol className="space-y-3">
           {shown.map((v, index) => {
@@ -54,7 +53,7 @@ export default async function LogframeHistoryPage({ params }: { params: Promise<
             return (
               <li key={v.version} className="card">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-medium">Version {v.version} <span className="text-xs font-normal text-slate-500">· {formatDate(v.createdAt)}</span></p>
+                  <p className="text-sm font-medium"><Tx s="Version {version}" v={{ version: v.version }} />{" "}<span className="text-xs font-normal text-slate-500">· {formatDate(v.createdAt)}</span></p>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {v.kinds.includes("STRUCTURE") ? <Badge tone="info">{t("framework.history.structure")}</Badge> : null}
                     {v.kinds.includes("MEASUREMENT") ? <Badge tone="neutral">{t("framework.history.measurement")}</Badge> : null}
@@ -74,7 +73,7 @@ export default async function LogframeHistoryPage({ params }: { params: Promise<
           })}
         </ol>
       )}
-      {versions.value.items.length > SHOWN && <p className="text-xs text-slate-500">Showing the latest {SHOWN} of {versions.value.items.length} versions.</p>}
+      {versions.value.items.length > SHOWN && <p className="text-xs text-slate-500"><Tx s="Showing the latest {SHOWN} of {length} versions." v={{ SHOWN, length: versions.value.items.length }} /></p>}
     </div>
   );
 }

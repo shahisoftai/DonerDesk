@@ -6,6 +6,7 @@ import { activityOptionLabel, periodOptionLabel, recentFirst } from "@/lib/share
 import { canReachProjectPage } from "@/features/projects/domain/role-project-pages";
 import { EvidenceUploadQueue } from "@/features/evidence/presentation/EvidenceUploadQueue";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function NewEvidencePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ activityId?: string }> }) {
@@ -24,7 +25,7 @@ export default async function NewEvidencePage({ params, searchParams }: { params
 
   return (
     <div className="animate-fade-in">
-      <h1 className="page-title">Upload evidence</h1>
+      <h1 className="page-title"><Tx s="Upload evidence" /></h1>
       <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
         {driveMode
           ? "Add one or more files — each is saved into your project's Google Drive folder. You can also link a file that is already in your Drive."

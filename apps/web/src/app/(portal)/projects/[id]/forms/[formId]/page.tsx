@@ -8,6 +8,7 @@ import { periodOptionLabel, recentFirst } from "@/lib/shared/option-labels";
 import { FormToListPanel } from "@/features/records/presentation/tools/FormToListPanel";
 import { FormWorkspace } from "@/features/collection/presentation/FormWorkspace";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function FormPage({ params, searchParams }: { params: Promise<{ id: string; formId: string }>; searchParams: Promise<{ place?: string }> }) {
@@ -25,11 +26,11 @@ export default async function FormPage({ params, searchParams }: { params: Promi
     <div className="page-stack animate-fade-in">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs"><Link className="hover:underline" href={`/projects/${id}/forms`}>Collection forms</Link></p>
+          <p className="text-xs"><Link className="hover:underline" href={`/projects/${id}/forms`}><Tx s="Collection forms" /></Link></p>
           <h1 className="page-title">{form.value.name}</h1>
           {form.value.description && <p className="mt-1 text-sm text-slate-500">{form.value.description}</p>}
         </div>
-        {canEdit && form.value.status === "DRAFT" && <Link className="btn-secondary" href={`/projects/${id}/forms/${formId}/edit`}>Edit the questions</Link>}
+        {canEdit && form.value.status === "DRAFT" && <Link className="btn-secondary" href={`/projects/${id}/forms/${formId}/edit`}><Tx s="Edit the questions" /></Link>}
       </header>
       <FormWorkspace form={form.value} periods={options} canEdit={canEdit} canSubmit={ctx.capabilities.has("collection.submit")} canReview={ctx.capabilities.has("indicator.verify")} canEnter={ctx.capabilities.has("indicator.update")} initialPlaceId={place} />
       {ctx.capabilities.has("org.manage") && form.value.status !== "DRAFT" && <FormToListPanel formId={formId} />}

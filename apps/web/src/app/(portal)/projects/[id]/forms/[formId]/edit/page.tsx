@@ -5,6 +5,7 @@ import { CollectionFormSchema } from "@/lib/server/schemas-collection";
 import { InlineError } from "@/components/feedback/PageState";
 import { FormDesigner } from "@/features/collection/presentation/FormDesigner";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function EditFormPage({ params }: { params: Promise<{ id: string; formId: string }> }) {
@@ -20,7 +21,7 @@ export default async function EditFormPage({ params }: { params: Promise<{ id: s
   if (form.value.status !== "DRAFT") return <InlineError title="A published form cannot be edited. Close it and make a new one." />;
   return (
     <div className="page-stack animate-fade-in">
-      <h1 className="page-title">Edit {form.value.name}</h1>
+      <h1 className="page-title"><Tx s="Edit {name}" v={{ name: form.value.name }} /></h1>
       <FormDesigner projectId={id} form={form.value} indicators={logframe.value.indicators.map((i) => ({ id: i.id, label: `${i.code} ${i.name}` }))} />
     </div>
   );

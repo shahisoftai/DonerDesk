@@ -5,6 +5,7 @@ import type { Tone } from "@/lib/shared/tone";
 import type { ReadinessBreakdown } from "@/features/projects/application/overview-read-model";
 import { blockerActionHref } from "@/features/projects/application/readiness-view";
 
+import { Tx } from "@/components/i18n/Tx";
 type Dimension = "sections" | "indicators" | "evidence" | "checklist" | "approval";
 
 const DIMENSIONS: ReadonlyArray<{
@@ -42,7 +43,7 @@ export function ReadinessBreakdownList({
     <>
       {changes.length > 0 && (
         <section className="mt-6" aria-label="What changed">
-          <h3 className="text-sm font-medium">What changed in the last day</h3>
+          <h3 className="text-sm font-medium"><Tx s="What changed in the last day" /></h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600 dark:text-slate-300">
             {changes.map((c) => <li key={c}>{c}</li>)}
           </ul>
@@ -55,7 +56,7 @@ export function ReadinessBreakdownList({
             {top.map((b) => (
               <li key={b.key} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-200 p-3 text-sm dark:border-white/10">
                 <div className="min-w-0">
-                  <p className="font-medium">{b.label} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">+{b.points} pts</span></p>
+                  <p className="font-medium">{b.label} <span className="text-xs font-normal text-slate-500 dark:text-slate-400"><Tx s="+{points} pts" v={{ points: b.points }} /></span></p>
                   <p className="text-xs text-slate-600 dark:text-slate-400">{b.detail}</p>
                 </div>
                 <Link className="btn-secondary shrink-0 text-sm" href={blockerActionHref(b.action.kind, projectId, periodId)}>{b.action.label}</Link>
@@ -97,7 +98,7 @@ export function ReadinessBreakdownList({
         <InlineAlert tone="danger" title="Capped by data quality" className="mt-4">
           {blockers} unresolved contradiction{blockers === 1 ? "" : "s"} in the report
           {readiness.dataQualityPenalty ? ` (−${readiness.dataQualityPenalty} pts each)` : ""}.{" "}
-          <Link className="font-medium underline" href={`/projects/${projectId}/reports/${periodId}`}>Resolve them</Link>
+          <Link className="font-medium underline" href={`/projects/${projectId}/reports/${periodId}`}><Tx s="Resolve them" /></Link>
         </InlineAlert>
       )}
     </>

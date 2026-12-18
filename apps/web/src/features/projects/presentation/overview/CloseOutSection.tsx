@@ -4,6 +4,7 @@ import { Badge } from "@/components/data/Badge";
 import type { CloseOutData } from "@/features/projects/application/overview-view";
 import { CardHead, OverviewSection } from "./overview-pieces";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * What closing the project will need, in view from the start: the guided closing plan's own steps,
  * the final report, and how long is left.
@@ -18,7 +19,7 @@ export function CloseOutSection({ closeOut, projectId }: { closeOut: CloseOutDat
           action={<Badge tone={closeOut.todoCount > 0 ? "warning" : "success"}>{countOf(closeOut.todoCount, "thing", "things")} to do</Badge>}
         />
         {closeOut.steps.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">The closing plan has no steps yet.</p>
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="The closing plan has no steps yet." /></p>
         ) : (
           <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {closeOut.steps.map((step) => (

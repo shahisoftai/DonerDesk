@@ -30,6 +30,7 @@ import { PlanStatusControl } from "@/features/workplan/presentation/PlanStatusCo
 import { Badge } from "@/components/data/Badge";
 import { InlineError } from "@/components/feedback/PageState";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 const SIGNAL_TONE = { ON_TIME: "success", LATE: "danger", DONE: "neutral", CANCELLED: "neutral" } as const;
@@ -62,7 +63,7 @@ export default async function PlannedActivityPage({ params }: { params: Promise<
 
   return (
     <div className="page-stack animate-fade-in">
-      <p className="text-sm"><Link className="text-brand-700 hover:underline dark:text-brand-300" href={`/projects/${id}/activities/plan`}>Work plan</Link></p>
+      <p className="text-sm"><Link className="text-brand-700 hover:underline dark:text-brand-300" href={`/projects/${id}/activities/plan`}><Tx s="Work plan" /></Link></p>
       <header className="space-y-2">
         <h1 className="page-title">{row.title}</h1>
         <p className="text-sm text-slate-600 dark:text-slate-300">
@@ -113,16 +114,16 @@ export default async function PlannedActivityPage({ params }: { params: Promise<
       {budget.ok && <PlanItemBudget itemId={row.id} lines={budget.value.items} canManage={canActOnPlanItem(actor, people, "EDIT")} canSpend={canActOnPlanItem(actor, people, "EDIT_NOTES") && row.status !== "CANCELLED"} today={data.today} />}
 
       <section aria-labelledby="done-title">
-        <h2 id="done-title" className="text-sm font-semibold">Completed activities</h2>
+        <h2 id="done-title" className="text-sm font-semibold"><Tx s="Completed activities" /></h2>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
           {row.completedActivities === 0 ? "None yet." : <>{countOf(row.completedActivities, "completed activity", "completed activities")}{row.targetCount ? ` · ${row.deliveredCount} of ${row.targetCount} sessions accepted` : ""}.</>}
         </p>
       </section>
 
       <section aria-labelledby="changes-title">
-        <h2 id="changes-title" className="text-sm font-semibold">Changes</h2>
+        <h2 id="changes-title" className="text-sm font-semibold"><Tx s="Changes" /></h2>
         {!history.ok || history.value.items.length === 0 ? (
-          <p className="mt-1 text-sm text-slate-500">No changes since it was planned.</p>
+          <p className="mt-1 text-sm text-slate-500"><Tx s="No changes since it was planned." /></p>
         ) : (
           <ul className="mt-2 space-y-2 text-sm">
             {[...history.value.items].reverse().map((r) => (

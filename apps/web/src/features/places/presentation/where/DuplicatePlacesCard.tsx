@@ -8,6 +8,7 @@ import { useHydrated } from "@/lib/client/use-hydrated";
 import { Button } from "@/components/ui/Button";
 import type { DuplicatePlacesDto } from "@/lib/server/schemas-place-tree";
 
+import { Tx } from "@/components/i18n/Tx";
 const REASON: Record<DuplicatePlacesDto["pairs"][number]["reason"], string> = { SAME_NAME: "same name", SAME_CODE: "same code" };
 
 /**
@@ -28,21 +29,21 @@ export function DuplicatePlacesCard({ data }: { data: DuplicatePlacesDto }) {
 
   return (
     <section aria-labelledby="dupes" className="card space-y-2">
-      <h2 id="dupes" className="section-title">Possible duplicates</h2>
-      {data.pairs.length === 0 ? <p className="text-sm text-slate-600 dark:text-slate-300">No likely duplicates found.</p> : (
+      <h2 id="dupes" className="section-title"><Tx s="Possible duplicates" /></h2>
+      {data.pairs.length === 0 ? <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="No likely duplicates found." /></p> : (
         <ul className="space-y-2 text-sm">
           {data.pairs.map((p) => {
             const key = `${p.keep.id}|${p.merge.id}`;
             return (
               <li key={key} className="flex flex-wrap items-center gap-2">
-                <span><b>{p.merge.path}</b> and <b>{p.keep.path}</b> <span className="text-xs text-slate-500">({REASON[p.reason]})</span></span>
+                <span><b>{p.merge.path}</b>{" "}<Tx s="and" />{" "}<b>{p.keep.path}</b> <span className="text-xs text-slate-500">({REASON[p.reason]})</span></span>
                 {confirming === key ? (
                   <>
-                    <Button type="button" size="sm" variant="danger" disabled={!hydrated || state.busy} onClick={() => void merge(p.keep.id, p.merge.id, p.keep.name)}>Merge into {p.keep.name}</Button>
-                    <Button type="button" size="sm" variant="secondary" disabled={!hydrated || state.busy} onClick={() => void merge(p.merge.id, p.keep.id, p.merge.name)}>Merge into {p.merge.name}</Button>
-                    <Button type="button" size="sm" variant="ghost" onClick={() => setConfirming(null)}>Cancel</Button>
+                    <Button type="button" size="sm" variant="danger" disabled={!hydrated || state.busy} onClick={() => void merge(p.keep.id, p.merge.id, p.keep.name)}><Tx s="Merge into {name}" v={{ name: p.keep.name }} /></Button>
+                    <Button type="button" size="sm" variant="secondary" disabled={!hydrated || state.busy} onClick={() => void merge(p.merge.id, p.keep.id, p.merge.name)}><Tx s="Merge into {name}" v={{ name: p.merge.name }} /></Button>
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setConfirming(null)}><Tx s="Cancel" /></Button>
                   </>
-                ) : <Button type="button" size="sm" variant="ghost" onClick={() => setConfirming(key)}>Merge…</Button>}
+                ) : <Button type="button" size="sm" variant="ghost" onClick={() => setConfirming(key)}><Tx s="Merge…" /></Button>}
               </li>
             );
           })}

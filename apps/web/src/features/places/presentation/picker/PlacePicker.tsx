@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/Input";
 import { parentChoices, pickerMatches, type PickerChoice } from "../../domain/picker-order";
 import { InlineAddPlace } from "./InlineAddPlace";
 
+import { Tx } from "@/components/i18n/Tx";
 export interface PickerPlace extends PickerChoice { adminLevel: number; kind: "POINT" | "AREA" }
 
 /**
@@ -33,14 +34,14 @@ export function PlacePicker({ projectId, choices, projectIds, chosen, onChoose, 
 
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="text-xs text-slate-500">Add a place</label>
+      <label htmlFor={id} className="text-xs text-slate-500"><Tx s="Add a place" /></label>
       <Input id={id} value={query} onChange={(e) => { setQuery(e.target.value); setAdding(false); }} placeholder="Search places (this project's first)" className="max-w-sm" disabled={disabled || full} autoComplete="off" />
       {matches.length > 0 && (
         <ul className="flex flex-col items-start gap-1" aria-label="Matching places">
           {matches.map((c) => (
             <li key={c.id}>
               <Button type="button" variant="secondary" size="sm" disabled={disabled} onClick={() => { setQuery(""); onChoose(c); }}>
-                {c.path}{c.group === "ORGANISATION" && <span className="ms-2 text-xs text-slate-500">· outside this project&apos;s areas</span>}
+                {c.path}{c.group === "ORGANISATION" && <span className="ms-2 text-xs text-slate-500"><Tx s="· outside this project's areas" /></span>}
               </Button>
             </li>
           ))}

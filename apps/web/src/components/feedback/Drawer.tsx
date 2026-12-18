@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowLeft, Maximize2, X } from "lucide-react";
 import { trapFocus } from "./Dialog";
 
+import { Tx } from "@/components/i18n/Tx";
 type Side = "left" | "right" | "bottom";
 export type DrawerSize = "sm" | "md" | "lg" | "xl";
 
@@ -191,10 +192,10 @@ export function Drawer({
         </div>
         {asking && (
           <div role="alertdialog" aria-label="Discard changes?" className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50 px-5 py-2.5 text-sm text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-200">
-            <span>You have changes that are not saved.</span>
+            <span><Tx s="You have changes that are not saved." /></span>
             <span className="flex gap-2">
-              <button type="button" className="btn-secondary btn-sm" onClick={() => setAsking(false)} autoFocus>Keep editing</button>
-              <button type="button" className="btn-danger btn-sm" onClick={() => { setAsking(false); onClose(); }}>Discard</button>
+              <button type="button" className="btn-secondary btn-sm" onClick={() => setAsking(false)} autoFocus><Tx s="Keep editing" /></button>
+              <button type="button" className="btn-danger btn-sm" onClick={() => { setAsking(false); onClose(); }}><Tx s="Discard" /></button>
             </span>
           </div>
         )}

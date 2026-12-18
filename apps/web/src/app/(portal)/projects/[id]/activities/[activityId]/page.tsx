@@ -32,6 +32,7 @@ import { getRecordPlaces, placeChoicesFor } from "@/lib/server/place-choices";
 import { WorkPlanResponseSchema } from "@/lib/server/schemas";
 import { dependencyLabel } from "@/features/workplan/domain/dependency-view";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function ActivityDetailPage({
@@ -118,9 +119,7 @@ export default async function ActivityDetailPage({
         </div>
         <div className="flex items-center gap-3">
           {canManageEvidence && (
-            <Link className="btn-secondary" href={`/projects/${activity.projectId}/evidence/new?activityId=${activity.id}`}>
-              Add evidence
-            </Link>
+            <Link className="btn-secondary" href={`/projects/${activity.projectId}/evidence/new?activityId=${activity.id}`}><Tx s="Add evidence" /></Link>
           )}
           <Badge tone={activityStatusTone(activity.status)}>
             {ACTIVITY_STATUS_LABEL[activity.status] ?? activity.status.replace(/_/g, " ")}
@@ -158,11 +157,11 @@ export default async function ActivityDetailPage({
       )}
 
       <section className="card" aria-label="Activity summary">
-        <h2 className="section-title">Summary</h2>
+        <h2 className="section-title"><Tx s="Summary" /></h2>
         <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-200">{cleanSummary}</p>
         {reviewerNotes.length > 0 && (
           <div role="note" className="mt-3 rounded-lg border border-warning-500/30 bg-warning-500/5 p-3 text-sm text-slate-700 dark:text-slate-200">
-            <p className="font-medium">Reviewer note</p>
+            <p className="font-medium"><Tx s="Reviewer note" /></p>
             {reviewerNotes.map((n, i) => <p key={i} className="mt-1 whitespace-pre-wrap">{n}</p>)}
           </div>
         )}
@@ -170,25 +169,25 @@ export default async function ActivityDetailPage({
 
       {activity.achievements && (
         <section className="card" aria-label="Achievements">
-          <h2 className="section-title">Achievements</h2>
+          <h2 className="section-title"><Tx s="Achievements" /></h2>
           <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-200">{activity.achievements}</p>
         </section>
       )}
       {activity.challenges && (
         <section className="card" aria-label="Challenges">
-          <h2 className="section-title">Challenges</h2>
+          <h2 className="section-title"><Tx s="Challenges" /></h2>
           <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-200">{activity.challenges}</p>
         </section>
       )}
       {activity.lessonsLearned && (
         <section className="card" aria-label="Lessons learned">
-          <h2 className="section-title">Lessons learned</h2>
+          <h2 className="section-title"><Tx s="Lessons learned" /></h2>
           <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-200">{activity.lessonsLearned}</p>
         </section>
       )}
       {activity.nextSteps && (
         <section className="card" aria-label="Next steps">
-          <h2 className="section-title">Next steps</h2>
+          <h2 className="section-title"><Tx s="Next steps" /></h2>
           <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-200">{activity.nextSteps}</p>
         </section>
       )}
@@ -206,16 +205,14 @@ export default async function ActivityDetailPage({
 
       {!canManageEvidence && attachedEvidenceIds.length > 0 && (
         <section className="card" aria-label="Attached evidence">
-          <h2 className="section-title">Attached evidence</h2>
+          <h2 className="section-title"><Tx s="Attached evidence" /></h2>
           <ul className="mt-2 space-y-1 text-sm">
             {attachedEvidenceIds.map((id) => (
               <li key={id}>
                 <Link
                   href={`/projects/${activity.projectId}/evidence/${id}`}
                   className="text-brand-600 hover:underline dark:text-brand-400"
-                >
-                  Evidence record
-                </Link>
+                ><Tx s="Evidence record" /></Link>
               </li>
             ))}
           </ul>
@@ -223,22 +220,22 @@ export default async function ActivityDetailPage({
       )}
 
       <div className="card">
-        <h2 className="section-title">Participants</h2>
+        <h2 className="section-title"><Tx s="Participants" /></h2>
         <dl className="mt-2 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           <div>
-            <dt className="text-xs text-slate-500 dark:text-slate-400">Total</dt>
+            <dt className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Total" /></dt>
             <dd className="font-medium">{activity.participantsTotal ?? "—"}</dd>
           </div>
           <div>
-            <dt className="text-xs text-slate-500 dark:text-slate-400">Male</dt>
+            <dt className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Male" /></dt>
             <dd className="font-medium">{activity.participantsMale ?? "—"}</dd>
           </div>
           <div>
-            <dt className="text-xs text-slate-500 dark:text-slate-400">Female</dt>
+            <dt className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Female" /></dt>
             <dd className="font-medium">{activity.participantsFemale ?? "—"}</dd>
           </div>
           <div>
-            <dt className="text-xs text-slate-500 dark:text-slate-400">Children</dt>
+            <dt className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Children" /></dt>
             <dd className="font-medium">{activity.participantsChildren ?? "—"}</dd>
           </div>
         </dl>
@@ -278,9 +275,7 @@ export default async function ActivityDetailPage({
       <CommentsDisclosure entityType="activity_update" entityId={activity.id} />
 
       <div className="flex gap-3">
-        <Link className="btn-secondary" href={`/projects/${activity.projectId}/activities`}>
-          Back to activities
-        </Link>
+        <Link className="btn-secondary" href={`/projects/${activity.projectId}/activities`}><Tx s="Back to activities" /></Link>
       </div>
     </div>
   );

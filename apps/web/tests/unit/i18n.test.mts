@@ -1,3 +1,7 @@
+import { uiStringsFr } from "../../src/features/i18n/ui-strings/fr.ts";
+import { uiStringsEs } from "../../src/features/i18n/ui-strings/es.ts";
+import { uiStringsAr } from "../../src/features/i18n/ui-strings/ar.ts";
+import { uiStringsUr } from "../../src/features/i18n/ui-strings/ur.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { findRawTokens } from "@donordesk/domain/core/copy-lint.js";
@@ -23,6 +27,7 @@ test("which language: the person's choice, then the organisation's, then the bro
 
 /** Every language is full: Urdu was completed on 2026-12-18. */
 const PARTIAL: readonly string[] = [];
+const UI_STRINGS_BY_LOCALE = { fr: uiStringsFr, es: uiStringsEs, ar: uiStringsAr, ur: uiStringsUr } as const;
 const FULL = LOCALES.filter((l) => !PARTIAL.includes(l));
 
 test("every full language has every English message, no more, and the same {placeholders}", () => {
@@ -39,7 +44,7 @@ test("every full language has every English message, no more, and the same {plac
       assert.ok(messages[key]!.trim().length > 0, `${locale}: ${key} is empty`);
     }
     // Extra keys are allowed only as plural forms of a message English has.
-    const extra = Object.keys(messages).filter((k) => !keys.includes(k));
+    const extra = Object.keys(messages).filter((k) => !keys.includes(k) && !(k in UI_STRINGS_BY_LOCALE[locale as "fr"]));
     for (const k of extra) assert.match(k, /\.(zero|one|two|few|many|other)$/, `${locale}: ${k} is not a plural form`);
     for (const k of extra) assert.ok(keys.some((e) => e.replace(/\.(one|other)$/, "") === k.replace(/\.(zero|one|two|few|many|other)$/, "")), `${locale}: ${k} has no English counterpart`);
   }

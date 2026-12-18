@@ -14,6 +14,7 @@ import { FileDropzone } from "@/components/editor/FileDropzone";
 import { RadioGroup } from "@/components/ui/RadioGroup";
 import { REPORT_TYPE_LABEL } from "@/lib/labels";
 
+import { Tx } from "@/components/i18n/Tx";
 const REPORT_TYPES = ["MONTHLY", "QUARTERLY", "ANNUAL", "FINAL", "ACTIVITY", "SITUATION", "CUSTOM"];
 const ACCEPT = ".docx,.pdf,.txt,.md,.xlsx,.csv";
 type Mode = "upload" | "paste" | "manual";
@@ -79,11 +80,8 @@ export default function NewTemplatePage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="animate-fade-in">
-      <h1 className="page-title">Add donor template</h1>
-      <p className="text-sm text-slate-600 dark:text-slate-400">
-        Upload the donor&rsquo;s reporting template. DonorDesk extracts its sections, the donor&rsquo;s instructions and questions for each section,
-        required tables, annexes and submission rules. You review and approve everything before it is used to write reports.
-      </p>
+      <h1 className="page-title"><Tx s="Add donor template" /></h1>
+      <p className="text-sm text-slate-600 dark:text-slate-400"><Tx s="Upload the donor’s reporting template. DonorDesk extracts its sections, the donor’s instructions and questions for each section, required tables, annexes and submission rules. You review and approve everything before it is used to write reports." /></p>
       <form onSubmit={onSubmit} className="card mt-6 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Template name" htmlFor="templateName">
@@ -130,14 +128,12 @@ export default function NewTemplatePage({ params }: { params: Promise<{ id: stri
           </Field>
         )}
         {mode === "manual" && (
-          <InlineAlert tone="info" title="You will add sections on the next screen">
-            A first section is created for you; add the donor&rsquo;s sections, instructions and questions, then approve the template.
-          </InlineAlert>
+          <InlineAlert tone="info" title="You will add sections on the next screen"><Tx s="A first section is created for you; add the donor’s sections, instructions and questions, then approve the template." /></InlineAlert>
         )}
 
         {(error ?? save.error) && <InlineAlert tone="danger" title={(error ?? save.error) as string} />}
         <div className="flex justify-end gap-3">
-          <Button type="button" variant="secondary" onClick={() => router.back()}>Cancel</Button>
+          <Button type="button" variant="secondary" onClick={() => router.back()}><Tx s="Cancel" /></Button>
           <Button type="submit" pending={save.busy} disabled={save.busy || parsing}>{save.waiting ? "Still saving…" : mode === "manual" ? "Create template" : "Extract and review"}</Button>
         </div>
       </form>

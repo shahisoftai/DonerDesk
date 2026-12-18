@@ -15,6 +15,7 @@ import { Select } from "@/components/ui/Select";
 import { Field } from "@/components/ui/Field";
 import { ROLE_LABEL, ROLE_OPTIONS } from "@/lib/labels";
 
+import { Tx } from "@/components/i18n/Tx";
 export type ProjectMemberView = {
   id: string;
   projectId: string;
@@ -123,7 +124,7 @@ export function ProjectTeamPanel({
             description={unassignedUsers.length === 0 ? "All active team members are already assigned." : undefined}
           >
             <Select id="assign-user" value={assignUserId} onChange={(e) => setAssignUserId(e.target.value)} required>
-              <option value="">Select a team member…</option>
+              <option value=""><Tx s="Select a team member…" /></option>
               {unassignedUsers.map((u) => (
                 <option key={u.id} value={u.id}>{u.name} ({u.email})</option>
               ))}
@@ -137,7 +138,7 @@ export function ProjectTeamPanel({
             </Select>
           </Field>
           <div className="flex justify-end">
-            <Button type="submit" size="sm" pending={actionState.busy}>Assign</Button>
+            <Button type="submit" size="sm" pending={actionState.busy}><Tx s="Assign" /></Button>
           </div>
         </form>
       )}
@@ -146,17 +147,17 @@ export function ProjectTeamPanel({
         <table className="w-full text-sm">
           <thead className="thead">
             <tr>
-              <th className="px-3 py-2 text-left">Name</th>
-              <th className="px-3 py-2 text-left">Email</th>
-              <th className="px-3 py-2 text-left">Project role</th>
-              <th className="px-3 py-2 text-left">Status</th>
-              <th className="px-3 py-2 text-left">Assigned</th>
-              {canManage && <th className="px-3 py-2 text-right">Actions</th>}
+              <th className="px-3 py-2 text-left"><Tx s="Name" /></th>
+              <th className="px-3 py-2 text-left"><Tx s="Email" /></th>
+              <th className="px-3 py-2 text-left"><Tx s="Project role" /></th>
+              <th className="px-3 py-2 text-left"><Tx s="Status" /></th>
+              <th className="px-3 py-2 text-left"><Tx s="Assigned" /></th>
+              {canManage && <th className="px-3 py-2 text-right"><Tx s="Actions" /></th>}
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={canManage ? 6 : 5} className="px-3 py-4 text-slate-500 dark:text-slate-400">No members assigned yet.</td></tr>
+              <tr><td colSpan={canManage ? 6 : 5} className="px-3 py-4 text-slate-500 dark:text-slate-400"><Tx s="No members assigned yet." /></td></tr>
             )}
             {rows.map(({ member, user }) => (
               <tr key={member.id} className="trow">
@@ -171,12 +172,8 @@ export function ProjectTeamPanel({
                   <td className="px-3 py-2 text-right">
                     {member.status === "ACTIVE" && (
                       <div className="flex justify-end gap-2">
-                        <button type="button" className="btn-secondary py-1 text-xs" onClick={() => setRoleChange({ member, target: member.role })}>
-                          Change role
-                        </button>
-                        <button type="button" className="btn-secondary py-1 text-xs text-danger-700 dark:text-danger-400" onClick={() => setRemoving(member)}>
-                          Remove
-                        </button>
+                        <button type="button" className="btn-secondary py-1 text-xs" onClick={() => setRoleChange({ member, target: member.role })}><Tx s="Change role" /></button>
+                        <button type="button" className="btn-secondary py-1 text-xs text-danger-700 dark:text-danger-400" onClick={() => setRemoving(member)}><Tx s="Remove" /></button>
                       </div>
                     )}
                   </td>
@@ -190,11 +187,9 @@ export function ProjectTeamPanel({
       {roleChange && canManage && (
         <div role="dialog" aria-modal="true" aria-labelledby="project-role-dialog" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="card w-full max-w-md">
-            <h3 id="project-role-dialog" className="text-sm font-medium text-slate-800 dark:text-slate-100">
-              Change project role
-            </h3>
+            <h3 id="project-role-dialog" className="text-sm font-medium text-slate-800 dark:text-slate-100"><Tx s="Change project role" /></h3>
             <div className="mt-3">
-              <label className="label" htmlFor="project-role-target">New role</label>
+              <label className="label" htmlFor="project-role-target"><Tx s="New role" /></label>
               <Select id="project-role-target" value={roleChange.target} onChange={(e) => setRoleChange({ member: roleChange.member, target: e.target.value })}>
                 {ASSIGNABLE_ROLES.map((r) => (
                   <option key={r} value={r}>{ROLE_LABEL[r as keyof typeof ROLE_LABEL] ?? r}</option>
@@ -202,8 +197,8 @@ export function ProjectTeamPanel({
               </Select>
             </div>
             <div className="mt-4 flex justify-end gap-2">
-              <Button size="sm" variant="secondary" onClick={() => setRoleChange(null)}>Cancel</Button>
-              <Button size="sm" onClick={confirmRoleChange} pending={actionState.busy}>Confirm change</Button>
+              <Button size="sm" variant="secondary" onClick={() => setRoleChange(null)}><Tx s="Cancel" /></Button>
+              <Button size="sm" onClick={confirmRoleChange} pending={actionState.busy}><Tx s="Confirm change" /></Button>
             </div>
           </div>
         </div>
@@ -212,20 +207,20 @@ export function ProjectTeamPanel({
       {removing && canManage && (
         <div role="dialog" aria-modal="true" aria-labelledby="project-remove-dialog" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="card w-full max-w-md">
-            <h3 id="project-remove-dialog" className="text-sm font-medium text-slate-800 dark:text-slate-100">Remove member</h3>
+            <h3 id="project-remove-dialog" className="text-sm font-medium text-slate-800 dark:text-slate-100"><Tx s="Remove member" /></h3>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
               Remove {removing ? users.find((u) => u.id === removing.userId)?.name ?? "this member" : ""} from this project? Their access to this project is revoked.
             </p>
             <div className="mt-4 flex justify-end gap-2">
-              <Button size="sm" variant="secondary" onClick={() => setRemoving(null)}>Cancel</Button>
-              <Button size="sm" variant="danger" onClick={confirmRemove} pending={actionState.busy}>Remove</Button>
+              <Button size="sm" variant="secondary" onClick={() => setRemoving(null)}><Tx s="Cancel" /></Button>
+              <Button size="sm" variant="danger" onClick={confirmRemove} pending={actionState.busy}><Tx s="Remove" /></Button>
             </div>
           </div>
         </div>
       )}
 
       {!canManage && (
-        <p className="text-xs text-slate-500 dark:text-slate-400">You do not have permission to manage project assignments.</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="You do not have permission to manage project assignments." /></p>
       )}
 
       {actionState.error && (

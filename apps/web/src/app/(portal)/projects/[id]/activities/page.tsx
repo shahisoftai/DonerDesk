@@ -10,6 +10,7 @@ import { getProject } from "@/lib/server/project-queries";
 import { showsButton } from "@/features/workplan/domain/role-surfaces";
 import { ActivityBulkList } from "@/features/activities/presentation/ActivityBulkList";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function ActivitiesPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ view?: string }> }) {
@@ -34,8 +35,8 @@ export default async function ActivitiesPage({ params, searchParams }: { params:
     return (
       <div className="animate-fade-in">
         <header className="flex items-center justify-between">
-          <h1 className="page-title">Activities done</h1>
-          <Link className="btn" href={`/projects/${resolvedParams.id}/activities/new`}>New activity</Link>
+          <h1 className="page-title"><Tx s="Activities done" /></h1>
+          <Link className="btn" href={`/projects/${resolvedParams.id}/activities/new`}><Tx s="New activity" /></Link>
         </header>
         <div className="mt-6"><InlineError title={result.error.message} referenceId={result.error.referenceId} /></div>
       </div>
@@ -46,14 +47,14 @@ export default async function ActivitiesPage({ params, searchParams }: { params:
   return (
     <div className="animate-fade-in">
       {mode.otherSide === "PLAN" && (
-        <p className="mb-4"><Link className="text-sm text-brand-700 hover:underline dark:text-brand-300" href={`/projects/${resolvedParams.id}/activities/plan`}>Work plan</Link></p>
+        <p className="mb-4"><Link className="text-sm text-brand-700 hover:underline dark:text-brand-300" href={`/projects/${resolvedParams.id}/activities/plan`}><Tx s="Work plan" /></Link></p>
       )}
       <header className="flex items-center justify-between">
-        <h1 className="page-title">Activities done</h1>
+        <h1 className="page-title"><Tx s="Activities done" /></h1>
         <div className="flex gap-2">
-          <a className="btn-secondary text-xs" href="/api/templates/activities">Download template</a>
-          <Link className="btn-secondary text-xs" href={`/projects/${resolvedParams.id}/activities/import`}>Import</Link>
-          <Link className="btn" href={`/projects/${resolvedParams.id}/activities/new`}>New activity</Link>
+          <a className="btn-secondary text-xs" href="/api/templates/activities"><Tx s="Download template" /></a>
+          <Link className="btn-secondary text-xs" href={`/projects/${resolvedParams.id}/activities/import`}><Tx s="Import" /></Link>
+          <Link className="btn" href={`/projects/${resolvedParams.id}/activities/new`}><Tx s="New activity" /></Link>
         </div>
       </header>
       <ActivityBulkList projectId={resolvedParams.id} items={items} canReview={ctx.capabilities.has("activity.review")} />

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/components/ui/cn";
 
+import { Tx } from "@/components/i18n/Tx";
 export type BellItem = { id: string; title: string; read: boolean };
 
 export function NotificationBell({ items }: { items: BellItem[] }) {
@@ -44,8 +45,8 @@ export function NotificationBell({ items }: { items: BellItem[] }) {
       </button>
       {open && (
         <div role="menu" className="absolute right-0 z-30 mt-2 w-72 rounded-lg border border-slate-200 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-slate-900">
-          <p className="px-2 py-1 text-[11px] font-medium text-slate-400">Notifications</p>
-          {items.length === 0 && <p className="px-2 py-3 text-sm text-slate-500 dark:text-slate-400">No notifications.</p>}
+          <p className="px-2 py-1 text-[11px] font-medium text-slate-400"><Tx s="Notifications" /></p>
+          {items.length === 0 && <p className="px-2 py-3 text-sm text-slate-500 dark:text-slate-400"><Tx s="No notifications." /></p>}
           <ul className="max-h-72 overflow-auto">
             {items.slice(0, 10).map((item) => (
               <li key={item.id} className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-slate-100 dark:hover:bg-white/5">

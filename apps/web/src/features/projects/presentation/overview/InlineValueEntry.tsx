@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { useActionState } from "@/lib/client/action-state";
 import { useHydrated } from "@/lib/client/use-hydrated";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Type an overdue value where it is listed. It is the same quick-entry save as the Enter data page (the period is named, so
  * the day does not matter), so every rule and the project's review setting apply unchanged. A refusal is shown here, with its reason.
@@ -41,7 +42,7 @@ export function InlineValueEntry({ entry, today }: { entry: Entry; today: string
         <span className="block truncate" title={entry.label}>{entry.label}</span>
         <Input aria-label={`Value for ${entry.label}`} inputMode="decimal" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} placeholder="Value" className="mt-1" />
       </label>
-      <Button type="submit" size="sm" pending={state.busy} disabled={!hydrated || value.trim() === ""}>Save</Button>
+      <Button type="submit" size="sm" pending={state.busy} disabled={!hydrated || value.trim() === ""}><Tx s="Save" /></Button>
       {state.error && <p role="alert" className="basis-full text-xs text-danger-700 dark:text-danger-400">{state.error}</p>}
     </form>
   );

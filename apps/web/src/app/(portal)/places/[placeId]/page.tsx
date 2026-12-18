@@ -7,6 +7,7 @@ import { PlaceProfileSchema } from "@/lib/server/schemas-place-tree";
 import { FacilityRegistrySchema } from "@/lib/server/schemas-facility-registry";
 import { FacilityDetailsForm } from "@/features/places/presentation/FacilityDetailsForm";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 /** A place's page (Phase 56): where it sits, what is inside it, and the projects that cover it or worked in it (only those the viewer may see). */
@@ -25,7 +26,7 @@ export default async function PlacePage({ params }: { params: Promise<{ placeId:
   return (
     <div className="page-stack animate-fade-in">
       <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
-        <Link className="link-quiet" href="/where-we-work">Where we work</Link>
+        <Link className="link-quiet" href="/where-we-work"><Tx s="Where we work" /></Link>
         {[...v.chain].reverse().map((p) => <span key={p.id}> › <Link className="link-quiet" href={`/places/${p.id}`}>{p.name}</Link></span>)}
       </nav>
       <div>
@@ -34,10 +35,10 @@ export default async function PlacePage({ params }: { params: Promise<{ placeId:
       </div>
       {registry?.ok && facility && <FacilityDetailsForm row={facility} fields={registry.value.fields} types={registry.value.types} canEdit={registry.value.canEdit} />}
       <section className="space-y-2">
-        <h2 className="section-title">Projects here</h2>
-        {v.projects.length === 0 ? <p className="text-sm">No project you can see works here.</p> : (
+        <h2 className="section-title"><Tx s="Projects here" /></h2>
+        {v.projects.length === 0 ? <p className="text-sm"><Tx s="No project you can see works here." /></p> : (
           <table className="w-full text-sm">
-            <thead><tr className="text-xs text-slate-500"><th className="py-1 text-start">Project</th><th className="py-1 text-start">Area of the project</th><th className="py-1 text-end">Planned</th><th className="py-1 text-end">Done</th></tr></thead>
+            <thead><tr className="text-xs text-slate-500"><th className="py-1 text-start"><Tx s="Project" /></th><th className="py-1 text-start"><Tx s="Area of the project" /></th><th className="py-1 text-end"><Tx s="Planned" /></th><th className="py-1 text-end"><Tx s="Done" /></th></tr></thead>
             <tbody>
               {v.projects.map((p) => (
                 <tr key={p.id} className="border-t border-slate-200 dark:border-white/10">
@@ -53,7 +54,7 @@ export default async function PlacePage({ params }: { params: Promise<{ placeId:
       </section>
       {v.children.length > 0 && (
         <section className="space-y-2">
-          <h2 className="section-title">Places inside</h2>
+          <h2 className="section-title"><Tx s="Places inside" /></h2>
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">{v.children.map((c) => <li key={c.id}><Link className="link" href={`/places/${c.id}`}>{c.name}</Link></li>)}</ul>
         </section>
       )}

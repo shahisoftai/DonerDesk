@@ -11,6 +11,7 @@ import { TemplateTypeDefaults } from "@/features/templates/presentation/Template
 import { pickDefaultTemplate } from "@donordesk/domain/contexts/reporting/default-template.js";
 import { HelpButton } from "@/features/tour/presentation/HelpButton";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function TemplatesPage({ params }: { params: Promise<{ id: string }> }) {
@@ -32,14 +33,12 @@ export default async function TemplatesPage({ params }: { params: Promise<{ id: 
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div>
         <div className="flex items-center gap-2">
-          <h1 className="page-title">Donor templates</h1>
+          <h1 className="page-title"><Tx s="Donor templates" /></h1>
           <HelpButton topic="templates" />
         </div>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          A template defines the report&rsquo;s sections and the donor&rsquo;s instructions the AI writer follows for each one.
-        </p>
+        <p className="text-sm text-slate-600 dark:text-slate-400"><Tx s="A template defines the report’s sections and the donor’s instructions the AI writer follows for each one." /></p>
       </div>
-      <Link className="btn" href={`/projects/${id}/templates/new`}>Add template</Link>
+      <Link className="btn" href={`/projects/${id}/templates/new`}><Tx s="Add template" /></Link>
     </header>
   );
   if (!result.ok) {
@@ -59,7 +58,7 @@ export default async function TemplatesPage({ params }: { params: Promise<{ id: 
     <div className="animate-fade-in" data-tour-id="donor-template-review">
       {header}
       <div className="mt-6 space-y-3">
-        {items.length === 0 && <div className="card text-sm text-slate-600 dark:text-slate-300">No templates yet. Upload the donor&rsquo;s template or start from your library.</div>}
+        {items.length === 0 && <div className="card text-sm text-slate-600 dark:text-slate-300"><Tx s="No templates yet. Upload the donor’s template or start from your library." /></div>}
         {items.map((t, index) => {
           const reportable = t.sections.filter((s) => s.includeInReport);
           const limited = reportable.filter((s) => s.maxWords !== undefined).length;
@@ -96,7 +95,7 @@ export default async function TemplatesPage({ params }: { params: Promise<{ id: 
                   canEdit={ctx.capabilities.has("template.edit")}
                   types={typesHere.map((type) => ({ type, label: REPORT_TYPE_LABEL[type] ?? type, isDefault: explicitByType[type] === t.id }))}
                 />
-                <Link href={`/projects/${id}/templates/${t.id}`} className="text-sm text-brand-600 hover:underline dark:text-brand-400">Open</Link>
+                <Link href={`/projects/${id}/templates/${t.id}`} className="text-sm text-brand-600 hover:underline dark:text-brand-400"><Tx s="Open" /></Link>
               </div>
             </div>
           );

@@ -13,6 +13,7 @@ import { FormSummary } from "@/components/ui/FormSummary";
 import { SECTOR_LABEL, SECTOR_OPTIONS, REPORT_FREQUENCY_LABEL } from "@/lib/labels";
 import type { ProjectDetail } from "@/lib/server/schemas";
 
+import { Tx } from "@/components/i18n/Tx";
 // DRAFT and ARCHIVED are reachable only through the dedicated archive/restore
 // actions below, not this generic status dropdown (see UpdateProjectHandler).
 const STATUS_OPTIONS = ["ACTIVE", "PAUSED", "COMPLETED"];
@@ -91,11 +92,8 @@ export function ProjectSettingsForm({ project }: { project: ProjectDetail }) {
     return (
       <div className="space-y-6">
         <div className="card">
-          <h3 className="font-medium">Archived project</h3>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            This project is archived: it is read-only and does not count against your plan&apos;s active project
-            limit. Restore it to resume editing.
-          </p>
+          <h3 className="font-medium"><Tx s="Archived project" /></h3>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300"><Tx s="This project is archived: it is read-only and does not count against your plan's active project limit. Restore it to resume editing." /></p>
           {actionState.error && (
             <p role="alert" className="mt-2 text-sm font-medium text-danger-700 dark:text-danger-400">{actionState.error}</p>
           )}
@@ -107,9 +105,7 @@ export function ProjectSettingsForm({ project }: { project: ProjectDetail }) {
                 if (result !== undefined) router.refresh();
               }}
               pending={actionState.busy}
-            >
-              Restore project
-            </Button>
+            ><Tx s="Restore project" /></Button>
           </div>
         </div>
       </div>
@@ -119,7 +115,7 @@ export function ProjectSettingsForm({ project }: { project: ProjectDetail }) {
   return (
     <form onSubmit={save} className="space-y-6" noValidate>
       <div className="card space-y-4">
-        <h3 className="font-medium">Project configuration</h3>
+        <h3 className="font-medium"><Tx s="Project configuration" /></h3>
         <FormSummary errors={fields} count={errorCount} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Project title" htmlFor="settings-title" error={fields.title?.[0]}>
@@ -178,7 +174,7 @@ export function ProjectSettingsForm({ project }: { project: ProjectDetail }) {
           </Field>
           <Field label="Status" htmlFor="settings-status" error={fields.status?.[0]}>
             <Select id="settings-status" value={status} onChange={(e) => setStatus(e.target.value)}>
-              {project.status === "DRAFT" && <option value="DRAFT">Draft (activate it from the project page)</option>}
+              {project.status === "DRAFT" && <option value="DRAFT"><Tx s="Draft (activate it from the project page)" /></option>}
               {STATUS_OPTIONS.map((s) => <option key={s} value={s} disabled={project.status === "DRAFT"}>{s.charAt(0) + s.slice(1).toLowerCase()}</option>)}
             </Select>
           </Field>
@@ -189,18 +185,15 @@ export function ProjectSettingsForm({ project }: { project: ProjectDetail }) {
         {actionState.error && (
           <p role="alert" className="text-sm font-medium text-danger-700 dark:text-danger-400">{actionState.error}</p>
         )}
-        {saved && <p className="text-sm font-medium text-success-700 dark:text-success-400">Project settings saved.</p>}
+        {saved && <p className="text-sm font-medium text-success-700 dark:text-success-400"><Tx s="Project settings saved." /></p>}
         <div className="flex justify-end">
-          <Button type="submit" pending={actionState.busy}>Save changes</Button>
+          <Button type="submit" pending={actionState.busy}><Tx s="Save changes" /></Button>
         </div>
       </div>
 
       <div className="card">
-        <h3 className="font-medium">Danger zone</h3>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Ending a project moves it to the completed state and prevents new reporting periods. Archived projects are
-          hidden from active lists.
-        </p>
+        <h3 className="font-medium"><Tx s="Danger zone" /></h3>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300"><Tx s="Ending a project moves it to the completed state and prevents new reporting periods. Archived projects are hidden from active lists." /></p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button
             type="button"
@@ -210,9 +203,7 @@ export function ProjectSettingsForm({ project }: { project: ProjectDetail }) {
               if (result !== undefined) router.refresh();
             }}
             pending={actionState.busy}
-          >
-            Mark completed
-          </Button>
+          ><Tx s="Mark completed" /></Button>
           <Button
             type="button"
             variant="danger"
@@ -221,9 +212,7 @@ export function ProjectSettingsForm({ project }: { project: ProjectDetail }) {
               if (result !== undefined) router.refresh();
             }}
             pending={actionState.busy}
-          >
-            Archive project
-          </Button>
+          ><Tx s="Archive project" /></Button>
         </div>
       </div>
     </form>

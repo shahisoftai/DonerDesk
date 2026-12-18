@@ -4,6 +4,7 @@ import { gatewayRequest } from "@/lib/server/api-gateway";
 import { ManagementReportSchema } from "@/lib/server/schemas";
 import { InlineError } from "@/components/feedback/PageState";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 /** One page that says where the project stands: delivery, indicators, reports, problems and risks, and evidence. Also a CSV. */
@@ -17,12 +18,12 @@ export default async function ManagementReportPage({ params }: { params: Promise
     <div className="page-stack animate-fade-in">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="page-title">Management report</h1>
-          <p className="mt-1 text-sm text-slate-500">{projectTitle} · as of {today}</p>
+          <h1 className="page-title"><Tx s="Management report" /></h1>
+          <p className="mt-1 text-sm text-slate-500"><Tx s="{projectTitle} · as of {today}" v={{ projectTitle, today }} /></p>
         </div>
         <div className="flex gap-2">
-          <a className="btn-secondary" href={`/api/projects/${id}/management-report/export`}>Download as a spreadsheet (CSV)</a>
-          <Link className="btn-secondary" href={`/projects/${id}`}>Back to the project</Link>
+          <a className="btn-secondary" href={`/api/projects/${id}/management-report/export`}><Tx s="Download as a spreadsheet (CSV)" /></a>
+          <Link className="btn-secondary" href={`/projects/${id}`}><Tx s="Back to the project" /></Link>
         </div>
       </header>
       {sections.map((s) => (

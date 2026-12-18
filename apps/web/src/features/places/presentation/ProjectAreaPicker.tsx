@@ -14,6 +14,7 @@ import { PlacePickMap } from "../../project-setup/pcw/presentation/PlacePickMap"
 import type { BoundaryUnit } from "../../maps/domain/boundaries/join";
 import { areaRefs, seedUnitsFor, type ListedPlace } from "../domain/area-ticks";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Where we work, by ticking (Phase 53.4, Phase 56): the country's areas as a list beside a map, the same tree and map the project wizard uses.
  * Ticked = this project's own areas (its footprint), never another project's. Ticking adds the area (creating it from the boundaries when
@@ -82,7 +83,7 @@ export function ProjectAreaPicker({ projectId, initialCountry, areas, canEdit, o
 
   return (
     <section className="space-y-4" aria-label="Areas where this project works" data-testid="project-area-picker">
-      <p className="text-sm text-slate-600 dark:text-slate-300">Tick the areas where this project works. Only this project changes: other projects keep their own areas.</p>
+      <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Tick the areas where this project works. Only this project changes: other projects keep their own areas." /></p>
       <div className="max-w-sm">
         <Field label={copy.country}>
           <Select value={country} onChange={(e) => { setCountry(e.target.value); setOpen(new Set()); setFocus(null); setActive(null); }}>

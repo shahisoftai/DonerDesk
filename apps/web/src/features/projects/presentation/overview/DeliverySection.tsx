@@ -5,6 +5,7 @@ import { formatDate } from "@/lib/shared/dates";
 import type { DeliveryData } from "@/features/projects/application/overview-view";
 import { Bar, CardHead, OverviewSection, PersonMark } from "./overview-pieces";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * The plan against reality: how much is done, what was moved and why it moved, the week's work
  * whoever owns it, and each output's progress beside its indicators.
@@ -28,16 +29,16 @@ export function DeliverySection({ delivery, projectId }: { delivery: DeliveryDat
           </div>
           {health && health.reasons.length > 0 ? <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{health.reasons.join(" · ")}</p> : null}
           <ul className="mt-3 space-y-1 text-sm text-slate-600 dark:text-slate-300">
-            <li className="flex justify-between"><Link className="hover:underline" href={`/projects/${projectId}/activities/plan`}>Under way</Link><span className="tabular-nums">{counts.underWay}</span></li>
-            <li className="flex justify-between"><Link className="hover:underline" href={`/projects/${projectId}/activities/plan`}>Starting within a week</Link><span className="tabular-nums">{counts.dueSoon}</span></li>
-            <li className="flex justify-between"><Link className="hover:underline" href={`/projects/${projectId}/activities/plan`}>Late</Link><span className="tabular-nums text-danger-600 dark:text-danger-400">{counts.late}</span></li>
+            <li className="flex justify-between"><Link className="hover:underline" href={`/projects/${projectId}/activities/plan`}><Tx s="Under way" /></Link><span className="tabular-nums">{counts.underWay}</span></li>
+            <li className="flex justify-between"><Link className="hover:underline" href={`/projects/${projectId}/activities/plan`}><Tx s="Starting within a week" /></Link><span className="tabular-nums">{counts.dueSoon}</span></li>
+            <li className="flex justify-between"><Link className="hover:underline" href={`/projects/${projectId}/activities/plan`}><Tx s="Late" /></Link><span className="tabular-nums text-danger-600 dark:text-danger-400">{counts.late}</span></li>
           </ul>
         </div>
 
         <div className="card">
           <CardHead title="Movements this quarter" note="what changed its dates" />
           {movements.length === 0 ? (
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Nothing moved this quarter.</p>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="Nothing moved this quarter." /></p>
           ) : (
             <ul className="mt-2 divide-y divide-slate-200/70 dark:divide-white/10">
               {movements.slice(0, 4).map((movement) => (
@@ -56,7 +57,7 @@ export function DeliverySection({ delivery, projectId }: { delivery: DeliveryDat
         <div className="card">
           <CardHead title="The team's week" note="whoever owns it" />
           {week.length === 0 ? (
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Nothing is planned for this week.</p>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="Nothing is planned for this week." /></p>
           ) : (
             <ul className="mt-2 divide-y divide-slate-200/70 dark:divide-white/10">
               {week.slice(0, 5).map((item) => (
@@ -80,22 +81,18 @@ export function DeliverySection({ delivery, projectId }: { delivery: DeliveryDat
         <div className="card">
           <CardHead title="Outputs" note="done of planned, beside indicators" />
           {outputs.length === 0 ? (
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">No outputs are linked to planned work yet.</p>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="No outputs are linked to planned work yet." /></p>
           ) : (
             <ul className="mt-2 divide-y divide-slate-200/70 dark:divide-white/10">
               {outputs.map((output) => (
                 <li key={output.outputId ?? "other"} className="py-2 text-sm">
                   <div className="flex items-baseline justify-between gap-2">
                     <Link className="min-w-0 truncate font-medium hover:underline" href={`/projects/${projectId}/logframe`}>{output.title}</Link>
-                    <span className="shrink-0 tabular-nums text-slate-600 dark:text-slate-300">
-                      {output.done} of {output.planned} done
-                    </span>
+                    <span className="shrink-0 tabular-nums text-slate-600 dark:text-slate-300"><Tx s="{done} of {planned} done" v={{ done: output.done, planned: output.planned }} /></span>
                   </div>
                   {output.late > 0 ? <p className="text-xs text-danger-600 dark:text-danger-400">{countOf(output.late, "activity", "activities")} late</p> : null}
                   {output.indicators.map((indicator) => (
-                    <p key={indicator.code} className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                      {indicator.code} {indicator.name}: {indicator.percent} of target
-                    </p>
+                    <p key={indicator.code} className="mt-0.5 text-xs text-slate-500 dark:text-slate-400"><Tx s="{code} {name}: {percent} of target" v={{ code: indicator.code, name: indicator.name, percent: indicator.percent }} /></p>
                   ))}
                 </li>
               ))}

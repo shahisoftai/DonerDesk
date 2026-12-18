@@ -7,6 +7,7 @@ import { deadlineUrgency } from "@/lib/shared/dates";
 import type { ReportingData } from "@/features/projects/application/overview-view";
 import { CardHead, OverviewSection } from "./overview-pieces";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Where reporting stands: the periods as a pipeline (each one moves only forward), the readiness of
  * the period in view, what stands in the way, and the compliance items still open.
@@ -31,7 +32,7 @@ export function ReportingSection({ reporting, projectId }: { reporting: Reportin
                 <div className="mt-1.5">
                   <Badge tone={statusTone(period.status)}>{statusLabel(period.status)}</Badge>
                 </div>
-                {period.current ? <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">{period.readiness}% ready</p> : null}
+                {period.current ? <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400"><Tx s="{readiness}% ready" v={{ readiness: period.readiness }} /></p> : null}
               </li>
             ))}
           </ol>
@@ -47,9 +48,9 @@ export function ReportingSection({ reporting, projectId }: { reporting: Reportin
                   />
                 </div>
                 <div>
-                  <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400">What stands in the way</h4>
+                  <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400"><Tx s="What stands in the way" /></h4>
                   {reporting.blockers.length === 0 ? (
-                    <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Nothing is blocking this report.</p>
+                    <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="Nothing is blocking this report." /></p>
                   ) : (
                     <ul className="mt-2 space-y-1.5">
                       {reporting.blockers.slice(0, 4).map((blocker) => (
@@ -60,9 +61,7 @@ export function ReportingSection({ reporting, projectId }: { reporting: Reportin
                       ))}
                     </ul>
                   )}
-                  <Link className="mt-3 inline-block text-sm font-medium text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${projectId}/reports/${current.id}`}>
-                    Open the report →
-                  </Link>
+                  <Link className="mt-3 inline-block text-sm font-medium text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${projectId}/reports/${current.id}`}><Tx s="Open the report →" /></Link>
                 </div>
               </div>
               {current.id ? (
@@ -80,7 +79,7 @@ export function ReportingSection({ reporting, projectId }: { reporting: Reportin
             action={<Badge tone={reporting.compliance.length > 0 ? "warning" : "success"}>{reporting.compliance.length === 0 ? "Nothing open" : `${reporting.compliance.length} open`}</Badge>}
           />
           {reporting.compliance.length === 0 ? (
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">No open compliance items.</p>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="No open compliance items." /></p>
           ) : (
             <ul className="mt-3 divide-y divide-slate-200/70 dark:divide-white/10">
               {reporting.compliance.slice(0, 5).map((item) => (
@@ -91,9 +90,7 @@ export function ReportingSection({ reporting, projectId }: { reporting: Reportin
               ))}
             </ul>
           )}
-          <Link className="mt-3 inline-block text-sm font-medium text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${projectId}/compliance`}>
-            Open compliance →
-          </Link>
+          <Link className="mt-3 inline-block text-sm font-medium text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${projectId}/compliance`}><Tx s="Open compliance →" /></Link>
           {current ? (
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
               Next deadline {current.deadline.slice(0, 10)} · {deadlineUrgency(current.daysUntilDeadline).label}

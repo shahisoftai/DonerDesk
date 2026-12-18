@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check, Circle } from "lucide-react";
 import type { Checklist, ChecklistItem } from "@/features/projects/domain/setup-checklist";
 
+import { Tx } from "@/components/i18n/Tx";
 /** The setup checklist with its guidance: why each item matters, how long it takes, and one button. It reads; the button opens the screen that does the work. */
 export function GuidedChecklist({ checklist, projectId }: { checklist: Checklist; projectId: string }) {
   const open = checklist.items.filter((i) => !i.done);
@@ -9,10 +10,10 @@ export function GuidedChecklist({ checklist, projectId }: { checklist: Checklist
   return (
     <section aria-label="Setup checklist" data-tour-id="setup-guided-checklist">
       <h3 className="section-title">{checklist.complete ? "Your project is fully set up" : `${checklist.done} of ${checklist.total} set up`}</h3>
-      {open.length > 0 ? <ul className="mt-3 space-y-2">{open.map((i) => <Row key={i.id} item={i} projectId={projectId} />)}</ul> : <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Nothing is left to set up. You can still change any of it from the stage menus.</p>}
+      {open.length > 0 ? <ul className="mt-3 space-y-2">{open.map((i) => <Row key={i.id} item={i} projectId={projectId} />)}</ul> : <p className="mt-2 text-sm text-slate-600 dark:text-slate-300"><Tx s="Nothing is left to set up. You can still change any of it from the stage menus." /></p>}
       {done.length > 0 ? (
         <details className="mt-4">
-          <summary className="cursor-pointer text-sm font-medium text-slate-600 dark:text-slate-300">Done ({done.length})</summary>
+          <summary className="cursor-pointer text-sm font-medium text-slate-600 dark:text-slate-300"><Tx s="Done ({length})" v={{ length: done.length }} /></summary>
           <ul className="mt-2 space-y-1.5">{done.map((i) => <Row key={i.id} item={i} projectId={projectId} />)}</ul>
         </details>
       ) : null}

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { ErrorState } from "./PageState";
 
+import { Tx } from "@/components/i18n/Tx";
 const SUPPORT_EMAIL = "support@donordesk.online";
 
 /**
@@ -20,9 +21,7 @@ export function ReportableError({ error, reset, area }: { error: Error & { diges
   return (
     <div className="space-y-2">
       <ErrorState title="This part of the page could not be loaded" message={`Your other pages are not affected. Try again; if it keeps happening, report it and quote the reference.`} referenceId={reference} onRetry={reset} />
-      <a className="text-sm text-brand-600 underline dark:text-brand-400" href={`mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`}>
-        Report this
-      </a>
+      <a className="text-sm text-brand-600 underline dark:text-brand-400" href={`mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`}><Tx s="Report this" /></a>
     </div>
   );
 }

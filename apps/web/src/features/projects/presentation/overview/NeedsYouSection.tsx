@@ -4,6 +4,7 @@ import type { NeedsYouItem } from "@/features/projects/domain/overview-derive";
 import { OverviewSection } from "./overview-pieces";
 import { InlineValueEntry } from "./InlineValueEntry";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * What waits on this person on this project: the report to approve, the activities to accept, the
  * files to verify, the values that are late, the risk whose review is overdue. Each row is a link to
@@ -30,9 +31,7 @@ export function NeedsYouSection({ items, projectId, today }: { items: NeedsYouIt
             <Link
               className="shrink-0 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-brand-400 hover:text-brand-700 dark:border-white/15 dark:text-slate-200 dark:hover:border-brand-400/60"
               href={item.href}
-            >
-              Open
-            </Link>
+            ><Tx s="Open" /></Link>
           </div>
         ))}
       </div>

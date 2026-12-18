@@ -16,6 +16,7 @@ import { NewReportingPeriodForm } from "@/features/reporting/presentation/NewRep
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/Page";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function NewReportingPeriodPage({ params }: { params: Promise<{ id: string }> }) {
@@ -39,7 +40,7 @@ export default async function NewReportingPeriodPage({ params }: { params: Promi
       <PageHeader
         title="New report"
         description="Choose the kind of report and the dates it covers. A final report is a guided closing report."
-        actions={<Link className="btn-secondary" href={`/projects/${resolvedParams.id}/reports/closing`}>Final (closing) report</Link>}
+        actions={<Link className="btn-secondary" href={`/projects/${resolvedParams.id}/reports/closing`}><Tx s="Final (closing) report" /></Link>}
       />
       {!templatesResult.ok && <div className="mt-4"><InlineError title={templatesResult.error.message} /></div>}
       <NewReportingPeriodForm

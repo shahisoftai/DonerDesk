@@ -24,6 +24,7 @@ import { FinanceInputs } from "@/features/report-editor/presentation/inputs/Fina
 import { countStoryAnswers } from "@/features/reporting/application/reporting-steps";
 import { formatDate } from "@/lib/shared/dates";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 const TABS = ["indicators", "story", "import", "scope", "finance"] as const;
@@ -126,12 +127,10 @@ export default async function ReportInputsPage({
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           {eyebrow && <p className="truncate text-xs text-slate-500 dark:text-slate-400">{eyebrow}</p>}
-          <h1 className="mt-1 page-title">Report inputs</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">What the AI writes the report from. Changes here are picked up when you re-check or regenerate.</p>
+          <h1 className="mt-1 page-title"><Tx s="Report inputs" /></h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300"><Tx s="What the AI writes the report from. Changes here are picked up when you re-check or regenerate." /></p>
         </div>
-        <Link className="btn-secondary" href={reportHref}>
-          Back to the report
-        </Link>
+        <Link className="btn-secondary" href={reportHref}><Tx s="Back to the report" /></Link>
       </header>
 
       {period && templatesResult.ok && (
@@ -231,7 +230,7 @@ export default async function ReportInputsPage({
         (canImport ? (
           <ImportInputs projectId={projectId} periodId={periodId} evidenceCount={evidenceCount} />
         ) : (
-          <p className="card text-sm text-slate-600 dark:text-slate-300">Importing indicator values needs permission to update indicator data.</p>
+          <p className="card text-sm text-slate-600 dark:text-slate-300"><Tx s="Importing indicator values needs permission to update indicator data." /></p>
         ))}
     </div>
   );

@@ -22,6 +22,7 @@ import { levelName } from "@donordesk/domain/contexts/logframe/framework-vocabul
 import { isFrameworkLens } from "@donordesk/domain/contexts/logframe/framework-lenses.js";
 import { findSector } from "@donordesk/domain/contexts/sector-library/sectors.js";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function LogframePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ view?: string }> }) {
@@ -59,8 +60,8 @@ export default async function LogframePage({ params, searchParams }: { params: P
     return (
       <div className="animate-fade-in">
         <header className="flex items-center justify-between">
-          <h1 className="page-title">Logframe &amp; indicators</h1>
-          <Link className="btn" href={`/projects/${resolvedParams.id}/logframe/new`}>Add item</Link>
+          <h1 className="page-title"><Tx s="Logframe & indicators" /></h1>
+          <Link className="btn" href={`/projects/${resolvedParams.id}/logframe/new`}><Tx s="Add item" /></Link>
         </header>
         <div className="mt-6"><InlineError title={result.error.message} referenceId={result.error.referenceId} /></div>
       </div>
@@ -95,28 +96,24 @@ export default async function LogframePage({ params, searchParams }: { params: P
   return (
     <div className="animate-fade-in" data-tour-id="logframe-indicator-list">
       <header className="flex items-center justify-between">
-        <h1 className="page-title">Logframe &amp; indicators</h1>
+        <h1 className="page-title"><Tx s="Logframe & indicators" /></h1>
         <div className="flex flex-wrap items-center gap-2">
           <FrameworkViewSwitch projectId={resolvedParams.id} current="edit" />
-          <a className="btn-secondary text-xs" href="/api/templates/logframe">Download template</a>
-          <Link className="btn-secondary text-xs" href={`/projects/${resolvedParams.id}/logframe/new`}>Add logframe item</Link>
-          <Link className="btn-secondary text-xs" href={`/projects/${resolvedParams.id}/logframe/history`}>Framework history</Link>
+          <a className="btn-secondary text-xs" href="/api/templates/logframe"><Tx s="Download template" /></a>
+          <Link className="btn-secondary text-xs" href={`/projects/${resolvedParams.id}/logframe/new`}><Tx s="Add logframe item" /></Link>
+          <Link className="btn-secondary text-xs" href={`/projects/${resolvedParams.id}/logframe/history`}><Tx s="Framework history" /></Link>
           <ImportLogframeButton projectId={resolvedParams.id} />
         </div>
       </header>
 
       <section className="mt-8">
-        <h2 className="font-medium">Results hierarchy</h2>
+        <h2 className="font-medium"><Tx s="Results hierarchy" /></h2>
         <p className="text-sm text-slate-500 dark:text-slate-400">
           {levelChain}.{canReorder ? " Drag the handle to reorder items, or use “Move to” to change an item’s parent." : ""}
         </p>
         {data.items.length === 0 ? (
           <>
-          <div className="card mt-3 text-sm text-slate-600 dark:text-slate-300">
-            No logframe items yet.{" "}
-            <Link className="font-medium text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${resolvedParams.id}/logframe/new`}>
-              Add your first item
-            </Link>.
+          <div className="card mt-3 text-sm text-slate-600 dark:text-slate-300"><Tx s="No logframe items yet." /><Link className="font-medium text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${resolvedParams.id}/logframe/new`}><Tx s="Add your first item" /></Link>.
           </div>
             <CopySetupPanel projectId={resolvedParams.id} candidates={copyCandidates} canCopyPlan={ctx.capabilities.has("workplan.manage")} />
           </>
@@ -127,13 +124,11 @@ export default async function LogframePage({ params, searchParams }: { params: P
 
       <section className="mt-10">
         <div className="flex items-center justify-between">
-          <h2 className="font-medium">Indicators</h2>
+          <h2 className="font-medium"><Tx s="Indicators" /></h2>
           <div className="flex gap-2">
             {canConfirm && <ConfirmSemanticsButton indicatorIds={needReview} />}
             <ImportIndicatorsButton projectId={resolvedParams.id} />
-            <Link className="btn-secondary text-xs" href={`/projects/${resolvedParams.id}/logframe/new-indicator`}>
-              Add indicator
-            </Link>
+            <Link className="btn-secondary text-xs" href={`/projects/${resolvedParams.id}/logframe/new-indicator`}><Tx s="Add indicator" /></Link>
           </div>
         </div>
         {canConfirm ? (
@@ -145,25 +140,25 @@ export default async function LogframePage({ params, searchParams }: { params: P
         ) : null}
         <div className="table-shell mt-3">
           <table className="w-full text-sm">
-            <caption className="sr-only">Project indicators</caption>
+            <caption className="sr-only"><Tx s="Project indicators" /></caption>
             <thead className="thead">
               <tr>
-                <th className="px-3 py-2 text-left">Code</th>
-                <th className="px-3 py-2 text-left">Indicator</th>
-                <th className="px-3 py-2 text-left">Type</th>
-                <th className="px-3 py-2 text-left">Baseline</th>
-                <th className="px-3 py-2 text-left">Target</th>
-                <th className="px-3 py-2 text-left">Calculation</th>
+                <th className="px-3 py-2 text-left"><Tx s="Code" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Indicator" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Type" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Baseline" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Target" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Calculation" /></th>
               </tr>
             </thead>
             <tbody>
               {data.indicators.length === 0 && (
-                <tr><td colSpan={6} className="px-3 py-3 text-slate-500 dark:text-slate-400">No indicators yet.</td></tr>
+                <tr><td colSpan={6} className="px-3 py-3 text-slate-500 dark:text-slate-400"><Tx s="No indicators yet." /></td></tr>
               )}
               {data.indicators.map((i) => (
                 <tr key={i.id} className="trow">
                   <td className="px-3 py-2 font-mono">{i.code}</td>
-                  <td className="px-3 py-2"><Link className="font-medium text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${resolvedParams.id}/indicators/${i.id}`}>{i.name}</Link>{i.recordByPlace ? <> · <MapButton projectId={resolvedParams.id} indicatorId={i.id} /></> : null}{i.library ? <span className="ms-2 rounded bg-brand-100 px-1.5 py-0.5 text-[11px] font-medium text-brand-900 dark:bg-brand-900/40 dark:text-brand-100" data-testid="library-badge">Sector library</span> : null}{i.library?.referenceText ? <ReferenceTag entry={{ standardText: i.library.referenceText, referenceStandard: i.library.referenceStandard ?? undefined }} /> : null}</td>
+                  <td className="px-3 py-2"><Link className="font-medium text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${resolvedParams.id}/indicators/${i.id}`}>{i.name}</Link>{i.recordByPlace ? <> · <MapButton projectId={resolvedParams.id} indicatorId={i.id} /></> : null}{i.library ? <span className="ms-2 rounded bg-brand-100 px-1.5 py-0.5 text-[11px] font-medium text-brand-900 dark:bg-brand-900/40 dark:text-brand-100" data-testid="library-badge"><Tx s="Sector library" /></span> : null}{i.library?.referenceText ? <ReferenceTag entry={{ standardText: i.library.referenceText, referenceStandard: i.library.referenceStandard ?? undefined }} /> : null}</td>
                   <td className="px-3 py-2">{i.type?.toLowerCase().replace("_", " ") ?? "—"}</td>
                   <td className="px-3 py-2">{i.baseline || "—"}</td>
                   <td className="px-3 py-2">{i.target}{i.unit ? ` ${i.unit}` : ""}</td>
@@ -192,16 +187,12 @@ export default async function LogframePage({ params, searchParams }: { params: P
 
 function ImportLogframeButton({ projectId }: { projectId: string }) {
   return (
-    <Link className="btn-secondary text-xs" href={`/projects/${projectId}/logframe/import`}>
-      Import logframe
-    </Link>
+    <Link className="btn-secondary text-xs" href={`/projects/${projectId}/logframe/import`}><Tx s="Import logframe" /></Link>
   );
 }
 
 function ImportIndicatorsButton({ projectId }: { projectId: string }) {
   return (
-    <Link className="btn-secondary text-xs" href={`/projects/${projectId}/logframe/indicators/import`}>
-      Import indicators
-    </Link>
+    <Link className="btn-secondary text-xs" href={`/projects/${projectId}/logframe/indicators/import`}><Tx s="Import indicators" /></Link>
   );
 }

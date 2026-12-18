@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/components/ui/cn";
 import type { HelpHit } from "@/features/help/domain/help-rank";
 
+import { Tx } from "@/components/i18n/Tx";
 type Access = "AVAILABLE" | "NOT_IN_PLAN" | "NOT_TURNED_ON" | "NO_AI" | "PARTNER";
 type Tab = "HELP" | "PROJECT";
 
@@ -64,8 +65,8 @@ export function AskAssistant({ access }: { access: Access; /** Kept for callers;
         <section role="dialog" aria-label="Ask and help" className="mb-3 flex max-h-[75vh] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-white/15 dark:bg-slate-900">
           <header className="flex items-center justify-between border-b border-slate-200 px-3 py-2 dark:border-white/10">
             <div role="tablist" aria-label="Ask and help" className="flex gap-1 text-sm">
-              <TabButton selected={tab === "HELP"} onClick={() => setTab("HELP")}>Help</TabButton>
-              <TabButton selected={tab === "PROJECT"} onClick={() => setTab("PROJECT")}>My projects</TabButton>
+              <TabButton selected={tab === "HELP"} onClick={() => setTab("HELP")}><Tx s="Help" /></TabButton>
+              <TabButton selected={tab === "PROJECT"} onClick={() => setTab("PROJECT")}><Tx s="My projects" /></TabButton>
             </div>
             <button type="button" className="min-h-[44px] min-w-[44px] text-lg leading-none text-slate-500 hover:text-slate-900 dark:hover:text-white" aria-label="Close" onClick={() => { setOpen(false); buttonRef.current?.focus(); }}>×</button>
           </header>
@@ -114,11 +115,11 @@ function HelpSearch() {
     <div className="space-y-3">
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void search(); }}>
         <input className="input min-h-[44px] flex-1" aria-label="Search the help articles" placeholder="How do I…?" value={query} maxLength={200} onChange={(e) => setQuery(e.target.value)} />
-        <Button type="submit" pending={act.busy} disabled={act.busy || query.trim().length < 2}>Search</Button>
+        <Button type="submit" pending={act.busy} disabled={act.busy || query.trim().length < 2}><Tx s="Search" /></Button>
       </form>
       {act.error && <p role="alert" className="text-sm text-danger-600">{act.error}</p>}
       {hits && hits.length === 0 && (
-        <p role="status" className="text-sm text-slate-600 dark:text-slate-300">No help article matches &ldquo;{asked}&rdquo;. Try other words, or <a className="underline" href="/support">browse all help</a>.</p>
+        <p role="status" className="text-sm text-slate-600 dark:text-slate-300"><Tx s="No help article matches “{asked}”. Try other words, or" v={{ asked }} />{" "}<a className="underline" href="/support"><Tx s="browse all help" /></a>.</p>
       )}
       {hits && hits.length > 0 && (
         <ul className="space-y-3" aria-label="Help articles">
@@ -130,13 +131,13 @@ function HelpSearch() {
           ))}
         </ul>
       )}
-      {!hits && <p className="text-xs text-slate-500">Searches the DonorDesk help articles. Nothing about your organisation is read.</p>}
+      {!hits && <p className="text-xs text-slate-500"><Tx s="Searches the DonorDesk help articles. Nothing about your organisation is read." /></p>}
     </div>
   );
 }
 
 function ProjectTab({ access, projectId }: { access: Access; projectId: string | null }) {
-  if (access !== "AVAILABLE") return <p role="status" className="text-sm text-slate-700 dark:text-slate-200">{CLOSED[access]}{access === "NOT_IN_PLAN" && <> <a className="underline" href="/settings/billing">See plans</a>.</>}</p>;
-  if (!projectId) return <p role="status" className="text-sm text-slate-700 dark:text-slate-200">Open a project to ask about its records.</p>;
+  if (access !== "AVAILABLE") return <p role="status" className="text-sm text-slate-700 dark:text-slate-200">{CLOSED[access]}{access === "NOT_IN_PLAN" && <> <a className="underline" href="/settings/billing"><Tx s="See plans" /></a>.</>}</p>;
+  if (!projectId) return <p role="status" className="text-sm text-slate-700 dark:text-slate-200"><Tx s="Open a project to ask about its records." /></p>;
   return <AskPanel projectId={projectId} />;
 }

@@ -5,6 +5,7 @@ import { cn } from "@/components/ui/cn";
 import { TodoView } from "./_views/TodoView";
 import { UpdatesView } from "./_views/UpdatesView";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 /**
@@ -28,7 +29,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       <PageHeader
         title="Inbox"
         description="Everything that is yours to do, by when it is due, and what changed."
-        actions={<Link href="/waiting" className="btn-secondary">Waiting to send</Link>}
+        actions={<Link href="/waiting" className="btn-secondary"><Tx s="Waiting to send" /></Link>}
       />
       <nav aria-label="Inbox" className="mt-4 flex gap-1 border-b border-slate-200 dark:border-white/10">
         {tabs.map((t) => (

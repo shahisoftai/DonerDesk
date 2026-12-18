@@ -7,6 +7,7 @@ import type { ProjectPerson } from "@/features/tasks/domain/ask-people";
 import type { TeamData } from "@/features/projects/application/overview-view";
 import { CardHead, OverviewSection, PersonMark } from "./overview-pieces";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Who is carrying what and who needs help: each person's open, late and due-this-week counts, and
  * the requests waiting on this project.
@@ -30,16 +31,16 @@ export function TeamSection({
         <div className="card">
           <CardHead title="Workload and lateness" note="open · late · due this week" />
           {team.rows.length === 0 ? (
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">No one has open work on this project.</p>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="No one has open work on this project." /></p>
           ) : (
             <div className="mt-2 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    <th scope="col" className="py-1.5 pr-3">Person</th>
-                    <th scope="col" className="py-1.5 pr-3 text-right">Open</th>
-                    <th scope="col" className="py-1.5 pr-3 text-right">Late</th>
-                    <th scope="col" className="py-1.5 text-right">This week</th>
+                    <th scope="col" className="py-1.5 pr-3"><Tx s="Person" /></th>
+                    <th scope="col" className="py-1.5 pr-3 text-right"><Tx s="Open" /></th>
+                    <th scope="col" className="py-1.5 pr-3 text-right"><Tx s="Late" /></th>
+                    <th scope="col" className="py-1.5 text-right"><Tx s="This week" /></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200/70 dark:divide-white/10">
@@ -71,7 +72,7 @@ export function TeamSection({
             action={<Badge tone={team.requests.length > 0 ? "info" : "neutral"}>{team.requests.length === 0 ? "None open" : countOf(team.requests.length, "request", "requests")}</Badge>}
           />
           {team.requests.length === 0 ? (
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">No requests are open on this project.</p>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="No requests are open on this project." /></p>
           ) : (
             <ul className="mt-2 divide-y divide-slate-200/70 dark:divide-white/10">
               {team.requests.slice(0, 5).map((request) => (

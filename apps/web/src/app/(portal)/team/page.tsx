@@ -6,6 +6,7 @@ import { PendingInvitationsResponseSchema, TeamResponseSchema, ProjectsResponseS
 import { InlineError } from "@/components/feedback/PageState";
 import { TeamPanel } from "@/features/team/presentation/TeamPanel";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function TeamPage() {
@@ -14,10 +15,8 @@ export default async function TeamPage() {
   if (!canView) {
     return (
       <div className="animate-fade-in">
-        <h1 className="page-title">Team</h1>
-        <div className="card mt-6 text-sm text-slate-600 dark:text-slate-300">
-          You do not have permission to view the team.
-        </div>
+        <h1 className="page-title"><Tx s="Team" /></h1>
+        <div className="card mt-6 text-sm text-slate-600 dark:text-slate-300"><Tx s="You do not have permission to view the team." /></div>
       </div>
     );
   }
@@ -26,7 +25,7 @@ export default async function TeamPage() {
   if (!result.ok) {
     return (
       <div className="animate-fade-in">
-        <h1 className="page-title">Team</h1>
+        <h1 className="page-title"><Tx s="Team" /></h1>
         <div className="mt-6"><InlineError title={result.error.message} referenceId={result.error.referenceId} /></div>
       </div>
     );
@@ -38,7 +37,7 @@ export default async function TeamPage() {
 
   return (
     <div className="animate-fade-in">
-      <h1 className="page-title">Team</h1>
+      <h1 className="page-title"><Tx s="Team" /></h1>
       <div className="mt-6">
         <TeamPanel
           pendingInvitations={pending.ok ? pending.value.items : []}

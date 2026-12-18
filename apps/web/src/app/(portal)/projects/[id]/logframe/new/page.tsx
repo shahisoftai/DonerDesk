@@ -4,6 +4,7 @@ import { LogframeResponseSchema } from "@/lib/server/schemas";
 import { InlineError } from "@/components/feedback/PageState";
 import { NewLogframeItemForm } from "@/features/logframe/presentation/NewLogframeItemForm";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function NewLogframeItemPage({
@@ -18,7 +19,7 @@ export default async function NewLogframeItemPage({
   const result = await gatewayRequest(`/v1/projects/${id}/logframe`, LogframeResponseSchema, ctx.token);
   return (
     <div className="animate-fade-in mx-auto max-w-2xl">
-      <h1 className="page-title">Add logframe item</h1>
+      <h1 className="page-title"><Tx s="Add logframe item" /></h1>
       {result.ok ? (
         <NewLogframeItemForm projectId={id} items={result.value.items} initialParentId={parentId} />
       ) : (

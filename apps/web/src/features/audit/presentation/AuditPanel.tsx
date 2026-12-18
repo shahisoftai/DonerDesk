@@ -12,6 +12,7 @@ import {
   type AuditRecord,
 } from "@/features/audit/application/audit-view";
 
+import { Tx } from "@/components/i18n/Tx";
 const PAGE_SIZE = 25;
 
 export function AuditPanel({ records }: { records: AuditRecord[] }) {
@@ -55,46 +56,46 @@ export function AuditPanel({ records }: { records: AuditRecord[] }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <label className="label" htmlFor="audit-event">Event</label>
+          <label className="label" htmlFor="audit-event"><Tx s="Event" /></label>
           <Select id="audit-event" value={eventType} onChange={(e) => { setEventType(e.target.value); resetPage(); }}>
-            <option value="">All events</option>
+            <option value=""><Tx s="All events" /></option>
             {eventTypes.map((t) => <option key={t} value={t}>{t.replace(/\./g, " · ")}</option>)}
           </Select>
         </div>
         <div>
-          <label className="label" htmlFor="audit-actor">Actor</label>
+          <label className="label" htmlFor="audit-actor"><Tx s="Actor" /></label>
           <Select id="audit-actor" value={actorId} onChange={(e) => { setActorId(e.target.value); resetPage(); }}>
-            <option value="">All actors</option>
+            <option value=""><Tx s="All actors" /></option>
             {actorIds.map((a) => <option key={a} value={a}>{actorName(a)}</option>)}
           </Select>
         </div>
         <div>
-          <label className="label" htmlFor="audit-entity">Entity ID</label>
+          <label className="label" htmlFor="audit-entity"><Tx s="Entity ID" /></label>
           <Input id="audit-entity" value={entityId} onChange={(e) => { setEntityId(e.target.value); resetPage(); }} placeholder="Filter by entity" />
         </div>
         <div>
-          <label className="label" htmlFor="audit-from">From</label>
+          <label className="label" htmlFor="audit-from"><Tx s="From" /></label>
           <Input id="audit-from" type="date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); resetPage(); }} />
         </div>
         <div>
-          <label className="label" htmlFor="audit-to">To</label>
+          <label className="label" htmlFor="audit-to"><Tx s="To" /></label>
           <Input id="audit-to" type="date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); resetPage(); }} />
         </div>
       </div>
 
-      <p className="text-sm text-slate-600 dark:text-slate-400">{filtered.length} record(s).</p>
+      <p className="text-sm text-slate-600 dark:text-slate-400"><Tx s="{length} record(s)." v={{ length: filtered.length }} /></p>
 
       {rows.length === 0 ? (
-        <div className="card text-sm text-slate-600 dark:text-slate-300">No audit records match these filters.</div>
+        <div className="card text-sm text-slate-600 dark:text-slate-300"><Tx s="No audit records match these filters." /></div>
       ) : (
         <div className="table-shell">
           <table className="w-full text-sm">
             <thead className="thead">
               <tr>
-                <th className="px-3 py-2 text-left">When</th>
-                <th className="px-3 py-2 text-left">Event</th>
-                <th className="px-3 py-2 text-left">Actor</th>
-                <th className="px-3 py-2 text-left">Change</th>
+                <th className="px-3 py-2 text-left"><Tx s="When" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Event" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Actor" /></th>
+                <th className="px-3 py-2 text-left"><Tx s="Change" /></th>
               </tr>
             </thead>
             <tbody>
@@ -116,14 +117,10 @@ export function AuditPanel({ records }: { records: AuditRecord[] }) {
 
       {totalPages > 1 && (
         <nav aria-label="Pagination" className="flex items-center justify-between text-sm">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Page {currentPage} of {totalPages}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Page {currentPage} of {totalPages}" v={{ currentPage, totalPages }} /></p>
           <div className="flex gap-2">
-            <button type="button" className="btn-secondary px-3 py-1 text-xs" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>
-              Previous
-            </button>
-            <button type="button" className="btn-secondary px-3 py-1 text-xs" disabled={currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}>
-              Next
-            </button>
+            <button type="button" className="btn-secondary px-3 py-1 text-xs" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}><Tx s="Previous" /></button>
+            <button type="button" className="btn-secondary px-3 py-1 text-xs" disabled={currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}><Tx s="Next" /></button>
           </div>
         </nav>
       )}

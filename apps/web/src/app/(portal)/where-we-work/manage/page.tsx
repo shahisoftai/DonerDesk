@@ -13,6 +13,7 @@ import { FacilityRegistrySchema } from "@/lib/server/schemas-facility-registry";
 import { FacilityFieldsCard } from "@/features/places/presentation/FacilityFieldsCard";
 import { MapContextCard } from "@/features/maps/presentation/MapContextCard";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 /**
@@ -35,9 +36,9 @@ export default async function ManagePlacesPage() {
   return (
     <div className="page-stack animate-fade-in">
       <div>
-        <nav aria-label="Breadcrumb" className="text-sm text-slate-500"><Link className="link-quiet" href="/where-we-work">Where we work</Link> › Manage places</nav>
-        <h1 className="page-title">Manage places</h1>
-        <p className="mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-300">The organisation&apos;s one list of places, shared by every project. To choose where one project works, open the project and go to <b>Plan › Where we work</b>.</p>
+        <nav aria-label="Breadcrumb" className="text-sm text-slate-500"><Link className="link-quiet" href="/where-we-work"><Tx s="Where we work" /></Link>{" "}<Tx s="› Manage places" /></nav>
+        <h1 className="page-title"><Tx s="Manage places" /></h1>
+        <p className="mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-300"><Tx s="The organisation's one list of places, shared by every project. To choose where one project works, open the project and go to" />{" "}<b><Tx s="Plan › Where we work" /></b>.</p>
       </div>
       {dupes && dupes.ok && <DuplicatePlacesCard data={dupes.value} />}
       {canEdit && <SeedPlacesCard />}

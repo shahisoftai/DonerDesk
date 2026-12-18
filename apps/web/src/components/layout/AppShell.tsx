@@ -23,6 +23,7 @@ import { CommandPalette, openCommandPalette } from "@/features/command/presentat
 import { HubTabs } from "./HubTabs";
 import { Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, X } from "lucide-react";
 
+import { Tx } from "@/components/i18n/Tx";
 const NAV_COLLAPSE_KEY = "donordesk:nav-collapsed";
 
 export function AppShell({
@@ -111,7 +112,7 @@ export function AppShell({
       <Image src="/brand/donordesk-logo.png" alt="" width={552} height={600} className="h-8 w-auto shrink-0 rounded-md bg-white/95 object-contain p-0.5" />
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold text-white">{orgName || "DonorDesk"}</span>
-        <span className="block truncate text-[11px] text-slate-400">DonorDesk</span>
+        <span className="block truncate text-[11px] text-slate-400"><Tx s="DonorDesk" /></span>
       </span>
     </Link>
   );
@@ -170,7 +171,7 @@ export function AppShell({
                 >
                   <Search aria-hidden="true" className="h-4 w-4" />
                   <SearchLabel />
-                  <kbd className="rounded border border-slate-300 bg-white px-1.5 text-[10px] font-medium dark:border-white/15 dark:bg-transparent">Ctrl K</kbd>
+                  <kbd className="rounded border border-slate-300 bg-white px-1.5 text-[10px] font-medium dark:border-white/15 dark:bg-transparent"><Tx s="Ctrl K" /></kbd>
                 </button>
                 <button type="button" onClick={openCommandPalette} aria-label="Search and commands" className="btn-ghost btn-icon sm:hidden"><Search aria-hidden="true" /></button>
               </div>
@@ -255,11 +256,11 @@ function RecordMenu({ canCreate, canRecord, hideOnPhone }: { canCreate: boolean;
           <>
             <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{t("record.button")}</p>
             <button type="button" className="block min-h-11 w-full rounded-lg px-3 py-2 text-start text-sm font-medium hover:bg-slate-100 dark:hover:bg-white/5" onClick={() => { close(); record.open(); }}>{t("record.sheet.chooseWhat")}</button>
-            <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Create</p>
+            <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500"><Tx s="Create" /></p>
           </>
         )}
-        <Link href="/projects/new" onClick={close} className="block min-h-11 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-slate-100 dark:hover:bg-white/5">New project</Link>
-        <Link href="/projects" onClick={close} className="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-white/5">Choose a project to add a report, activity, or evidence</Link>
+        <Link href="/projects/new" onClick={close} className="block min-h-11 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-slate-100 dark:hover:bg-white/5"><Tx s="New project" /></Link>
+        <Link href="/projects" onClick={close} className="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-white/5"><Tx s="Choose a project to add a report, activity, or evidence" /></Link>
       </div>
     </details>
   );

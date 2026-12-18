@@ -9,6 +9,7 @@ import { MarkReadButton } from "./MarkReadButton";
 import { EmailPreference } from "@/features/tasks/presentation/EmailPreference";
 import { NotificationPreferencesSchema } from "@/lib/server/schemas";
 
+import { Tx } from "@/components/i18n/Tx";
 const TYPE_LABEL: Record<string, string> = {
   ASSIGNMENT: "Assignment",
   EVIDENCE_REVIEW: "Evidence review",
@@ -71,7 +72,7 @@ export async function UpdatesView({ params, heading }: { params: Record<string, 
     <div className="animate-fade-in">
       {heading}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-600 dark:text-slate-400">{unreadCount} unread</p>
+        <p className="text-sm text-slate-600 dark:text-slate-400"><Tx s="{unreadCount} unread" v={{ unreadCount }} /></p>
         <div className="flex gap-2">
           {chip("all", "All")}
           {chip("unread", "Unread")}
@@ -83,7 +84,7 @@ export async function UpdatesView({ params, heading }: { params: Record<string, 
 
       <div className="mt-6 space-y-6">
         {!result.ok && <div className="mt-4"><InlineError title={result.error.message} referenceId={result.error.referenceId} /></div>}
-        {result.ok && filtered.length === 0 && <EmptyState>No notifications here.</EmptyState>}
+        {result.ok && filtered.length === 0 && <EmptyState><Tx s="No notifications here." /></EmptyState>}
         {[...group.entries()].map(([date, list]) => (
           <section key={date}>
             <h2 className="text-xs font-medium text-slate-400">{date}</h2>

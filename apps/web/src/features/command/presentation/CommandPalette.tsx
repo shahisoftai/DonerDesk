@@ -12,6 +12,7 @@ import {
   availableCommands, COMMANDS, filterCommands, GROUP_LABEL, shortcutTarget, type CommandView,
 } from "../domain/commands";
 
+import { Tx } from "@/components/i18n/Tx";
 type Row = { key: string; label: string; group: string; hint?: string; shortcut?: string; icon?: "PROJECT" | "EVIDENCE"; go: () => void };
 
 const typing = (el: EventTarget | null) =>
@@ -142,10 +143,10 @@ export function CommandPalette({ capabilities }: { capabilities: readonly string
                 aria-activedescendant={rows[active] ? `cmd-${active}` : undefined}
                 className="h-14 min-w-0 flex-1 bg-transparent text-[15px] text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
               />
-              <Kbd>Esc</Kbd>
+              <Kbd><Tx s="Esc" /></Kbd>
             </div>
             <ul id="cmd-list" role="listbox" aria-label="Results" className="max-h-[52vh] overflow-y-auto p-2">
-              {rows.length === 0 && <li className="px-3 py-8 text-center text-sm text-slate-500">Nothing matches “{query}”.</li>}
+              {rows.length === 0 && <li className="px-3 py-8 text-center text-sm text-slate-500"><Tx s="Nothing matches “{query}”." v={{ query }} /></li>}
               {rows.map((r, i) => (
                 <li key={r.key} role="presentation">
                   {(i === 0 || rows[i - 1]!.group !== r.group) && (
@@ -172,7 +173,7 @@ export function CommandPalette({ capabilities }: { capabilities: readonly string
               ))}
             </ul>
             <div className="flex items-center gap-4 border-t border-slate-200 bg-slate-50 px-4 py-2 text-[11px] text-slate-500 dark:border-white/10 dark:bg-white/[0.03]">
-              <span><Kbd>↑</Kbd> <Kbd>↓</Kbd> to move</span><span><Kbd>Enter</Kbd> to open</span><span><Kbd>?</Kbd> shortcuts</span>
+              <span><Kbd>↑</Kbd> <Kbd>↓</Kbd>{" "}<Tx s="to move" /></span><span><Kbd><Tx s="Enter" /></Kbd>{" "}<Tx s="to open" /></span><span><Kbd>?</Kbd>{" "}<Tx s="shortcuts" /></span>
             </div>
           </div>
         </div>
@@ -192,7 +193,7 @@ function ShortcutSheet({ capabilities, onClose }: { capabilities: ReadonlySet<st
     <div className="fixed inset-0 z-[60] grid place-items-center px-4" role="presentation">
       <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-[3px]" onClick={onClose} aria-hidden="true" />
       <div role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" className="relative w-full max-w-md animate-pop-in rounded-2xl bg-white p-5 shadow-panel dark:bg-[#16203a]">
-        <h2 className="text-[15px] font-semibold">Keyboard shortcuts</h2>
+        <h2 className="text-[15px] font-semibold"><Tx s="Keyboard shortcuts" /></h2>
         <dl className="mt-4 divide-y divide-slate-200 text-sm dark:divide-white/10">
           {rows.map((r) => (
             <div key={r.keys} className="flex items-center justify-between gap-4 py-2">
@@ -201,7 +202,7 @@ function ShortcutSheet({ capabilities, onClose }: { capabilities: ReadonlySet<st
             </div>
           ))}
         </dl>
-        <div className="mt-4 flex justify-end"><button type="button" className="btn-secondary" onClick={onClose} autoFocus>Close</button></div>
+        <div className="mt-4 flex justify-end"><button type="button" className="btn-secondary" onClick={onClose} autoFocus><Tx s="Close" /></button></div>
       </div>
     </div>
   );

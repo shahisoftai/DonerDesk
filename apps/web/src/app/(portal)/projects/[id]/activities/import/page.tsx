@@ -4,6 +4,7 @@ import { ReportingPeriodsResponseSchema } from "@/lib/server/schemas";
 import { InlineError } from "@/components/feedback/PageState";
 import { ImportActivitiesForm } from "@/features/activities/presentation/ImportActivitiesForm";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function ImportActivitiesPage({ params }: { params: Promise<{ id: string }> }) {
@@ -20,14 +21,10 @@ export default async function ImportActivitiesPage({ params }: { params: Promise
   if (periods.length === 0) {
     return (
       <div className="animate-fade-in">
-        <h1 className="page-title">Import activities from Excel</h1>
+        <h1 className="page-title"><Tx s="Import activities from Excel" /></h1>
         <div className="card mt-6 text-sm text-slate-600 dark:text-slate-300">
-          <p>
-            Imported activities must belong to a reporting period, but this project has no reporting periods yet.
-          </p>
-          <a className="btn-secondary mt-4 inline-flex" href={`/projects/${resolvedParams.id}/reports/new`}>
-            Create a reporting period
-          </a>
+          <p><Tx s="Imported activities must belong to a reporting period, but this project has no reporting periods yet." /></p>
+          <a className="btn-secondary mt-4 inline-flex" href={`/projects/${resolvedParams.id}/reports/new`}><Tx s="Create a reporting period" /></a>
         </div>
       </div>
     );

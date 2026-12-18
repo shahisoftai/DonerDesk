@@ -10,6 +10,7 @@ import { checklistOf } from "@/features/projects/application/project-checklist";
 import { GuidedChecklist } from "@/features/projects/presentation/GuidedChecklist";
 import { decodeSessionPayload } from "@/lib/shared/jwt-session";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function ProjectSetupPage({ params }: { params: Promise<{ id: string }> }) {
@@ -28,19 +29,17 @@ export default async function ProjectSetupPage({ params }: { params: Promise<{ i
     <div className="animate-fade-in" data-tour-id="project-setup-checklist">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-xs text-slate-500">Setup checklist</p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight">Finish setting up your project</h2>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            Do these when you are ready. Nothing here stops you from recording data or planning work, except the items under "Before reporting".
-          </p>
+          <p className="font-mono text-xs text-slate-500"><Tx s="Setup checklist" /></p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight"><Tx s="Finish setting up your project" /></h2>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300"><Tx s={"Do these when you are ready. Nothing here stops you from recording data or planning work, except the items under \"Before reporting\"."} /></p>
         </div>
-        <Link className="btn-secondary" href={`/projects/${id}`}>View project</Link>
+        <Link className="btn-secondary" href={`/projects/${id}`}><Tx s="View project" /></Link>
       </header>
 
       {guided ? <div className="mt-6"><GuidedChecklist checklist={guided} projectId={id} /></div> : null}
 
       <div className="mt-8 grid gap-4 lg:grid-cols-3">
-        <h3 className="section-title lg:col-span-3">Before reporting</h3>
+        <h3 className="section-title lg:col-span-3"><Tx s="Before reporting" /></h3>
         <div className="lg:col-span-2">
           <SetupChecklistClient
             projectId={id}
@@ -52,7 +51,7 @@ export default async function ProjectSetupPage({ params }: { params: Promise<{ i
         </div>
         <aside className="space-y-4">
           <section className="card">
-            <h3 className="font-medium">Workspace</h3>
+            <h3 className="font-medium"><Tx s="Workspace" /></h3>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
               {setup.snapshot.workspace.provisionStatus === "READY"
                 ? "Your project folder tree is ready."
@@ -67,15 +66,10 @@ export default async function ProjectSetupPage({ params }: { params: Promise<{ i
             )}
           </section>
           <section className="card">
-            <h3 className="font-medium">Indicator data entry</h3>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-              Indicator values are recorded against reporting periods. You can define indicators now, but you&apos;ll enter their
-              values once a reporting period is open.
-            </p>
+            <h3 className="font-medium"><Tx s="Indicator data entry" /></h3>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300"><Tx s="Indicator values are recorded against reporting periods. You can define indicators now, but you'll enter their values once a reporting period is open." /></p>
             <p className="mt-2">
-              <Link className="text-sm font-medium text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${id}/periods`}>
-                Open reporting periods to enter indicator data
-              </Link>
+              <Link className="text-sm font-medium text-brand-600 hover:underline dark:text-brand-400" href={`/projects/${id}/periods`}><Tx s="Open reporting periods to enter indicator data" /></Link>
             </p>
           </section>
         </aside>

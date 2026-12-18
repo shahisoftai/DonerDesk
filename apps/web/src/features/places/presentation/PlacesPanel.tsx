@@ -29,6 +29,7 @@ import { FacilityTypesCard } from "./FacilityTypesCard";
 import { getFacilityTypesAction } from "@/lib/actions/facility-types";
 import { PlacePinEditor } from "./PlacePinEditor";
 
+import { Tx } from "@/components/i18n/Tx";
 interface Draft {
   name: string;
   adminLevel: string;
@@ -217,9 +218,9 @@ export function PlacesPanel({ places, canEdit, unconfirmed }: { places: PlaceIte
             <Field label={C.code}>
               <Input value={draft.code} onChange={(e) => set("code", e.target.value)} disabled={busy} />
             </Field>
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.facility} onChange={(e) => set("facility", e.target.checked)} disabled={busy} />A facility: a clinic, school, water point or other service site</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.facility} onChange={(e) => set("facility", e.target.checked)} disabled={busy} /><Tx s="A facility: a clinic, school, water point or other service site" /></label>
             {draft.facility && facilityTypes.length > 0 && (
-              <Field label="Kind of facility"><Select value={draft.facilityType} onChange={(e) => set("facilityType", e.target.value)} disabled={busy}><option value="">Not set</option>{facilityTypes.map((ty) => <option key={ty.key} value={ty.key}>{ty.label}</option>)}</Select></Field>
+              <Field label="Kind of facility"><Select value={draft.facilityType} onChange={(e) => set("facilityType", e.target.value)} disabled={busy}><option value=""><Tx s="Not set" /></option>{facilityTypes.map((ty) => <option key={ty.key} value={ty.key}>{ty.label}</option>)}</Select></Field>
             )}
             <div className="grid grid-cols-2 gap-3">
               <Field label={`${C.pin}: ${C.latitude}`} error={add.fields?.latitude?.[0]}>
@@ -244,7 +245,7 @@ export function PlacesPanel({ places, canEdit, unconfirmed }: { places: PlaceIte
                   </>
                 );
               })()}
-              {!mapOpen && inside && <p className="text-sm text-slate-600 dark:text-slate-300">This pin falls inside <strong>{inside}</strong>. Add it below that area if it is listed.</p>}
+              {!mapOpen && inside && <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="This pin falls inside" />{" "}<strong>{inside}</strong><Tx s=". Add it below that area if it is listed." /></p>}
             </div>
             <div className="sm:col-span-2">
               <Button type="submit" disabled={busy || draft.name.trim() === ""}>{add.busy ? C.adding : C.add}</Button>
@@ -274,22 +275,22 @@ export function PlacesPanel({ places, canEdit, unconfirmed }: { places: PlaceIte
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
           <Input aria-label="Search places" placeholder="Search places" value={query} onChange={(e) => setQuery(e.target.value)} className="max-w-56" />
           <Select aria-label="Level" value={levelFilter === null ? "" : String(levelFilter)} onChange={(e) => setLevelFilter(e.target.value === "" ? null : Number(e.target.value))}>
-            <option value="">All levels</option>
+            <option value=""><Tx s="All levels" /></option>
             {levelsPresent.map((l) => <option key={l} value={l}>{levelLabel(l)}</option>)}
           </Select>
-          <label className="flex items-center gap-1"><input type="checkbox" checked={pinnedOnly} onChange={(e) => setPinnedOnly(e.target.checked)} /> With a pin</label>
-          <label className="flex items-center gap-1"><input type="checkbox" checked={facilitiesOnly} onChange={(e) => setFacilitiesOnly(e.target.checked)} /> Facilities only</label>
+          <label className="flex items-center gap-1"><input type="checkbox" checked={pinnedOnly} onChange={(e) => setPinnedOnly(e.target.checked)} />{" "}<Tx s="With a pin" /></label>
+          <label className="flex items-center gap-1"><input type="checkbox" checked={facilitiesOnly} onChange={(e) => setFacilitiesOnly(e.target.checked)} />{" "}<Tx s="Facilities only" /></label>
           <details className="relative">
-            <summary className="cursor-pointer select-none">Columns</summary>
+            <summary className="cursor-pointer select-none"><Tx s="Columns" /></summary>
             <div className="absolute z-10 mt-1 space-y-1 rounded-lg border bg-white p-2 shadow dark:bg-slate-900">
               {PLACE_COLUMNS.map((c) => (
                 <label key={c.key} className="flex items-center gap-1"><input type="checkbox" checked={columns.includes(c.key)} onChange={() => setColumns((cur) => (cur.includes(c.key) ? cur.filter((k) => k !== c.key) : PLACE_COLUMNS.map((x) => x.key).filter((k) => k === c.key || cur.includes(k))))} /> {c.label}</label>
               ))}
             </div>
           </details>
-          <a className="ms-auto underline" href={`data:text/csv;charset=utf-8,${encodeURIComponent(placesCsv(shown, columns, levelLabel))}`} download="places.csv">Download CSV</a>
+          <a className="ms-auto underline" href={`data:text/csv;charset=utf-8,${encodeURIComponent(placesCsv(shown, columns, levelLabel))}`} download="places.csv"><Tx s="Download CSV" /></a>
         </div>
-        <p className="mt-1 text-xs text-slate-500">{shown.length} of {base.length} places</p>
+        <p className="mt-1 text-xs text-slate-500"><Tx s="{length} of {length2} places" v={{ length: shown.length, length2: base.length }} /></p>
         {shown.length === 0 ? (
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{base.length === 0 ? C.empty : "No place matches."}</p>
         ) : (

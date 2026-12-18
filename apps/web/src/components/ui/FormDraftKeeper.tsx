@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { Tx } from "@/components/i18n/Tx";
 const TTL_MS = 7 * 24 * 3600 * 1000;
 type Saved = { savedAt: number; fields: Record<string, string> };
 
@@ -74,8 +75,8 @@ export function FormDraftKeeper({ formId, storageKey }: { formId: string; storag
     <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900 dark:border-brand-300/20 dark:bg-brand-300/10 dark:text-brand-100">
       <span>You have unsaved typing from {new Date(offer.savedAt).toLocaleString()}.</span>
       <span className="flex gap-2">
-        <button type="button" className="btn-primary btn-sm" onClick={restore}>Restore it</button>
-        <button type="button" className="btn-ghost btn-sm" onClick={discard}>Discard</button>
+        <button type="button" className="btn-primary btn-sm" onClick={restore}><Tx s="Restore it" /></button>
+        <button type="button" className="btn-ghost btn-sm" onClick={discard}><Tx s="Discard" /></button>
       </span>
     </div>
   );

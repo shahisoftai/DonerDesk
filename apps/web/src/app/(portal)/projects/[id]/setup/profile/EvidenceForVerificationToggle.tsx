@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { setRequireEvidenceForVerificationAction } from "@/lib/actions/setup";
 import { useHydrated } from "@/lib/client/use-hydrated";
 
+import { Tx } from "@/components/i18n/Tx";
 /** "Evidence before verified": an indicator value needs an attached file before it can be verified. */
 export function EvidenceForVerificationToggle({ projectId, initial }: { projectId: string; initial: boolean }) {
   const router = useRouter();
@@ -29,14 +30,10 @@ export function EvidenceForVerificationToggle({ projectId, initial }: { projectI
 
   return (
     <section className="card" aria-labelledby="evidence-verification-heading">
-      <h3 id="evidence-verification-heading" className="text-sm font-medium">Verification</h3>
+      <h3 id="evidence-verification-heading" className="text-sm font-medium"><Tx s="Verification" /></h3>
       <label className="mt-2 flex items-start gap-2 text-sm">
         <Checkbox checked={value} disabled={busy || !hydrated} onChange={(e) => void change(e.target.checked)} aria-describedby="evidence-verification-hint" />
-        <span>
-          Require a file behind every verified value
-          <span id="evidence-verification-hint" className="block text-xs text-slate-500 dark:text-slate-400">
-            Someone verifying an indicator value is asked to attach the file that proves it first (a register, a signed sheet, a photo). Values that already have a file verify as before. Leave this off if you collect the proof elsewhere.
-          </span>
+        <span><Tx s="Require a file behind every verified value" /><span id="evidence-verification-hint" className="block text-xs text-slate-500 dark:text-slate-400"><Tx s="Someone verifying an indicator value is asked to attach the file that proves it first (a register, a signed sheet, a photo). Values that already have a file verify as before. Leave this off if you collect the proof elsewhere." /></span>
         </span>
       </label>
       {saved && <p role="status" className="mt-2 text-sm text-success-700 dark:text-success-400">{saved}</p>}

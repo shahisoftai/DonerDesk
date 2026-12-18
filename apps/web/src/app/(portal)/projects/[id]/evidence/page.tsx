@@ -29,6 +29,7 @@ import { EvidenceBulkBar, EvidenceSelectBox, EvidenceSelectionProvider } from "@
 import { isAwaitingVerification } from "@/features/evidence/domain/awaiting-verification";
 import { EvidenceLinkManager, type LinkTarget } from "@/features/evidence/presentation/EvidenceLinkManager";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 20;
@@ -107,8 +108,8 @@ export default async function EvidencePage({
     return (
       <div className="animate-fade-in">
         <header className="flex items-center justify-between">
-          <h1 className="page-title">Evidence library</h1>
-          <Link className="btn" href={`${baseUrl}/new`}>Upload evidence</Link>
+          <h1 className="page-title"><Tx s="Evidence library" /></h1>
+          <Link className="btn" href={`${baseUrl}/new`}><Tx s="Upload evidence" /></Link>
         </header>
         <div className="mt-6"><InlineError title={result.error.message} referenceId={result.error.referenceId} /></div>
       </div>
@@ -124,11 +125,11 @@ export default async function EvidencePage({
   return (
     <div className="animate-fade-in" data-tour-id="evidence-upload">
       <header className="flex items-center justify-between">
-        <h1 className="page-title">Evidence library</h1>
+        <h1 className="page-title"><Tx s="Evidence library" /></h1>
         <div className="flex gap-2">
-          <a className="btn-secondary text-xs" href="/api/templates/evidence">Download template</a>
-          <Link className="btn-secondary text-xs" href={`${baseUrl}/import`}>Import</Link>
-          <Link className="btn" href={`${baseUrl}/new`}>Upload evidence</Link>
+          <a className="btn-secondary text-xs" href="/api/templates/evidence"><Tx s="Download template" /></a>
+          <Link className="btn-secondary text-xs" href={`${baseUrl}/import`}><Tx s="Import" /></Link>
+          <Link className="btn" href={`${baseUrl}/new`}><Tx s="Upload evidence" /></Link>
         </div>
       </header>
 
@@ -137,7 +138,7 @@ export default async function EvidencePage({
         <EvidenceFilterBar baseUrl={baseUrl} current={queryString} options={{ periods: periodOptions, location: true }} />
       </div>
 
-      <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">{total} file(s).</p>
+      <p className="mt-4 text-sm text-slate-600 dark:text-slate-400"><Tx s="{total} file(s)." v={{ total }} /></p>
 
       {items.length === 0 ? (
         <div className="mt-4"><EmptyStateFor kind={Object.keys(filters).length > 0 ? "PROJECT_EVIDENCE_FILTERED" : "PROJECT_EVIDENCE_NONE"} capabilities={ctx.capabilities} projectId={resolvedParams.id} /></div>
@@ -146,16 +147,16 @@ export default async function EvidencePage({
           <EvidenceBulkBar pendingIds={items.filter((e) => isAwaitingVerification(e.verificationStatus)).map((e) => e.id)} canVerify={ctx.capabilities.has("evidence.verify")} />
           <div className="table-shell mt-4 overflow-x-auto">
             <table className="w-full text-sm">
-              <caption className="sr-only">Evidence files in this project</caption>
+              <caption className="sr-only"><Tx s="Evidence files in this project" /></caption>
               <thead className="thead">
                 <tr>
-                  <th className="px-3 py-2 text-left"><span className="sr-only">Select</span></th>
-                  <th className="px-3 py-2 text-left">File</th>
-                  <th className="px-3 py-2 text-left">Type</th>
-                  <th className="px-3 py-2 text-left">Reporting period</th>
-                  <th className="px-3 py-2 text-left">Linked to activity/indicator</th>
-                  <th className="px-3 py-2 text-left">Verification</th>
-                  <th className="px-3 py-2 text-left">Confidentiality</th>
+                  <th className="px-3 py-2 text-left"><span className="sr-only"><Tx s="Select" /></span></th>
+                  <th className="px-3 py-2 text-left"><Tx s="File" /></th>
+                  <th className="px-3 py-2 text-left"><Tx s="Type" /></th>
+                  <th className="px-3 py-2 text-left"><Tx s="Reporting period" /></th>
+                  <th className="px-3 py-2 text-left"><Tx s="Linked to activity/indicator" /></th>
+                  <th className="px-3 py-2 text-left"><Tx s="Verification" /></th>
+                  <th className="px-3 py-2 text-left"><Tx s="Confidentiality" /></th>
                 </tr>
               </thead>
               <tbody>

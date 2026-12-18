@@ -8,6 +8,7 @@ import { InlineAlert } from "@/components/feedback/InlineAlert";
 import { closingActionHref, closingStatusLabel, closingSummary } from "@/features/reporting/application/closing-report-view";
 import { StartClosingReportButton } from "@/features/reporting/presentation/StartClosingReportButton";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 const TONE: Record<string, "success" | "warning" | "neutral" | "danger"> = { DONE: "success", TODO: "warning", AFTER_START: "neutral", BLOCKED: "danger" };
@@ -23,7 +24,7 @@ export default async function ClosingReportPage({ params }: { params: Promise<{ 
 
   return (
     <div data-tour-id="closing-report" className="animate-fade-in max-w-3xl">
-      <h1 className="page-title">Closing report</h1>
+      <h1 className="page-title"><Tx s="Closing report" /></h1>
       <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
         The final report covers the project&apos;s whole life: project-wide figures, finance, evidence and sign-offs. {closingSummary(plan.todoCount, plan.canStart, Boolean(plan.existingFinalId))}
       </p>
@@ -31,7 +32,7 @@ export default async function ClosingReportPage({ params }: { params: Promise<{ 
       {plan.blockedReason && !plan.existingFinalId && <InlineAlert tone="warning" title="Cannot be started yet" className="mt-4">{plan.blockedReason}</InlineAlert>}
       {plan.existingFinalId && (
         <InlineAlert tone="info" title="Already started" className="mt-4">
-          <Link className="font-medium underline" href={`/projects/${id}/reports/${plan.existingFinalId}`}>Open the closing report</Link>
+          <Link className="font-medium underline" href={`/projects/${id}/reports/${plan.existingFinalId}`}><Tx s="Open the closing report" /></Link>
         </InlineAlert>
       )}
 
@@ -54,9 +55,7 @@ export default async function ClosingReportPage({ params }: { params: Promise<{ 
 
       {plan.canStart && plan.suggestedPeriod && canCreate && (
         <section className="card mt-6" aria-label="Start">
-          <p className="text-sm">
-            The report will cover <span className="font-medium">{plan.suggestedPeriod.startDate}</span> to <span className="font-medium">{plan.suggestedPeriod.endDate}</span>, closing your reporting cadence.
-          </p>
+          <p className="text-sm"><Tx s="The report will cover" />{" "}<span className="font-medium">{plan.suggestedPeriod.startDate}</span>{" "}<Tx s="to" />{" "}<span className="font-medium">{plan.suggestedPeriod.endDate}</span><Tx s=", closing your reporting cadence." /></p>
           <div className="mt-3"><StartClosingReportButton projectId={id} /></div>
         </section>
       )}

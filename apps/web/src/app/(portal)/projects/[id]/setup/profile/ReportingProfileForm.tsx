@@ -10,6 +10,7 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { useHydrated } from "@/lib/client/use-hydrated";
 
+import { Tx } from "@/components/i18n/Tx";
 const TONES = ["FORMAL", "CONCISE", "NARRATIVE", "TECHNICAL"] as const;
 
 const FINANCE_MODES = [
@@ -79,11 +80,11 @@ export function ReportingProfileForm({
       <fieldset disabled={!hydrated} className="contents">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label" htmlFor="language">Language</label>
+          <label className="label" htmlFor="language"><Tx s="Language" /></label>
           <Input id="language" value={language} onChange={(e) => setLanguage(e.target.value)} />
         </div>
         <div>
-          <label className="label" htmlFor="tone">Tone</label>
+          <label className="label" htmlFor="tone"><Tx s="Tone" /></label>
           <Select id="tone" value={tone} onChange={(e) => setTone(e.target.value as (typeof TONES)[number])}>
             {TONES.map((t) => <option key={t} value={t}>{t.charAt(0) + t.slice(1).toLowerCase()}</option>)}
           </Select>
@@ -91,48 +92,40 @@ export function ReportingProfileForm({
       </div>
 
       <div>
-        <label className="label" htmlFor="writingStyle">Writing style (optional)</label>
+        <label className="label" htmlFor="writingStyle"><Tx s="Writing style (optional)" /></label>
         <Textarea dictate id="writingStyle" value={writingStyle} onChange={(e) => setWritingStyle(e.target.value)} />
       </div>
 
       <div>
-        <label className="label" htmlFor="audienceNotes">Audience notes (optional)</label>
+        <label className="label" htmlFor="audienceNotes"><Tx s="Audience notes (optional)" /></label>
         <Textarea dictate id="audienceNotes" value={audienceNotes} onChange={(e) => setAudienceNotes(e.target.value)} />
       </div>
 
       <div>
-        <label className="label" htmlFor="formattingRules">Formatting rules (one per line)</label>
+        <label className="label" htmlFor="formattingRules"><Tx s="Formatting rules (one per line)" /></label>
         <Textarea dictate id="formattingRules" value={formattingRules} onChange={(e) => setFormattingRules(e.target.value)} />
       </div>
 
       <div>
-        <label className="label" htmlFor="specialRequirements">Special requirements (one per line)</label>
+        <label className="label" htmlFor="specialRequirements"><Tx s="Special requirements (one per line)" /></label>
         <Textarea dictate id="specialRequirements" value={specialRequirements} onChange={(e) => setSpecialRequirements(e.target.value)} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label" htmlFor="deadlineOffsetDays">Deadline offset (days, optional)</label>
+          <label className="label" htmlFor="deadlineOffsetDays"><Tx s="Deadline offset (days, optional)" /></label>
           <Input id="deadlineOffsetDays" type="number" min={0} max={365} value={deadlineOffsetDays} onChange={(e) => setDeadlineOffsetDays(e.target.value)} />
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Used to suggest each period&rsquo;s donor deadline when its donor template doesn&rsquo;t state one.
-          </p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400"><Tx s="Used to suggest each period’s donor deadline when its donor template doesn’t state one." /></p>
         </div>
         <div>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={autoPeriodCreation} onChange={(e) => setAutoPeriodCreation(e.target.checked)} />
-            Auto-create reporting periods
-          </label>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            When on, the next monthly, quarterly, annual or final period is created for you (using the project&rsquo;s reporting
-            frequency and dates above) the first time you open Reports after it&rsquo;s due. Not available for a semi-annual or
-            custom reporting frequency.
-          </p>
+            <input type="checkbox" checked={autoPeriodCreation} onChange={(e) => setAutoPeriodCreation(e.target.checked)} /><Tx s="Auto-create reporting periods" /></label>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400"><Tx s="When on, the next monthly, quarterly, annual or final period is created for you (using the project’s reporting frequency and dates above) the first time you open Reports after it’s due. Not available for a semi-annual or custom reporting frequency." /></p>
         </div>
       </div>
 
       <div>
-        <label className="label" htmlFor="financeDataMode">Financial figures in reports</label>
+        <label className="label" htmlFor="financeDataMode"><Tx s="Financial figures in reports" /></label>
         <Select id="financeDataMode" value={financeDataMode} onChange={(e) => setFinanceDataMode(e.target.value as FinanceMode)}>
           {FINANCE_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
         </Select>
@@ -146,10 +139,8 @@ export function ReportingProfileForm({
 
       </fieldset>
       <div className="flex gap-3">
-        <Button type="submit" pending={busy} disabled={!hydrated}>Save profile</Button>
-        <Button type="button" variant="secondary" pending={busy} onClick={() => void save(true)}>
-          Use defaults
-        </Button>
+        <Button type="submit" pending={busy} disabled={!hydrated}><Tx s="Save profile" /></Button>
+        <Button type="button" variant="secondary" pending={busy} onClick={() => void save(true)}><Tx s="Use defaults" /></Button>
       </div>
     </form>
   );

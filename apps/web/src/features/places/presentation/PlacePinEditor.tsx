@@ -10,6 +10,7 @@ import { PinPicker } from "@/features/maps/presentation/PinPicker";
 import { useMapText } from "@/features/maps/presentation/useMapText";
 import type { Pin, PlacedBy } from "@/features/maps/domain/marking/pin";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Pins an existing place, or changes or clears its pin, and says whether it is a facility (Phase 49). A place needs a pin to take part in
  * distances, rings and the nearest-facility list, and to be drawn as a dot; the list could only add pins to new places before.
@@ -43,11 +44,11 @@ export function PlacePinEditor({ place, places = [], country, onClose }: { place
   return (
     <section className="card space-y-3" aria-label={t("maps.places.pinFor", { name: place.name })}>
       <h3 className="text-sm font-semibold">{t("maps.places.pinFor", { name: place.name })}</h3>
-      {parents.length > 0 && <label className="block space-y-1 text-sm"><span className="block text-xs font-medium">Inside</span>
+      {parents.length > 0 && <label className="block space-y-1 text-sm"><span className="block text-xs font-medium"><Tx s="Inside" /></span>
         <select aria-label="Inside" className="w-full rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-600 dark:bg-slate-900" value={parentId} onChange={(e) => setParentId(e.target.value)}>
-          <option value="">Nothing (top of the list)</option>{parents.map((p) => <option key={p.id} value={p.id}>{p.path}</option>)}
+          <option value=""><Tx s="Nothing (top of the list)" /></option>{parents.map((p) => <option key={p.id} value={p.id}>{p.path}</option>)}
         </select></label>}
-      <label className="block space-y-1 text-sm"><span className="block text-xs font-medium">Other spellings</span>
+      <label className="block space-y-1 text-sm"><span className="block text-xs font-medium"><Tx s="Other spellings" /></span>
         <input aria-label="Other spellings" className="w-full rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-600 dark:bg-slate-900" value={aliases} onChange={(e) => setAliases(e.target.value)} placeholder="Separate with commas" /></label>
       <PinPicker value={pin} country={country} onChange={(next, placedBy) => { setPin(next); setBy(placedBy); }} />
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={facility} onChange={(e) => setFacility(e.target.checked)} /> {t("maps.places.isFacility")}</label>

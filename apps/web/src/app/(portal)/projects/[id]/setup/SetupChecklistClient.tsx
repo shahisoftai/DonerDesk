@@ -8,6 +8,7 @@ import { Badge } from "@/components/data/Badge";
 import { InlineAlert } from "@/components/feedback/InlineAlert";
 import { stillNeed } from "@donordesk/domain/core/plural.js";
 
+import { Tx } from "@/components/i18n/Tx";
 type BlockerView = { code: string; label: string; href?: string; retryable?: boolean };
 
 function toneForStatus(status: string): "success" | "warning" | "danger" | "neutral" {
@@ -114,7 +115,7 @@ export function SetupChecklistClient({
     <div className="space-y-4">
       <section className="card">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="font-medium">Setup status</h3>
+          <h3 className="font-medium"><Tx s="Setup status" /></h3>
           <Badge tone={toneForStatus(readiness.status)}>{statusLabel}</Badge>
         </div>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
@@ -139,21 +140,21 @@ export function SetupChecklistClient({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-medium">{item.label}</p>
-                {item.done ? <Badge tone="success">Done</Badge> : <Badge tone="warning">Todo</Badge>}
+                {item.done ? <Badge tone="success"><Tx s="Done" /></Badge> : <Badge tone="warning"><Tx s="Todo" /></Badge>}
               </div>
               <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">{item.description}</p>
             </div>
             {item.href && !item.done && canManage && (
-              <Link className="btn-secondary text-sm" href={item.href}>Set up</Link>
+              <Link className="btn-secondary text-sm" href={item.href}><Tx s="Set up" /></Link>
             )}
           </li>
         ))}
       </ul>
 
       <section className="card">
-        <h3 className="font-medium">Blockers</h3>
+        <h3 className="font-medium"><Tx s="Blockers" /></h3>
         {blockerItems.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">No blockers. Your project is ready to report.</p>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300"><Tx s="No blockers. Your project is ready to report." /></p>
         ) : (
           <ul className="mt-3 space-y-2">
             {blockerItems.map((b) => (
@@ -161,7 +162,7 @@ export function SetupChecklistClient({
                 <div>
                   <p className="text-slate-700 dark:text-slate-200">{b.label}</p>
                 </div>
-                {b.href && canManage && <Link className="btn-secondary text-sm shrink-0" href={blockerHref(projectId, b.href)}>Fix</Link>}
+                {b.href && canManage && <Link className="btn-secondary text-sm shrink-0" href={blockerHref(projectId, b.href)}><Tx s="Fix" /></Link>}
               </li>
             ))}
           </ul>
@@ -170,13 +171,13 @@ export function SetupChecklistClient({
 
       {(readiness.warnings ?? []).length > 0 && (
         <section className="card" aria-label="Things to review">
-          <h3 className="font-medium">Worth reviewing</h3>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">These do not stop you reporting, but they change what the report can say.</p>
+          <h3 className="font-medium"><Tx s="Worth reviewing" /></h3>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400"><Tx s="These do not stop you reporting, but they change what the report can say." /></p>
           <ul className="mt-3 space-y-2">
             {(readiness.warnings ?? []).map((w) => (
               <li key={w.code} className="flex items-start justify-between gap-3 text-sm">
                 <p className="text-slate-700 dark:text-slate-200">{w.label}</p>
-                {w.href && canManage && <Link className="btn-secondary text-sm shrink-0" href={blockerHref(projectId, w.href)}>Review</Link>}
+                {w.href && canManage && <Link className="btn-secondary text-sm shrink-0" href={blockerHref(projectId, w.href)}><Tx s="Review" /></Link>}
               </li>
             ))}
           </ul>
@@ -201,7 +202,7 @@ export function SetupChecklistClient({
               {busy ? "Saving..." : "Mark setup complete"}
             </button>
           )}
-          {acknowledged && <Badge tone="success">Setup acknowledged</Badge>}
+          {acknowledged && <Badge tone="success"><Tx s="Setup acknowledged" /></Badge>}
           <button
             className="btn-secondary"
             type="button"
@@ -213,9 +214,7 @@ export function SetupChecklistClient({
                 setSnapshot((s) => ({ ...s, workspace: { ...s.workspace, provisionStatus: "IN_PROGRESS" } }));
               })
             }
-          >
-            Retry workspace
-          </button>
+          ><Tx s="Retry workspace" /></button>
           <button
             className="btn-secondary"
             type="button"
@@ -227,9 +226,7 @@ export function SetupChecklistClient({
                 setSnapshot((s) => ({ ...s, workspace: { ...s.workspace, provisionStatus: "READY" } }));
               })
             }
-          >
-            Repair workspace
-          </button>
+          ><Tx s="Repair workspace" /></button>
         </div>
       )}
     </div>

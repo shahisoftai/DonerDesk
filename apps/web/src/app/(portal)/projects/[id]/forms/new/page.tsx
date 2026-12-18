@@ -4,6 +4,7 @@ import { LogframeResponseSchema } from "@/lib/server/schemas";
 import { InlineError } from "@/components/feedback/PageState";
 import { NewFormDesigner } from "@/features/collection/presentation/designer/NewFormDesigner";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function NewFormPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string }> }) {
@@ -15,7 +16,7 @@ export default async function NewFormPage({ params, searchParams }: { params: Pr
   if (!logframe.ok) return <InlineError title={logframe.error.message} referenceId={logframe.error.referenceId} />;
   return (
     <div className="page-stack animate-fade-in">
-      <h1 className="page-title">New collection form</h1>
+      <h1 className="page-title"><Tx s="New collection form" /></h1>
       <NewFormDesigner projectId={id} fromProposal={from === "proposal"} indicators={logframe.value.indicators.map((i) => ({ id: i.id, label: `${i.code} ${i.name}` }))} />
     </div>
   );

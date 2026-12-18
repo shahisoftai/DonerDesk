@@ -9,6 +9,7 @@ import { InlineError } from "@/components/feedback/PageState";
 import { InlineAlert } from "@/components/feedback/InlineAlert";
 import { ValueFormHost } from "@/features/record/presentation/ValueFormHost";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 /** Enter data: one indicator, one value, one day. The reporting period is found from the day. */
@@ -37,9 +38,8 @@ export default async function EnterDataPage({ params, searchParams }: { params: 
 
   return (
     <div className="animate-fade-in">
-      <h2 className="text-xl font-semibold tracking-tight">Enter data</h2>
-      <p className="mt-1 max-w-2xl text-sm text-slate-600 dark:text-slate-300">
-        Pick an indicator, type the value and the day it is for. DonerDesk finds the reporting period for you. To enter many values at once, use the <Link className="underline" href={`/projects/${id}/reports`}>period&rsquo;s sheet</Link>, or <Link className="underline" href={`/projects/${id}/import`}>bring in a file</Link>.
+      <h2 className="text-xl font-semibold tracking-tight"><Tx s="Enter data" /></h2>
+      <p className="mt-1 max-w-2xl text-sm text-slate-600 dark:text-slate-300"><Tx s="Pick an indicator, type the value and the day it is for. DonerDesk finds the reporting period for you. To enter many values at once, use the" />{" "}<Link className="underline" href={`/projects/${id}/reports`}><Tx s="period’s sheet" /></Link><Tx s=", or" />{" "}<Link className="underline" href={`/projects/${id}/import`}><Tx s="bring in a file" /></Link>.
       </p>
       <div className="mt-5 max-w-2xl">
         {canEnter ? (
@@ -54,7 +54,7 @@ export default async function EnterDataPage({ params, searchParams }: { params: 
             canOpenPeriod={ctx.capabilities.has("project.edit")}
           />
         ) : (
-          <InlineAlert tone="info" title="You can look but not enter">Your role cannot enter indicator values on this project. Ask a project manager for access.</InlineAlert>
+          <InlineAlert tone="info" title="You can look but not enter"><Tx s="Your role cannot enter indicator values on this project. Ask a project manager for access." /></InlineAlert>
         )}
       </div>
     </div>

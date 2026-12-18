@@ -1,3 +1,4 @@
+import { uiStringsFr } from "../ui-strings/fr.ts";
 import { homeFr } from "./home-fr.ts";
 import { visual61Fr } from "./visual61-fr.ts";
 import { mealFr } from "./meal-fr.ts";
@@ -963,4 +964,5 @@ export const fr: Record<MessageKey, string> = {
   ...uiLabelsFr,
   ...mealFr,
   ...homeFr,
+  ...uiStringsFr,
 };

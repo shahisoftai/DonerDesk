@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Dialog } from "./Dialog";
 import { Button } from "@/components/ui/Button";
 
+import { Tx } from "@/components/i18n/Tx";
 export function ConfirmDialog({
   open,
   onClose,
@@ -30,9 +31,7 @@ export function ConfirmDialog({
     <Dialog open={open} onClose={isPending ? () => undefined : onClose} title={title}>
       <p className="text-sm text-slate-600 dark:text-slate-300">{message}</p>
       <div className="mt-5 flex justify-end gap-3">
-        <Button variant="secondary" onClick={onClose} disabled={isPending}>
-          Cancel
-        </Button>
+        <Button variant="secondary" onClick={onClose} disabled={isPending}><Tx s="Cancel" /></Button>
         <Button
           variant={tone}
           pending={isPending}

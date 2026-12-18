@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Tx } from "@/components/i18n/Tx";
 export function Pagination({
   page,
   pageSize,
@@ -23,18 +24,14 @@ export function Pagination({
       </p>
       <div className="flex gap-2">
         {prevHref ? (
-          <Link className="btn-secondary px-3 py-1 text-xs" href={prevHref}>
-            Previous
-          </Link>
+          <Link className="btn-secondary px-3 py-1 text-xs" href={prevHref}><Tx s="Previous" /></Link>
         ) : (
-          <span className="btn-secondary pointer-events-none px-3 py-1 text-xs opacity-50">Previous</span>
+          <span className="btn-secondary pointer-events-none px-3 py-1 text-xs opacity-50"><Tx s="Previous" /></span>
         )}
         {nextHref ? (
-          <Link className="btn-secondary px-3 py-1 text-xs" href={nextHref}>
-            Next
-          </Link>
+          <Link className="btn-secondary px-3 py-1 text-xs" href={nextHref}><Tx s="Next" /></Link>
         ) : (
-          <span className="btn-secondary pointer-events-none px-3 py-1 text-xs opacity-50">Next</span>
+          <span className="btn-secondary pointer-events-none px-3 py-1 text-xs opacity-50"><Tx s="Next" /></span>
         )}
       </div>
     </nav>

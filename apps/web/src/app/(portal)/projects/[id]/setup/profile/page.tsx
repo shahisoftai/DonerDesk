@@ -9,6 +9,7 @@ import { EvidenceForVerificationToggle } from "./EvidenceForVerificationToggle";
 import { SimpleReviewToggle } from "./SimpleReviewToggle";
 import { FrameworkVocabularyForm } from "./FrameworkVocabularyForm";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function ProjectReportingProfilePage({ params }: { params: Promise<{ id: string }> }) {
@@ -22,11 +23,9 @@ export default async function ProjectReportingProfilePage({ params }: { params: 
 
   return (
     <div className="animate-fade-in mx-auto max-w-2xl">
-      <Link className="btn-secondary mb-4" href={`/projects/${id}/setup`}>← Back to setup</Link>
-      <h2 className="text-xl font-semibold tracking-tight">Reporting profile</h2>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-        How DonorDesk writes your donor reports: language, tone, formatting rules, and word-count guidance.
-      </p>
+      <Link className="btn-secondary mb-4" href={`/projects/${id}/setup`}><Tx s="← Back to setup" /></Link>
+      <h2 className="text-xl font-semibold tracking-tight"><Tx s="Reporting profile" /></h2>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300"><Tx s="How DonorDesk writes your donor reports: language, tone, formatting rules, and word-count guidance." /></p>
       <div className="mt-6 space-y-6">
         <SecondApproverToggle projectId={id} initial={result.value.profile?.requireSecondApprover ?? false} />
         <SimpleReviewToggle projectId={id} initial={result.value.profile?.simpleReview ?? false} />

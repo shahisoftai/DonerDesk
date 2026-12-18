@@ -6,6 +6,7 @@ import { SavedReportListSchema } from "@/lib/server/schemas-saved-reports";
 import { InlineError } from "@/components/feedback/PageState";
 import { ReportBuilder } from "@/features/report-builder/presentation/ReportBuilder";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 /** Saved reports (Phase 34.5): ask for results across indicators in one sentence, run it, keep it. */
@@ -19,7 +20,7 @@ export default async function ReportBuilderPage({ params }: { params: Promise<{ 
   if (!sheet.ok) return <InlineError title={sheet.error.message} referenceId={sheet.error.referenceId} />;
   return (
     <>
-      <p className="mb-3 text-sm"><Link className="underline" href={`/projects/${id}/data`}>Data Center</Link></p>
+      <p className="mb-3 text-sm"><Link className="underline" href={`/projects/${id}/data`}><Tx s="Data Center" /></Link></p>
       <ReportBuilder
         projectId={id}
         indicators={sheet.value.indicators.map((i) => ({ id: i.id, code: i.code, name: i.name }))}

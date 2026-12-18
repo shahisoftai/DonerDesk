@@ -20,6 +20,7 @@ import {
 import { SECTOR_LABEL } from "@/lib/labels";
 import { RememberFilters } from "@/components/data/RememberFilters";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function ProjectsList({
@@ -75,60 +76,46 @@ export default async function ProjectsList({
     <div className="animate-fade-in">
       <RememberFilters scope="projects" userId={ctx.userId} baseUrl="/projects" current={currentQuery} />
       <header className="flex items-center justify-between">
-        <h1 className="page-title">Projects</h1>
+        <h1 className="page-title"><Tx s="Projects" /></h1>
         <PermissionGate capabilities={ctx.capabilities} capability="project.create">
-          <div className="flex gap-2"><Link className="btn-secondary" href="/programmes">Programmes and grants</Link><Link className="btn-secondary" href="/portfolio">Portfolio dashboard</Link><Link className="btn-secondary" href="/portfolio/indicators">Indicators across projects</Link><Link className="btn" href="/projects/new">New project</Link></div>
+          <div className="flex gap-2"><Link className="btn-secondary" href="/programmes"><Tx s="Programmes and grants" /></Link><Link className="btn-secondary" href="/portfolio"><Tx s="Portfolio dashboard" /></Link><Link className="btn-secondary" href="/portfolio/indicators"><Tx s="Indicators across projects" /></Link><Link className="btn" href="/projects/new"><Tx s="New project" /></Link></div>
         </PermissionGate>
       </header>
 
       <form method="get" action="/projects" className="mt-6 flex flex-wrap items-end gap-3">
-        <label className="flex-1 min-w-[200px] text-xs font-medium text-slate-500 dark:text-slate-400">
-          Search
-          <input name="q" defaultValue={filters.query} placeholder="Title, code, donor, country" className="input mt-1" autoFocus={raw("focus") === "search"} />
+        <label className="flex-1 min-w-[200px] text-xs font-medium text-slate-500 dark:text-slate-400"><Tx s="Search" /><input name="q" defaultValue={filters.query} placeholder="Title, code, donor, country" className="input mt-1" autoFocus={raw("focus") === "search"} />
         </label>
-        <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
-          Status
-          <select name="status" defaultValue={filters.status} className="input mt-1">
-            <option value="all">All</option>
+        <label className="text-xs font-medium text-slate-500 dark:text-slate-400"><Tx s="Status" /><select name="status" defaultValue={filters.status} className="input mt-1">
+            <option value="all"><Tx s="All" /></option>
             {["DRAFT", "ACTIVE", "PAUSED", "COMPLETED", "ARCHIVED"].map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </label>
-        <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
-          Sector
-          <select name="sector" defaultValue={filters.sector} className="input mt-1">
-            <option value="all">All</option>
+        <label className="text-xs font-medium text-slate-500 dark:text-slate-400"><Tx s="Sector" /><select name="sector" defaultValue={filters.sector} className="input mt-1">
+            <option value="all"><Tx s="All" /></option>
             {sectors.map((s) => <option key={s} value={s}>{SECTOR_LABEL[s] ?? s}</option>)}
           </select>
         </label>
-        <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
-          Donor
-          <select name="donor" defaultValue={filters.donor} className="input mt-1">
-            <option value="all">All</option>
+        <label className="text-xs font-medium text-slate-500 dark:text-slate-400"><Tx s="Donor" /><select name="donor" defaultValue={filters.donor} className="input mt-1">
+            <option value="all"><Tx s="All" /></option>
             {donors.map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
         </label>
-        <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
-          Country
-          <select name="country" defaultValue={filters.country} className="input mt-1">
-            <option value="all">All</option>
+        <label className="text-xs font-medium text-slate-500 dark:text-slate-400"><Tx s="Country" /><select name="country" defaultValue={filters.country} className="input mt-1">
+            <option value="all"><Tx s="All" /></option>
             {countries.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
-        <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
-          Sort
-          <select name="sort" defaultValue={filters.sort} className="input mt-1">
-            <option value="deadline">Soonest deadline</option>
-            <option value="title">Title</option>
-            <option value="updated">End date</option>
+        <label className="text-xs font-medium text-slate-500 dark:text-slate-400"><Tx s="Sort" /><select name="sort" defaultValue={filters.sort} className="input mt-1">
+            <option value="deadline"><Tx s="Soonest deadline" /></option>
+            <option value="title"><Tx s="Title" /></option>
+            <option value="updated"><Tx s="End date" /></option>
           </select>
         </label>
         <label className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-          <input type="checkbox" name="archived" value="true" defaultChecked={filters.archived} className="mt-1" />
-          Show archived
-        </label>
-        <button className="btn-secondary" type="submit">Apply</button>
+          <input type="checkbox" name="archived" value="true" defaultChecked={filters.archived} className="mt-1" /><Tx s="Show archived" /></label>
+        <button className="btn-secondary" type="submit"><Tx s="Apply" /></button>
         {filters.query || filters.status !== "all" || filters.sector !== "all" || filters.donor !== "all" || filters.country !== "all" || filters.archived ? (
-          <Link className="btn-secondary" href="/projects">Clear</Link>
+          <Link className="btn-secondary" href="/projects"><Tx s="Clear" /></Link>
         ) : null}
       </form>
 
@@ -136,20 +123,20 @@ export default async function ProjectsList({
 
       {!result.ok && <div className="mt-4"><InlineError title={result.error.message} referenceId={result.error.referenceId} /></div>}
 
-      {result.ok && rows.length === 0 && <div className="mt-4"><EmptyState>No projects match these filters.</EmptyState></div>}
+      {result.ok && rows.length === 0 && <div className="mt-4"><EmptyState><Tx s="No projects match these filters." /></EmptyState></div>}
 
       {result.ok && rows.length > 0 && (
         <>
           <div className="table-shell mt-4 hidden md:block">
             <table className="w-full text-sm">
-              <caption className="sr-only">Projects</caption>
+              <caption className="sr-only"><Tx s="Projects" /></caption>
               <thead className="thead">
                 <tr>
-                  <th className="px-3 py-2 text-left">Project</th>
-                  <th className="px-3 py-2 text-left">Donor</th>
-                  <th className="px-3 py-2 text-left">Status</th>
-                  <th className="px-3 py-2 text-left">Days left</th>
-                  <th className="w-10 px-3 py-2"><span className="sr-only">Actions</span></th>
+                  <th className="px-3 py-2 text-left"><Tx s="Project" /></th>
+                  <th className="px-3 py-2 text-left"><Tx s="Donor" /></th>
+                  <th className="px-3 py-2 text-left"><Tx s="Status" /></th>
+                  <th className="px-3 py-2 text-left"><Tx s="Days left" /></th>
+                  <th className="w-10 px-3 py-2"><span className="sr-only"><Tx s="Actions" /></span></th>
                 </tr>
               </thead>
               <tbody>
@@ -185,7 +172,7 @@ export default async function ProjectsList({
                   <Badge tone={projectStatusTone(p.status)}>{p.status}</Badge>
                 </div>
                 <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">{p.donorName} · {p.country}</div>
-                <div className="mt-2 text-xs text-slate-400">{p.daysRemaining} days remaining</div>
+                <div className="mt-2 text-xs text-slate-400"><Tx s="{daysRemaining} days remaining" v={{ daysRemaining: p.daysRemaining }} /></div>
               </Link>
             ))}
           </div>

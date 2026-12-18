@@ -3,6 +3,7 @@ import { Badge } from "@/components/data/Badge";
 import { ProgressBar } from "@/components/data/ProgressBar";
 import type { Tone } from "@/lib/shared/tone";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * The shared furniture of the Overview: the frame every section sits in, the small number card, the
  * two bars that read side by side (what was reached beside the clock), and a person's initials.
@@ -89,7 +90,7 @@ export function PaceBars({
   return (
     <div className="mt-2.5">
       <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-        <span>Time elapsed {clockPercent}%</span>
+        <span><Tx s="Time elapsed {clockPercent}%" v={{ clockPercent }} /></span>
         <span>{reachedLabel}</span>
       </div>
       <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">

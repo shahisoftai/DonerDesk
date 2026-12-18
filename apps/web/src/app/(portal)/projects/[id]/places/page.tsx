@@ -10,6 +10,7 @@ import { WhereWeWorkAreas } from "@/features/places/presentation/where/WhereWeWo
 import { ProjectSitesView } from "@/features/places/presentation/where/ProjectSitesView";
 import { ProjectWordsToConfirm } from "@/features/places/presentation/where/ProjectWordsToConfirm";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 /**
@@ -31,8 +32,8 @@ export default async function WhereWeWorkPage({ params, searchParams }: { params
   return (
     <div className="page-stack animate-fade-in">
       <div>
-        <h1 className="page-title">Where we work</h1>
-        <p className="mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-300">The areas this project works in and the places its work happened. Only this project changes here; other projects keep their own areas.</p>
+        <h1 className="page-title"><Tx s="Where we work" /></h1>
+        <p className="mt-1 max-w-3xl text-sm text-slate-600 dark:text-slate-300"><Tx s="The areas this project works in and the places its work happened. Only this project changes here; other projects keep their own areas." /></p>
       </div>
       <nav aria-label="Where we work" className="flex gap-4 border-b border-slate-200 text-sm dark:border-slate-700">
         {WHERE_WE_WORK_TABS.map((t) => (
@@ -42,10 +43,10 @@ export default async function WhereWeWorkPage({ params, searchParams }: { params
         ))}
       </nav>
       {tab === "areas" && <WhereWeWorkAreas projectId={id} country={project.ok ? project.value.country : ""} data={data} />}
-      {tab === "areas" && !data.canEdit && <p className="text-sm text-slate-600 dark:text-slate-300">Ask a project editor to tick the areas where this project works.</p>}
+      {tab === "areas" && !data.canEdit && <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Ask a project editor to tick the areas where this project works." /></p>}
       {tab === "sites" && <ProjectSitesView projectId={id} data={data} />}
       {tab === "confirm" && <ProjectWordsToConfirm projectId={id} data={data} choices={choices.choices} />}
-      <p className="flex gap-4 text-sm"><Link className="underline" href={`/visuals/maps/${id}`}>See the map</Link><Link className="underline" href="/where-we-work">The organisation&apos;s map</Link></p>
+      <p className="flex gap-4 text-sm"><Link className="underline" href={`/visuals/maps/${id}`}><Tx s="See the map" /></Link><Link className="underline" href="/where-we-work"><Tx s="The organisation's map" /></Link></p>
     </div>
   );
 }

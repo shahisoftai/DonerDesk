@@ -24,6 +24,7 @@ import { EvidenceTagReview } from "@/features/evidence/presentation/EvidenceTagR
 import { EvidenceVerificationPanel } from "@/features/evidence/presentation/EvidenceVerificationPanel";
 import { CommentsThread } from "@/features/comments/presentation/CommentsThread";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 export default async function EvidenceDetailPage({
@@ -86,9 +87,7 @@ export default async function EvidenceDetailPage({
 
       {sensitive && (
         <div role="alert" className="rounded-xl border border-danger-500/30 bg-danger-500/5 p-4">
-          <p className="text-sm font-medium text-danger-700 dark:text-danger-400">
-            Confidential file
-          </p>
+          <p className="text-sm font-medium text-danger-700 dark:text-danger-400"><Tx s="Confidential file" /></p>
           <p className="mt-1 text-sm text-slate-700 dark:text-slate-200">
             This file is marked {CONFIDENTIALITY_LABEL[evidence.confidentialityLevel]}. Be careful who you share or
             download it with, and exclude it from exports unless explicitly required.
@@ -99,47 +98,43 @@ export default async function EvidenceDetailPage({
       <section className="card" aria-label="Evidence metadata">
         <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-xs text-slate-500 dark:text-slate-400">Type</dt>
+            <dt className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Type" /></dt>
             <dd className="font-medium">{EVIDENCE_TYPE_LABEL[evidence.evidenceType] ?? evidence.evidenceType.replace(/_/g, " ")}</dd>
           </div>
           <div>
-            <dt className="text-xs text-slate-500 dark:text-slate-400">Size</dt>
+            <dt className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Size" /></dt>
             <dd className="font-medium">{formatFileSize(evidence.fileSize)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-slate-500 dark:text-slate-400">Uploaded</dt>
+            <dt className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Uploaded" /></dt>
             <dd className="font-medium">{evidence.uploadedAt ? formatDate(evidence.uploadedAt) : "—"}</dd>
           </div>
           {evidence.activityDate ? (
             <div>
-              <dt className="text-xs text-slate-500 dark:text-slate-400">Date of activity</dt>
+              <dt className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Date of activity" /></dt>
               <dd className="font-medium">{formatDate(evidence.activityDate)}</dd>
             </div>
           ) : null}
           <div>
-            <dt className="text-xs text-slate-500 dark:text-slate-400">Location</dt>
+            <dt className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Location" /></dt>
             <dd className="font-medium">{evidence.location ?? "—"}</dd>
           </div>
           <div className="col-span-2">
-            <dt className="text-xs text-slate-500 dark:text-slate-400">Notes</dt>
+            <dt className="text-xs text-slate-500 dark:text-slate-400"><Tx s="Notes" /></dt>
             <dd className="mt-1 whitespace-pre-wrap">{evidence.notes ?? "—"}</dd>
           </div>
         </dl>
         {hasProtectedDownload && (
-          <a className="btn mt-4" href={downloadHref}>
-            Download file
-          </a>
+          <a className="btn mt-4" href={downloadHref}><Tx s="Download file" /></a>
         )}
         {driveBacked && (
-          <a className="btn mt-4" href={driveLink} target="_blank" rel="noopener noreferrer">
-            Open in Google Drive
-          </a>
+          <a className="btn mt-4" href={driveLink} target="_blank" rel="noopener noreferrer"><Tx s="Open in Google Drive" /></a>
         )}
       </section>
 
       {evidence.textExtractionStatus && evidence.textExtractionStatus !== "EXTRACTED" && (
         <section className="card border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950" role="status" aria-label="Text not read">
-          <h2 className="text-sm font-medium text-amber-900 dark:text-amber-100">The words in this file were not read</h2>
+          <h2 className="text-sm font-medium text-amber-900 dark:text-amber-100"><Tx s="The words in this file were not read" /></h2>
           <p className="mt-2 text-sm text-amber-900 dark:text-amber-100">
             {evidence.textExtractionNote ?? "No readable text was found in this file."} Until then it cannot be searched, suggested for an activity or quoted in a report.
           </p>
@@ -148,7 +143,7 @@ export default async function EvidenceDetailPage({
 
       {evidence.aiSummary && (
         <section className="card" aria-label="AI summary">
-          <h2 className="section-title">AI summary</h2>
+          <h2 className="section-title"><Tx s="AI summary" /></h2>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{evidence.aiSummary}</p>
         </section>
       )}
@@ -188,9 +183,7 @@ export default async function EvidenceDetailPage({
       />
 
       <div className="flex gap-3">
-        <Link className="btn-secondary" href={`/projects/${evidence.projectId}/evidence`}>
-          Back to evidence library
-        </Link>
+        <Link className="btn-secondary" href={`/projects/${evidence.projectId}/evidence`}><Tx s="Back to evidence library" /></Link>
       </div>
     </div>
   );

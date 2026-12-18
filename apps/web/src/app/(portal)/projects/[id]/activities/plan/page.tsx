@@ -12,6 +12,7 @@ import { deadlinesFromPeriods } from "@/features/workplan/domain/timeline-deadli
 import type { Role } from "@/lib/shared/capabilities";
 import { loadPlanPageData } from "@/features/workplan/application/plan-page-data";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 // The links to plan/start, plan/new and plan/import are plain anchors on purpose: a client-side Link is caught by the
@@ -45,7 +46,7 @@ async function PlannedActivitiesView({ projectId }: { projectId: string }) {
   return (
     <div data-tour-id="work-plan" className="animate-fade-in">
       <header className="flex items-center justify-between">
-        <h1 className="page-title">Work plan</h1>
+        <h1 className="page-title"><Tx s="Work plan" /></h1>
         {canPlan && rows.length > 0 && (
           <div className="flex gap-2">
             <a className="btn-secondary text-xs" href={`/projects/${projectId}/activities/plan/import`}>{WORKPLAN_COPY.importSheet}</a>
@@ -54,8 +55,8 @@ async function PlannedActivitiesView({ projectId }: { projectId: string }) {
         )}
       </header>
       <p className="mt-2 flex flex-wrap gap-x-4 text-sm">
-        {canReachProjectPage(data.ctx.role, "/activities") && <Link className="text-brand-700 hover:underline dark:text-brand-300" href={`/projects/${projectId}/activities`}>Activities done</Link>}
-        {canReachProjectPage(data.ctx.role, "/beneficiaries") && <Link className="text-brand-700 hover:underline dark:text-brand-300" href={`/projects/${projectId}/beneficiaries`}>People reached</Link>}
+        {canReachProjectPage(data.ctx.role, "/activities") && <Link className="text-brand-700 hover:underline dark:text-brand-300" href={`/projects/${projectId}/activities`}><Tx s="Activities done" /></Link>}
+        {canReachProjectPage(data.ctx.role, "/beneficiaries") && <Link className="text-brand-700 hover:underline dark:text-brand-300" href={`/projects/${projectId}/beneficiaries`}><Tx s="People reached" /></Link>}
       </p>
       <div className="mt-4">
         {!plan.ok ? (

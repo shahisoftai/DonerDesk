@@ -13,6 +13,7 @@ import type { SeedPlacesPreview } from "@/lib/server/schemas-places";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 
+import { Tx } from "@/components/i18n/Tx";
 const LEVEL_WORD: Record<SeedLevel, string> = { 1: "Provinces or states", 2: "Districts", 3: "Sub-districts", 4: "Wards, parishes or communes" };
 
 /** Reads one level of a country as units: provinces from the small per-country file, finer levels from the manifest's file. */
@@ -59,11 +60,10 @@ export function SeedPlacesCard() {
   const total = preview ? Object.values(preview.createdByLevel).reduce((a, b) => a + b, 0) : 0;
   return (
     <section className="card mt-6 space-y-3" aria-labelledby="seed-title">
-      <h2 id="seed-title" className="text-base font-semibold">Add a country&apos;s places</h2>
-      <p className="max-w-3xl text-sm text-slate-600 dark:text-slate-300">Fills your list from the built-in boundaries, so names and codes are spelled the way the maps expect. You see what would be added before anything is saved, and places you already have are left alone.</p>
+      <h2 id="seed-title" className="text-base font-semibold"><Tx s="Add a country's places" /></h2>
+      <p className="max-w-3xl text-sm text-slate-600 dark:text-slate-300"><Tx s="Fills your list from the built-in boundaries, so names and codes are spelled the way the maps expect. You see what would be added before anything is saved, and places you already have are left alone." /></p>
       <div className="flex flex-wrap items-end gap-3">
-        <label className="text-sm">Country
-          <Select value={iso} onChange={(e) => { setIso(e.target.value); setLevels([]); setPreview(null); }} disabled={!manifest}>
+        <label className="text-sm"><Tx s="Country" /><Select value={iso} onChange={(e) => { setIso(e.target.value); setLevels([]); setPreview(null); }} disabled={!manifest}>
             <option value="">{manifest ? "Choose a country" : "Loading…"}</option>
             {manifest?.countries.map((c) => <option key={c.iso} value={c.iso}>{c.name}</option>)}
           </Select>
@@ -78,9 +78,9 @@ export function SeedPlacesCard() {
       {country && <p className="text-xs text-slate-500">{attributionLine(country, [...levels].reverse().find((l) => l > 1) as BoundaryLevel | undefined)}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="secondary" disabled={!hydrated || busy || !country || levels.length === 0} onClick={() => run(false)}>{busy ? "Checking…" : "See what would be added"}</Button>
-        {preview && !preview.applied && preview.problems.length === 0 && total > 0 && <Button type="button" disabled={!hydrated || busy} onClick={() => run(true)}>Add {total} places</Button>}
+        {preview && !preview.applied && preview.problems.length === 0 && total > 0 && <Button type="button" disabled={!hydrated || busy} onClick={() => run(true)}><Tx s="Add {total} places" v={{ total }} /></Button>}
       </div>
-      {preview && dropped.includes(1) && <p className="text-xs text-slate-500">Provinces were not added: this country&apos;s finer boundaries name provinces we do not hold, so adding ours would not line up. Districts and below were added directly under the country.</p>}
+      {preview && dropped.includes(1) && <p className="text-xs text-slate-500"><Tx s="Provinces were not added: this country's finer boundaries name provinces we do not hold, so adding ours would not line up. Districts and below were added directly under the country." /></p>}
       {state.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
       {preview && (
         <div className="space-y-1 text-sm" role="status">
@@ -89,7 +89,7 @@ export function SeedPlacesCard() {
           ) : (
             <>
               <p>{preview.applied ? "Added" : "Would add"}: {Object.entries(preview.createdByLevel).sort().map(([l, n]) => `${n} ${l === "0" ? "country" : LEVEL_WORD[Number(l) as SeedLevel].toLowerCase()}`).join(", ") || "nothing new"}. Already in your list: {preview.skipped}.</p>
-              {preview.underCountry > 0 && <p className="text-xs text-slate-500">{preview.underCountry} places could not be placed inside a larger area with certainty, so they sit directly under the country. You can move them later.</p>}
+              {preview.underCountry > 0 && <p className="text-xs text-slate-500"><Tx s="{underCountry} places could not be placed inside a larger area with certainty, so they sit directly under the country. You can move them later." v={{ underCountry: preview.underCountry }} /></p>}
             </>
           )}
         </div>

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import type { ProjectPlacesDto } from "@/lib/server/schemas-place-tree";
 import { InlineAddPlace } from "../picker/InlineAddPlace";
 
+import { Tx } from "@/components/i18n/Tx";
 const KIND_WORDS: ReadonlyArray<[keyof ProjectPlacesDto["sites"][number]["counts"], string, string]> = [
   ["PLANNED_ACTIVITY", "planned", "planned"],
   ["ACTIVITY", "done", "done"],
@@ -42,19 +43,19 @@ export function ProjectSitesView({ projectId, data }: { projectId: string; data:
             {outside.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center gap-2">
                 <span>{s.path}</span>
-                {s.extension && data.canEdit && <Button type="button" size="sm" variant="secondary" disabled={!hydrated || state.busy} onClick={() => void extend(s.extension!.placeId)}>Add {s.extension.name} to this project</Button>}
+                {s.extension && data.canEdit && <Button type="button" size="sm" variant="secondary" disabled={!hydrated || state.busy} onClick={() => void extend(s.extension!.placeId)}><Tx s="Add {name} to this project" v={{ name: s.extension.name }} /></Button>}
               </li>
             ))}
           </ul>
         </div>
       )}
-      {data.sites.length === 0 ? <p className="text-sm text-slate-600 dark:text-slate-300">No records point at a place yet. Choose places on planned activities, completed activities and files.</p> : (
+      {data.sites.length === 0 ? <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="No records point at a place yet. Choose places on planned activities, completed activities and files." /></p> : (
         <table className="w-full text-sm">
-          <thead><tr className="text-start text-xs text-slate-500"><th className="py-1 text-start">Place</th><th className="py-1 text-start">Recorded here</th></tr></thead>
+          <thead><tr className="text-start text-xs text-slate-500"><th className="py-1 text-start"><Tx s="Place" /></th><th className="py-1 text-start"><Tx s="Recorded here" /></th></tr></thead>
           <tbody>
             {data.sites.map((s) => (
               <tr key={s.id} className="border-t border-slate-200 dark:border-white/10">
-                <td className="py-1.5"><a className="link" href={`/places/${s.id}`}>{s.path}</a>{s.facility && <span className="ms-2 text-xs text-slate-500">facility</span>}</td>
+                <td className="py-1.5"><a className="link" href={`/places/${s.id}`}>{s.path}</a>{s.facility && <span className="ms-2 text-xs text-slate-500"><Tx s="facility" /></span>}</td>
                 <td className="py-1.5 text-slate-600 dark:text-slate-300">{KIND_WORDS.filter(([k]) => s.counts[k] > 0).map(([k, one, many]) => `${s.counts[k]} ${s.counts[k] === 1 ? one : many}`).join(" · ") || "—"}</td>
               </tr>
             ))}
@@ -63,7 +64,7 @@ export function ProjectSitesView({ projectId, data }: { projectId: string; data:
       )}
       {data.canEdit && (adding
         ? <InlineAddPlace projectId={projectId} initialName="" parents={parents} onCancel={() => setAdding(false)} onAdded={() => { setAdding(false); router.refresh(); }} />
-        : <Button type="button" variant="secondary" onClick={() => setAdding(true)}>Add a site</Button>)}
+        : <Button type="button" variant="secondary" onClick={() => setAdding(true)}><Tx s="Add a site" /></Button>)}
       {state.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
     </div>
   );

@@ -18,6 +18,7 @@ import type { PendingInvitation } from "@/lib/server/schemas";
 import { PendingInvitations } from "./PendingInvitations";
 import { filterTeamMembers, type TeamMember } from "@/features/team/application/team-view";
 
+import { Tx } from "@/components/i18n/Tx";
 export function TeamPanel({
   members,
   capabilities,
@@ -104,9 +105,7 @@ export function TeamPanel({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          {members.length} team member(s).
-        </p>
+        <p className="text-sm text-slate-600 dark:text-slate-400"><Tx s="{length} team member(s)." v={{ length: members.length }} /></p>
         {canInvite && (
           <Button size="sm" variant="secondary" onClick={() => setShowInvite((v) => !v)}>
             {showInvite ? "Close invite" : "Invite member"}
@@ -132,13 +131,13 @@ export function TeamPanel({
           <div>
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" className="mt-1" checked={inviteExternal} onChange={(e) => { setInviteExternal(e.target.checked); if (e.target.checked && inviteRole !== "VIEWER") setInviteRole("FIELD_OFFICER"); }} />
-              <span><strong>Outside partner.</strong> Someone from another organization who reports on, or reads, only the projects you choose. They cannot see the rest of your organization.</span>
+              <span><strong><Tx s="Outside partner." /></strong>{" "}<Tx s="Someone from another organization who reports on, or reads, only the projects you choose. They cannot see the rest of your organization." /></span>
             </label>
             {/* Version 4.000 (plan F27): anyone can be added to projects in the same step; a partner must be. */}
             {projects.length > 0 && (
               <Field label={inviteExternal ? "Projects they may see" : "Add them to projects (optional)"} htmlFor="invite-projects" error={fields.projects?.[0]}>
                 <div id="invite-projects" role="group" className="max-h-40 space-y-1 overflow-auto rounded border border-slate-200 p-2 dark:border-white/10">
-                  {projects.length === 0 && <p className="text-xs text-slate-500">There are no projects to choose from yet.</p>}
+                  {projects.length === 0 && <p className="text-xs text-slate-500"><Tx s="There are no projects to choose from yet." /></p>}
                   {projects.map((p) => (
                     <label key={p.id} className="flex items-center gap-2 text-sm">
                       <input type="checkbox" checked={inviteProjects.includes(p.id)} onChange={(e) => setInviteProjects((cur) => (e.target.checked ? [...cur, p.id] : cur.filter((x) => x !== p.id)))} />
@@ -150,20 +149,17 @@ export function TeamPanel({
             )}
           </div>
           <div className="flex justify-end">
-            <Button type="submit" size="sm" pending={actionState.busy}>Send invite</Button>
+            <Button type="submit" size="sm" pending={actionState.busy}><Tx s="Send invite" /></Button>
           </div>
 
           {inviteToken && (
             <div className="rounded-lg border border-brand-500/30 bg-brand-500/5 p-3">
-              <p className="text-sm font-medium text-slate-700 dark:text-slate-200">Invitation created</p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Email delivery is not active in this build. Share the acceptance link below with the invitee — they
-                choose a password there and join with the invited role.
-              </p>
+              <p className="text-sm font-medium text-slate-700 dark:text-slate-200"><Tx s="Invitation created" /></p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400"><Tx s="Email delivery is not active in this build. Share the acceptance link below with the invitee — they choose a password there and join with the invited role." /></p>
               <code className="mt-2 block break-all rounded bg-slate-900/5 p-2 text-xs dark:bg-slate-900/60">
                 /invite/accept?token={inviteToken}
               </code>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Prefix the path above with your workspace URL when sharing.</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400"><Tx s="Prefix the path above with your workspace URL when sharing." /></p>
             </div>
           )}
         </form>
@@ -171,33 +167,33 @@ export function TeamPanel({
 
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex-1">
-          <label className="label" htmlFor="team-search">Search</label>
+          <label className="label" htmlFor="team-search"><Tx s="Search" /></label>
           <Input id="team-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name or email" />
         </div>
         <div>
-          <label className="label" htmlFor="team-role-filter">Role</label>
+          <label className="label" htmlFor="team-role-filter"><Tx s="Role" /></label>
           <Select id="team-role-filter" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
-            <option value="">All roles</option>
+            <option value=""><Tx s="All roles" /></option>
             {ROLE_OPTIONS.map((r) => (
               <option key={r} value={r}>{ROLE_LABEL[r as keyof typeof ROLE_LABEL] ?? r}</option>
             ))}
           </Select>
         </div>
         <div>
-          <label className="label" htmlFor="team-status-filter">Status</label>
+          <label className="label" htmlFor="team-status-filter"><Tx s="Status" /></label>
           <Select id="team-status-filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="">All statuses</option>
+            <option value=""><Tx s="All statuses" /></option>
             {statuses.map((st) => <option key={st} value={st}>{st.charAt(0) + st.slice(1).toLowerCase().replace(/_/g, " ")}</option>)}
           </Select>
         </div>
         <div>
-          <label className="label" htmlFor="team-sort">Sort by</label>
+          <label className="label" htmlFor="team-sort"><Tx s="Sort by" /></label>
           <Select id="team-sort" value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)}>
-            <option value="NAME">Name (A–Z)</option>
-            <option value="NAME_DESC">Name (Z–A)</option>
-            <option value="EMAIL">Email</option>
-            <option value="ROLE">Role</option>
-            <option value="STATUS">Status</option>
+            <option value="NAME"><Tx s="Name (A–Z)" /></option>
+            <option value="NAME_DESC"><Tx s="Name (Z–A)" /></option>
+            <option value="EMAIL"><Tx s="Email" /></option>
+            <option value="ROLE"><Tx s="Role" /></option>
+            <option value="STATUS"><Tx s="Status" /></option>
           </Select>
         </div>
       </div>
@@ -206,16 +202,16 @@ export function TeamPanel({
         <table className="w-full text-sm">
           <thead className="thead">
             <tr>
-              <th className="px-3 py-2 text-left">Name</th>
-              <th className="px-3 py-2 text-left">Email</th>
-              <th className="px-3 py-2 text-left">Role</th>
-              <th className="px-3 py-2 text-left">Status</th>
-              {canManage && <th className="px-3 py-2 text-right">Actions</th>}
+              <th className="px-3 py-2 text-left"><Tx s="Name" /></th>
+              <th className="px-3 py-2 text-left"><Tx s="Email" /></th>
+              <th className="px-3 py-2 text-left"><Tx s="Role" /></th>
+              <th className="px-3 py-2 text-left"><Tx s="Status" /></th>
+              {canManage && <th className="px-3 py-2 text-right"><Tx s="Actions" /></th>}
             </tr>
           </thead>
           <tbody>
             {filtered.length === 0 && (
-              <tr><td colSpan={canManage ? 5 : 4} className="px-3 py-4 text-slate-500 dark:text-slate-400">No team members match.</td></tr>
+              <tr><td colSpan={canManage ? 5 : 4} className="px-3 py-4 text-slate-500 dark:text-slate-400"><Tx s="No team members match." /></td></tr>
             )}
             {filtered.map((u) => (
               <tr key={u.id} className="trow">
@@ -224,8 +220,8 @@ export function TeamPanel({
                 <td className="px-3 py-2">{ROLE_LABEL[u.role as keyof typeof ROLE_LABEL] ?? u.role}</td>
                 <td className="px-3 py-2">
                   <Badge tone={u.status === "ACTIVE" ? "success" : u.status === "INVITED" ? "info" : "warning"}>{u.status.replace(/_/g, " ")}</Badge>
-                  {u.external ? <Badge tone="neutral">Outside partner</Badge> : null}
-                  {u.mfaEnabled ? <Badge tone="info">Two-step</Badge> : null}
+                  {u.external ? <Badge tone="neutral"><Tx s="Outside partner" /></Badge> : null}
+                  {u.mfaEnabled ? <Badge tone="info"><Tx s="Two-step" /></Badge> : null}
                 </td>
                 {canManage && (
                   <td className="px-3 py-2 text-right">
@@ -233,16 +229,14 @@ export function TeamPanel({
                       type="button"
                       className="btn-secondary py-1 text-xs"
                       onClick={() => setRoleChange({ user: u, target: u.role })}
-                    >
-                      Change role
-                    </button>
+                    ><Tx s="Change role" /></button>
                     {u.id !== currentUserId && (u.status === "SUSPENDED" ? (
-                      <button type="button" className="btn-secondary ml-2 py-1 text-xs" onClick={() => setStatusChange({ user: u, action: "REACTIVATE" })}>Reactivate</button>
+                      <button type="button" className="btn-secondary ml-2 py-1 text-xs" onClick={() => setStatusChange({ user: u, action: "REACTIVATE" })}><Tx s="Reactivate" /></button>
                     ) : (
-                      <button type="button" className="btn-secondary ml-2 py-1 text-xs" onClick={() => setStatusChange({ user: u, action: "DEACTIVATE" })}>Deactivate</button>
+                      <button type="button" className="btn-secondary ml-2 py-1 text-xs" onClick={() => setStatusChange({ user: u, action: "DEACTIVATE" })}><Tx s="Deactivate" /></button>
                     ))}
                     {u.id !== currentUserId && (
-                      <button type="button" className="btn-ghost ml-2 py-1 text-xs text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-400/10" onClick={() => setStatusChange({ user: u, action: "DELETE" })}>Delete</button>
+                      <button type="button" className="btn-ghost ml-2 py-1 text-xs text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-400/10" onClick={() => setStatusChange({ user: u, action: "DELETE" })}><Tx s="Delete" /></button>
                     )}
                     {u.mfaEnabled && (
                       <button
@@ -253,9 +247,7 @@ export function TeamPanel({
                             void actionState.run(() => resetUserMfaAction(u.id)).then((done) => { if (done) router.refresh(); });
                           }
                         }}
-                      >
-                        Reset two-step
-                      </button>
+                      ><Tx s="Reset two-step" /></button>
                     )}
                   </td>
                 )}
@@ -280,7 +272,7 @@ export function TeamPanel({
       )}
 
       {!canManage && (
-        <p className="text-xs text-slate-500 dark:text-slate-400">You do not have permission to manage team roles.</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400"><Tx s="You do not have permission to manage team roles." /></p>
       )}
 
       {actionState.error && (
@@ -328,11 +320,9 @@ function RoleChangeDialog({
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="role-dialog-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div className="card w-full max-w-md">
-        <h3 id="role-dialog-title" className="text-sm font-medium text-slate-800 dark:text-slate-100">
-          Change role for {user.name}
-        </h3>
+        <h3 id="role-dialog-title" className="text-sm font-medium text-slate-800 dark:text-slate-100"><Tx s="Change role for {name}" v={{ name: user.name }} /></h3>
         <div className="mt-3">
-          <label className="label" htmlFor="role-target">New role</label>
+          <label className="label" htmlFor="role-target"><Tx s="New role" /></label>
           <Select id="role-target" value={target} onChange={(e) => onTarget(e.target.value)}>
             {ROLE_OPTIONS.map((r) => (
               <option key={r} value={r}>{ROLE_LABEL[r as keyof typeof ROLE_LABEL] ?? r}</option>
@@ -342,7 +332,7 @@ function RoleChangeDialog({
 
         {gained.length > 0 && (
           <div className="mt-3">
-            <p className="text-xs font-medium text-success-700 dark:text-success-400">Will gain</p>
+            <p className="text-xs font-medium text-success-700 dark:text-success-400"><Tx s="Will gain" /></p>
             <ul className="mt-1 list-inside list-disc text-sm text-slate-600 dark:text-slate-300">
               {gained.map((c) => <li key={c}>{CAPABILITY_LABEL[c] ?? c}</li>)}
             </ul>
@@ -350,7 +340,7 @@ function RoleChangeDialog({
         )}
         {lost.length > 0 && (
           <div className="mt-3">
-            <p className="text-xs font-medium text-danger-700 dark:text-danger-400">Will lose</p>
+            <p className="text-xs font-medium text-danger-700 dark:text-danger-400"><Tx s="Will lose" /></p>
             <ul className="mt-1 list-inside list-disc text-sm text-slate-600 dark:text-slate-300">
               {lost.map((c) => <li key={c}>{CAPABILITY_LABEL[c] ?? c}</li>)}
             </ul>
@@ -358,8 +348,8 @@ function RoleChangeDialog({
         )}
 
         <div className="mt-4 flex justify-end gap-2">
-          <Button size="sm" variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button size="sm" onClick={onConfirm} pending={busy}>Confirm change</Button>
+          <Button size="sm" variant="secondary" onClick={onClose}><Tx s="Cancel" /></Button>
+          <Button size="sm" onClick={onConfirm} pending={busy}><Tx s="Confirm change" /></Button>
         </div>
       </div>
     </div>

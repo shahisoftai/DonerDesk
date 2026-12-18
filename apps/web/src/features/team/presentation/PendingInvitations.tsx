@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { ROLE_LABEL } from "@/lib/labels";
 import { formatDate } from "@/lib/shared/dates";
 
+import { Tx } from "@/components/i18n/Tx";
 /** People invited who have not joined yet, each with the link to send them again. */
 export function PendingInvitations({ invitations }: { invitations: PendingInvitation[] }) {
   const [copied, setCopied] = useState<string | null>(null);
@@ -31,17 +32,15 @@ export function PendingInvitations({ invitations }: { invitations: PendingInvita
 
   return (
     <section aria-labelledby="pending-invitations-title" className="space-y-2">
-      <h2 id="pending-invitations-title" className="text-sm font-medium text-slate-700 dark:text-slate-200">
-        Invited, not joined yet ({invitations.length})
-      </h2>
+      <h2 id="pending-invitations-title" className="text-sm font-medium text-slate-700 dark:text-slate-200"><Tx s="Invited, not joined yet ({length})" v={{ length: invitations.length }} /></h2>
       <div className="table-shell">
         <table className="w-full text-sm">
           <thead className="thead">
             <tr>
-              <th className="px-3 py-2 text-left">Email</th>
-              <th className="px-3 py-2 text-left">Role</th>
-              <th className="px-3 py-2 text-left">Link</th>
-              <th className="px-3 py-2 text-right">Actions</th>
+              <th className="px-3 py-2 text-left"><Tx s="Email" /></th>
+              <th className="px-3 py-2 text-left"><Tx s="Role" /></th>
+              <th className="px-3 py-2 text-left"><Tx s="Link" /></th>
+              <th className="px-3 py-2 text-right"><Tx s="Actions" /></th>
             </tr>
           </thead>
           <tbody>
@@ -56,9 +55,7 @@ export function PendingInvitations({ invitations }: { invitations: PendingInvita
                   <Button size="sm" variant="secondary" disabled={inv.expired} onClick={() => void copy(inv)}>
                     {copied === inv.id ? "Copied" : "Copy link"}
                   </Button>
-                  <Button size="sm" variant="ghost" className="ms-2 text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-400/10" onClick={() => setCancelling(inv)}>
-                    Cancel invite
-                  </Button>
+                  <Button size="sm" variant="ghost" className="ms-2 text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-400/10" onClick={() => setCancelling(inv)}><Tx s="Cancel invite" /></Button>
                 </td>
               </tr>
             ))}

@@ -11,6 +11,7 @@ import { Select } from "@/components/ui/Select";
 import type { IndicatorPlacesDto } from "@/lib/server/schemas-place-tree";
 import { PlacePicker, type PickerPlace } from "./picker/PlacePicker";
 
+import { Tx } from "@/components/i18n/Tx";
 type Scope = "PROJECT" | "LEVEL" | "CHOSEN";
 const SCOPES: ReadonlyArray<{ key: Scope; label: string; help: string }> = [
   { key: "PROJECT", label: "For the whole project", help: "One figure each period." },
@@ -41,7 +42,7 @@ export function IndicatorPlacesCard({ indicatorId, projectId, data, choices, pro
 
   return (
     <section aria-labelledby={`where-${indicatorId}`} className="card space-y-3">
-      <h2 id={`where-${indicatorId}`} className="section-title">Where is this measured?</h2>
+      <h2 id={`where-${indicatorId}`} className="section-title"><Tx s="Where is this measured?" /></h2>
       <fieldset className="space-y-1" disabled={!data.canEdit}>
         {SCOPES.map((s) => (
           <label key={s.key} className="flex items-start gap-2 text-sm">
@@ -59,11 +60,11 @@ export function IndicatorPlacesCard({ indicatorId, projectId, data, choices, pro
           {data.canEdit && <PlacePicker projectId={projectId} choices={choices} projectIds={mine} chosen={chosen} max={50} onChoose={(c) => setChosen([...chosen, c.id])} />}
         </div>
       )}
-      {data.canEdit && <Button type="button" disabled={!hydrated || state.busy || (scope === "CHOSEN" && chosen.length === 0)} onClick={() => void save()}>Save</Button>}
+      {data.canEdit && <Button type="button" disabled={!hydrated || state.busy || (scope === "CHOSEN" && chosen.length === 0)} onClick={() => void save()}><Tx s="Save" /></Button>}
       <div className="text-sm">
-        <p className="font-medium">Rows people fill in now</p>
-        {data.setting.scope === "PROJECT" ? <p className="text-slate-600 dark:text-slate-300">One figure for the whole project.</p>
-          : data.rows.length === 0 ? <p className="text-slate-600 dark:text-slate-300">None yet: choose this project&apos;s areas under Plan › Where we work.</p>
+        <p className="font-medium"><Tx s="Rows people fill in now" /></p>
+        {data.setting.scope === "PROJECT" ? <p className="text-slate-600 dark:text-slate-300"><Tx s="One figure for the whole project." /></p>
+          : data.rows.length === 0 ? <p className="text-slate-600 dark:text-slate-300"><Tx s="None yet: choose this project's areas under Plan › Where we work." /></p>
           : <ul className="mt-1 list-disc ps-5">{data.rows.map((r) => <li key={r.placeId}>{r.path}</li>)}</ul>}
       </div>
       {state.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}

@@ -1,3 +1,4 @@
+import { uiStringsEs } from "../ui-strings/es.ts";
 import { homeEs } from "./home-es.ts";
 import { visual61Es } from "./visual61-es.ts";
 import { mealEs } from "./meal-es.ts";
@@ -963,4 +964,5 @@ export const es: Record<MessageKey, string> = {
   ...uiLabelsEs,
   ...mealEs,
   ...homeEs,
+  ...uiStringsEs,
 };

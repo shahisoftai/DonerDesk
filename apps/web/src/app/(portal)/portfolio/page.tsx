@@ -4,6 +4,7 @@ import { gatewayRequest } from "@/lib/server/api-gateway";
 import { PortfolioOverviewSchema } from "@/lib/server/schemas";
 import { InlineError } from "@/components/feedback/PageState";
 
+import { Tx } from "@/components/i18n/Tx";
 export const dynamic = "force-dynamic";
 
 const BAND_STYLE: Record<string, string> = {
@@ -35,9 +36,9 @@ export default async function PortfolioDashboardPage() {
   return (
     <div data-tour-id="portfolio" className="page-stack animate-fade-in">
       <header>
-        <h2 className="text-xl font-semibold tracking-tight">Portfolio</h2>
-        <p className="mt-1 text-sm text-slate-500">Delivery, problems and risks, and reporting for every live project you can see, most pressing first.</p>
-        <p className="mt-2 flex flex-wrap gap-2"><Link className="btn-secondary" href="/portfolio/indicators">Indicators across projects</Link><Link className="btn-secondary" href="/visuals/assets?project=portfolio">Infographics</Link><Link className="btn-secondary" href="/programmes">Programmes and grants</Link></p>
+        <h2 className="text-xl font-semibold tracking-tight"><Tx s="Portfolio" /></h2>
+        <p className="mt-1 text-sm text-slate-500"><Tx s="Delivery, problems and risks, and reporting for every live project you can see, most pressing first." /></p>
+        <p className="mt-2 flex flex-wrap gap-2"><Link className="btn-secondary" href="/portfolio/indicators"><Tx s="Indicators across projects" /></Link><Link className="btn-secondary" href="/visuals/assets?project=portfolio"><Tx s="Infographics" /></Link><Link className="btn-secondary" href="/programmes"><Tx s="Programmes and grants" /></Link></p>
       </header>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {tiles.map(([label, value]) => (
@@ -47,17 +48,17 @@ export default async function PortfolioDashboardPage() {
           </div>
         ))}
       </dl>
-      {rows.length === 0 && <p className="text-sm text-slate-600 dark:text-slate-300">No live projects yet.</p>}
+      {rows.length === 0 && <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="No live projects yet." /></p>}
       {rows.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[56rem] text-left text-sm">
-            <caption className="sr-only">Projects with delivery, risks and the next report</caption>
+            <caption className="sr-only"><Tx s="Projects with delivery, risks and the next report" /></caption>
             <thead className="text-xs text-slate-500">
               <tr>
-                <th scope="col" className="py-2 pr-3">Project</th>
-                <th scope="col" className="py-2 pr-3">Delivery</th>
-                <th scope="col" className="py-2 pr-3">Problems and risks</th>
-                <th scope="col" className="py-2 pr-3">Next report</th>
+                <th scope="col" className="py-2 pr-3"><Tx s="Project" /></th>
+                <th scope="col" className="py-2 pr-3"><Tx s="Delivery" /></th>
+                <th scope="col" className="py-2 pr-3"><Tx s="Problems and risks" /></th>
+                <th scope="col" className="py-2 pr-3"><Tx s="Next report" /></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-white/10">
@@ -79,11 +80,11 @@ export default async function PortfolioDashboardPage() {
                     )}
                   </td>
                   <td className="py-3 pr-3">
-                    {r.risks.open === 0 ? <span className="text-slate-500">Nothing open</span> : (
+                    {r.risks.open === 0 ? <span className="text-slate-500"><Tx s="Nothing open" /></span> : (
                       <>
-                        <span>{r.risks.open} open</span>
-                        {r.risks.high > 0 && <span className="text-red-700 dark:text-red-300"> · {r.risks.high} serious</span>}
-                        {r.risks.reviewOverdue > 0 && <p className="text-xs text-amber-700 dark:text-amber-300">{r.risks.reviewOverdue} past review date</p>}
+                        <span><Tx s="{open} open" v={{ open: r.risks.open }} /></span>
+                        {r.risks.high > 0 && <span className="text-red-700 dark:text-red-300">{" "}<Tx s="· {high} serious" v={{ high: r.risks.high }} /></span>}
+                        {r.risks.reviewOverdue > 0 && <p className="text-xs text-amber-700 dark:text-amber-300"><Tx s="{reviewOverdue} past review date" v={{ reviewOverdue: r.risks.reviewOverdue }} /></p>}
                       </>
                     )}
                   </td>
@@ -92,9 +93,9 @@ export default async function PortfolioDashboardPage() {
                       <>
                         <Link href={`/projects/${r.projectId}/reports`} className="hover:underline">{deadlineText(r.reporting.daysUntil)}</Link>
                         <p className="text-xs text-slate-500">{r.reporting.status.replace(/_/g, " ").toLowerCase()} · {r.reporting.readinessScore}% ready</p>
-                        {r.reportsOverdue > 1 && <p className="text-xs text-red-700 dark:text-red-300">{r.reportsOverdue} reports overdue</p>}
+                        {r.reportsOverdue > 1 && <p className="text-xs text-red-700 dark:text-red-300"><Tx s="{reportsOverdue} reports overdue" v={{ reportsOverdue: r.reportsOverdue }} /></p>}
                       </>
-                    ) : <span className="text-slate-500">No report scheduled</span>}
+                    ) : <span className="text-slate-500"><Tx s="No report scheduled" /></span>}
                   </td>
                 </tr>
               ))}

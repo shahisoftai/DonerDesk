@@ -4,6 +4,7 @@ import { Badge } from "@/components/data/Badge";
 import type { ResultsData } from "@/features/projects/application/overview-view";
 import { Bar, CardHead, OverviewSection } from "./overview-pieces";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * Will we deliver, and will the money last: every indicator beside the clock, the trend of the
  * project's headline indicator, and the money by quarter.
@@ -19,7 +20,7 @@ export function ResultsMoneySection({ results, projectId }: { results: ResultsDa
         <div className="card">
           <CardHead title="Progress against targets" note={`beside time elapsed ${clock}%`} />
           {results.indicators.length === 0 ? (
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">No indicators are set up yet.</p>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="No indicators are set up yet." /></p>
           ) : (
             <ul className="mt-2 divide-y divide-slate-200/70 dark:divide-white/10">
               {results.indicators.map((indicator) => (
@@ -30,7 +31,7 @@ export function ResultsMoneySection({ results, projectId }: { results: ResultsDa
                     {indicator.isRate ? (
                       <span className="tabular-nums text-slate-500">—</span>
                     ) : indicator.percent === null ? (
-                      <Badge tone="neutral">Not measured</Badge>
+                      <Badge tone="neutral"><Tx s="Not measured" /></Badge>
                     ) : (
                       <span className="tabular-nums font-semibold">{indicator.percent}%</span>
                     )}
@@ -40,7 +41,7 @@ export function ResultsMoneySection({ results, projectId }: { results: ResultsDa
                       Baseline {indicator.baseline || "—"} · target {indicator.target || "—"} · latest {indicator.latest || "—"}
                     </p>
                   ) : indicator.percent === null ? (
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">No value has been recorded for this indicator yet.</p>
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400"><Tx s="No value has been recorded for this indicator yet." /></p>
                   ) : (
                     <>
                       <div className="mt-1.5">
@@ -57,9 +58,7 @@ export function ResultsMoneySection({ results, projectId }: { results: ResultsDa
               ))}
             </ul>
           )}
-          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-            No projection is made: the gap to the clock is shown and the reading stays yours.
-          </p>
+          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400"><Tx s="No projection is made: the gap to the clock is shown and the reading stays yours." /></p>
         </div>
 
         <div className="card">
@@ -83,28 +82,26 @@ export function ResultsMoneySection({ results, projectId }: { results: ResultsDa
                   </div>
                 ))}
               </div>
-              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                A period with nothing recorded is left empty, never drawn as zero.
-              </p>
+              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400"><Tx s="A period with nothing recorded is left empty, never drawn as zero." /></p>
             </>
           ) : (
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Nothing has been recorded yet.</p>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="Nothing has been recorded yet." /></p>
           )}
         </div>
 
         <div className="card">
           <CardHead title="Money by quarter" note="cumulative to the end of each period" />
           {results.finance.length === 0 ? (
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">No finance figures are recorded for this project.</p>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400"><Tx s="No finance figures are recorded for this project." /></p>
           ) : (
             <div className="mt-2 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    <th scope="col" className="py-1.5 pr-3">Period</th>
-                    <th scope="col" className="py-1.5 pr-3 text-right">Budget</th>
-                    <th scope="col" className="py-1.5 pr-3 text-right">Spent</th>
-                    <th scope="col" className="py-1.5 text-right">Burn</th>
+                    <th scope="col" className="py-1.5 pr-3"><Tx s="Period" /></th>
+                    <th scope="col" className="py-1.5 pr-3 text-right"><Tx s="Budget" /></th>
+                    <th scope="col" className="py-1.5 pr-3 text-right"><Tx s="Spent" /></th>
+                    <th scope="col" className="py-1.5 text-right"><Tx s="Burn" /></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200/70 dark:divide-white/10">

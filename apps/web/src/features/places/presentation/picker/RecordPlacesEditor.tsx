@@ -8,6 +8,7 @@ import { useHydrated } from "@/lib/client/use-hydrated";
 import type { RecordPlacesDto } from "@/lib/server/schemas-place-tree";
 import { PlacePicker, type PickerPlace } from "./PlacePicker";
 
+import { Tx } from "@/components/i18n/Tx";
 const SOURCE_WORD: Record<RecordPlacesDto["places"][number]["source"], string> = {
   INHERITED: "from its plan",
   CHOSEN: "",
@@ -48,16 +49,16 @@ export function RecordPlacesEditor({ projectId, kind, recordId, data, choices, p
   if (data.places.length === 0 && !data.canEdit) return null;
   return (
     <section aria-labelledby={`places-${recordId}`} className="space-y-2">
-      <h2 id={`places-${recordId}`} className="text-sm font-semibold">Places</h2>
-      {data.typed && <p className="text-xs text-slate-500">Typed as: {data.typed}</p>}
-      {data.places.length === 0 ? <p className="text-sm">No place chosen yet.</p> : (
+      <h2 id={`places-${recordId}`} className="text-sm font-semibold"><Tx s="Places" /></h2>
+      {data.typed && <p className="text-xs text-slate-500"><Tx s="Typed as: {typed}" v={{ typed: data.typed }} /></p>}
+      {data.places.length === 0 ? <p className="text-sm"><Tx s="No place chosen yet." /></p> : (
         <ul className="space-y-1 text-sm">
           {data.places.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-2">
               <a className="link" href={`/places/${p.id}`} title={p.path}>{p.path}</a>
               {SOURCE_WORD[p.source] && <span className="rounded bg-slate-100 px-1.5 text-xs dark:bg-white/10">{SOURCE_WORD[p.source]}</span>}
-              {p.footprint === "OUTSIDE" && <span className="text-xs text-amber-700 dark:text-amber-300">Outside this project&apos;s areas</span>}
-              {p.footprint === "OUTSIDE" && p.extension && data.canEdit && <button type="button" className="text-xs underline" disabled={!hydrated || state.busy} onClick={() => void extend(p.extension!.placeId)}>Add {p.extension.name} to this project</button>}
+              {p.footprint === "OUTSIDE" && <span className="text-xs text-amber-700 dark:text-amber-300"><Tx s="Outside this project's areas" /></span>}
+              {p.footprint === "OUTSIDE" && p.extension && data.canEdit && <button type="button" className="text-xs underline" disabled={!hydrated || state.busy} onClick={() => void extend(p.extension!.placeId)}><Tx s="Add {name} to this project" v={{ name: p.extension.name }} /></button>}
               {data.canEdit && <button type="button" className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white" aria-label={`Remove ${p.name}`} disabled={!hydrated || state.busy} onClick={() => void save(ids.filter((x) => x !== p.id))}>×</button>}
             </li>
           ))}

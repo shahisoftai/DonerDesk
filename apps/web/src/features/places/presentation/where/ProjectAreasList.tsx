@@ -10,6 +10,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import type { ProjectPlacesDto } from "@/lib/server/schemas-place-tree";
 
+import { Tx } from "@/components/i18n/Tx";
 /**
  * This project's areas as a list (Phase 56): how many of its records each holds, and Close / Reopen. An area with records cannot be unticked;
  * closing it stops new work there and keeps everything recorded (it still counts in results and maps).
@@ -26,10 +27,10 @@ export function ProjectAreasList({ projectId, areas, canEdit, closeFor }: { proj
     if (done) { setClosing(null); setReason(""); router.refresh(); }
   }
 
-  if (areas.length === 0) return <p className="text-sm text-slate-600 dark:text-slate-300">No areas yet. Tick the areas where this project works on the map above.</p>;
+  if (areas.length === 0) return <p className="text-sm text-slate-600 dark:text-slate-300"><Tx s="No areas yet. Tick the areas where this project works on the map above." /></p>;
   return (
     <section aria-labelledby="areas-list" className="space-y-2">
-      <h2 id="areas-list" className="section-title">This project&apos;s areas</h2>
+      <h2 id="areas-list" className="section-title"><Tx s="This project's areas" /></h2>
       <ul className="divide-y divide-slate-200 dark:divide-white/10">
         {areas.map((a) => (
           <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
@@ -39,16 +40,16 @@ export function ProjectAreasList({ projectId, areas, canEdit, closeFor }: { proj
               {a.closed && <span className="ms-2 rounded bg-slate-100 px-1.5 text-xs dark:bg-white/10">Closed{a.closedReason ? `: ${a.closedReason}` : ""}</span>}
             </div>
             {canEdit && (a.closed
-              ? <Button type="button" size="sm" variant="secondary" disabled={!hydrated || state.busy} onClick={() => void setOpen(a.id, true)}>Reopen</Button>
+              ? <Button type="button" size="sm" variant="secondary" disabled={!hydrated || state.busy} onClick={() => void setOpen(a.id, true)}><Tx s="Reopen" /></Button>
               : closing === a.id
                 ? (
                   <div className="flex flex-wrap items-end gap-2">
                     <Field label="Why did the project stop working here?"><Input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} /></Field>
-                    <Button type="button" size="sm" disabled={!hydrated || state.busy || reason.trim().length < 3} onClick={() => void setOpen(a.id, false)}>Close area</Button>
-                    <Button type="button" size="sm" variant="ghost" onClick={() => setClosing(null)}>Cancel</Button>
+                    <Button type="button" size="sm" disabled={!hydrated || state.busy || reason.trim().length < 3} onClick={() => void setOpen(a.id, false)}><Tx s="Close area" /></Button>
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setClosing(null)}><Tx s="Cancel" /></Button>
                   </div>
                 )
-                : <Button type="button" size="sm" variant="ghost" onClick={() => setClosing(a.id)}>Close…</Button>)}
+                : <Button type="button" size="sm" variant="ghost" onClick={() => setClosing(a.id)}><Tx s="Close…" /></Button>)}
           </li>
         ))}
       </ul>

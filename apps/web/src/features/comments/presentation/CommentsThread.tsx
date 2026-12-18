@@ -10,6 +10,7 @@ import { Badge } from "@/components/data/Badge";
 import { formatDateTime } from "@/lib/shared/dates";
 import { buildThreads } from "@donordesk/domain/contexts/tasks/comment-thread.js";
 
+import { Tx } from "@/components/i18n/Tx";
 export type CommentableEntityType =
   | "report_section"
   | "evidence"
@@ -134,7 +135,7 @@ export function CommentsThread({
       </h2>
       {loadError && <p className="mt-2 text-sm text-danger-700 dark:text-danger-400">{loadError}</p>}
       <ul className="mt-3 space-y-3">
-        {threads.length === 0 && <li className="text-sm text-slate-500 dark:text-slate-400">No comments yet.</li>}
+        {threads.length === 0 && <li className="text-sm text-slate-500 dark:text-slate-400"><Tx s="No comments yet." /></li>}
         {threads.map((t) => (
           <li key={t.root.id} className="rounded-lg border border-slate-200 p-3 dark:border-white/10">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -161,18 +162,18 @@ export function CommentsThread({
             <div className="mt-2 flex flex-wrap gap-2">
               {t.status === "OPEN" ? (
                 <>
-                  <Button size="sm" variant="ghost" onClick={() => setReplyTo(replyTo === t.root.id ? null : t.root.id)}>Reply</Button>
-                  <Button size="sm" variant="ghost" onClick={() => void change(t.root.id, resolveCommentAction)}>Resolve</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setReplyTo(replyTo === t.root.id ? null : t.root.id)}><Tx s="Reply" /></Button>
+                  <Button size="sm" variant="ghost" onClick={() => void change(t.root.id, resolveCommentAction)}><Tx s="Resolve" /></Button>
                 </>
               ) : (
-                <Button size="sm" variant="ghost" onClick={() => void change(t.root.id, reopenCommentAction)}>Reopen</Button>
+                <Button size="sm" variant="ghost" onClick={() => void change(t.root.id, reopenCommentAction)}><Tx s="Reopen" /></Button>
               )}
             </div>
 
             {replyTo === t.root.id && t.status === "OPEN" && (
               <form onSubmit={(e) => void reply(e, t.root.id)} className="mt-2 space-y-2">
                 <Textarea aria-label="Your reply" rows={2} value={replyText} onChange={(e) => setReplyText(e.target.value)} maxLength={5000} placeholder="Reply…" />
-                <Button type="submit" size="sm" pending={actionState.busy} disabled={!replyText.trim()}>Send reply</Button>
+                <Button type="submit" size="sm" pending={actionState.busy} disabled={!replyText.trim()}><Tx s="Send reply" /></Button>
               </form>
             )}
           </li>
@@ -180,7 +181,7 @@ export function CommentsThread({
       </ul>
 
       <form onSubmit={add} className="mt-4 space-y-2">
-        <label className="label" htmlFor={`comment-${entityId}`}>Add a comment</label>
+        <label className="label" htmlFor={`comment-${entityId}`}><Tx s="Add a comment" /></label>
         <Textarea dictate
           id={`comment-${entityId}`}
           value={text}
@@ -194,9 +195,7 @@ export function CommentsThread({
             {actionState.error}
           </p>
         )}
-        <Button type="submit" size="sm" pending={actionState.busy} disabled={!text.trim()}>
-          Add comment
-        </Button>
+        <Button type="submit" size="sm" pending={actionState.busy} disabled={!text.trim()}><Tx s="Add comment" /></Button>
       </form>
     </section>
   );
