@@ -5,7 +5,18 @@ import test from "node:test";
 
 const BASE = join(process.cwd(), "content", "support");
 const LANGS = ["fr", "es", "ar", "ur"];
-const english = readdirSync(BASE).filter((f) => f.endsWith(".md") && f !== "INDEX.md");
+const LANG_DIRS = new Set(LANGS);
+const walk = (dir: string, prefix = ""): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory()
+      ? prefix === "" && LANG_DIRS.has(e.name)
+        ? []
+        : walk(join(dir, e.name), `${prefix}${e.name}/`)
+      : e.name.endsWith(".md") && e.name !== "INDEX.md"
+        ? [`${prefix}${e.name}`]
+        : [],
+  );
+const english = walk(BASE);
 const heads = (t: string) => t.split("\n").filter((l) => /^#{1,6}\s/.test(l)).length;
 const fences = (t: string) => (t.match(/^```/gm) ?? []).length;
 const links = (t: string) => (t.match(/\]\((\/[^)\s]*)\)/g) ?? []).sort().join("|");
@@ -14,7 +25,7 @@ for (const lang of LANGS) {
   test(`${lang}: every translated support article has an English original and the same shape`, () => {
     const dir = join(BASE, lang);
     if (!existsSync(dir)) return;
-    for (const f of readdirSync(dir).filter((x) => x.endsWith(".md"))) {
+    for (const f of walk(dir)) {
       assert.ok(english.includes(f), `${lang}/${f} has no English original`);
       const en = readFileSync(join(BASE, f), "utf8");
       const tr = readFileSync(join(dir, f), "utf8");
