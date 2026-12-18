@@ -28,10 +28,13 @@ export function buildDomDictionary(messages: Messages, english: Messages): DomDi
     const names: string[] = [];
     const src = k.split(/(\{[A-Za-z0-9_]+\})/).map((part) => {
       const m = /^\{([A-Za-z0-9_]+)\}$/.exec(part);
-      if (m) { names.push(m[1]!); return "(.+?)"; }
+      // A placeholder stands for a number, a name or a short phrase, never a whole sentence: text a person wrote must not match.
+      if (m) { names.push(m[1]!); return "([^\\s]+(?: [^\\s]+)?)"; }
       return escapeRe(part);
     }).join("");
-    if (names.length) templates.push({ re: new RegExp(`^${src}$`), names, to });
+    // Enough fixed words that the sentence is ours: "{a} in {b}" would otherwise swallow anything with an "in" in it.
+    const fixed = k.replace(/\{[A-Za-z0-9_]+\}/g, "").replace(/[^\p{L}]/gu, "");
+    if (names.length && fixed.length >= 8) templates.push({ re: new RegExp(`^${src}$`), names, to });
   }
   // Longer templates first so the most specific sentence wins.
   templates.sort((a, b) => b.re.source.length - a.re.source.length);
