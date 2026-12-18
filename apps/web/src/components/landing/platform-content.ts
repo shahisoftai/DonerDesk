@@ -632,7 +632,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         ],
         who: "Everyone",
         goodToKnow:
-          "The interface is available in English, French, Spanish, Arabic and Urdu, in full.",
+          "The navigation, the field app, forms, the Record sheet and the project wizard are available in English, French, Spanish, Arabic and Urdu. Other screens are still English.",
         supportHref: "/support/how-to/change-the-interface-language",
       },
     ],

@@ -75,7 +75,7 @@ export const USE_CASES: readonly UseCasePage[] = [
       { title: "It sends once", text: "Finished entries wait in a queue and send when there is a signal. Sending the same entry twice stores it once, and an entry the server refuses is kept with the reason." },
       { title: "A person reviews", text: "Submissions arrive as records that wait for review before they count towards an indicator." },
     ],
-    gets: ["Facility assessments with sections, scoring and a record of each visit", "Drafts saved on the phone and sent when you are ready", "Photos shrunk on the device before upload", "Offline data wiped from the phone when you sign out", "The interface in English, French, Spanish, Arabic and Urdu"],
+    gets: ["Facility assessments with sections, scoring and a record of each visit", "Drafts saved on the phone and sent when you are ready", "Photos shrunk on the device before upload", "Offline data wiped from the phone when you sign out", "The field app, forms and navigation in English, French, Spanish, Arabic and Urdu"],
     limit: "Open the field app once while online so the phone can keep it. A collection link for the public can take answers to simple forms, not to facility assessments.",
     faqs: [
       { q: "Does it work with no internet at all?", a: "Mostly. After you download a project, you can fill forms and record activities with no signal. Anything that needs the server, such as a first download or a review, needs a connection." },
