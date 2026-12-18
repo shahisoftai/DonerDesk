@@ -19,6 +19,7 @@ export function GET() {
     link("/features", "Features", "Every feature and what to know before relying on it"),
     link("/pricing", "Pricing", "Free plan, Team and Growth plans, Enterprise by contract"),
     link("/security", "Security and trust", "Isolation, audit log, backups and sub-processors"),
+    link("/trust", "Trust centre", "Plain-words summary of data protection and contracts"),
     "",
     "## Use cases",
     ...USE_CASES.map((u) => link(`/use-cases/${u.slug}`, u.seoTitle, u.description)),

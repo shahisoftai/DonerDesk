@@ -18,6 +18,8 @@ const STATIC: Array<{ path: string; priority: number; changeFrequency: "weekly" 
   ...SECTOR_PAGES.map((s) => ({ path: `/solutions/${s.slug}`, priority: 0.7, changeFrequency: "monthly" as const })),
   { path: "/tour", priority: 0.8, changeFrequency: "monthly" },
   { path: "/security", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/trust", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/security/disclosure", priority: 0.5, changeFrequency: "yearly" },
   { path: "/signup", priority: 0.7, changeFrequency: "monthly" },
   { path: "/articles", priority: 0.7, changeFrequency: "weekly" },
   { path: "/contact-sales", priority: 0.6, changeFrequency: "monthly" },

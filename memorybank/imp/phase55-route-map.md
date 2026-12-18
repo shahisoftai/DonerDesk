@@ -157,6 +157,8 @@ redirect to the target and must never be linked from the app. (Removed 2026-11-1
 | `/refunds` | Marketing site | KEPT |  |
 | `/reset-password/[token]` | Auth (AuthFrame) | KEPT |  |
 | `/security` | Marketing site | KEPT |  |
+| `/trust` | Marketing site | KEPT |  |
+| `/security/disclosure` | Marketing site | KEPT |  |
 | `/shared/canvas/[token]` | Public link / field | KEPT |  |
 | `/shared/dashboard/[token]` | Public link / field | KEPT |  |
 | `/shared/infographic/[token]` | Public link / field | KEPT |  |

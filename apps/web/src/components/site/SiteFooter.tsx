@@ -24,6 +24,7 @@ export function SiteFooter() {
           <Link href="/pricing">Pricing</Link>
           <Link href="/compare">Compare</Link>
           <Link href="/security">Security</Link>
+          <Link href="/trust">Trust centre</Link>
         </div>
         <div>
           <h4>Solutions</h4>
