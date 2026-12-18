@@ -5,6 +5,7 @@ import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, localeDirection, type Locale }
 import { createTranslator, type Messages, type Translator } from "../domain/translate";
 import { ENGLISH_ONLY as ENGLISH } from "../messages/english";
 import { LOADERS } from "../messages/loaders";
+import { DomTranslator } from "./DomTranslator";
 
 interface I18nValue extends Translator {
   dir: "ltr" | "rtl";
@@ -60,7 +61,7 @@ export function I18nProvider({ initialLocale, initialMessages, children }: { ini
   }, [switchTo]);
 
   const value = useMemo<I18nValue>(() => ({ ...createTranslator(locale, loaded[locale] ?? ENGLISH, ENGLISH), dir: localeDirection(locale), setLocale }), [locale, loaded, setLocale]);
-  return <Context.Provider value={value}>{children}</Context.Provider>;
+  return <Context.Provider value={value}>{children}<DomTranslator locale={locale} messages={loaded[locale]} english={ENGLISH} /></Context.Provider>;
 }
 
 export function useI18n(): I18nValue {
