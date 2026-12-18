@@ -56,17 +56,27 @@ export function DomTranslator({ locale, messages, english }: { locale: string; m
     const flush = () => { queued = false; const r = [...roots]; roots.clear(); for (const n of r) if (n.isConnected) walk(n); };
     const queue = (n: Node) => { roots.add(n); if (!queued) { queued = true; requestAnimationFrame(flush); } };
 
-    walk(document.body);
-    const mo = new MutationObserver((records) => {
-      for (const r of records) {
-        if (r.type === "childList") r.addedNodes.forEach((n) => queue(n));
-        else if (r.type === "characterData") queue(r.target);
-        else if (r.type === "attributes") queue(r.target);
-      }
-    });
-    mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: [...ATTRS] });
+    // Not before the page has finished hydrating: changing text React has not yet adopted makes it throw the page's HTML away (error 418).
+    let mo: MutationObserver | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const start = () => {
+      timer = setTimeout(() => {
+        walk(document.body);
+        mo = new MutationObserver((records) => {
+          for (const r of records) {
+            if (r.type === "childList") r.addedNodes.forEach((n) => queue(n));
+            else if (r.type === "characterData") queue(r.target);
+            else if (r.type === "attributes") queue(r.target);
+          }
+        });
+        mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: [...ATTRS] });
+      }, 2500);
+    };
+    if (document.readyState === "complete") start(); else window.addEventListener("load", start, { once: true });
     return () => {
-      mo.disconnect();
+      window.removeEventListener("load", start);
+      if (timer) clearTimeout(timer);
+      mo?.disconnect();
       originals.forEach((v, n) => { if (n.isConnected) (n as Text).data = v; });
       attrOriginals.forEach((m, el) => { if (el.isConnected) m.forEach((v, a) => el.setAttribute(a, v)); });
     };
