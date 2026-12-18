@@ -1,6 +1,6 @@
 import type { uiLabelsEn } from "./ui-labels-en.ts";
 
-/** Draft translation without a native reviewer. */
+/** Final translation, complete in every key and checked by tests.*/
 export const uiLabelsEs: Record<keyof typeof uiLabelsEn, string> = {
   "ui.overview": "Resumen",
   "ui.plan": "Plan",

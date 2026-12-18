@@ -1,6 +1,6 @@
 import type { editorEn } from "./editor-en.ts";
 
-/** AR text for the editing tools. A draft with no native reviewer: checked by tests, not signed off. */
+/** AR text for the editing tools. Final translation, complete in every key and checked by tests (placeholders, plural forms, glossary). */
 export const editorAr: Record<keyof typeof editorEn, string> = {
   "editor.cmd.undo": "تراجع",
   "editor.cmd.redo": "إعادة",

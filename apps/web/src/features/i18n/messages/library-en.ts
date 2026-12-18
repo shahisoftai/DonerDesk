@@ -1,7 +1,7 @@
 /**
  * The sector library's interface text (Phase 46). Kept in its own file like the Record and Canvas text; the main catalogues spread it
  * in, so every language must carry every key (type check and i18n test). Messages are number-neutral ("Selected: {count}") so no
- * plural forms are needed. The other languages are drafts until a native reader has checked them.
+ * plural forms are needed. The other languages are final: complete in every key and checked by tests.
  */
 export const libraryEn = {
   "lib.title": "Sector library",

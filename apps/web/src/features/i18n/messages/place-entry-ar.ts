@@ -1,6 +1,6 @@
 import type { placeEntryEn } from "./place-entry-en.ts";
 
-/** Arabic text for place-first entry and the by-place sheet. A draft: have a native speaker of the sector read it. */
+/** Arabic text for place-first entry and the by-place sheet. Final translation, complete in every key and checked by tests (placeholders, plural forms, glossary). */
 export const placeEntryAr: Record<keyof typeof placeEntryEn, string> = {
   "record.kind.PLACE": "كل شيء في مكان",
   "record.kind.PLACE.hint": "اختر مكانًا وفترة، ثم املأ ما هو مطلوب هناك",

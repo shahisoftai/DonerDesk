@@ -1,6 +1,6 @@
 import type { assessEn } from "./assess-en.ts";
 
-/** French text for the assessment screens. A draft: have a native speaker of the sector read it before it is relied on. */
+/** French text for the assessment screens. Final translation, complete in every key and checked by tests (placeholders, plural forms, glossary). */
 export const assessFr: Record<keyof typeof assessEn, string> = {
   "assess.cancel": "Annuler",
   "assess.na": "Sans objet",

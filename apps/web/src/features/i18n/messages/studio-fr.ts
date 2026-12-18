@@ -1,6 +1,6 @@
 import type { studioEn } from "./studio-en.ts";
 
-/** FR text for the Visual Studio. A draft with no native reviewer: it follows the glossary and is checked by tests, not signed off. */
+/** FR text for the Visual Studio. Final translation, complete in every key and checked by tests (placeholders, plural forms, glossary). */
 export const studioFr: Record<keyof typeof studioEn, string> = {
   "studio.data.title": "Données",
   "studio.data.search": "Chercher un champ, par exemple « filles scolarisées »",

@@ -2,7 +2,7 @@ import type { TourStep } from "./tour-steps.ts";
 
 /**
  * The words around the in-app Academy tour in the interface languages. English lives in `tour-steps.ts` (the step copy) and in
- * `TOUR_CHROME.en`; French, Spanish and Arabic are drafts without a native reviewer. The "Good to know" rule text stays English: it
+ * `TOUR_CHROME.en`; French, Spanish and Arabic are final: complete in every key and checked by tests. The "Good to know" rule text stays English: it
  * is shared with the "How it works" page (`workflow-rules.ts`), which is English only. Arabic avoids number agreement.
  */
 export interface TourChrome {

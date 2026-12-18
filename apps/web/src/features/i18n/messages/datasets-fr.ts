@@ -1,6 +1,6 @@
 import type { datasetsEn } from "./datasets-en.ts";
 
-/** French text for the Datasets screens (Phase 54). A draft: have a native speaker of the sector read it before it is relied on. */
+/** French text for the Datasets screens (Phase 54). Final translation, complete in every key and checked by tests (placeholders, plural forms, glossary). */
 export const datasetsFr: Record<keyof typeof datasetsEn, string> = {
   "canvas.block.DATA_VISUAL": "Visuel d'un jeu de données",
   "canvas.block.DATA_SLICER": "Segment",

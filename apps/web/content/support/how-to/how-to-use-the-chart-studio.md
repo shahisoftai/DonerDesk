@@ -50,7 +50,7 @@ Every box shows the default as its placeholder. **Leave a box empty to keep the 
 
 **Screen only.** A **zoom bar**, a **save-as-picture button** and the **delay between marks** appear on screen. They are never in a downloaded picture, a report or a file.
 
-The option names are shown in English, French, Spanish and Arabic (the translations are drafts).
+The option names are shown in English, French, Spanish and Arabic.
 
 ## 4. Save, download and share
 

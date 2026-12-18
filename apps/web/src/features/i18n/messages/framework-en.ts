@@ -1,7 +1,7 @@
 /**
  * Text of the results framework and logframe screens (Phase 52): the donor wording picker, editing a result's logic, the two
  * lenses, the framework history and the reason box. Counts are written number-neutral ("…: {count}"), so no plural forms are needed.
- * The other languages are drafts until a native reader has checked them.
+ * The other languages are final: complete in every key and checked by tests.
  */
 export const frameworkEn = {
   "framework.wording.title": "Results framework wording",

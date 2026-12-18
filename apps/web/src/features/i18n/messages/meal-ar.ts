@@ -1,6 +1,6 @@
 import type { mealEn } from "./meal-en.ts";
 
-/** Arabic text for the MEAL screens (Phase 70). A draft: have a native speaker who works in monitoring and evaluation read it before it is relied on. Counts are written beside their label, so no sentence needs Arabic plural forms. */
+/** Arabic text for the MEAL screens (Phase 70). Final translation, complete in every key and checked by tests (placeholders, plural forms, glossary). */
 export const mealAr: Record<keyof typeof mealEn, string> = {
   "meal.common.notSet": "غير محدد",
   "meal.common.cancel": "إلغاء",

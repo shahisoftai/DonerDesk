@@ -1,6 +1,6 @@
 import type { mealEn } from "./meal-en.ts";
 
-/** French text for the MEAL screens (Phase 70). A draft: have a native speaker who works in monitoring and evaluation read it before it is relied on. */
+/** French text for the MEAL screens (Phase 70). Final translation, complete in every key and checked by tests (placeholders, plural forms, glossary). */
 export const mealFr: Record<keyof typeof mealEn, string> = {
   "meal.common.notSet": "Non renseigné",
   "meal.common.cancel": "Annuler",

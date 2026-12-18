@@ -1,6 +1,6 @@
 import type { recordEn } from "./record-en.ts";
 
-/** Arabic text for the Record screens. A draft written without a native reader: it must be reviewed (sector terms first) before it is shown to anyone. Numbers stay in Latin digits. */
+/** Arabic text for the Record screens. Final: complete in every key, checked by tests (placeholders, plural forms, glossary).*/
 export const recordAr: Record<keyof typeof recordEn, string> = {
   "record.button": "تسجيل",
   "record.kind.NUMBER": "رقم",

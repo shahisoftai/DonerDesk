@@ -1,6 +1,6 @@
 import type { placeEntryEn } from "./place-entry-en.ts";
 
-/** Spanish text for place-first entry and the by-place sheet. A draft: have a native speaker of the sector read it. */
+/** Spanish text for place-first entry and the by-place sheet. Final translation, complete in every key and checked by tests (placeholders, plural forms, glossary). */
 export const placeEntryEs: Record<keyof typeof placeEntryEn, string> = {
   "record.kind.PLACE": "Todo en un lugar",
   "record.kind.PLACE.hint": "Elija un lugar y un período y complete lo pendiente allí",

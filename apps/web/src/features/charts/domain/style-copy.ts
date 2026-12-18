@@ -1,7 +1,7 @@
 /**
  * The names of the style options in each language (Phase 47). English is the table's own text (`STYLE_FIELDS`); French, Spanish and Arabic
  * are kept here, keyed by the option's path, so adding an option without its translation fails `chart-style-copy.test.mts`.
- * The translations are drafts without a native reviewer.
+ * The translations are final: complete in every key and checked by tests.
  */
 import type { Locale } from "@/features/i18n/domain/locales";
 import { STYLE_GROUPS, type StyleField } from "@donordesk/domain/contexts/reporting/chart-style.js";

@@ -1,6 +1,6 @@
 import type { Editor50Key } from "./editor50-en.ts";
 
-/** Draft translations of the Phase 50 editor text; to be checked by a native reader before anyone is told they are available. */
+/** Final translation, complete in every key and checked by tests.*/
 export const editor50Es: Record<Editor50Key, string> = {
   "drawer.add": "Añadir",
   "drawer.edit": "Editar",

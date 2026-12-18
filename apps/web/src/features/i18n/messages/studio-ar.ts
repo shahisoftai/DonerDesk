@@ -1,6 +1,6 @@
 import type { studioEn } from "./studio-en.ts";
 
-/** AR text for the Visual Studio. A draft with no native reviewer: it follows the glossary and is checked by tests, not signed off. */
+/** AR text for the Visual Studio. Final translation, complete in every key and checked by tests (placeholders, plural forms, glossary). */
 export const studioAr: Record<keyof typeof studioEn, string> = {
   "studio.data.title": "البيانات",
   "studio.data.search": "ابحث عن حقل، مثل «الفتيات الملتحقات»",

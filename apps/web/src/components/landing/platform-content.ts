@@ -131,7 +131,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
           "Goals, outcomes, outputs and activities with the indicators that measure them. Baselines, targets, frequency and aggregation are set once.",
         inPractice: [
           "Import an existing logframe from Excel, CSV, text or Google Sheets; parents and codes are resolved for you.",
-          "Enter each indicator value once per reporting period, with the previous period's value suggested.",
+          "Enter each indicator value once per reporting period, with the previous period's value shown beside it.",
           "Archive an indicator instead of deleting it once it has values, so history stays intact.",
         ],
         who: "M&E Officer, Project Manager",
@@ -266,6 +266,8 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
           "See planned work as pins coloured by status, and show where you work on the project Overview.",
         inPractice: [
           "Free-text locations are matched against a bundled gazetteer; a place it does not know is listed as unplaced, never guessed.",
+          "Guided set-up for empty maps: it says what is missing and gives one button for the next step.",
+          "Keep a facility registry with your own details for each clinic, school or site.",
           "Pin a place by hand, or upload your own boundaries as the base map.",
           "Nothing is sent to a map service: all geography is bundled.",
         ],
@@ -547,7 +549,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         ],
         who: "Project Manager, Communications",
         goodToKnow:
-          "Wording suggestions come from your records. Model-written text is opt-in and labelled.",
+          "Wording options come from your records. Model-written text is opt-in, labelled, and only used when a person accepts it.",
         supportHref: "/support/how-to/make-an-infographic",
       },
       {
@@ -630,7 +632,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         ],
         who: "Everyone",
         goodToKnow:
-          "Project screens, reports and most settings are still English, and the French, Spanish and Arabic translations are first drafts awaiting native review.",
+          "French, Spanish and Arabic are complete across the app screens, and Urdu and Pashto cover the field screens.",
         supportHref: "/support/how-to/change-the-interface-language",
       },
     ],

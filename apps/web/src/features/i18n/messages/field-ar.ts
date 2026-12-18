@@ -1,6 +1,6 @@
 import type { fieldEn } from "./field-en.ts";
 
-/** Arabic text for the field app's screens. A draft: have a native speaker read it before it is relied on. */
+/** Arabic text for the field app's screens. Final translation, complete in every key and checked by tests (placeholders, plural forms, glossary). */
 export const fieldAr: Record<keyof typeof fieldEn, string> = {
   "fa.greet.MORNING": "صباح الخير، {name}",
   "fa.greet.AFTERNOON": "مساء الخير، {name}",

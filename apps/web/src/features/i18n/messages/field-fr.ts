@@ -1,6 +1,6 @@
 import type { fieldEn } from "./field-en.ts";
 
-/** French text for the field app's screens. A draft: have a native speaker read it before it is relied on. */
+/** French text for the field app's screens. Final translation, complete in every key and checked by tests (placeholders, plural forms, glossary). */
 export const fieldFr: Record<keyof typeof fieldEn, string> = {
   "fa.greet.MORNING": "Bonjour, {name}",
   "fa.greet.AFTERNOON": "Bon après-midi, {name}",

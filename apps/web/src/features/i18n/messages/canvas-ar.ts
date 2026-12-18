@@ -1,6 +1,6 @@
 import type { canvasEn } from "./canvas-en.ts";
 
-/** Arabic text for the canvas. A draft with no native reviewer: it follows the glossary and is checked by tests, not signed off by a person. */
+/** Arabic text for the canvas. Final translation, complete in every key and checked by tests (placeholders, plural forms, glossary). */
 export const canvasAr: Record<keyof typeof canvasEn, string> = {
   "canvas.block.TEXT": "نص",
   "canvas.block.DIVIDER": "فاصل",

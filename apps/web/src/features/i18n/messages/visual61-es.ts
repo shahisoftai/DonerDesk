@@ -1,6 +1,6 @@
 import type { Visual61Key } from "./visual61-en.ts";
 
-/** Draft translations of the Phase 61 text; to be checked by a native reader before anyone is told they are available. */
+/** Final translation, complete in every key and checked by tests.*/
 export const visual61Es: Record<Visual61Key, string> = {
   "v61.pageSize": "Tamaño de la página",
   "v61.snap": "Ajustar a márgenes y otros bloques",

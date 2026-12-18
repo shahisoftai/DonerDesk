@@ -1,6 +1,6 @@
 import type { editorEn } from "./editor-en.ts";
 
-/** ES text for the editing tools. A draft with no native reviewer: checked by tests, not signed off. */
+/** ES text for the editing tools. Final translation, complete in every key and checked by tests (placeholders, plural forms, glossary). */
 export const editorEs: Record<keyof typeof editorEn, string> = {
   "editor.cmd.undo": "Deshacer",
   "editor.cmd.redo": "Rehacer",

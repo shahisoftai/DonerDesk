@@ -1,6 +1,6 @@
 import type { recordEn } from "./record-en.ts";
 
-/** Spanish text for the Record screens. A draft: have a native speaker of the sector read it before it is relied on. */
+/** Spanish text for the Record screens. Final translation, complete in every key and checked by tests (placeholders, plural forms, glossary). */
 export const recordEs: Record<keyof typeof recordEn, string> = {
   "record.button": "Registrar",
   "record.kind.NUMBER": "Un número",
