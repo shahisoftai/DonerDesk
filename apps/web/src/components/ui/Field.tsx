@@ -1,5 +1,6 @@
 import { Children, cloneElement, isValidElement, useId, type ReactElement, type ReactNode } from "react";
 
+import { txNode } from "@/components/i18n/tx-node";
 export function Field({
   label,
   htmlFor,
@@ -31,11 +32,11 @@ export function Field({
   return (
     <div>
       <label className="label" htmlFor={htmlFor}>
-        {label}
+        {txNode(label)}
       </label>
       {description && (
         <p id={htmlFor ? `${htmlFor}-desc` : undefined} className="mb-1 text-xs text-slate-500 dark:text-slate-400">
-          {description}
+          {txNode(description)}
         </p>
       )}
       <div aria-describedby={describedBy} aria-invalid={hasError || undefined}>
@@ -48,7 +49,7 @@ export function Field({
       )}
       {hint && !error && (
         <p id={htmlFor ? `${htmlFor}-hint` : undefined} className="mt-1 text-xs text-slate-400 dark:text-slate-500">
-          {hint}
+          {txNode(hint)}
         </p>
       )}
     </div>

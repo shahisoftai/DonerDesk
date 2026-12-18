@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/components/ui/cn";
 
+import { txNode } from "@/components/i18n/tx-node";
 /**
  * Page anatomy (Version 4.000, plan §7). A page is a `PageHeader`, an optional `Toolbar`, then `Section`s stacked with
  * 32 px between them; related small sections sit side by side in a `SectionGroup`. Every section has a heading and one
@@ -53,8 +54,8 @@ export function PageHeader({
       {crumbs && <Breadcrumbs items={crumbs} />}
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 flex-1">
-          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-slate-950 [text-wrap:balance] dark:text-white">{title}</h1>
-          {description && <p className="mt-1.5 max-w-3xl text-sm text-slate-600 dark:text-slate-400">{description}</p>}
+          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-slate-950 [text-wrap:balance] dark:text-white">{txNode(title)}</h1>
+          {description && <p className="mt-1.5 max-w-3xl text-sm text-slate-600 dark:text-slate-400">{txNode(description)}</p>}
           {meta && <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">{meta}</div>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -97,8 +98,8 @@ export function Section({
       {(title || actions) && (
         <div className="section-head">
           <div className="min-w-0">
-            {title && <h2 id={headingId} className="section-title">{title}</h2>}
-            {description && <p className="section-desc">{description}</p>}
+            {title && <h2 id={headingId} className="section-title">{txNode(title)}</h2>}
+            {description && <p className="section-desc">{txNode(description)}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>

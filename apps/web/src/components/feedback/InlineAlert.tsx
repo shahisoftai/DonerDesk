@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { toneFor, type Tone } from "@/lib/shared/tone";
 
+import { txNode } from "@/components/i18n/tx-node";
 const alertStyles: Record<Tone, string> = {
   neutral: "border-slate-300/60 bg-slate-50/80 text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300",
   info: "border-brand-500/30 bg-brand-50/70 text-brand-800 dark:border-brand-400/20 dark:bg-brand-400/10 dark:text-brand-200",
@@ -24,7 +25,7 @@ export function InlineAlert({
   const t = toneFor(tone);
   return (
     <div role="alert" className={`rounded-xl border p-3 text-sm ${alertStyles[t]} ${className ?? ""}`}>
-      <p className="font-medium">{title}</p>
+      <p className="font-medium">{txNode(title)}</p>
       {children && <div className="mt-1 text-sm opacity-90">{children}</div>}
     </div>
   );

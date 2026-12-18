@@ -75,8 +75,8 @@ export function FormSettings({ value, onChange, questions, dates = [], locked = 
           <Textarea rows={6} value={value.scoreText} onChange={(e) => patch({ scoreText: e.target.value })} className="font-mono text-xs" spellCheck={false} />
         </Field>
 
-        <Field label="Languages this form has wording for" description="Language codes separated by commas, for example ur, ps, fr. Add the wording for each language in the table below.">
-          <Input value={value.languages} onChange={(e) => patch({ languages: e.target.value })} placeholder="ur, ps" />
+        <Field label="Languages this form has wording for" description="Language codes separated by commas, for example ur, fr, es. Add the wording for each language in the table below.">
+          <Input value={value.languages} onChange={(e) => patch({ languages: e.target.value })} placeholder="ur, fr" />
         </Field>
       </div>
     </details>

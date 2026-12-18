@@ -2,6 +2,7 @@
 
 import { forwardRef, useCallback, useRef, type TextareaHTMLAttributes } from "react";
 import { cn } from "./cn";
+import { useI18n } from "@/features/i18n/presentation/I18nProvider";
 import { insertAtCaret, useDictation } from "./useDictation";
 
 export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
@@ -17,9 +18,10 @@ const BASE =
   "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-60 dark:border-white/10 dark:bg-slate-900/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-brand-400/70";
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { invalid, dictate = true, className, ...props },
+  { invalid, dictate = true, className, placeholder, "aria-label": ariaLabel, ...props },
   ref,
 ) {
+  const { t } = useI18n();
   const inner = useRef<HTMLTextAreaElement | null>(null);
   const setRef = useCallback(
     (node: HTMLTextAreaElement | null) => {
@@ -45,6 +47,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       ref={setRef}
       className={cn(BASE, invalid && "border-danger-500 focus:border-danger-500 focus:ring-danger-500/30", dictate && supported && "pr-11 [@media(pointer:coarse)]:pr-14", className)}
       aria-invalid={invalid || undefined}
+      placeholder={typeof placeholder === "string" ? t(placeholder) : placeholder}
+      aria-label={typeof ariaLabel === "string" ? t(ariaLabel) : ariaLabel}
       {...props}
     />
   );

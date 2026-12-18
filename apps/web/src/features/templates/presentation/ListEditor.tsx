@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 
 import { Tx } from "@/components/i18n/Tx";
+import { txNode } from "@/components/i18n/tx-node";
 /** Edits an ordered list of short texts (questions, evidence items, rules). */
 export function ListEditor({
   label,
@@ -36,8 +37,8 @@ export function ListEditor({
   };
   return (
     <fieldset className="space-y-2" aria-describedby={hint ? `${id}-hint` : undefined}>
-      <legend className="text-xs font-medium text-slate-700 dark:text-slate-300">{label}</legend>
-      {hint && <p id={`${id}-hint`} className="text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
+      <legend className="text-xs font-medium text-slate-700 dark:text-slate-300">{txNode(label)}</legend>
+      {hint && <p id={`${id}-hint`} className="text-xs text-slate-500 dark:text-slate-400">{txNode(hint)}</p>}
       {items.length === 0 && <p className="text-xs italic text-slate-400"><Tx s="None." /></p>}
       {items.map((value, i) => (
         <div key={i} className="flex items-start gap-2">
@@ -53,7 +54,7 @@ export function ListEditor({
           </div>
         </div>
       ))}
-      <Button type="button" size="sm" variant="secondary" onClick={() => onChange([...items, ""])}>{addLabel}</Button>
+      <Button type="button" size="sm" variant="secondary" onClick={() => onChange([...items, ""])}>{txNode(addLabel)}</Button>
     </fieldset>
   );
 }

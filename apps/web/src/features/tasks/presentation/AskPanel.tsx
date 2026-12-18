@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { peopleFor, type AskKind, type ProjectPerson } from "../domain/ask-people";
 
 import { Tx } from "@/components/i18n/Tx";
+import { txNode } from "@/components/i18n/tx-node";
 export interface AskPanelProps {
   projectId: string;
   /** Set by the button that opens the panel; the person never chooses it. */
@@ -74,7 +75,7 @@ export function AskPanel(props: AskPanelProps) {
     <div className="space-y-2">
       {sent && !open && <p role="status" className="text-sm text-slate-600 dark:text-slate-300"><Tx s="Request sent." /></p>}
       {!open ? (
-        <Button size="sm" variant={props.variant ?? "secondary"} onClick={() => { setSent(false); setOpen(true); }}>{props.buttonLabel}</Button>
+        <Button size="sm" variant={props.variant ?? "secondary"} onClick={() => { setSent(false); setOpen(true); }}>{txNode(props.buttonLabel)}</Button>
       ) : (
         <form onSubmit={send} className="max-w-md space-y-3 rounded-xl border border-slate-200 p-3 dark:border-white/10" aria-label={props.buttonLabel}>
           <fieldset disabled={!hydrated || state.busy} className="space-y-3">

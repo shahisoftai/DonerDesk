@@ -1,8 +1,9 @@
 import { Tx } from "@/components/i18n/Tx";
+import { txNode } from "@/components/i18n/tx-node";
 export function InlineError({ title, referenceId }: { title: string; referenceId?: string }) {
   return (
     <div className="card border-red-300 bg-red-50/50 dark:border-red-500/30 dark:bg-red-500/5">
-      <p className="text-sm font-medium text-red-700 dark:text-red-400">{title}</p>
+      <p className="text-sm font-medium text-red-700 dark:text-red-400">{txNode(title)}</p>
       {referenceId && <p className="mt-1 text-xs text-red-600/70 dark:text-red-400/70"><Tx s="Reference: {referenceId}" v={{ referenceId }} /></p>}
       <p className="mt-1 text-xs text-red-600/70 dark:text-red-400/70"><Tx s="This information could not be loaded. Please try again." /></p>
     </div>

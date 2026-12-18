@@ -5,6 +5,7 @@ import { Dialog } from "./Dialog";
 import { Button } from "@/components/ui/Button";
 
 import { Tx } from "@/components/i18n/Tx";
+import { txNode } from "@/components/i18n/tx-node";
 export function ConfirmDialog({
   open,
   onClose,
@@ -29,7 +30,7 @@ export function ConfirmDialog({
 
   return (
     <Dialog open={open} onClose={isPending ? () => undefined : onClose} title={title}>
-      <p className="text-sm text-slate-600 dark:text-slate-300">{message}</p>
+      <p className="text-sm text-slate-600 dark:text-slate-300">{txNode(message)}</p>
       <div className="mt-5 flex justify-end gap-3">
         <Button variant="secondary" onClick={onClose} disabled={isPending}><Tx s="Cancel" /></Button>
         <Button
@@ -44,7 +45,7 @@ export function ConfirmDialog({
             }
           }}
         >
-          {confirmLabel}
+          {txNode(confirmLabel)}
         </Button>
       </div>
     </Dialog>

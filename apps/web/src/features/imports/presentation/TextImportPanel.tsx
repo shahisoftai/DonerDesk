@@ -13,6 +13,7 @@ import type { Result } from "@/lib/shared/result";
 import type { AppError } from "@/lib/shared/app-error";
 
 import { Tx } from "@/components/i18n/Tx";
+import { txNode } from "@/components/i18n/tx-node";
 /** What every bulk import reports back, whatever it imports. */
 export interface ImportOutcome {
   created: number;
@@ -95,8 +96,8 @@ export function TextImportPanel<R extends ImportOutcome>(props: TextImportPanelP
 
   return (
     <div className="animate-fade-in">
-      <h1 className="page-title">{props.title}</h1>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{props.intro}</p>
+      <h1 className="page-title">{txNode(props.title)}</h1>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{txNode(props.intro)}</p>
 
       <div className="card mt-6 space-y-4">
         {props.children}
@@ -167,7 +168,7 @@ export function TextImportPanel<R extends ImportOutcome>(props: TextImportPanelP
               {(result.warnings.length > 0 || result.skipped > 0) && (
                 <Button size="sm" variant="secondary" title="Remove the rows that were created, correct the others, and import again" onClick={() => { setResult(null); setError(null); }}><Tx s="Edit the rows and import again" /></Button>
               )}
-              <Button size="sm" onClick={() => router.push(props.viewHref)}>{props.viewLabel}</Button>
+              <Button size="sm" onClick={() => router.push(props.viewHref)}>{txNode(props.viewLabel)}</Button>
             </div>
           </div>
         )}
@@ -178,7 +179,7 @@ export function TextImportPanel<R extends ImportOutcome>(props: TextImportPanelP
           <Button type="button" variant="secondary" onClick={() => router.back()}><Tx s="Cancel" /></Button>
           {!result && (
             <Button pending={importing} disabled={importing || !text.trim()} onClick={() => void createRecords()}>
-              {props.createLabel}
+              {txNode(props.createLabel)}
             </Button>
           )}
         </div>

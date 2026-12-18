@@ -1,4 +1,7 @@
+"use client";
+
 import { forwardRef, type InputHTMLAttributes } from "react";
+import { useI18n } from "@/features/i18n/presentation/I18nProvider";
 import { cn } from "./cn";
 
 export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
@@ -6,9 +9,10 @@ export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
 };
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { invalid, className, ...props },
+  { invalid, className, placeholder, "aria-label": ariaLabel, ...props },
   ref,
 ) {
+  const { t } = useI18n();
   return (
     <input
       ref={ref}
@@ -18,6 +22,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         className,
       )}
       aria-invalid={invalid || undefined}
+      placeholder={typeof placeholder === "string" ? t(placeholder) : placeholder}
+      aria-label={typeof ariaLabel === "string" ? t(ariaLabel) : ariaLabel}
       {...props}
     />
   );

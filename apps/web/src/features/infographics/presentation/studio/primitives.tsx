@@ -4,6 +4,7 @@ import { useId, type ReactNode } from "react";
 import { INFOGRAPHIC_ICONS, iconById } from "@donordesk/domain/contexts/infographics/index.js";
 import { cn } from "@/components/ui/cn";
 
+import { txNode } from "@/components/i18n/tx-node";
 /** A small heading above a group of controls in the side panels. */
 export function PanelHeading({ children }: { children: ReactNode }) {
   return <h3 className="px-1 pb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{children}</h3>;
@@ -13,7 +14,7 @@ export function PanelHeading({ children }: { children: ReactNode }) {
 export function Group({ title, children, defaultOpen = true }: { title: string; children: ReactNode; defaultOpen?: boolean }) {
   return (
     <details open={defaultOpen} className="group rounded-lg border border-slate-200 dark:border-white/10">
-      <summary className="cursor-pointer select-none px-3 py-2 text-sm font-medium text-slate-700 marker:text-slate-400 dark:text-slate-200">{title}</summary>
+      <summary className="cursor-pointer select-none px-3 py-2 text-sm font-medium text-slate-700 marker:text-slate-400 dark:text-slate-200">{txNode(title)}</summary>
       <div className="space-y-3 border-t border-slate-100 p-3 dark:border-white/5">{children}</div>
     </details>
   );
@@ -26,9 +27,9 @@ export function Check({ checked, onChange, label, disabled, hint }: { checked: b
     <div>
       <label htmlFor={id} className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
         <input id={id} type="checkbox" className="h-4 w-4 rounded border-slate-300" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
-        {label}
+        {txNode(label)}
       </label>
-      {hint && <p className="ml-6 mt-0.5 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="ml-6 mt-0.5 text-xs text-slate-500">{txNode(hint)}</p>}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 
+import { txNode } from "@/components/i18n/tx-node";
 const focusableSelector =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
@@ -81,7 +82,7 @@ export function Dialog({
         }`}
       >
         <h2 id={titleId} className="text-sm font-medium">
-          {title}
+          {txNode(title)}
         </h2>
         <div className="mt-4">{children}</div>
       </div>

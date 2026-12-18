@@ -12,7 +12,7 @@ const L = lang[0].toUpperCase() + lang.slice(1);
 const existing = (await import(pathToFileURL(file).href))[`uiStrings${L}`];
 const list = JSON.parse(fs.readFileSync(listFile, "utf8"));
 const tr = {};
-for (const line of fs.readFileSync(trFile, "utf8").split("\n")) { if (!line.trim()) continue; const i = line.indexOf("|"); tr[+line.slice(0, i)] = line.slice(i + 1); }
+for (const line of fs.readFileSync(trFile, "utf8").split("\n")) { if (!line.trim()) continue; const i = line.indexOf("|"); tr[+line.slice(0, i)] = line.slice(i + 1).replace(/\\n/g, "\n"); }
 const ph = (s) => (s.match(/\{[a-zA-Z0-9_]+\}/g) || []).sort().join();
 let bad = 0, added = 0; const merged = { ...existing };
 list.forEach((en, i) => {

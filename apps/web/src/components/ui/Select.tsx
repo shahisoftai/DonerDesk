@@ -1,4 +1,7 @@
+"use client";
+
 import { forwardRef, type SelectHTMLAttributes } from "react";
+import { useI18n } from "@/features/i18n/presentation/I18nProvider";
 import { cn } from "./cn";
 
 export type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
@@ -6,9 +9,10 @@ export type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
 };
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
-  { invalid, className, children, ...props },
+  { invalid, className, children, "aria-label": ariaLabel, ...props },
   ref,
 ) {
+  const { t } = useI18n();
   return (
     <select
       ref={ref}
@@ -18,6 +22,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         className,
       )}
       aria-invalid={invalid || undefined}
+      aria-label={typeof ariaLabel === "string" ? t(ariaLabel) : ariaLabel}
       {...props}
     >
       {children}

@@ -4,6 +4,7 @@ import { ProgressBar } from "@/components/data/ProgressBar";
 import type { Tone } from "@/lib/shared/tone";
 
 import { Tx } from "@/components/i18n/Tx";
+import { txNode } from "@/components/i18n/tx-node";
 /**
  * The shared furniture of the Overview: the frame every section sits in, the small number card, the
  * two bars that read side by side (what was reached beside the clock), and a person's initials.
@@ -28,11 +29,11 @@ export function OverviewSection({
   return (
     <section className="mt-8" aria-label={title}>
       <div className="flex flex-wrap items-baseline gap-2">
-        <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-brand-600 dark:text-brand-400">{kicker}</span>
-        <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
+        <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-brand-600 dark:text-brand-400">{txNode(kicker)}</span>
+        <h2 className="text-[15px] font-semibold tracking-tight">{txNode(title)}</h2>
         {href && linkLabel ? (
           <a className="ml-auto text-xs font-medium text-brand-600 hover:underline dark:text-brand-400" href={href}>
-            {linkLabel} →
+            {txNode(linkLabel)} →
           </a>
         ) : null}
       </div>
@@ -61,15 +62,15 @@ export function StatCard({
     <div className={`card relative min-w-0 ${href ? "transition hover:border-brand-400 focus-within:ring-2 focus-within:ring-brand-500/40" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         {href ? (
-          <a href={href} className="text-xs font-medium text-slate-500 outline-none after:absolute after:inset-0 after:content-[''] dark:text-slate-400">{label}</a>
+          <a href={href} className="text-xs font-medium text-slate-500 outline-none after:absolute after:inset-0 after:content-[''] dark:text-slate-400">{txNode(label)}</a>
         ) : (
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</span>
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{txNode(label)}</span>
         )}
-        {badge ? <Badge tone={badge.tone}>{badge.text}</Badge> : null}
+        {badge ? <Badge tone={badge.tone}>{txNode(badge.text)}</Badge> : null}
       </div>
       <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">{value}</div>
       {children}
-      {hint ? <div className="mt-1 text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">{hint}</div> : null}
+      {hint ? <div className="mt-1 text-[11.5px] leading-4 text-slate-500 dark:text-slate-400">{txNode(hint)}</div> : null}
     </div>
   );
 }
@@ -135,8 +136,8 @@ export function CardHead({ title, note, action }: { title: string; note?: string
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="min-w-0">
-        <h3 className="text-[13.5px] font-semibold">{title}</h3>
-        {note ? <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{note}</p> : null}
+        <h3 className="text-[13.5px] font-semibold">{txNode(title)}</h3>
+        {note ? <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{txNode(note)}</p> : null}
       </div>
       {action}
     </div>
