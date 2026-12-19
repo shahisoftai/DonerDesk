@@ -66,7 +66,7 @@ Préférez les mots familiers aux mots complexes :
 |---|---|
 | Faciliter | Aider, permettre |
 | Implémenter | Mener, réaliser |
-| Utiliser (au sens lourd : « utiliser » → « employer ») | Utiliser |
+| Mettre à profit | Utiliser |
 | Subséquemment | Puis, après |
 | Néanmoins | Cependant, pourtant |
 | S'efforcer | Essayer, tenter |
