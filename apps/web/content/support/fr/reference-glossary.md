@@ -14,7 +14,7 @@ Une tâche ou un événement précis réalisé dans le cadre d'un projet. Exempl
 Une section de rapport ou un rapport complet généré automatiquement par l'IA de DonorDesk à partir des données de votre projet.
 
 **API (Application Programming Interface)**
-Un moyen pour des systèmes logiciels de communiquer entre eux. DonorDesk propose une API publique en lecture seule ; voir [Connecter clés API, webhooks et assistants IA](/support/how-to/connect-api-keys-webhooks-and-ai-assistants).
+Un moyen pour des systèmes logiciels de communiquer entre eux. DonorDesk propose une API publique en lecture seule.
 
 **Flux d'approbation**
 Le processus de soumission, de révision et d'approbation d'un rapport avant qu'il aille au bailleur.
