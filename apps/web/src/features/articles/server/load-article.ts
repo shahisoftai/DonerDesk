@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readMinutes, type ArticleMeta } from "../domain/articles";
 
@@ -11,9 +11,11 @@ export interface LoadedArticle {
   minutes: number;
 }
 
-export function loadArticleBody(meta: ArticleMeta): LoadedArticle | null {
+/** A translated article lives beside the English one: content/articles/<locale>/<file>. English is the fallback. */
+export function loadArticleBody(meta: ArticleMeta, locale = "en"): LoadedArticle | null {
   try {
-    const raw = readFileSync(join(BASE, meta.file), "utf-8");
+    const translated = locale !== "en" && /^[a-z]{2}$/.test(locale) && existsSync(join(BASE, locale, meta.file));
+    const raw = readFileSync(join(BASE, translated ? locale : "", meta.file), "utf-8");
     const title = raw.split("\n").find((l) => l.startsWith("# "));
     const body = (title ? raw.replace(title, "") : raw).replace(/^\s+/, "");
     return { body, minutes: readMinutes(body) };
@@ -22,6 +24,6 @@ export function loadArticleBody(meta: ArticleMeta): LoadedArticle | null {
   }
 }
 
-export function minutesFor(meta: ArticleMeta): number {
-  return loadArticleBody(meta)?.minutes ?? 1;
+export function minutesFor(meta: ArticleMeta, locale = "en"): number {
+  return loadArticleBody(meta, locale)?.minutes ?? 1;
 }

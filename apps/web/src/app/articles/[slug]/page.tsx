@@ -12,6 +12,7 @@ import {
   ARTICLES, ARTICLE_TOPICS, articleBySlug, formatPublished, relatedArticles,
 } from "@/features/articles/domain/articles";
 import { loadArticleBody, minutesFor } from "@/features/articles/server/load-article";
+import { getLocale } from "@/lib/server/locale";
 
 export function generateStaticParams() {
   return ARTICLES.map((a) => ({ slug: a.slug }));
@@ -30,7 +31,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const a = articleBySlug((await params).slug);
   if (!a) notFound();
-  const loaded = loadArticleBody(a);
+  const locale = await getLocale();
+  const loaded = loadArticleBody(a, locale);
   if (!loaded) notFound();
   const url = `${SITE_URL}/articles/${a.slug}`;
   const related = relatedArticles(a.slug, 3);
@@ -60,7 +62,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <p className="sx-art-meta">
           <span className="sx-tag">{ARTICLE_TOPICS[a.topic].label}</span>
           <span>{formatPublished(a.published)}</span>
-          <span>{minutesFor(a)} min read</span>
+          <span>{minutesFor(a, locale)} min read</span>
           <span>By the DonorDesk team</span>
         </p>
 
