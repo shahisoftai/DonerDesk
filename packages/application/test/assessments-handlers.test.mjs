@@ -270,6 +270,24 @@ test("export: the file comes from the stored answers; a right-to-left script can
   assert.equal((await exp.handle(viewer, "visit-one-0001", "XLSX")).ok, false);
 });
 
+test("status report: only from an accepted assessment; titled as the facility's status report", async () => {
+  const w = world();
+  const formId = await published(w);
+  await w.submit.handle(officer, formId, { id: "visit-two-0002", answers: good, placeId: "f1" });
+  const seen = [];
+  const files = { pdf: async (d) => (seen.push(d), Buffer.from("pdf")), docx: async () => Buffer.from("d"), xlsx: async () => Buffer.from("x") };
+  const exp = new ExportAssessmentHandler(w.forms, w.records, w.places, files);
+  const early = await exp.handle(manager, "visit-two-0002", "PDF", undefined, "STATUS");
+  assert.equal(early.ok, false);
+  assert.match(early.error.message, /reviewed and accepted/);
+  w.stores.records.get("visit-two-0002").status = "ACCEPTED";
+  const done = await exp.handle(manager, "visit-two-0002", "PDF", undefined, "STATUS");
+  assert.ok(done.ok, JSON.stringify(done.error));
+  assert.match(done.value.fileName, /^Status-report/);
+  assert.match(seen[0].title, /^Facility status report/);
+  assert.equal((await exp.handle(viewer, "visit-two-0002", "PDF", undefined, "STATUS")).ok, false);
+});
+
 test("pack v4: the person's own facilities, facility flags and carried facts for those facilities only", async () => {
   const w = world();
   const formId = await published(w);

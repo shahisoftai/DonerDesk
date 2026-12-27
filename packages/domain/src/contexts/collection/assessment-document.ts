@@ -24,6 +24,7 @@ export interface AssessmentDocument {
 }
 
 const NOT_ANSWERED = "Not answered";
+export { say as sayAnswer };
 
 function say(f: Pick<FormField, "type" | "options">, v: unknown): string {
   if (isNotApplicable(v)) return "Not applicable";

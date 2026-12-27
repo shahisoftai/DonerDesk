@@ -1,4 +1,4 @@
-import { DomainError, buildAssessmentDocument, scoreNeedsHiddenQuestion, computeScore, type Result } from "@donordesk/domain";
+import { DomainError, buildAssessmentDocument, buildFacilityStatusReport, scoreNeedsHiddenQuestion, computeScore, type Result } from "@donordesk/domain";
 import type { AuthenticatedContext } from "../../context.js";
 import type { AssessmentImages, IAssessmentFiles, ICollectionFileRepository, ICollectionFormRepository, ICollectionRecordRepository } from "../../ports/collection.js";
 import type { IStorage } from "../../ports/infrastructure.js";
@@ -9,6 +9,8 @@ import { parametersOf } from "./member-parameters.js";
 import type { IMemberParameters } from "../../ports/member-parameters.js";
 
 export type AssessmentFileFormat = "PDF" | "DOCX" | "XLSX";
+/** RECORD = every answer in the form's own layout; STATUS = the facility status report (status, gaps, needs against its category standard). */
+export type AssessmentFileKind = "RECORD" | "STATUS";
 /** Arabic, Urdu and Persian script: the PDF engine cannot shape it, so those go out as Word or Excel. */
 const COMPLEX_SCRIPT = /[؀-ۿݐ-ݿ]/;
 
@@ -16,7 +18,7 @@ const COMPLEX_SCRIPT = /[؀-ۿݐ-ݿ]/;
 export class ExportAssessmentHandler {
   constructor(private readonly forms: Pick<ICollectionFormRepository, "findById">, private readonly records: Pick<ICollectionRecordRepository, "findById">, private readonly places: Pick<IPlaceRepository, "findById">, private readonly files: IAssessmentFiles, private readonly uploads?: Pick<ICollectionFileRepository, "findById">, private readonly storage?: Pick<IStorage, "read">, private readonly memberParameters?: IMemberParameters) {}
 
-  async handle(ctx: AuthenticatedContext, recordId: string, format: AssessmentFileFormat, language?: string): Promise<Result<{ fileName: string; contentType: string; bytes: Buffer }, DomainError>> {
+  async handle(ctx: AuthenticatedContext, recordId: string, format: AssessmentFileFormat, language?: string, kind: AssessmentFileKind = "RECORD"): Promise<Result<{ fileName: string; contentType: string; bytes: Buffer }, DomainError>> {
     if (!can(ctx, "indicator.update") && !can(ctx, "indicator.verify")) return fail(DomainError.forbidden("You cannot see collected records"));
     const found = await this.records.findById(recordId, ctx.tenant.tenantId);
     if (!found.ok) return found;
@@ -32,10 +34,19 @@ export class ExportAssessmentHandler {
     const def = localizeForm(definitionSeenBy(ctx, form.value.definition), language);
     const place = record.placeId ? await this.places.findById(record.placeId, ctx.tenant.tenantId) : undefined;
     const score = form.value.definition.score && !hiddenScore ? computeScore(form.value.definition.score, seen.answers) : undefined;
-    const doc = buildAssessmentDocument(def, form.value.name, seen.answers, record.how ?? {}, score, { ...(place?.ok && place.value ? { facility: place.value.name } : {}), visitedOn: record.submittedOn });
+    const facts = { ...(place?.ok && place.value ? { facility: place.value.name } : {}), visitedOn: record.submittedOn };
+    if (kind === "STATUS") {
+      // A status report is written only from a finished assessment: accepted by a reviewer and signed by everyone the form asks to sign.
+      if (record.status !== "ACCEPTED") return fail(DomainError.validation("The status report is made once the assessment has been reviewed and accepted."));
+      const unsigned = form.value.definition.fields.filter((f) => f.type === "SIGNATURE" && !(typeof record.answers[f.key] === "string" && record.answers[f.key] !== "")).map((f) => f.signer ?? f.label);
+      if (unsigned.length) return fail(DomainError.validation(`The status report is made once the assessment is signed. Still to sign: ${unsigned.join(", ")}.`));
+    }
+    const doc = kind === "STATUS"
+      ? buildFacilityStatusReport({ form: def, title: form.value.name, answers: seen.answers, how: record.how ?? {}, ...(score ? { score } : {}), ...facts, ...(place?.ok && place.value?.facilityType ? { facilityType: place.value.facilityType } : {}) })
+      : buildAssessmentDocument(def, form.value.name, seen.answers, record.how ?? {}, score, facts);
     const text = JSON.stringify({ ...doc, attachments: undefined });
     if (format === "PDF" && COMPLEX_SCRIPT.test(text)) return fail(DomainError.validation("This assessment is written in a right-to-left script that a PDF cannot show correctly. Download it as Word or Excel instead."));
-    const base = `${form.value.name}${doc.facility ? ` - ${doc.facility}` : ""}`.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 80) || "assessment";
+    const base = `${kind === "STATUS" ? "Status report" : form.value.name}${doc.facility ? ` - ${doc.facility}` : ""}`.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 80) || "assessment";
     if (format === "PDF") return ok({ fileName: `${base}.pdf`, contentType: "application/pdf", bytes: await this.files.pdf(doc, await this.pictures(doc, ctx.tenant.tenantId, record.formId)) });
     if (format === "DOCX") return ok({ fileName: `${base}.docx`, contentType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", bytes: await this.files.docx(doc, { rtl: isRtlLanguage(language), images: await this.pictures(doc, ctx.tenant.tenantId, record.formId) }) });
     return ok({ fileName: `${base}.xlsx`, contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", bytes: await this.files.xlsx(doc) });

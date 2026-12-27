@@ -15,7 +15,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
   const language = request.nextUrl.searchParams.get("language");
   if (!FORMATS.has(format)) return new Response("Unknown format", { status: 400 });
   try {
-    const query = new URLSearchParams({ format, ...(language && /^[a-z]{2,8}$/.test(language) ? { language } : {}) });
+    const kind = request.nextUrl.searchParams.get("kind") === "STATUS" ? "STATUS" : "RECORD";
+    const query = new URLSearchParams({ format, kind, ...(language && /^[a-z]{2,8}$/.test(language) ? { language } : {}) });
     const upstream = await fetch(`${apiBaseUrl()}/v1/collection-records/${encodeURIComponent(id)}/export?${query}`, { headers: { authorization: `Bearer ${token}` }, cache: "no-store" });
     if (!upstream.ok) return new Response(await upstream.text(), { status: upstream.status, headers: { "content-type": upstream.headers.get("content-type") ?? "text/plain" } });
     return new Response(await upstream.arrayBuffer(), {

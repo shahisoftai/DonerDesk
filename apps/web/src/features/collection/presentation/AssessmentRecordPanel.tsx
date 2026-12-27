@@ -49,6 +49,12 @@ export function AssessmentRecordPanel({ record, form, projectId, hasScore, canAc
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-medium"><Tx s="Download:" /></span>
         {(["PDF", "DOCX", "XLSX"] as const).map((f) => <a key={f} className="btn-secondary btn-sm" href={`/api/collection-records/${encodeURIComponent(record.id)}/export?format=${f}`}>{f === "DOCX" ? "Word" : f === "XLSX" ? "Excel" : "PDF"}</a>)}
+        {record.status === "ACCEPTED" && (
+          <>
+            <span className="ms-2 text-sm font-medium"><Tx s="Status report:" /></span>
+            {(["PDF", "DOCX", "XLSX"] as const).map((f) => <a key={`s${f}`} className="btn-primary btn-sm" href={`/api/collection-records/${encodeURIComponent(record.id)}/export?format=${f}&kind=STATUS`}>{f === "DOCX" ? "Word" : f === "XLSX" ? "Excel" : "PDF"}</a>)}
+          </>
+        )}
         {hasScore && record.placeId && <Button variant="secondary" onClick={() => void showCompare()}><Tx s="Compare with the visit before" /></Button>}
       </div>
 

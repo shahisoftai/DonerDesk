@@ -83,8 +83,8 @@ export async function registerAssessmentRoutes(app: FastifyInstance) {
     return r.value;
   });
   app.get("/v1/collection-records/:recordId/export", async (req, reply) => {
-    const q = z.object({ format: z.enum(["PDF", "DOCX", "XLSX"]).default("PDF"), language: z.string().min(2).max(8).optional() }).parse(req.query);
-    const r = await req.container.handlers.exportAssessment.handle(ctx(req), param(req, "recordId"), q.format, q.language);
+    const q = z.object({ format: z.enum(["PDF", "DOCX", "XLSX"]).default("PDF"), language: z.string().min(2).max(8).optional(), kind: z.enum(["RECORD", "STATUS"]).default("RECORD") }).parse(req.query);
+    const r = await req.container.handlers.exportAssessment.handle(ctx(req), param(req, "recordId"), q.format, q.language, q.kind);
     if (!r.ok) throw r.error;
     reply.header("content-type", r.value.contentType);
     reply.header("content-disposition", `attachment; filename="${r.value.fileName.replace(/"/g, "")}"`);
