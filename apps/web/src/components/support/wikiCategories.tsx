@@ -199,7 +199,7 @@ export const WIKI_CATEGORIES: WikiCategory[] = [
       { title: "How to Ask a Question About a Project", description: "Ask in plain words; each sentence of the answer cites its records.", href: "/support/how-to/ask-a-question-about-a-project" },
       { title: "How to Connect API Keys, Webhooks and AI Assistants", description: "Read-only API keys, signed webhooks and the MCP server.", href: "/support/how-to/connect-api-keys-webhooks-and-ai-assistants" },
       { title: "How to Require Two-Step Sign-In for Everyone", description: "Administrators can require two-step sign-in organisation-wide.", href: "/support/how-to/require-two-step-sign-in" },
-      { title: "How to Change the Language of the Screens", description: "English, French, Spanish and Arabic.", href: "/support/how-to/change-the-interface-language" },
+      { title: "How to Change the Language of the Screens", description: "English, French, Spanish, Arabic and Urdu.", href: "/support/how-to/change-the-interface-language" },
       { title: "How to Set Up Programmes and Grants", description: "Group projects under programmes and grants.", href: "/support/how-to/set-up-programmes-and-grants" },
       { title: "How to See the History of Your Results Framework", description: "Every change to the framework is kept as a version.", href: "/support/how-to/see-framework-history" },
       { title: "How to Invite an Outside Partner", description: "Give a partner access to named projects only.", href: "/support/how-to/invite-an-outside-partner" },

@@ -4881,7 +4881,7 @@ export const uiStringsAr: Record<string, string> = {
   "How to Require Two-Step Sign-In for Everyone": "كيفية اشتراط تسجيل الدخول بخطوتين على الجميع",
   "Administrators can require two-step sign-in organisation-wide.": "يستطيع المسؤولون اشتراط تسجيل الدخول بخطوتين على مستوى المؤسسة.",
   "How to Change the Language of the Screens": "كيفية تغيير لغة الشاشات",
-  "English, French, Spanish and Arabic.": "الإنجليزية والفرنسية والإسبانية والعربية.",
+  "English, French, Spanish, Arabic and Urdu.": "الإنجليزية والفرنسية والإسبانية والعربية والأردية.",
   "How to Set Up Programmes and Grants": "كيفية إعداد البرامج والمنح",
   "Group projects under programmes and grants.": "جمّع المشاريع تحت برامج ومنح.",
   "How to See the History of Your Results Framework": "كيفية رؤية تاريخ إطار نتائجك",
