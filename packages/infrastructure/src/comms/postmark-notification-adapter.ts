@@ -24,12 +24,15 @@ export class PostmarkNotificationAdapter implements INotificationPort {
 
   async notify(input: NotifyInput): Promise<void> {
     try {
-      const userResult = await this.users.findByIdGlobal(input.recipientId);
-      if (!userResult.ok || !userResult.value) return;
-      const recipient = userResult.value;
+      const isAddress = /^[^\s@]+@[^\s@]+$/.test(input.recipientId);
+      const userResult = isAddress ? null : await this.users.findByIdGlobal(input.recipientId);
+      const known = userResult?.ok ? userResult.value : null;
+      // An invitation names an address, not a user yet: email it directly, and only when it carries a link.
+      const address = known ? known.email.toString() : input.emailLink && isAddress ? input.recipientId : null;
+      if (!address) return;
 
       const result = await this.email.send({
-        to: recipient.email.toString(),
+        to: address,
         subject: input.title,
         html: messageHtml(input.emailLink ? `${input.message}\n\n${input.emailLink}` : input.message, input.emailLink),
       });

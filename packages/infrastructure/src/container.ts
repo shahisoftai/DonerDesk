@@ -1718,7 +1718,7 @@ export function createContainer(options?: { tenantId?: string; useAdminConnectio
     disableMfa: new DisableMfaHandler(users, auth, mfaService, audits, organizations),
     resetUserMfa: new ResetUserMfaHandler(users, audits),
     googleSignIn: new GoogleSignInHandler(googleSignIn, users, organizations, auth, ids, audits, provisionTenant),
-    inviteUser: new InviteUserHandler(ids, users, invitations, audits, notify, entitlements, projects),
+    inviteUser: new InviteUserHandler(ids, users, invitations, audits, notify, entitlements, projects, process.env.WEB_BASE_URL),
     listPendingInvitations: new ListPendingInvitationsHandler(invitations),
     acceptInvitation: new AcceptInvitationHandler(ids, users, invitations, auth, audits, entitlements, projectMembers, pendingMemberResolver),
     changeRole: new ChangeRoleHandler(users, audits, entitlements),

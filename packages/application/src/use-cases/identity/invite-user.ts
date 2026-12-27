@@ -26,6 +26,8 @@ export class InviteUserHandler {
     private readonly entitlements: EntitlementService,
     /** With this, every project an invitation names must exist in the organisation. */
     private readonly projects?: IProjectRepository,
+    /** The web address the invitation link is built on; without it the email is not sent (the link is still shown to the inviter). */
+    private readonly webBaseUrl?: string,
   ) {}
 
   async handle(ctx: AuthenticatedContext, cmd: InviteUserCommand): Promise<Result<{ invitationId: string; token: string }, DomainError>> {
@@ -98,6 +100,7 @@ export class InviteUserHandler {
       type: "INVITATION",
       title: "You're invited to join DonorDesk",
       message: `You have been invited as ${cmd.role}. Open the invitation link to get started.`,
+      ...(this.webBaseUrl ? { emailLink: `${this.webBaseUrl.replace(/\/+$/, "")}/invite/accept?token=${token}` } : {}),
     });
     return { ok: true, value: { invitationId: id, token } };
   }
