@@ -11,8 +11,9 @@ export const dynamic = "force-dynamic";
 const STATUS = { DRAFT: "Draft", PUBLISHED: "Open for answers", CLOSED: "Closed" } as const;
 
 /** The project's collection forms: questions the field team answers, which add up to indicator values once a person accepts them. */
-export default async function FormsPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function FormsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { id } = await params;
+  const kitsTab = (await searchParams).tab === "kits";
   const ctx = await requireSession();
   const result = await gatewayRequest(`/v1/projects/${encodeURIComponent(id)}/collection-forms`, CollectionFormListSchema, ctx.token);
   if (!result.ok) return <InlineError title={result.error.message} referenceId={result.error.referenceId} />;
@@ -30,9 +31,21 @@ export default async function FormsPage({ params }: { params: Promise<{ id: stri
           {canEdit && <Link className="btn-primary" href={`/projects/${id}/forms/new`}><Tx s="New form" /></Link>}
         </div>
       </header>
-      {canEdit && <FormStarters projectId={id} />}
-      {result.value.forms.length === 0 ? (
-        <p className="text-sm text-slate-500"><Tx s="No forms yet." /></p>
+      {canEdit && (
+        <nav aria-label="Forms" className="flex gap-1 border-b border-slate-200 text-sm dark:border-white/10">
+          {([["Your forms", `/projects/${id}/forms`, !kitsTab], ["Kit assets", `/projects/${id}/forms?tab=kits`, kitsTab]] as const).map(([label, href, active]) => (
+            <Link key={href} href={href} prefetch={false} aria-current={active ? "page" : undefined} className={`px-3 py-2 font-medium ${active ? "border-b-2 border-brand-700 text-slate-950 dark:border-brand-300 dark:text-white" : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"}`}><Tx s={label} /></Link>
+          ))}
+        </nav>
+      )}
+      {canEdit && kitsTab && (
+        <div className="space-y-3">
+          <p className="max-w-3xl text-sm text-slate-600 dark:text-slate-300"><Tx s="Ready-made forms and tools provided by DonorDesk. They are not your organisation's forms: nothing is added to this project until you press “Make a draft from this”." /></p>
+          <FormStarters projectId={id} />
+        </div>
+      )}
+      {!(canEdit && kitsTab) && (result.value.forms.length === 0 ? (
+        <p className="text-sm text-slate-500"><Tx s="No forms yet." />{canEdit && <> <Link className="underline" href={`/projects/${id}/forms?tab=kits`}><Tx s="Start from a kit asset" /></Link></>}</p>
       ) : (
         <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 dark:divide-slate-800 dark:border-slate-700">
           {result.value.forms.map((f) => (
@@ -45,7 +58,7 @@ export default async function FormsPage({ params }: { params: Promise<{ id: stri
             </li>
           ))}
         </ul>
-      )}
+      ))}
     </div>
   );
 }
